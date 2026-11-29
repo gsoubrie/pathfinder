@@ -6606,10 +6606,20 @@ var HISTORICS = {
             },
             "skills" : [
                 {
-                    "label" : "Occultisme",
+                    "label" : "Arcanes",
                     "characteristic" : "INT",
                     "rank" : "qualify"
                 },
+                {
+                    "label" : "Nature",
+                    "characteristic" : "SAG",
+                    "rank" : "qualify"
+                },                
+                {
+                    "label" : "Occultisme",
+                    "characteristic" : "INT",
+                    "rank" : "qualify"
+                },                
                 {
                     "label" : "Religion",
                     "characteristic" : "SAG",
