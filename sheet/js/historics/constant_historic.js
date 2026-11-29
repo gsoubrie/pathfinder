@@ -6624,6 +6624,13 @@ var HISTORICS = {
                     "label" : "Religion",
                     "characteristic" : "SAG",
                     "rank" : "qualify"
+                },
+                {
+                    "label" : "Connaissance",
+                    "characteristic" : "INT",
+                    "need_qualifier" : true,
+                    "rank" : "qualify",
+                    "qualifier" : "universitaire"
                 }
             ]
         },
