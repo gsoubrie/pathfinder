@@ -22,6 +22,10 @@ CHARACTER.Coins.prototype = {
         // health history)
         this.journal           = [];
         this.last_timestamp    = 0;
+        // Transient (never saved) : the moved map of the last operation,
+        // null when it moved nothing — the window reads it to feed the
+        // user back when an operation is impossible
+        this.last_operation_moved = null;
     },
 
     _zeroCoins: function () {
@@ -81,6 +85,9 @@ CHARACTER.Coins.prototype = {
     getJournalEntries: function () {
         return this.journal;
     },
+    getLastOperationMoved: function () {
+        return this.last_operation_moved;
+    },
 
     //********************************************  DATA   **************************************************//
     // A coin operation : from -> to, either side may be the outside (gain /
@@ -117,8 +124,10 @@ CHARACTER.Coins.prototype = {
             }
         }
         if ( !any_moved ) {
-            return;
+            this.last_operation_moved = null;
+            return false;
         }
+        this.last_operation_moved = moved;
         let now             = new Date().getTime();
         this.last_timestamp = Math.max( now, this.last_timestamp + 1 );
         let signed          = this._zeroCoins();
@@ -126,15 +135,17 @@ CHARACTER.Coins.prototype = {
             let coin_key = STUFF.COINS[ c ].key;
             signed[ coin_key ] = ( to_key === outside ? -1 : 1 ) * moved[ coin_key ];
         }
-        let from_data     = STUFF.getLocationData( from_key ) || STUFF.COIN_OPERATION_OUTSIDE;
-        let to_data       = STUFF.getLocationData( to_key ) || STUFF.COIN_OPERATION_OUTSIDE;
+        // Le libellé auto parle comme la zone Argent (« Bourse », pas « Équipé »)
+        let from_label    = STUFF.getCoinsLocationLabel( from_key );
+        let to_label      = STUFF.getCoinsLocationLabel( to_key );
         let journal_entry = {
             "timestamp": this.last_timestamp,
             "location" : from_key !== outside ? from_key : to_key,
             "coins"    : signed,
-            "label"    : label || ( "Opération : " + from_data.label + " → " + to_data.label )
+            "label"    : label || ( "Opération : " + from_label + " → " + to_label )
         };
         this.journal.push( journal_entry );
+        return true;
     },
 
     //********************************************  SAVE   **************************************************//

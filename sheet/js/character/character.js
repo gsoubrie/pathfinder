@@ -50,9 +50,16 @@ CHARACTER.Current = function () {
 };
 CHARACTER.Current.prototype = {
     init: function ( uuid ) {
+        this.initWithData( uuid || SERVICE.STRING.buildUUID(), uuid ? SERVICE.DATA.loadDataByUUID( uuid ) : null );
+    },
+    // Boot from data already in hand (Firestore fetch) instead of eval-ing
+    // a local save script
+    initWithData: function ( uuid, data ) {
         this.uuid = uuid || SERVICE.STRING.buildUUID();
         this.addParamForEvents( "param__current_character__uuid", this.uuid );
-        this.updateData( SERVICE.DATA.loadDataByUUID( uuid ) );
+        if ( data ) {
+            this.updateData( data );
+        }
         this.stuffs.pushBulkCounters( this );
         this.doActionAfter( "event__data_loaded__done", { "param__current_character__object": this } );
     },

@@ -748,6 +748,25 @@
     color: var(--c-text-muted);
 }
 
+.stuffs-coins-add-operation {
+    min-width: 84px;
+}
+
+/* Colonne « route » de largeur fixe (texte fixe pour Gagner/Dépenser,
+   deux sélecteurs pour Déplacer) : les champs de monnaies des trois
+   lignes restent alignés */
+.stuffs-coins-add-route {
+    align-items: center;
+    display    : inline-flex;
+    flex       : 0 0 auto;
+    gap        : var(--s-sm);
+    width      : 260px;
+}
+
+.stuffs-coins-add-route-label {
+    color: var(--c-text-muted);
+}
+
 /* Chaque montant est suivi de son unité collée : « 25pp », pas « 25 pp » */
 .stuffs-coins-add-coin {
     align-items: center;
@@ -776,6 +795,13 @@
 
 .stuffs-coins-add-button:hover {
     background: var(--c-gold-light);
+}
+
+/* Retour utilisateur quand une opération ne déplace rien (clamp à zéro)
+   ou de = vers identiques */
+.stuffs-coins-add-error {
+    color    : var(--c-bulk-error);
+    font-size: 12px;
 }
 
 .stuffs-coins-journal {

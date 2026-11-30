@@ -14,11 +14,51 @@ CONTROLLER.Character = (function ( self ) {
 
         let asked_uuid         = uuid || new URLSearchParams( location.search ).get( "id" );
 
+        // Remote first : with Firebase configured, the save is fetched from
+
+        // Firestore once the auth state is known ; on miss, error or login
+
+        // overlay closed, the local sheet/save/*.js files take over
+
+        // (synchronous boot, unchanged)
+
+        if ( asked_uuid && REMOTE.Save.isConfigured() ) {
+            REMOTE.Save.whenAuth().then( function ( user ) {
+                if ( !user ) {
+                    REMOTE.Save.askLogin( function ( logged_user ) {
+                        if ( logged_user ) {
+                            REMOTE.Save.fetch( asked_uuid ).then( function ( remote_data ) {
+                                self._boot( asked_uuid, remote_data );
+                            } );
+                        }
+                        else {
+                            self._boot( asked_uuid );
+                        }
+                    } );
+                    return;
+                }
+                REMOTE.Save.fetch( asked_uuid ).then( function ( remote_data ) {
+                    self._boot( asked_uuid, remote_data );
+                } );
+            } );
+            return;
+        }
+        self._boot( asked_uuid );
+
+    };
+
+    self._boot              = function ( asked_uuid, remote_data ) {
+
         self.current_uuid      = SERVICE.DATA.getExistingUUID( asked_uuid ) || asked_uuid;
 
         self.current_character = new CHARACTER.Current();
 
-        self.current_character.init( self.current_uuid );
+        if ( remote_data ) {
+            self.current_character.initWithData( self.current_uuid, remote_data );
+        }
+        else {
+            self.current_character.init( self.current_uuid );
+        }
 
         self.current_character.computeHTML();
 
@@ -305,19 +345,38 @@ CONTROLLER.Character = (function ( self ) {
 
         console.log("GSOU", "[Character - save]", to_return);
 
-        let file      = new Blob( [ self.getSaveFileContent() ], { "type": "application/javascript" } );
+        let uuid     = self.current_character.getUUID();
 
-        let link      = SERVICE.DOM.createElement( "a", {
+        // Remote first : the save lands on Firestore (one document per
 
-            "href"    : URL.createObjectURL( file ),
+        // character) ; if Firebase is not configured or unreachable, the
 
-            "download": self.current_character.getUUID() + ".js"
+        // Blob download below stays as the local export
 
+        REMOTE.Save.push( uuid, to_return, to_return.name || uuid ).then( function ( pushed ) {
+
+            let _button = document.querySelector( ".character-sheet-windows .save-button" );
+
+            if ( _button ) {
+                _button.setAttribute( "title", pushed ? "Sauvegardé sur Firestore" : "Firestore injoignable — export fichier local" );
+            }
+            if ( pushed ) {
+                return;
+            }
+            let file      = new Blob( [ self.getSaveFileContent() ], { "type": "application/javascript" } );
+
+            let link      = SERVICE.DOM.createElement( "a", {
+
+                "href"    : URL.createObjectURL( file ),
+
+                "download": uuid + ".js"
+
+            } );
+
+            link.click();
+
+            URL.revokeObjectURL( link.href );
         } );
-
-        link.click();
-
-        URL.revokeObjectURL( link.href );
 
         return to_return;
 

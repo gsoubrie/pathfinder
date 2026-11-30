@@ -395,16 +395,18 @@ CHARACTER.AdjustmentsWindow.prototype = {
         }
         let explanation_input = section.querySelector( '[data-name="adjustment-explanation"]' );
         if ( value ) {
-            CONTROLLER.Character.current_character.doActionAfter( "event__adjustment__add", {
-                "param__adjustment__kind"       : kind_key,
-                "param__adjustment__value"      : value,
-                "param__adjustment__explanation": explanation_input ? explanation_input.value : ""
-            } );
-            // The picked value is consumed, the rebuilt selector returns to
-            // its empty option
+            let explanation = explanation_input ? explanation_input.value : "";
+            // The picked values are consumed BEFORE the dispatch : the add
+            // broadcast rebuilds the row synchronously, the rebuilt
+            // selectors must return to their empty option
             this.pending_values[ kind_key ]                  = null;
             this.pending_values[ kind_key + "__qualifier" ] = null;
             this.pending_values[ kind_key + "__rank" ]       = null;
+            CONTROLLER.Character.current_character.doActionAfter( "event__adjustment__add", {
+                "param__adjustment__kind"       : kind_key,
+                "param__adjustment__value"      : value,
+                "param__adjustment__explanation": explanation
+            } );
         }
     }
 };

@@ -271,6 +271,71 @@ body {
 .character-sheet-windows .save-button:hover {
     transform : scale(1.1);
 }
+
+/* Overlay de connexion Firebase (persistance distante, repo public :
+   acces verrouille par proprietaire — auth email/mot de passe) */
+.remote-login-overlay {
+    position   : fixed;
+    inset      : 0;
+    background : rgba(0, 0, 0, 0.6);
+    display    : flex;
+    align-items: center;
+    justify-content: center;
+    z-index    : 100000;
+}
+
+.remote-login-box {
+    background   : var(--c-bg-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-lg);
+    display      : flex;
+    flex-direction: column;
+    gap          : var(--s-sm);
+    padding      : var(--s-md);
+    width        : 320px;
+}
+
+.remote-login-title {
+    color: var(--c-text-gold);
+}
+
+.remote-login-input {
+    background   : var(--c-bg-dark);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text);
+    padding      : 4px 8px;
+}
+
+.remote-login-error {
+    color     : var(--c-bulk-error);
+    font-size : 12px;
+    min-height: 14px;
+}
+
+.remote-login-actions {
+    display: flex;
+    gap    : var(--s-sm);
+}
+
+.remote-login-button {
+    background   : var(--g-gold);
+    border       : var(--b-thin) solid var(--c-gold-light);
+    border-radius: var(--r-sm);
+    color        : var(--c-text-dark);
+    cursor       : pointer;
+    padding      : 4px 10px;
+}
+
+.remote-login-button:hover {
+    background: var(--c-gold-light);
+}
+
+.remote-login-close {
+    align-self: flex-end;
+    color     : var(--c-text-muted);
+    cursor    : pointer;
+}
 
 /* RESPONSIVE - tablet and phone, the A4 paper keeps its fixed size on desktop
    only : under 1100px the sheet takes the available width and grows downward,

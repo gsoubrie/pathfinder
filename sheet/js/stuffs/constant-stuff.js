@@ -139,6 +139,21 @@ STUFF.COIN_VALUE_IN_PC = { "pp": 1000, "po": 100, "pa": 10, "pc": 1 };
 // a fourth entry of its from/to selectors
 STUFF.COIN_OPERATION_OUTSIDE = { "key": "outside", "label": "Extérieur" };
 
+// La zone Argent parle de « Bourse » pour l'emplacement equipped (l'argent
+// porté sur soi) — l'inventaire, lui, garde « Équipé »
+STUFF.COINS_LOCATION_LABELS = { "equipped": "Bourse" };
+
+STUFF.getCoinsLocationLabel = function ( location_key ) {
+    if ( location_key === STUFF.COIN_OPERATION_OUTSIDE.key ) {
+        return STUFF.COIN_OPERATION_OUTSIDE.label;
+    }
+    if ( STUFF.COINS_LOCATION_LABELS[ location_key ] ) {
+        return STUFF.COINS_LOCATION_LABELS[ location_key ];
+    }
+    let data = STUFF.getLocationData( location_key );
+    return data ? data.label : location_key;
+};
+
 /**
  * The total of a { coin_key: amount } map in copper pieces.
  *

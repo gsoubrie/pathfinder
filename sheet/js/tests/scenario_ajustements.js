@@ -548,11 +548,24 @@ TEST.RUNNER.register( "[AJUSTEMENTS] maîtrise manuelle = compétence + rang cho
             TEST.ASSERT.ok( _arcana_sources && _arcana_sources.sources.indexOf( "Don de classe" ) !== -1, "La source de la maitrise manuelle devrait porter l'explication de l'ajustement, obtenu : " + JSON.stringify( _arcana_sources ) );
             let _saved                  = _character.getDataToSave();
             TEST.ASSERT.ok( _saved.adjustments && _saved.adjustments.some( function ( a ) { return a.kind === "mastery" && a.value === "Arcanes — Expert (E)"; } ), "Le save devrait porter la maîtrise assemblée, obtenu : " + JSON.stringify( _saved.adjustments ) );
-            let _remove                 = _fresh2.querySelector( ".adjustments-section[data-kind='mastery'] .adjustments-entry[data-value='Arcanes — Expert (E)'] .adjustments-entry-remove" );
-            if ( _remove ) {
-                _remove.click();
+            // Après un ajout, les sélecteurs repartent sur leur option vide
+            // (le re-render synchrone ne doit pas hériter de la valeur en
+            // attente) : un second + sans re-pick ne doit rien créer
+            let _fresh_sub              = _fresh2.querySelector( ".adjustments-subsection[data-kind='mastery']" );
+            let _headers                = _fresh_sub.querySelectorAll( ".single-select-container .single-select-selector-label" );
+            TEST.ASSERT.equal( _headers.length, 2, "Deux sélecteurs devraient être rendus (compétence + rang), obtenu : " + _headers.length );
+            for ( let _h = 0, _size_h = _headers.length; _h < _size_h; _h++ ) {
+                TEST.ASSERT.equal( _headers[ _h ].textContent, "--", "Le header du sélecteur #" + _h + " devrait revenir à '--' après l'ajout, obtenu : [" + _headers[ _h ].textContent + "]" );
             }
-            return TEST.wait();
+            _fresh_sub.querySelector( ".adjustments-add-button" ).click();
+            return TEST.wait().then( function () {
+                TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "mastery" ).length, 1, "Un second + sans re-pick ne devrait rien créer (1 entrée attendue), obtenu : " + _character.getAdjustments().getValuesByKind( "mastery" ).length );
+                let _remove             = _fresh2.querySelector( ".adjustments-section[data-kind='mastery'] .adjustments-entry[data-value='Arcanes — Expert (E)'] .adjustments-entry-remove" );
+                if ( _remove ) {
+                    _remove.click();
+                }
+                return TEST.wait();
+            } );
         } ).then( function () {
             TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "mastery" ).length, 0, "Nettoyage : aucune maîtrise ne devrait rester pour le test suivant, obtenu : " + _character.getAdjustments().getValuesByKind( "mastery" ).length );
         } );
