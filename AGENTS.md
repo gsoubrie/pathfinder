@@ -24,6 +24,11 @@ Trois skills Vibe décrivent les conventions obligatoires du projet :
 Le workflow de validation est toujours le même : on code + on adapte le
 scenario, **l'utilisateur lance `tests.html` dans son navigateur et colle le
 rapport**, on corrige d'après le rapport. Une décision par run.
+Pré-vérification côté agent (Round 106) : `powershell -NoProfile
+-ExecutionPolicy Bypass -File sheet/tools/run_headless_tests.ps1` (Edge
+headless isolé, profil dédié — jamais de kill par nom d'image) imprime
+`REPORT: TESTS : N OK / M ECHECS` ; vert = DEUX runs consécutifs. Audit
+responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
 
 ## Règles d'affichage et de nommage (décisions utilisateur, non négociables)
 
@@ -130,9 +135,20 @@ possède `enabled` ET ses lignes de capacités — la validation vit sur la
 phase de la ligne, Round 10), les dons d'ascendance par palier
 (`6-ancestry-history.js` + `7-ancestry-level-history.js` :
 `CHARACTER.AncestryHistory` + `CHARACTER.AncestryLevelHistory`, Round 30),
+les dons d'archétype (`8-` + `9-`), les grants de l'historique
+(`10-historic-history.js` + `11-historic-level-history.js` :
+`CHARACTER.HistoricHistory` + `CHARACTER.HistoricLevelHistory`, Round 108 —
+une entrée "1" tant qu'un historique est posé, compétences qualifiées
+pré-validées + ligne don `skill_feat`),
 le vieux
 mécanisme de choix par origine (`4-level-history-skills.js`, à unifier avec les
 lignes un jour), et le warning global de la fenêtre.
+
+À l'initialisation, les QUATRE histories sont synchronisées par un unique
+passage final (`CHARACTER.Current.updateData` override, flag
+`param__level_up__final_load`) : ordre des champs du save indifférent
+(Firestore, Rounds 104-105) — le staging `level_skill` de chaque entrée
+n'est consommé que par ce passage.
 
 - `CHARACTER.LevelUpSkillBasic` (`3-level-up-skill-basic.js`) — un objet par
   capacité débloquée (uuid `"<niveau>__<slot>"`) : rend sa propre ligne
@@ -2859,6 +2875,195 @@ aucune description) + popup « Poussée punitive » (libellé lisible, pas de
 2 tests échouent sur « )[bludgeoning]]{...} ». Run headless : 218 OK /
 0 ECHEC ×2.
 
+Round 100 = ZONE ARGENT REFONDUE (demandes utilisateur successives) : la
+ligne d'opération « de → vers » unique est remplacée par TROIS lignes
+(`stuffs_window.js` `_buildCoinsJournal` + `_buildCoinsAddRow`) : « Gagner »
+(Extérieur → Bourse, fixe, aucun sélecteur), « Déplacer » (de → vers parmi
+les 3 emplacements, seuls sélecteurs restants, défaut Bourse → Sac à dos)
+et « Dépenser » (Bourse → Extérieur, fixe), dans cet ordre. Chaque ligne a
+sa colonne « route » de largeur fixe (260px, texte grisé ou 2 sélecteurs)
+pour que les 4 champs de monnaies des 3 lignes soient ALIGNÉS (assert
+scénario sur le même `getBoundingClientRect().left`). Le commit lit
+`data-op` de la ligne cliquée (`param__coins__op`, lu au clic) et assemble
+from/to : Gagner = outside → LOCATIONS[0], Dépenser = inverse, Déplacer lit
+les sélecteurs. Le domaine `coins.js` ne change pas (from/to) : saves et
+journal valides. Retour utilisateur quand une opération est impossible :
+`applyOperation` retourne true/false et stocke `last_operation_moved`
+(transitoire, non sauvegardé) + `getLastOperationMoved()` ; la fenêtre pose
+`_coins_operation_error` au broadcast (« Opération impossible — pas assez
+de pièces à l'emplacement de départ ») ou au commit de = vers (« …
+identiques »), rendu UNE fois sous les lignes (`.stuffs-coins-add-error`,
+`--c-bulk-error`) puis consommé ; une opération valide l'efface. Label
+« Bourse » côté Argent UNIQUEMENT : `STUFF.COINS_LOCATION_LABELS =
+{ "equipped": "Bourse" }` + `STUFF.getCoinsLocationLabel( key )` dans
+`constant-stuff.js` (outside → « Extérieur »), consommé par la ligne de
+solde, les options de/vers, les entrées du journal et le libellé auto du
+domaine (« Opération : Extérieur → Bourse ») — l'inventaire garde
+« Équipé » (sections, puces de filtre). La clé `equipped` et les
+data-attributes ne changent pas : saves existants valides. Scénario
+`scenario_argent.js` réaligné (ordre gain|move|spend, routes fixes,
+alignement, tests 3/6 réécrits : gain → Bourse puis Déplacer, dépense
+clampée depuis la Bourse, test 7 = opération impossible → message puis gain
+valide qui l'efface). Run headless : 246 OK / 0 ECHEC.
+Round 101 = AJUSTEMENTS, RESET DES SÉLECTEURS AU COMMIT (bug utilisateur :
+après un ajout, le sélecteur gardait la valeur choisie — un second « + »
+sans re-pick partait d'un état incohérent). Cause : `_commitAddRow`
+vidait `pending_values` APRÈS le `doActionAfter("event__adjustment__add")`
+mais le personnage re-broadcaste l'événement aux fenêtres de façon
+SYNCHRONE : la fenêtre se re-rendait pendant le dispatch et reconstruisait
+ses sélecteurs avec l'ancienne valeur encore en attente
+(`setSelectedName( this.pending_values[ kind ] )`). Correctif :
+`pending_values` (kind + `__qualifier` + `__rank`) vidées AVANT le
+dispatch. Test ajouté au scénario « maîtrise manuelle » : headers à « -- »
+après l'ajout + second « + » sans re-pick ne crée rien. Contrôle négatif :
+sans le correctif, 3 ECHECs (« obtenu [Arcanes] »). Run headless :
+245 OK / 0 ECHEC.
+Round 102 = SAUVEGARDE DISTANTE FIREBASE (demande utilisateur : accéder à
+la feuille de partout comme la page github.io ; repo PUBLIC donc accès
+verrouillé par propriétaire). Nouveau domaine `sheet/js/remote/` :
+`firebase-config.js` (config du projet dédié `pathfinder-gsou`, placeholders
+à la création) + `firebase-remote.js` (`REMOTE.Save`, SDK 9.23.0 compat,
+même pattern que le projet employe-off) : collection Firestore
+`characters`, un document par personnage (id = uuid, champs `save` =
+objet getDataToSave, `name`, `owner` = uid Firebase, `updatedAt`).
+Règles Firestore publiées : `get/create/update` si
+`request.auth.uid == owner`, `list/delete` interdits. Auth email/mot de
+passe (console → Authentication → Sign-in method → Email/Password) ;
+chacun crée SON compte, un seul et même e-mail = accès à tous les persos
+poussés (owner posé à chaque save) ; pas de partage entre joueurs (décision
+utilisateur). Overlay de connexion `askLogin` (`.remote-login-overlay`,
+styles dans `style.css`) au boot si `?id=` sans session, ou au premier 💾 ;
+fermer = fallback local. `index.html` charge les 3 CDN compat (app,
+firestore, **auth** — piège : sans auth-compat, `firebase.auth` est
+undefined, `_ensure` throw, `isConfigured()` false) ; `tests.html` ne les
+charge PAS (tests hors ligne : sans SDK, `isConfigured()` false, boot local
+synchrone inchangé). `CONTROLLER.Character.init(uuid)` : si configuré,
+`whenAuth()` puis `fetch(uuid)` (get par id, casse réessayée en minuscules ;
+pas de scan de collection, list interdit) puis `_boot(uuid, remote_data)`
+via le nouveau `CHARACTER.Current.initWithData( uuid, data )` ;
+fermeture de l'overlay ou fetch null → `_boot` local synchrone
+(`sheet/save/*.js`, inchangé). `save()` (bouton 💾 existant) :
+`REMOTE.Save.push(...)` avec `owner: uid` (relance après login si pas
+connecté) ; si push false (pas configuré/réseau/règles) → fallback
+inchangé (console.log + téléchargement Blob). Logs `[REMOTE]` en console
+(prêt / auth / push OK / push refusé). Tests : `scenario_save_firestore.js`
+(stub en mémoire de isConfigured/whenAuth/_pushAs/fetch/askLogin, zéro
+réseau) : push avec uuid + owner + contenu, init depuis le remote, fallback
+local. Run headless : 249 OK / 0 ECHEC ×2. EN ATTENTE : App Check (reCAPTCHA
+v3) conseillé repo public, à brancher si voulu.
+
+Round 103 = POPUPS SAUVEGARDER / CHARGER (demande utilisateur : choisir le
+mode de sauvegarde, et recharger un backup JSON). 💾 ouvre
+`CHARACTER.SavePopup` (slot `edition_popup`, `sheet/js/character/save-popup.js`)
+: sélecteur de mode Base/JSON + nom de fichier éditable, pré-rempli
+`<uuid>_niveau<N>_<AAAA-MM-JJ>.json` en mode JSON (le niveau courant y est,
+pour nommer les backups). 📂 ouvre `CHARACTER.LoadPopup` (`load-popup.js`) :
+lecture d'un fichier .json → `event__load__file_text` (le contrôleur parse,
+répond `event__load__valid`/`invalid`) → `event__load__boot` reboote via
+`_boot( uuid, data )` (le `_boot` vide `.character-sheet-windows` /
+`.characters-sheet-content` et ferme les popups d'info). `save( mode,
+file_name )` pousse Firestore d'abord, puis télécharge le .json indenté (mode
+json) ou le `.js` historique `let <uuid> = ...;` (mode base, fallback) ;
+`_downloadFile` enregistre `CONTROLLER.Character.last_download` pour les
+tests ; `_showSaveToast( msg )` affiche `.save-toast` sous la barre
+d'onglets 2,5 s (retour utilisateur : « un petit rendu visuel sauvegarde
+réussie »). Popups sur le slot edition_popup : définir `close()` (contrat
+`event__form__reset`). Tests : `scenario_save_json.js` (popup, backup
+téléchargé, load valide/invalide, ordre des champs — voir Round 105).
+
+Round 104 = FIRESTORE NE PRÉSERVE PAS L'ORDRE DES CHAMPS (bug intermittent,
+1 fois sur 3, crash `capacity_by_level` au boot sur `?id=...`). Cause :
+les synchros « in-case » de `setData` partaient du principe que
+caractéristiques/race sont chargées AVANT les histories (vrai pour
+JSON.parse du fichier local, faux côté Firestore). Fix v1 : dans
+`2-level-history.js`, les entrées construisent leurs lignes quand
+`class_name` ET `level_skill` sont connus tous les deux (buildSkills
+idempotent) ; un `updateData` sur `CHARACTER.Current` rejoue
+`event__level_up__sync_lines` sur toutes les histories une fois TOUTES les
+clés posées. Test : `[LOAD JSON] ordre des champs indifferent` (réordonne les
+clés des entrées, boot via `_boot`). RÈGLE : tout calcul au chargement qui
+dépend d'un autre champ du document DOIT passer par ce passage final, pas
+par un case setData.
+
+Round 105 = ORDRE FIRESTORE, COUCHE STAGING + WARNINGS FANTÔMES (retour
+utilisateur : 3 onglets ouverts sur splinter = 3 badges Progression
+différents 5/6/10, langues/compétences manquantes). Deuxième couche du bug :
+le staging `level_skill` des entrées était consommé par une synchro
+intermédiaire (tournant avec un mauvais mod INT) et l'entrée d'ascendance
+était DÉTRUITE (staging compris) si la race n'était pas encore chargée —
+les lignes reconstruites au passage final repartaient vides (valeurs perdues
++ warnings fantômes). Fix : flag `param__level_up__final_load` posé par le
+passage final de `updateData` — le staging n'est vidé (`level_skill = null`)
+que par cette synchro finale, dans les 4 histories (entrées 2/7/9/11,
+conteneurs 6/8/10) ; les synchros in-case de `setData` sont SUPPRIMÉES (setData
+ne tourne qu'au chargement, le passage final couvre tout). Côté
+caractéristiques, même principe : `event__replay_saved_bonuses` (passage
+final) rejoue la consommation des cellules EDITED via `_emitSavedPlacements`
+dans `characteristic.js` — sinon le pool de bonus de race/classe/historique
+restait non consommé (warning fantôme sur la colonne Race, cas splinter
+Homme-rat) quand `characteristics` est relu avant sa source. Les pools étant
+bornés à 0 (`Math.max(0, …)`), le replay est idempotent dans l'ordre normal.
+Tests : `[LOAD JSON] ordre racine indifferent` renforcé (valeurs Draconique /
+Diplomatie restaurées, pas seulement les comptes) ; `[LOAD SPLINTER]` boot du
+VRAI save de splinter dans deux ordres de champs → badge et langues identiques
+(calculés du save, jamais figés) ; `[CARACTERISTIQUES] ordre Firestore`
+(pool race consommé, warning 0). Run : 265 OK / 0 ECHEC ×2.
+
+Round 106 = OUTILS HEADLESS DÉDIÉS (l'agent ne lance plus msedge à la main).
+`sheet/tools/run_headless_tests.ps1` : Edge headless avec PROFIL DÉDIÉ
+`.tests_edge_profile`, kill UNIQUEMENT par CommandLine contenant ce profil
+(jamais par nom d'image — le navigateur de l'utilisateur doit survivre),
+rapport `REPORT: TESTS : N OK / M ECHECS` en sortie, dump brut dans
+`.tests_dom_dump.html` (`#test-report`). `sheet/tools/check_responsive.ps1
+[-Sizes "WxH,..."] [-Character <uuid>]` : audit responsive via
+`responsive.html?id=<uuid>` + `sheet/tools/responsive_audit.js` (visite les 7
+onglets + popups save/load/race/PV/objet à chaque taille, détecte les
+débordements horizontaux), rapport dans `.responsive_dom_dump.html`
+(`#responsive-report`), avec diagnostics LANGUES (base/choisies/ajustements)
+et AJUST (chaque sélecteur d'ajustement rempli avec l'option la plus longue :
+largeur, hauteur de ligne, `labelClipped` scroll>client). Headless Firebase
+configuré (projet pathfinder-gsou) : l'audit clique `.remote-login-close`
+d'abord. Artefacts gitignorés. Vert = deux runs consécutifs.
+
+Round 107 = SÉLECTEURS DE L'ONGLET AJUSTEMENTS AGRANDIS (retour utilisateur :
+« je ne peux pas tout lire »). CSS scopé `.adjustments-window` UNIQUEMENT
+(les autres fenêtres ont leurs propres règles scopées) : conteneurs de
+sélecteurs flexibles (`flex: 1 1 240px`, max 420px, min 160px ; 140/280/110
+pour le sous-sélecteur Artisanat/Connaissance), `.adjustments-add-row` en
+`flex-wrap: wrap` (la ligne passe sur deux lignes si la fenêtre est étroite),
+libellés du header ET des options en `white-space: normal` + `overflow-wrap`
+(plus d'ellipse tronquée), input d'explication `min-width: 180px`, entrées
+existantes en wrap aussi. Audit AJUST à 1440/768/390 : `labelClipped=false`
+partout, lignes sur 1 à 3 lignes selon la taille, aucun débordement.
+
+Round 108 = SECTION HISTORIQUE DANS L'ONGLET PROGRESSION (demande utilisateur :
+« les progressions de l'historique comme pour la classe ou la race »).
+Nouveaux fichiers `sheet/js/levelup/10-historic-history.js` +
+`11-historic-level-history.js` : `CHARACTER.HistoricHistory` (conteneur,
+uuid `historic_history`, save clé `historic_history`) avec UNE entrée
+`CHARACTER.HistoricLevelHistory( "1" )` tant qu'un historique est posé.
+Lignes : une par compétence qualifiée de l'historique (type
+`LEVELUP.HISTORIC_SKILL_TYPE = "historic_skill"`, dons FIXES pré-validés
+SELECTED à la construction, rang Q direct poussé par `getMasteriesUpgrades`,
+le qualificatif se gère comme une compétence qualifiée :
+« Connaissance (du copiste) » via `_isSkillChoice` + sélecteur de type) +
+une ligne don de type `skill_feat` (slot `historic_feat`, options =
+`gift_skill` de l'historique, pré-sélectionnée si option unique, vrai choix
+sinon, « ? » popup DON catégorie skill, alimente `event__get__active_feats`).
+Changement d'historique = wipe des lignes (compteurs à 0 avant retrait) +
+rebuild ; second clic sur la carte bibliothèque vide tout. Wiring dans
+`character.js` (enfant + `children.add`, routage des events
+toggle/select/qualifier/sync + `event__get__rank_contributions` et
+`event__get__active_feats`, case `setData "historic_history"`, getter
+`getHistoricHistory`, synchro sur `event__historic__select`) et dans
+`levelup_window.js` : la section s'intercale AU NIVEAU 1, APRÈS l'ascendance
+et AVANT la classe (ordre de création PF2), titre « Historique : <nom> (1) »,
+classe `historic-up-block` (pas de CSS spécifique, partage `.level-up-block`).
+Constantes `LEVELUP.HISTORIC_*` + icône 📜 dans `constant-level-up.js`.
+Tests : `scenario_historique_progression.js` (3 tests : rendu/ordre/rangs Q/don
+actif/save, relecture, changement + don à choix multiple + vidage).
+Run : 265 OK / 0 ECHEC ×2.
+
 ### Style, commentaires, nommage
 
 - Pas de prose descriptive dans le bloc JSDoc d'une classe : seul
@@ -3045,6 +3250,16 @@ aucune description) + popup « Poussée punitive » (libellé lisible, pas de
 - Nettoyage fichier par fichier avec arrêt et relecture utilisateur à
   chaque fichier ; une décision par run de tests, le run `tests.html`
   appartient à l'utilisateur (le code et le scénario s'adaptent ensemble).
+  L'agent pré-valide en headless (`run_headless_tests.ps1`, deux runs verts
+  consécutifs) avant de rendre la main ; le rapport final reste celui de
+  l'utilisateur dans son navigateur.
+- Firestore (chargement distant) ne préserve PAS l'ordre des champs du
+  document (Rounds 104-105) : tout état dérivé au chargement (lignes
+  d'historique, staging `level_skill`, pools de bonus de caractéristiques)
+  DOIT être posé par le passage final de `CHARACTER.Current.updateData` /
+  `event__replay_saved_bonuses`, jamais par un case `setData` isolé —
+  verrouillé par des tests qui réordonnent les clés du save (jusqu'au vrai
+  save de splinter booté dans deux ordres).
 - Les renommages mécaniques (classes CSS, clés, uuid) se propagent aux
   scénarios dans la foulée ; les scénarios identifient les objets par uuid
   (`getContentByUUID( "5__expertise_en_reflexes" )`), pas par comparaison

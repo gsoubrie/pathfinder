@@ -57,6 +57,16 @@ LEVELUP.ARCHETYPE_FEAT_LEVELS = [ 2, 4, 6, 8, 10, 12, 14, 16, 18, 20 ];
 LEVELUP.ARCHETYPE_FEAT_KEY   = "archetype_feat";
 LEVELUP.ARCHETYPE_FEAT_LABEL = "Don d'archétype";
 
+// The historic (background) grants belong to character level 1, on
+// CHARACTER.HistoricHistory : one line per qualified skill (a FIXED grant,
+// pre-validated at build — positional slot key like the additional skills)
+// and one skill-feat line whose options are the historic's gift_skill list
+// (pre-validated when the list holds a single feat, a real choice else)
+LEVELUP.HISTORIC_SKILL_TYPE  = "historic_skill";
+LEVELUP.HISTORIC_SKILL_KEY   = "historic_skill_";
+LEVELUP.HISTORIC_FEAT_KEY    = "historic_feat";
+LEVELUP.HISTORIC_FEAT_LABEL  = "Don de compétence";
+
 // Phases of a level-up line. Domain values, NOT GS.OBJECT.CONST.PHASE ones:
 // a phase value carries global utility styles (SLEEPING = cursor not-allowed
 // + children pointer-events none) that contradict a line which stays
@@ -83,6 +93,7 @@ LEVELUP.ICONS = {
     "skill_feat"     : "📚",
     "ancestry_feat"  : "🌿",
     "archetype_feat" : "🎭",
+    "historic_skill" : "📜",
     "skill_increase" : "📈",
     "additional_skill": "➕",
     "additional_language": "💬",

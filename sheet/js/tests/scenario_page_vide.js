@@ -21,7 +21,12 @@ TEST.RUNNER.register( "[PAGE VIDE][SAVE] bouton barre d'onglets + contenu vide",
     let _save_button                     = document.querySelector( ".character-sheet-windows .save-button" );
     TEST.ASSERT.notNull( _save_button, "Le bouton de sauvegarde devrait etre rendu dans la barre d'onglets (.character-sheet-windows .save-button)" );
     if ( _save_button ) {
-        TEST.ASSERT.ok( _save_button.getAttribute( "onclick" ).indexOf( "event__current_character__save" ) !== -1, "Le bouton sauvegarde devrait declencher event__current_character__save" );
+        TEST.ASSERT.ok( _save_button.getAttribute( "onclick" ).indexOf( "event__save__open_popup" ) !== -1, "Le bouton sauvegarde devrait ouvrir la popup de choix de mode (event__save__open_popup)" );
+    }
+    let _load_button                     = document.querySelector( ".character-sheet-windows .load-button" );
+    TEST.ASSERT.notNull( _load_button, "Le bouton de chargement devrait etre rendu a cote du 💾 (.load-button)" );
+    if ( _load_button ) {
+        TEST.ASSERT.ok( _load_button.getAttribute( "onclick" ).indexOf( "event__load__open_popup" ) !== -1, "Le bouton chargement devrait ouvrir la popup backup JSON (event__load__open_popup)" );
     }
     TEST.ASSERT.isNull( document.querySelector( ".characters-sheet-content .area-save" ), "L'ancienne zone save ne devrait plus etre rendue dans l'onglet General" );
     let _character                       = CONTROLLER.Character.current_character;

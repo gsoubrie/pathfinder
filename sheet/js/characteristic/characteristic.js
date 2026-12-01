@@ -43,37 +43,16 @@ CHARACTERISTICS.Characteristic.prototype = {
         switch ( event_name ) {
             case "event__ask_set_data": {
                 let _saved = params[ "param__set_data_value" ];
-                // La cle de la cellule : au rechargement, la pose rejouée doit
-                // savoir si le boost etait un choix LISTE (jeton propre) ou un
-                // libre (jeton FREE)
-                params[ "param__key" ] = this.getUUID();
                 // Une valeur FORCED derive de la donnee (la prime imposee de
                 // la race ou de la classe) : le save n'a pas autorite dessus
                 // — un vieux fichier peut porter le zero d'avant l'ecriture
                 if ( !this.race_bonus.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_FORCED ) ) {
                     this.race_bonus.updateData( _saved[ "race_bonus" ] );
                 }
-                if ( this.race_bonus.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_EDITED ) ) {
-                    params[ "param__is_for" ] = RACES.key_element;
-                    // Une penalite libre rechargee rend son retour au pool
-                    // du MALUS (le signe la designe)
-                    params[ "param__is_malus" ] = this.race_bonus.getValue() < 0;
-                    params[ "param__characteristics__object" ].doActionAfter( "event__set_free_bonus_done", params );
-                }
                 if ( !this.class_bonus.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_FORCED ) ) {
                     this.class_bonus.updateData( _saved[ "class_bonus" ] );
                 }
-                if ( this.class_bonus.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_EDITED ) ) {
-                    params[ "param__is_for" ] = CLASSES.key_element;
-                    params[ "param__is_malus" ] = this.class_bonus.getValue() < 0;
-                    params[ "param__characteristics__object" ].doActionAfter( "event__set_free_bonus_done", params );
-                }
                 this.historic_bonus.updateData( _saved[ "historic_bonus" ] );
-                if ( this.historic_bonus.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_EDITED ) ) {
-                    params[ "param__is_for" ] = HISTORICS.key_element;
-                    params[ "param__is_malus" ] = false;
-                    params[ "param__characteristics__object" ].doActionAfter( "event__set_free_bonus_done", params );
-                }
                 this.level1_bonus.updateData( _saved[ "level1_bonus" ] );
                 // FOSSILE : les vieux fichiers portent les boosts de
                 // creation sur la cellule initial_value (la base etait
@@ -83,14 +62,19 @@ CHARACTERISTICS.Characteristic.prototype = {
                     this.level1_bonus.setValue( _saved[ "initial_value" ][ "value" ] - CHARACTERISTICS.INITIAL_VALUE );
                     this.level1_bonus.setPhase( GS.OBJECT.CONST.PHASE.SETTINGS_EDITED );
                 }
-                if ( this.level1_bonus.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_EDITED ) ) {
-                    params[ "param__is_for" ] = CHARACTERISTICS.creation_key;
-                    params[ "param__is_malus" ] = false;
-                    params[ "param__characteristics__object" ].doActionAfter( "event__set_free_bonus_done", params );
-                }
+                this._emitSavedPlacements( params );
                 this.computeFinalValue();
                 return;
             }
+            // Firestore ne preserve pas l'ordre des champs du document : si
+            // cette ligne a ete relue AVANT sa source (race/classe/
+            // historique), la consommation de ses cellules EDITED a eu lieu
+            // sur un pool pas encore initialise — on la rejoue une fois toutes
+            // les cles posees (les pools etant bornes a 0, le replay est
+            // idempotent dans l'ordre normal)
+            case "event__replay_saved_bonuses":
+                this._emitSavedPlacements( params );
+                return;
             // Les boosts de la colonne Autre : le compte arrives du
             // conteneur (l'onglet Ajustements possede ses entrees), la
             // valeur finale et l'affichage suivent
@@ -264,6 +248,26 @@ CHARACTERISTICS.Characteristic.prototype = {
             to_return = to_return * (-1);
         }
         return to_return;
+    },
+    // Chaque cellule EDITED consomme son jeton dans le pool de sa source
+    // (une penalite libre rechargee rend au pool du MALUS, le signe la
+    // designe) — appele au rechargement et au replay post-chargement
+    _emitSavedPlacements: function ( params ) {
+        params[ "param__key" ] = this.getUUID();
+        let _cells = [
+            { "cell": this.race_bonus,     "is_for": RACES.key_element,            "malus_if_negative": true },
+            { "cell": this.class_bonus,    "is_for": CLASSES.key_element,           "malus_if_negative": true },
+            { "cell": this.historic_bonus, "is_for": HISTORICS.key_element,         "malus_if_negative": false },
+            { "cell": this.level1_bonus,   "is_for": CHARACTERISTICS.creation_key, "malus_if_negative": false }
+        ];
+        for ( let i = 0, _size_i = _cells.length; i < _size_i; i++ ) {
+            if ( !_cells[ i ].cell.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_EDITED ) ) {
+                continue;
+            }
+            params[ "param__is_for" ]  = _cells[ i ].is_for;
+            params[ "param__is_malus" ] = _cells[ i ].malus_if_negative && _cells[ i ].cell.getValue() < 0;
+            params[ "param__characteristics__object" ].doActionAfter( "event__set_free_bonus_done", params );
+        }
     },
     //********************************************  GETTER SETTER  **************************************************//
     addParamForEvents: function ( key, value ) {

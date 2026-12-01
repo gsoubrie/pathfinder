@@ -6,3 +6,7 @@
 .tests_edge_profile/
 sheet/tools/.scrap_cache/
 .preview_tmp/
+# Artefacts de l'audit responsive (sheet/tools/check_responsive.ps1)
+.responsive_dom_dump.html
+.responsive_dom_err.txt
+.responsive_edge_profile/

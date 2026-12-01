@@ -2,6 +2,17 @@
 
 CONTROLLER.Character = (function ( self ) {
 
+    // Dernier téléchargement effectué par save() (nom/mime/blob) : lu par
+    // les scénarios pour vérifier le fichier émis sans dépendre du navigateur
+    self.last_download      = null;
+
+    // Dernier JSON de backup parsé par la popup de chargement, en attente du
+    // geste "Charger" (event__load__boot)
+    self._pending_load_data = null;
+
+    // Timer du toast de confirmation de sauvegarde
+    self._save_toast_timer  = null;
+
     //********************************************  INIT  **************************************************//
 
     self.init               = function ( uuid ) {
@@ -50,6 +61,26 @@ CONTROLLER.Character = (function ( self ) {
     self._boot              = function ( asked_uuid, remote_data ) {
 
         self.current_uuid      = SERVICE.DATA.getExistingUUID( asked_uuid ) || asked_uuid;
+
+        // In-page reboot (JSON backup load) : the previous sheet DOM is
+        // dropped first (at the initial boot the containers are already empty)
+        let _windows_container = document.querySelector( ".character-sheet-windows" );
+        if ( _windows_container ) {
+            while ( _windows_container.firstChild ) {
+                _windows_container.removeChild( _windows_container.firstChild );
+            }
+        }
+        let _sheet_content     = document.querySelector( ".characters-sheet-content" );
+        if ( _sheet_content ) {
+            while ( _sheet_content.firstChild ) {
+                _sheet_content.removeChild( _sheet_content.firstChild );
+            }
+        }
+        if ( CONTROLLER.Main && CONTROLLER.Main.popups_object ) {
+            for ( let _p = CONTROLLER.Main.popups_object.getSize() - 1; _p >= 0; _p-- ) {
+                CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": CONTROLLER.Main.popups_object.getContent( _p ).getUUID() } );
+            }
+        }
 
         self.current_character = new CHARACTER.Current();
 
@@ -227,9 +258,91 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__spell__commit_remove":
 
+            case "event__save__toggle_mode_selector":
+
+            case "event__save__pick_mode":
+
+            case "event__save__commit":
+
+            case "event__load__file_picked":
+
+            case "event__load__valid":
+
+            case "event__load__invalid":
+
+            case "event__load__commit":
+
                 this.edition_popup.doActionAfter( event_name, params );
 
                 break;
+
+            // The save and load popups live on the edition_popup slot like
+            // the other edition popups : the 💾 button opens the save mode
+            // chooser, the 📂 button opens the JSON backup loader
+
+            case "event__save__open_popup":
+
+                this.edition_popup = new CHARACTER.SavePopup();
+
+                break;
+
+            case "event__load__open_popup":
+
+                this.edition_popup = new CHARACTER.LoadPopup();
+
+                break;
+
+            // The raw text of the picked backup file goes to the controller :
+            // it parses, keeps the data for the Charger gesture and answers
+            // the popup (valid preview or error)
+
+            case "event__load__file_text": {
+
+                let _parsed = null;
+                try {
+                    _parsed = JSON.parse( params[ "param__save__json_text" ] );
+                } catch ( e ) {
+                    if ( this.edition_popup ) {
+                        this.edition_popup.doActionAfter( "event__load__invalid", {
+                            "param__save__file_name": params[ "param__save__file_name" ],
+                            "param__load__error"   : e.message
+                        } );
+                    }
+                    break;
+                }
+                self._pending_load_data = _parsed;
+                let _level              = 0;
+                if ( _parsed.classes ) {
+                    for ( let i = 0, _size_i = _parsed.classes.length; i < _size_i; i++ ) {
+                        _level += parseInt( _parsed.classes[ i ].level ) || 0;
+                    }
+                }
+                if ( this.edition_popup ) {
+                    this.edition_popup.doActionAfter( "event__load__valid", {
+                        "param__save__file_name": params[ "param__save__file_name" ],
+                        "param__load__uuid"     : _parsed.uuid || "",
+                        "param__load__name"     : _parsed.name || "",
+                        "param__load__level"    : _level
+                    } );
+                }
+                break;
+
+            }
+
+            // The Charger gesture : the popup closes, the sheet reboots on
+            // the backup data (initWithData, same path as a Firestore fetch)
+
+            case "event__load__boot": {
+
+                let _pending            = self._pending_load_data;
+                self._pending_load_data = null;
+                self.doActionAfter( "event__form__reset" );
+                if ( _pending ) {
+                    self._boot( _pending.uuid || self.current_uuid, _pending );
+                }
+                break;
+
+            }
 
             // The gear of an entry opens its edit popup : the entry
 
@@ -303,7 +416,7 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__current_character__save":
 
-                this.save();
+                this.save( params ? params[ "param__save__mode" ] : null, params ? params[ "param__save__file_name" ] : null );
 
                 break;
 
@@ -339,7 +452,17 @@ CONTROLLER.Character = (function ( self ) {
 
     };
 
-    self.save               = function () {
+    // The JSON backup is the same save, indented so two backups diff cleanly
+    self.getJsonFileContent = function () {
+
+        return JSON.stringify( self.current_character.getDataToSave(), null, 2 );
+
+    };
+
+    // save_mode "json" downloads the indented .json backup (named with the
+    // current level by default) ON TOP of the remote push ; the base mode
+    // keeps the historical behaviour (Firestore, else the .js file)
+    self.save               = function ( save_mode, file_name ) {
 
         let to_return = self.current_character.getDataToSave();
 
@@ -360,25 +483,67 @@ CONTROLLER.Character = (function ( self ) {
             if ( _button ) {
                 _button.setAttribute( "title", pushed ? "Sauvegardé sur Firestore" : "Firestore injoignable — export fichier local" );
             }
-            if ( pushed ) {
+            if ( save_mode === "json" ) {
+                let _json_name = file_name || CHARACTER.SavePopup.getDefaultJsonFileName( self.current_character );
+                if ( _json_name.slice( -5 ).toLowerCase() !== ".json" ) {
+                    _json_name += ".json";
+                }
+                self._downloadFile( self.getJsonFileContent(), _json_name, "application/json" );
+                self._showSaveToast( "Backup téléchargé : " + _json_name );
                 return;
             }
-            let file      = new Blob( [ self.getSaveFileContent() ], { "type": "application/javascript" } );
-
-            let link      = SERVICE.DOM.createElement( "a", {
-
-                "href"    : URL.createObjectURL( file ),
-
-                "download": uuid + ".js"
-
-            } );
-
-            link.click();
-
-            URL.revokeObjectURL( link.href );
+            if ( pushed ) {
+                self._showSaveToast( "Sauvegardé sur Firestore" );
+                return;
+            }
+            self._downloadFile( self.getSaveFileContent(), uuid + ".js", "application/javascript" );
+            self._showSaveToast( "Export local : " + uuid + ".js" );
         } );
 
         return to_return;
+
+    };
+
+    // Petit toast ancré sous la barre d'onglets (sous le 💾) : un seul élément
+    // réutilisé, un second message remet le compteur, 2,5 s puis fondu
+    self._showSaveToast     = function ( message ) {
+
+        let _container = document.querySelector( ".character-sheet-windows" );
+        if ( !_container ) {
+            return;
+        }
+        let _toast     = _container.querySelector( ".save-toast" );
+        if ( !_toast ) {
+            _toast = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "save-toast", "data-visible": "0" } ), _container );
+        }
+        _toast.textContent = message;
+        SERVICE.DOM.setDataSet( _toast, "visible", 1 );
+        if ( self._save_toast_timer ) {
+            clearTimeout( self._save_toast_timer );
+        }
+        self._save_toast_timer = setTimeout( function () {
+            SERVICE.DOM.setDataSet( _toast, "visible", 0 );
+        }, 2500 );
+
+    };
+
+    self._downloadFile      = function ( content, file_name, mime_type ) {
+
+        let file          = new Blob( [ content ], { "type": mime_type } );
+
+        let link          = SERVICE.DOM.createElement( "a", {
+
+            "href"    : URL.createObjectURL( file ),
+
+            "download": file_name
+
+        } );
+
+        self.last_download = { "name": file_name, "mime": mime_type, "blob": file };
+
+        link.click();
+
+        URL.revokeObjectURL( link.href );
 
     };
 

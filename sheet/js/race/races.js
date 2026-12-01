@@ -139,10 +139,64 @@ RACES.getDataByName = function ( race_name ) {
     return null;
 };
 /**
- * The scraped language_sup list carries the grant sentence glued to the
- * first language ("... Choisissez parmi Draconique"), trailing commas and,
- * for Humain, no fixed list at all ("toutes les langues courantes") — the
- * cleanup lives here, it survives the re-scrap.
+ * Every language of the scraped data, raw pool: the base lists of all the
+ * ancestries plus their language_sup lists. The scraped language_sup list
+ * carries the grant sentence glued to the first language ("... Choisissez
+ * parmi Draconique"), trailing commas and, for Humain, no fixed list at all
+ * ("toutes les langues courantes") — the cleanup lives here, it survives
+ * the re-scrap. Deduplicated case-insensitively ("Draconique"/"draconique"),
+ * sorted French.
+ *
+ * @returns {Array}  [ { name } ] of the language names
+ */
+RACES.getAllScrapedLanguages = function () {
+    let to_return = [];
+    let seen      = {};
+    let pushLang  = function ( language ) {
+        if ( !language ) {
+            return;
+        }
+        // Language names are proper nouns : the scrapes mix "Draconique" and
+        // "draconique", normalize the capital so the data-value is stable
+        language = language.charAt( 0 ).toUpperCase() + language.slice( 1 );
+        let seen_key = language.toLowerCase();
+        if ( seen[ seen_key ] ) {
+            return;
+        }
+        seen[ seen_key ] = true;
+        to_return.push( { "name": language } );
+    };
+    let _keys = Object.keys( RACES.ENUM );
+    for ( let i = 0, _size_i = _keys.length; i < _size_i; i++ ) {
+        let race_data = RACES.ENUM[ _keys[ i ] ];
+        let base      = race_data.language || [];
+        for ( let l = 0, _size_l = base.length; l < _size_l; l++ ) {
+            pushLang( base[ l ] );
+        }
+        let sup = race_data.language_sup || [];
+        for ( let s = 0, _size_s = sup.length; s < _size_s; s++ ) {
+            let language  = sup[ s ];
+            let chosen_at = language.indexOf( "Choisissez parmi " );
+            if ( chosen_at !== -1 ) {
+                language = language.substring( chosen_at + "Choisissez parmi ".length );
+            }
+            language = language.replace( /,+$/, "" ).trim();
+            // The Humain sentence names no language, only "toutes les langues"
+            if ( language === "" || language.indexOf( "langues" ) !== -1 ) {
+                continue;
+            }
+            pushLang( language );
+        }
+    }
+    to_return.sort( function ( lang_a, lang_b ) { return lang_a.name.localeCompare( lang_b.name, "fr" ); } );
+    return to_return;
+};
+
+/**
+ * The choosable additional languages of an ancestry: PF2 grants "any other
+ * language the character has access to", so the whole scraped pool is
+ * offered (Elfique is choosable for a Homme-rat), minus the base languages
+ * of the ancestry itself.
  *
  * @param {string} race_name  Ancestry name, ex: "Elfe"
  * @returns {Array}           [ { name } ] of the choosable languages
@@ -150,33 +204,15 @@ RACES.getDataByName = function ( race_name ) {
 RACES.getAdditionalLanguages = function ( race_name ) {
     let race_data = RACES.getDataByName( race_name );
     let to_return = [];
-    if ( !race_data || !race_data.language_sup ) {
+    if ( !race_data ) {
         return to_return;
     }
-    let languages = [];
-    for ( let i = 0, _size_i = race_data.language_sup.length; i < _size_i; i++ ) {
-        let language  = race_data.language_sup[ i ];
-        let chosen_at = language.indexOf( "Choisissez parmi " );
-        if ( chosen_at !== -1 ) {
-            language = language.substring( chosen_at + "Choisissez parmi ".length );
-        }
-        language = language.replace( /,+$/, "" ).trim();
-        // The Humain sentence names no language, only "toutes les langues"
-        if ( language === "" || language.indexOf( "langues" ) !== -1 ) {
+    let all = RACES.getAllScrapedLanguages();
+    for ( let i = 0, _size_i = all.length; i < _size_i; i++ ) {
+        if ( race_data.language && race_data.language.indexOf( all[ i ].name ) !== -1 ) {
             continue;
         }
-        languages.push( language );
-    }
-    // Humain chooses among the common languages : the pool of every scraped
-    // ancestry base list is the honest available data
-    if ( languages.length === 0 ) {
-        languages = RACES.getCommonLanguages();
-    }
-    for ( let i = 0, _size_i = languages.length; i < _size_i; i++ ) {
-        if ( race_data.language && race_data.language.indexOf( languages[ i ] ) !== -1 ) {
-            continue;
-        }
-        to_return.push( { "name": languages[ i ] } );
+        to_return.push( { "name": all[ i ].name } );
     }
     return to_return;
 };
@@ -230,27 +266,5 @@ RACES.getAdditionalLanguagesNumber = function ( race_name, int_modifier ) {
  * @returns {Array}  [ { name } ] of the language names
  */
 RACES.getKnownLanguages = function () {
-    let to_return = [];
-    let seen      = {};
-    let pushKnown = function ( language ) {
-        let seen_key = language.toLowerCase();
-        if ( seen[ seen_key ] ) {
-            return;
-        }
-        seen[ seen_key ] = true;
-        to_return.push( { "name": language } );
-    };
-    let _keys = Object.keys( RACES.ENUM );
-    for ( let i = 0, _size_i = _keys.length; i < _size_i; i++ ) {
-        let race_data = RACES.ENUM[ _keys[ i ] ];
-        let base      = race_data.language || [];
-        for ( let l = 0, _size_l = base.length; l < _size_l; l++ ) {
-            pushKnown( base[ l ] );
-        }
-        let additional = RACES.getAdditionalLanguages( race_data.name );
-        for ( let l = 0, _size_l = additional.length; l < _size_l; l++ ) {
-            pushKnown( additional[ l ].name );
-        }
-    }
-    return to_return;
+    return RACES.getAllScrapedLanguages();
 };

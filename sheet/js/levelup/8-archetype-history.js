@@ -14,7 +14,7 @@ CHARACTER.ArchetypeHistory.prototype = {
     doActionAfter: function ( event_name, params ) {
         switch ( event_name ) {
             case "event__level_up__sync_lines":
-                this.sync( params[ "param__current_character__object" ] );
+                this.sync( params[ "param__current_character__object" ], !!params[ "param__level_up__final_load" ] );
                 return;
             // A choice moves the shared feat pool: the container alone owns
             // the sibling sections, it routes the choice then refreshes
@@ -63,7 +63,7 @@ CHARACTER.ArchetypeHistory.prototype = {
     // while the first class carries an archetype. The entries persist : the
     // chosen feat is a save key, the options follow the archetype and the
     // character level
-    sync: function ( character_object ) {
+    sync: function ( character_object, is_final_load ) {
         let archetype_name  = this.getArchetypeName( character_object );
         let character_level = archetype_name ? character_object.getLevel() : 0;
         let target_levels   = [];
@@ -77,7 +77,7 @@ CHARACTER.ArchetypeHistory.prototype = {
             if ( !entry ) {
                 entry = this.add( new CHARACTER.ArchetypeLevelHistory( target_levels[ i ] ) );
             }
-            entry.syncLine( archetype_name );
+            entry.syncLine( archetype_name, is_final_load );
             entry.updateLineOptions( this.getTakenValuesForEntry( entry.getUUID() ) );
         }
         for ( let i = this.getSize() - 1; i >= 0; i-- ) {

@@ -721,3 +721,19 @@
     white-space  : nowrap;
 }
 
+
+/* RESPONSIVE : sous 700px la grille des sorts (7 colonnes, ~630px min) ne
+   tient plus — la section défile horizontalement en interne, la grille
+   garde sa largeur et ses colonnes alignées */
+@media ( max-width: 700px ) {
+
+    .spells-section {
+        overflow-x: auto;
+    }
+
+    .spells-entries-header,
+    .spells-entry {
+        min-width: 620px;
+    }
+
+}

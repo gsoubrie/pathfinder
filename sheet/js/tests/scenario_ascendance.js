@@ -393,3 +393,73 @@ TEST.RUNNER.register( "[ASCENDANCE] onglet Progression allumé + section Elfe 1 
     } );
 } );
 
+
+function TEST_openLegacyPopup() {
+    // le onclick reel du champ heritage (cf _component_interface.js)
+    MANAGER.EventManagerV2.doActionAfter(
+        { target: document.querySelector( ".grid-area.area-legacy input" ), button: 0, stopPropagation: function () {} },
+        "event__property_popup__open",
+        { "property_name": "legacy" }
+    );
+}
+
+TEST.RUNNER.register( "[ASCENDANCE] traits de l'héritage affichés dans le Général (dédupliqués)", function () {
+    let _character                      = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge (Elfe pose par ce scenario)" );
+    TEST.ASSERT.ok( _character && _character.getRace().isSet(), "Pre-condition : ascendance posee" );
+    if ( !_character || !_character.getRace().isSet() ) {
+        return;
+    }
+    // Sang-dragon est un heritage polyvalent, disponible depuis l'Elfe
+    TEST_openLegacyPopup();
+    return TEST.clickTab( "body > .popup", "Sang-dragon" ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( _character.getLegacy().getValue(), "Sang-dragon", "L'héritage devrait etre posé, obtenu : " + _character.getLegacy().getValue() );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                           = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
+        let _area                           = _pane ? _pane.querySelector( ".area-ancestry-info" ) : null;
+        TEST.ASSERT.notNull( _area, "La zone des données de l'ascendance devrait etre rendue" );
+        if ( !_area ) {
+            return;
+        }
+        let _race_traits                    = _character.getRace().traits || [];
+        let _legacy_traits                  = ( LEGACIES.getDataByName( "Sang-dragon" ).traits || [] );
+        let _traits                         = _area.querySelectorAll( ".ancestry-info-trait" );
+        let _texts                          = [];
+        for ( let i = 0, _size_i = _traits.length; i < _size_i; i++ ) {
+            _texts.push( _traits[ i ].textContent.toLowerCase() );
+        }
+        TEST.ASSERT.equal( _traits.length, _race_traits.length + _legacy_traits.length, "La zone devrait afficher les traits de la race + ceux de l'héritage (" + ( _race_traits.length + _legacy_traits.length ) + "), obtenu : " + _traits.length + " [" + _texts.join( ", " ) + "]" );
+        TEST.ASSERT.ok( _texts.indexOf( "sang-dragon" ) !== -1, "Le trait sang-dragon de l'héritage devrait etre affiché, obtenu : [" + _texts.join( ", " ) + "]" );
+        TEST.ASSERT.ok( _texts.indexOf( "peu courant" ) !== -1, "Le trait peu courant de l'héritage devrait etre affiché" );
+        let _seen                           = {};
+        let _dup                            = false;
+        for ( let i = 0, _size_i = _texts.length; i < _size_i; i++ ) {
+            if ( _seen[ _texts[ i ] ] ) {
+                _dup = true;
+            }
+            _seen[ _texts[ i ] ] = true;
+        }
+        TEST.ASSERT.notOk( _dup, "Aucun trait ne devrait etre affiché en double" );
+        // Nettoyage : retour à Aucun pour laisser la suite propre
+        TEST_openLegacyPopup();
+        return TEST.clickTab( "body > .popup", LEGACIES.default_value ).then( function () {
+            CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+            return TEST.wait();
+        } ).then( function () {
+            TEST.ASSERT.equal( _character.getLegacy().getValue(), LEGACIES.default_value, "Nettoyage : l'héritage devrait revenir à " + LEGACIES.default_value + ", obtenu : " + _character.getLegacy().getValue() );
+            return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME );
+        } ).then( function () {
+            return TEST.wait();
+        } ).then( function () {
+            let _pane2                      = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
+            let _traits2                    = _pane2 ? _pane2.querySelectorAll( ".area-ancestry-info .ancestry-info-trait" ) : [];
+            TEST.ASSERT.equal( _traits2.length, ( _character.getRace().traits || [] ).length, "De retour à " + LEGACIES.default_value + ", seuls les traits de la race devraient rester, obtenu : " + _traits2.length );
+        } );
+    } );
+} );

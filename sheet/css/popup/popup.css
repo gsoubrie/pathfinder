@@ -112,6 +112,13 @@
 
 .popup .edition-property-popup .gs-window-group-V2 {
     flex-shrink: 0;
+    /* 50 onglets de races en ligne depassent le viewport : ils passent a la
+       ligne, et la barre elle-meme scrolle en interne au-dela de 35vh pour
+       ne pas pousser les actions hors de la popup */
+    flex-wrap  : wrap;
+    row-gap    : var(--s-xs);
+    max-height : 35vh;
+    overflow-y : auto;
 }
 
 /* Les boutons restent TOUJOURS visibles en bas : le conteneur de

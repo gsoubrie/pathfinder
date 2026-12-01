@@ -848,3 +848,111 @@ TEST.RUNNER.register( "[AJUSTEMENTS] action = sélecteur compendium + zone Actio
         } );
     } );
 } );
+
+TEST.RUNNER.register( "[AJUSTEMENTS] ajout sens = sélecteur des sens connus + affichage Général, retrait = disparition", function () {
+    let _character                      = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    let _target_sense                   = "Vision dans le noir";
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Ajustements ouvert" );
+        if ( !_pane ) {
+            return;
+        }
+        let _section                    = _pane.querySelector( ".adjustments-section[data-kind='sense']" );
+        TEST.ASSERT.notNull( _section, "La section Sens devrait etre rendue" );
+        if ( !_section ) {
+            return;
+        }
+        // Le picker est un sélecteur : option vide + les sens connus
+        // (carte écrite à la main + sens scrapés des ascendances)
+        let _known                      = ADJUSTMENT.getKnownSenses();
+        TEST.ASSERT.ok( _known.length >= ADJUSTMENT.KNOWN_SENSES.length, "getKnownSenses devrait au moins porter la carte écrite a la main (" + ADJUSTMENT.KNOWN_SENSES.length + "), obtenu : " + _known.length );
+        let _has_target                 = false;
+        for ( let i = 0, _size_i = _known.length; i < _size_i; i++ ) {
+            if ( _known[ i ].name === _target_sense ) {
+                _has_target = true;
+            }
+        }
+        TEST.ASSERT.ok( _has_target, "La liste des sens devrait contenir \"" + _target_sense + "\"" );
+        let _options                    = _section.querySelectorAll( ".single-select-option" );
+        TEST.ASSERT.equal( _options.length, _known.length + 1, "Le sélecteur devrait proposer l'option vide + les " + _known.length + " sens connus, obtenu : " + _options.length );
+        TEST.ASSERT.isNull( _section.querySelector( '[data-name="adjustment-value"]' ), "La section Sens ne devrait plus porter de champ libre de valeur (sélecteur a la place)" );
+        let _option                     = _section.querySelector( ".single-select-option[data-value='" + _target_sense + "']" );
+        TEST.ASSERT.notNull( _option, "Le sélecteur de sens devrait proposer " + _target_sense );
+        if ( !_option ) {
+            return;
+        }
+        _option.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _section                    = _pane.querySelector( ".adjustments-section[data-kind='sense']" );
+        TEST.ASSERT.equal( _section.querySelector( ".single-select-selector-label" ).textContent, _target_sense, "Le sélecteur devrait afficher le sens choisi en attente, obtenu : [" + _section.querySelector( ".single-select-selector-label" ).textContent + "]" );
+        let _explanation_input          = _section.querySelector( '[data-name="adjustment-explanation"]' );
+        TEST.ASSERT.notNull( _explanation_input, "La section Sens devrait porter son champ d'explication" );
+        if ( !_explanation_input ) {
+            return;
+        }
+        _explanation_input.value        = "Don ancestral";
+        _section.querySelector( ".adjustments-add-button" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _section                    = _pane.querySelector( ".adjustments-section[data-kind='sense']" );
+        let _entry                      = _section.querySelector( ".adjustments-entry[data-value='" + _target_sense + "']" );
+        TEST.ASSERT.notNull( _entry, "Le sens ajouté devrait etre rendu dans sa section" );
+        if ( _entry ) {
+            TEST.ASSERT.equal( _entry.querySelector( ".adjustments-entry-explanation" ).value, "Don ancestral", "L'entrée devrait porter son explication, obtenu : [" + _entry.querySelector( ".adjustments-entry-explanation" ).value + "]" );
+        }
+        let _saved                      = _character.getDataToSave();
+        let _saved_sense                = null;
+        for ( let i = 0, _size_i = ( _saved.adjustments || [] ).length; i < _size_i; i++ ) {
+            if ( _saved.adjustments[ i ].kind === "sense" && _saved.adjustments[ i ].value === _target_sense ) {
+                _saved_sense = _saved.adjustments[ i ];
+            }
+        }
+        TEST.ASSERT.notNull( _saved_sense, "Le sens devrait etre sauvegardé (kind sense, value, explanation)" );
+        if ( _saved_sense ) {
+            TEST.ASSERT.equal( _saved_sense.explanation, "Don ancestral", "L'explication du sens devrait etre sauvegardée" );
+        }
+        // La zone Sens du Général consomme l'ajustement, en lecture seule
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME ).then( function () {
+            return TEST.wait();
+        } ).then( function () {
+            let _general_pane           = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
+            TEST.ASSERT.notNull( _general_pane, "Pre-condition : panneau Général ouvert" );
+            if ( !_general_pane ) {
+                return;
+            }
+            let _sense_entry            = TEST_ancestryInfoEntry( _general_pane, _target_sense );
+            TEST.ASSERT.notNull( _sense_entry, "Le sens ajouté dans Ajustements devrait etre affiché dans la liste Sens du Général" );
+            if ( _sense_entry ) {
+                TEST.ASSERT.isNull( _sense_entry.querySelector( ".ancestry-list-remove" ), "L'entrée du Général ne devrait pas etre retirable (lecture seule)" );
+            }
+            TEST.ASSERT.notNull( TEST_ancestryInfoEntry( _general_pane, "Vision nocturne" ), "Le sens de base de l'Elfe devrait rester affiché" );
+            return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME );
+        } );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        // Nettoyage : retrait pour laisser la suite propre
+        let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _remove                     = _pane.querySelector( ".adjustments-section[data-kind='sense'] .adjustments-entry[data-value='" + _target_sense + "'] .adjustments-entry-remove" );
+        TEST.ASSERT.notNull( _remove, "Pre-condition : bouton de retrait du sens rendu" );
+        if ( !_remove ) {
+            return;
+        }
+        _remove.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        TEST.ASSERT.isNull( _pane.querySelector( ".adjustments-section[data-kind='sense'] .adjustments-entry[data-value='" + _target_sense + "']" ), "L'entrée sens devrait etre retiree apres le clic sur son bouton de retrait" );
+        TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "sense" ).indexOf( _target_sense ) === -1, "Le retrait devrait retirer le sens ajouté, sens restants : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "sense" ) ) );
+    } );
+} );

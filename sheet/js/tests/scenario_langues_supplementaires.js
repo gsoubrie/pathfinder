@@ -9,15 +9,15 @@
  *     mod INT, calculé du domaine), options = les langues supplémentaires
  *     d'Elfe nettoyées du scrape, sans "?" (pas de popup de données), en
  *     attente.
- *  2. Choisir "draconique" sur la première : la ligne passe SELECTED, la
- *     seconde ne propose plus "draconique" (une langue ne se prend pas deux
+ *  2. Choisir "Draconique" sur la première : la ligne passe SELECTED, la
+ *     seconde ne propose plus "Draconique" (une langue ne se prend pas deux
  *     fois).
  *  3. Changer d'ascendance (Elfe → Nain) : le bonus de race INT part, le
  *     mod retombe à +1, la section se re-titre "Nain 1", la seconde ligne
  *     repart (compteur à 0 avant retrait), la première garde son choix et
  *     ses options deviennent les langues de Nain.
  *  4. Retour à Elfe : le mod remonte à +2, une seconde ligne revient sans
- *     proposer "draconique". Save → load : le choix est sauvegardé dans
+ *     proposer "Draconique". Save → load : le choix est sauvegardé dans
  *     level_skill de l'entrée 1 et restauré, le compte suit le mod INT
  *     rechargé.
  */
@@ -89,7 +89,7 @@ TEST.RUNNER.register( "[LANGUES SUPPLEMENTAIRES] choix draconique = validé, la 
     if ( !_row ) {
         return;
     }
-    let _option                          = _row.querySelector( ".single-select-option[data-value='draconique']" );
+    let _option                          = _row.querySelector( ".single-select-option[data-value='Draconique']" );
     TEST.ASSERT.notNull( _option, "La première ligne devrait proposer draconique (langue supplémentaire d'Elfe)" );
     if ( !_option ) {
         return;
@@ -109,13 +109,13 @@ TEST.RUNNER.register( "[LANGUES SUPPLEMENTAIRES] choix draconique = validé, la 
             return;
         }
         TEST.ASSERT.ok( _line.isActive(), "Choisir une langue devrait valider la ligne, obtenu : " + _line.isActive() );
-        TEST.ASSERT.equal( _line.getSelectedValue(), "draconique", "La ligne validée devrait porter la langue choisie, obtenu : " + _line.getSelectedValue() );
+        TEST.ASSERT.equal( _line.getSelectedValue(), "Draconique", "La ligne validée devrait porter la langue choisie, obtenu : " + _line.getSelectedValue() );
         let _row_after                   = _pane.querySelector( ".ancestry-up-block[data-ancestry-level-name='1'] .level-up-row[data-slot-key='additional_language_0']" );
         if ( _row_after ) {
             TEST.ASSERT.equal( _row_after.dataset.currentPhase, "SELECTED", "La ligne validée devrait etre en phase SELECTED, obtenu : " + _row_after.dataset.currentPhase );
         }
         let _row_1                       = _pane.querySelector( ".ancestry-up-block[data-ancestry-level-name='1'] .level-up-row[data-slot-key='additional_language_1']" );
-        TEST.ASSERT.isNull( _row_1 ? _row_1.querySelector( ".single-select-option[data-value='draconique']" ) : null, "La seconde ligne ne devrait plus proposer draconique (déjà prise par la première), obtenu : rendue" );
+        TEST.ASSERT.isNull( _row_1 ? _row_1.querySelector( ".single-select-option[data-value='Draconique']" ) : null, "La seconde ligne ne devrait plus proposer draconique (déjà prise par la première), obtenu : rendue" );
         let _counter_after               = document.querySelector( ".character-sheet-windows .gs-window-element-V2[data-name='" + CHARACTER.LevelUpWindow.NAME + "'] .gs-counter.gs-warnings-counter" );
         TEST.ASSERT.equal( _counter_after.getAttribute( "data-number" ), "" + ( _counter_before - 1 ), "Le compteur de l'onglet devrait décrémenter d'une ligne apres la validation de la langue, obtenu : [" + _counter_after.getAttribute( "data-number" ) + "]" );
         // La zone des données de l'ascendance du Général affiche la langue
@@ -128,7 +128,7 @@ TEST.RUNNER.register( "[LANGUES SUPPLEMENTAIRES] choix draconique = validé, la 
             if ( !_pane ) {
                 return;
             }
-            TEST.ASSERT.notNull( TEST_ancestryInfoEntry( _pane, "draconique" ), "La langue choisie dans Progression devrait etre affichée dans la liste Langues du Général" );
+            TEST.ASSERT.notNull( TEST_ancestryInfoEntry( _pane, "Draconique" ), "La langue choisie dans Progression devrait etre affichée dans la liste Langues du Général" );
             TEST.ASSERT.notNull( TEST_ancestryInfoEntry( _pane, "Commun" ), "La langue Commun de base devrait rester affichée" );
             TEST.ASSERT.notNull( TEST_ancestryInfoEntry( _pane, "Elfique" ), "La langue Elfique de base devrait rester affichée" );
         } );
@@ -218,7 +218,7 @@ TEST.RUNNER.register( "[LANGUES SUPPLEMENTAIRES] retour Elfe → 2e ligne revenu
         if ( !_entry_1 ) {
             return;
         }
-        TEST.ASSERT.equal( _entry_1[ "level_skill" ][ "additional_language_0" ], "draconique", "Le choix de langue devrait etre sauvegarde, obtenu : " + JSON.stringify( _entry_1[ "level_skill" ] ) );
+        TEST.ASSERT.equal( _entry_1[ "level_skill" ][ "additional_language_0" ], "Draconique", "Le choix de langue devrait etre sauvegarde, obtenu : " + JSON.stringify( _entry_1[ "level_skill" ] ) );
         TEST.ASSERT.ok( _entry_1[ "level_skill" ][ "additional_language_1" ] === false, "La seconde ligne revenue en attente devrait etre sauvegardee a false, obtenu : " + JSON.stringify( _entry_1[ "level_skill" ] ) );
         let _reloaded                     = new CHARACTER.Current();
         _reloaded.updateData( _saved );
@@ -232,7 +232,7 @@ TEST.RUNNER.register( "[LANGUES SUPPLEMENTAIRES] retour Elfe → 2e ligne revenu
         TEST.ASSERT.notNull( _reloaded_line, "La relecture devrait restaurer la ligne de langue" );
         if ( _reloaded_line ) {
             TEST.ASSERT.ok( _reloaded_line.isActive(), "Le choix de langue devrait etre restaure apres relecture, obtenu : " + _reloaded_line.isActive() );
-            TEST.ASSERT.equal( _reloaded_line.getSelectedValue(), "draconique", "La langue choisie devrait etre restauree, obtenu : " + _reloaded_line.getSelectedValue() );
+            TEST.ASSERT.equal( _reloaded_line.getSelectedValue(), "Draconique", "La langue choisie devrait etre restauree, obtenu : " + _reloaded_line.getSelectedValue() );
         }
         let _reloaded_languages          = 0;
         for ( let _i = 0, _size_i = _reloaded_entry.getSize(); _i < _size_i; _i++ ) {
@@ -253,7 +253,24 @@ TEST.RUNNER.register( "[LANGUES SUPPLEMENTAIRES] retour Elfe → 2e ligne revenu
         let _row_1                       = _pane.querySelector( ".ancestry-up-block[data-ancestry-level-name='1'] .level-up-row[data-slot-key='additional_language_1']" );
         TEST.ASSERT.notNull( _row_1, "La seconde ligne de langue devrait etre revenue (mod INT +2)" );
         if ( _row_1 ) {
-            TEST.ASSERT.isNull( _row_1.querySelector( ".single-select-option[data-value='draconique']" ), "La seconde ligne revenue ne devrait pas proposer draconique (déjà prise), obtenu : rendue" );
+            TEST.ASSERT.isNull( _row_1.querySelector( ".single-select-option[data-value='Draconique']" ), "La seconde ligne revenue ne devrait pas proposer draconique (déjà prise), obtenu : rendue" );
         }
     } );
+} );
+
+TEST.RUNNER.register( "[LANGUES SUPPLEMENTAIRES] le pool complet scrapé est proposé (Elfique pour un Homme-rat)", function () {
+    // PF2 : « toute autre langue à laquelle vous avez accès » — le pool
+    // n'est plus restreint au language_sup de la race
+    let _options                        = RACES.getAdditionalLanguages( "Homme-rat" );
+    let _names                          = [];
+    for ( let i = 0, _size_i = _options.length; i < _size_i; i++ ) {
+        _names.push( _options[ i ].name.toLowerCase() );
+    }
+    TEST.ASSERT.ok( _names.indexOf( "elfique" ) !== -1, "Elfique devrait etre proposé comme langue supplémentaire d'un Homme-rat, pool de " + _options.length + " langues" );
+    TEST.ASSERT.ok( _names.indexOf( "commun" ) === -1 && _names.indexOf( "ysoki" ) === -1, "Les langues de base de la race (Commun, Ysoki) ne devraient pas etre proposées, obtenu : [" + _names.join( ", " ) + "]" );
+    let _known                          = RACES.getKnownLanguages();
+    TEST.ASSERT.equal( _options.length, _known.length - 2, "Le pool devrait valoir toutes les langues connues (" + _known.length + ") moins les 2 langues de base de l'Homme-rat, obtenu : " + _options.length );
+    // Le tri est français
+    let _sorted                         = _options.map( function ( o ) { return o.name; } ).slice().sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+    TEST.ASSERT.deepEqual( _options.map( function ( o ) { return o.name; } ), _sorted, "Les options devraient etre triées en français" );
 } );

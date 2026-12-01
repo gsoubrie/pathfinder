@@ -11,6 +11,7 @@ CHARACTER.LevelHistory.prototype = {
         this.level_name = level_name;
         this.life_class = null;
         this.class_name = null;
+        this.level_skill = null;
         this.enabled    = true;
         this.initContents();
     },
@@ -60,6 +61,13 @@ CHARACTER.LevelHistory.prototype = {
                 let int_characteristic = character_object.getCharacteristics().getContentByUUID( "INT" );
                 this.syncAdditionalSkills( int_characteristic.getModifierValue() );
                 this._syncFeatLinesOptions( character_object );
+                // Le staging du save n'est consomme que par la synchro finale
+                // (apres toutes les cles du document) : les synchros
+                // intermediaires peuvent reconstruire les lignes avec un
+                // mauvais mod INT, le staging leur reste applique
+                if ( params[ "param__level_up__final_load" ] ) {
+                    this.level_skill = null;
+                }
                 return;
             }
             case "event__get__rank_contributions":
@@ -188,7 +196,6 @@ CHARACTER.LevelHistory.prototype = {
             removed_line.getCounter( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS ).showForParent( false );
             this.removeContent( removed_line.getUUID(), null, true );
         }
-        this.level_skill = null;
     },
     // The feat line options depend on the character state: the feat level and
     // the skill prerequisites — they refresh at every sync, the chosen value
@@ -244,6 +251,12 @@ CHARACTER.LevelHistory.prototype = {
                 break;
             case "class_name":
                 this.class_name = value;
+                // Firestore does not preserve the field order of the save:
+                // level_skill may arrive first — the lines build once BOTH
+                // keys are known (buildSkills is idempotent)
+                if ( this.level_skill !== null ) {
+                    this.buildSkills( this.class_level_number );
+                }
                 break;
             case "enabled":
                 this.setEnabled( value );
@@ -253,7 +266,9 @@ CHARACTER.LevelHistory.prototype = {
                 break;
             case "level_skill":
                 this.level_skill = value;
-                this.buildSkills( this.class_level_number );
+                if ( this.class_name ) {
+                    this.buildSkills( this.class_level_number );
+                }
                 break;
             case "skills":
                 this.skills = new CHARACTER.LevelHistorySkills( this.level_name, value );

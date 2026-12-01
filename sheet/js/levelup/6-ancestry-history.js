@@ -14,7 +14,7 @@ CHARACTER.AncestryHistory.prototype = {
     doActionAfter: function ( event_name, params ) {
         switch ( event_name ) {
             case "event__level_up__sync_lines":
-                this.sync( params[ "param__current_character__object" ] );
+                this.sync( params[ "param__current_character__object" ], !!params[ "param__level_up__final_load" ] );
                 return;
         }
         // The choice events (select_choice, toggle_selector) fall through to
@@ -47,7 +47,7 @@ CHARACTER.AncestryHistory.prototype = {
     // One entry per ancestry feat level reached (LEVELUP.ANCESTRY_FEAT_LEVELS),
     // while an ancestry is set. The entries persist: the chosen feat is a save
     // key, only the options follow the current ancestry and character level
-    sync: function ( character_object ) {
+    sync: function ( character_object, is_final_load ) {
         let race            = character_object.getRace();
         let race_name       = race.isSet() ? race.getValue() : null;
         // A versatile heritage opens its own ancestry-feat pool (PF2 :
@@ -75,7 +75,7 @@ CHARACTER.AncestryHistory.prototype = {
             if ( !entry ) {
                 entry = this.add( new CHARACTER.AncestryLevelHistory( target_levels[ i ] ) );
             }
-            entry.syncLines( race_name, int_modifier, legacy_name );
+            entry.syncLines( race_name, int_modifier, legacy_name, is_final_load );
         }
         for ( let i = this.getSize() - 1; i >= 0; i-- ) {
             let entry = this.getContent( i );

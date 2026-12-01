@@ -112,7 +112,9 @@ CHARACTER.LevelUpSkillWithSelect.prototype = {
         this.setPhaseOrPhase( !!qualified_value, LEVELUP.PHASE.SELECTED, LEVELUP.PHASE.RUNNING );
     },
     _isSkillChoice    : function () {
-        return this.type === "skill_increase" || this.slot_key.indexOf( LEVELUP.ADDITIONAL_SKILL_KEY ) === 0;
+        return this.type === "skill_increase"
+            || this.slot_key.indexOf( LEVELUP.ADDITIONAL_SKILL_KEY ) === 0
+            || this.slot_key.indexOf( LEVELUP.HISTORIC_SKILL_KEY ) === 0;
     },
     _isQualifiedSkill : function ( skill_label ) {
         if ( !skill_label ) {
@@ -127,7 +129,9 @@ CHARACTER.LevelUpSkillWithSelect.prototype = {
     getMasteriesUpgrades: function ( class_name ) {
         let upgrades        = CHARACTER.LevelUpSkillBasic.prototype.getMasteriesUpgrades.call( this, class_name );
         let qualified_value = this.getQualifiedValue();
-        if ( this.type === LEVELUP.ADDITIONAL_SKILL_TYPE && qualified_value ) {
+        // The additional skills of the class AND the qualified skills granted
+        // by the historic land a direct "Q" rank on the chosen skill slot
+        if ( ( this.type === LEVELUP.ADDITIONAL_SKILL_TYPE || this.type === LEVELUP.HISTORIC_SKILL_TYPE ) && qualified_value ) {
             upgrades = upgrades.concat( [ { "slot": MASTERY.getSkillSlot( qualified_value ), "rank": "Q" } ] );
         }
         if ( this.selected_value ) {

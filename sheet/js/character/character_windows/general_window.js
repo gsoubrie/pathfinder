@@ -161,9 +161,20 @@ CHARACTER.GeneralWindow.prototype = {
         SERVICE.DOM.empty( this.area_ancestry_info );
         let race       = character_object.getRace();
         let traits_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "ancestry-info-traits" } ), this.area_ancestry_info );
-        let race_traits = race.traits || [];
-        for ( let t = 0, _size_t = race_traits.length; t < _size_t; t++ ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "ancestry-info-trait" }, race_traits[ t ] ), traits_row );
+        // Les traits de l'héritage choisi s'ajoutent à ceux de l'ascendance
+        // (Sang-dragon porte "sang-dragon"), dédupliqués : un héritage peut
+        // reprendre un trait de la race
+        let legacy_name = character_object.getLegacy().getValue();
+        let legacy_data = legacy_name && legacy_name !== LEGACIES.default_value ? LEGACIES.getDataByName( legacy_name ) : null;
+        let all_traits  = ( race.traits || [] ).concat( legacy_data && legacy_data.traits ? legacy_data.traits : [] );
+        let seen_traits = {};
+        for ( let t = 0, _size_t = all_traits.length; t < _size_t; t++ ) {
+            let seen_key = ( "" + all_traits[ t ] ).toLowerCase();
+            if ( seen_traits[ seen_key ] ) {
+                continue;
+            }
+            seen_traits[ seen_key ] = true;
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "ancestry-info-trait" }, all_traits[ t ] ), traits_row );
         }
         if ( race.sens ) {
             let senses = [ race.sens ].concat( character_object.getAdjustments().getValuesByKind( "sense" ) );

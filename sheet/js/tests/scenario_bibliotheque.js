@@ -359,9 +359,9 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] onglet = Bibliothèque, sujets = Dons, So
             TEST.ASSERT.equal( _owned_label ? _owned_label.textContent : null, "Mes dons (" + _active_count + ")", "Le label de la case devrait porter le compte de dons actifs (" + _active_count + "), obtenu : [" + ( _owned_label ? _owned_label.textContent : "null" ) + "]" );
         }
         TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-card-info" ).length, 0, "Aucune carte ne devrait porter de « ? » (le texte vit sur la carte), obtenu : " + _window_dom.querySelectorAll( ".library-card-info" ).length );
-        // Les dons restent en consultation pure : le sujet ne porte AUCUN
-        // bouton « + » tant que la possession d'un don n'est pas tranchee
-        TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-card-add" ).length, 0, "Aucune carte de don ne devrait porter de bouton « + » (consultation pure), obtenu : " + _window_dom.querySelectorAll( ".library-card-add" ).length );
+        // Chaque carte de don porte son « + » (ajoute le don aux Ajustements,
+        // kind feat, puis bascule sur l'onglet Ajustements)
+        TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-card-add" ).length, _all_feats_count, "Chaque carte de don devrait porter son bouton « + », obtenu : " + _window_dom.querySelectorAll( ".library-card-add" ).length );
         // Rien de commit : aucune rangee de filtres poses ne devrait exister
         let _active_filters                = _window_dom.querySelector( ".library-active-filters" );
         if ( _active_filters ) {
@@ -1423,6 +1423,84 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Sorts = ajout en masse (« Tout ajo
                         } );
                     } );
                 } );
+            } );
+        } );
+    } );
+} );
+
+TEST.RUNNER.register( "[BIBLIOTHÈQUE] « + » d'une carte de don = ajustement feat créé + bascule sur Ajustements (dédup)", function () {
+    let _character                      = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.LibraryWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        // sujet Dons actif, lots drainés : chaque carte de don porte son « + »
+        let _dons_chip                  = TEST_librarySubjectChip( "Dons" );
+        TEST.ASSERT.notNull( _dons_chip, "La puce de sujet Dons devrait exister" );
+        if ( _dons_chip ) {
+            _dons_chip.click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        TEST_libraryLoadAll();
+        let _buttons                    = TEST_libraryWindowDom().querySelectorAll( ".library-card .library-card-add" );
+        TEST.ASSERT.ok( _buttons.length > 0, "Chaque carte de don devrait porter un bouton « + » (library-card-add), obtenu : " + _buttons.length );
+        let _button                     = null;
+        for ( let i = 0, _size_i = _buttons.length; i < _size_i; i++ ) {
+            // nom sans apostrophe pour les sélecteurs CSS du test
+            if ( _buttons[ i ].getAttribute( "data-value" ).indexOf( "'" ) === -1 ) {
+                _button = _buttons[ i ];
+                break;
+            }
+        }
+        TEST.ASSERT.notNull( _button, "Pre-condition : une carte de don avec « + » (nom sans apostrophe)" );
+        if ( !_button ) {
+            return;
+        }
+        let _feat_name                  = _button.getAttribute( "data-value" );
+        _button.click();
+        return TEST.wait().then( function () {
+            let _entry                  = _character.getAdjustments().getContentByUUID( "feat__" + _feat_name );
+            TEST.ASSERT.notNull( _entry, "Le don « " + _feat_name + " » devrait etre ajouté aux ajustements (feat__" + _feat_name + ")" );
+            if ( _entry ) {
+                TEST.ASSERT.equal( _entry.kind, "feat", "Le kind devrait etre feat" );
+            }
+            TEST.ASSERT.equal( _character.windows.getActiveWindow().getName(), CHARACTER.AdjustmentsWindow.NAME, "Le « + » devrait basculer sur l'onglet Ajustements, obtenu : " + _character.windows.getActiveWindow().getName() );
+            return TEST.wait();
+        } ).then( function () {
+            // l'entrée est rendue dans la section Dons du panneau Ajustements
+            let _pane                   = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+            let _section                = _pane ? _pane.querySelector( ".adjustments-section[data-kind='feat']" ) : null;
+            TEST.ASSERT.notNull( _section, "La section Dons du panneau Ajustements devrait etre rendue" );
+            let _dom_entry              = _section ? _section.querySelector( ".adjustments-entry[data-value=\"" + _feat_name + "\"]" ) : null;
+            TEST.ASSERT.notNull( _dom_entry, "Le don ajouté devrait etre rendu dans la section Dons des Ajustements" );
+            // retour à la Bibliothèque, second « + » sur la même carte = pas de doublon
+            return TEST.clickTab( ".character-sheet-windows", CHARACTER.LibraryWindow.NAME ).then( function () {
+                return TEST.wait();
+            } ).then( function () {
+                TEST_libraryLoadAll();
+                let _again              = TEST_libraryWindowDom().querySelector( ".library-card-add[data-value=\"" + _feat_name + "\"]" );
+                TEST.ASSERT.notNull( _again, "Pre-condition : le « + » du don devrait etre re-rendu" );
+                if ( !_again ) {
+                    return;
+                }
+                _again.click();
+                return TEST.wait();
+            } ).then( function () {
+                TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "feat" ).filter( function ( v ) { return v === _feat_name; } ).length, 1, "Un second « + » sur le même don ne devrait pas dupliquer l'ajustement" );
+                // nettoyage : retrait pour laisser la suite propre (on est sur Ajustements)
+                let _pane               = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+                let _remove             = _pane ? _pane.querySelector( ".adjustments-section[data-kind='feat'] .adjustments-entry[data-value=\"" + _feat_name + "\"] .adjustments-entry-remove" ) : null;
+                TEST.ASSERT.notNull( _remove, "Pre-condition : bouton de retrait de l'ajustement rendu" );
+                if ( _remove ) {
+                    _remove.click();
+                }
+                return TEST.wait();
+            } ).then( function () {
+                TEST.ASSERT.isNull( _character.getAdjustments().getContentByUUID( "feat__" + _feat_name ), "Nettoyage : l'ajustement du don devrait etre retiré" );
             } );
         } );
     } );

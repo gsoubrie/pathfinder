@@ -49,12 +49,16 @@ CHARACTER.AncestryLevelHistory.prototype = {
     // everything builds once (consuming the loaded staging), the options
     // follow the current ancestry at every sync, the feat pool widens with
     // the versatile heritage pool and the language pool with its languages
-    syncLines: function ( race_name, int_modifier, legacy_name ) {
+    syncLines: function ( race_name, int_modifier, legacy_name, is_final_load ) {
         this.syncLine( race_name, legacy_name );
         if ( parseInt( this.level_name, 10 ) === 1 ) {
             this.syncAdditionalLanguages( race_name, int_modifier, legacy_name );
         }
-        this.level_skill = null;
+        // Le staging du save n'est consomme que par la synchro finale (apres
+        // toutes les cles du document, ordre Firestore indifferent)
+        if ( is_final_load ) {
+            this.level_skill = null;
+        }
     },
     syncLine: function ( race_name, legacy_name ) {
         let line = this.getContentByUUID( this.level_name + "__" + LEVELUP.ANCESTRY_FEAT_KEY );

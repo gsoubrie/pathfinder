@@ -9,7 +9,8 @@
 // et leurs lignes alimentent le compteur warnings de la fenêtre directement
 // (chaîne ligne → fenêtre, branchée à chaque rendu). Les entrées
 // d'ascendance (CHARACTER.AncestryLevelHistory) rendent leurs sections de
-// don d'ascendance intercalées au niveau de leur palier.
+// don d'ascendance intercalées au niveau de leur palier, l'entrée
+// CHARACTER.HistoricLevelHistory rend la section de l'historique au niveau 1.
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * @class CHARACTER.LevelUpWindow
@@ -100,7 +101,7 @@ CHARACTER.LevelUpWindow.prototype = {
     },
 
     _wireHistoryCounters: function ( character_object ) {
-        let histories = [ character_object.getLevelHistory(), character_object.getAncestryHistory(), character_object.getArchetypeHistory() ];
+        let histories = [ character_object.getLevelHistory(), character_object.getAncestryHistory(), character_object.getArchetypeHistory(), character_object.getHistoricHistory() ];
         for ( let h = 0, _size_h = histories.length; h < _size_h; h++ ) {
             let history = histories[ h ];
             for ( let e = 0, _size_e = history.getSize(); e < _size_e; e++ ) {
@@ -113,8 +114,10 @@ CHARACTER.LevelUpWindow.prototype = {
         var history           = character_object.getLevelHistory();
         var ancestry_history  = character_object.getAncestryHistory();
         var archetype_history = character_object.getArchetypeHistory();
+        var historic_history  = character_object.getHistoricHistory();
         var race_name         = character_object.getRace().getValue();
         var archetype_name    = archetype_history.getArchetypeName( character_object );
+        var historic_name     = character_object.getHistoric().getValue();
         this._selected_class = this._selected_class || character_object.getClasses().getHighestClassName();
 
         // En tête : les caractéristiques
@@ -133,18 +136,26 @@ CHARACTER.LevelUpWindow.prototype = {
         // la section desactivee porte l'interrupteur de re-activation. Les
         // sections d'ascendance s'intercalent AU niveau de leur palier,
         // AVANT la section de classe du meme niveau (l'ascendance se
-        // choisit avant la classe), les sections d'archétype APRÈS (ses
-        // dons se prennent sur la progression de classe). Sans section de
-        // classe (ascendance posee, aucune classe), les sections d'ascendance
-        // se rendent seules
+        // choisit avant la classe), la section d'historique APRÈS
+        // l'ascendance et AVANT la classe (ordre de création PF2 :
+        // ascendance, historique, classe), les sections d'archétype APRÈS
+        // (ses dons se prennent sur la progression de classe). Sans section
+        // de classe (ascendance posee, aucune classe), les sections
+        // d'ascendance et d'historique se rendent seules
         var ancestry_index  = 0;
         var archetype_index = 0;
+        var historic_entry  = historic_history.getContentByUUID( "1" );
+        var historic_built  = false;
         for ( var h = 0, _size_h = history.getSize(); h < _size_h; h++ ) {
             var entry = history.getContent( h );
             while ( ancestry_index < ancestry_history.getSize()
                     && parseInt( ancestry_history.getContent( ancestry_index ).getUUID(), 10 ) <= parseInt( entry.getUUID(), 10 ) ) {
                 this._buildAncestrySection( ancestry_history.getContent( ancestry_index ), race_name );
                 ancestry_index++;
+            }
+            if ( !historic_built && historic_entry && parseInt( entry.getUUID(), 10 ) >= 1 ) {
+                this._buildHistoricSection( historic_entry, historic_name );
+                historic_built = true;
             }
             // Chaîne de compteurs : ligne → fenêtre (badge de l'onglet),
             // branchée au rendu — les lignes se posent toujours avant que
@@ -160,6 +171,9 @@ CHARACTER.LevelUpWindow.prototype = {
         }
         for ( ; ancestry_index < ancestry_history.getSize(); ancestry_index++ ) {
             this._buildAncestrySection( ancestry_history.getContent( ancestry_index ), race_name );
+        }
+        if ( !historic_built && historic_entry ) {
+            this._buildHistoricSection( historic_entry, historic_name );
         }
         for ( ; archetype_index < archetype_history.getSize(); archetype_index++ ) {
             this._buildArchetypeSection( character_object, archetype_history.getContent( archetype_index ), archetype_name );
@@ -189,6 +203,12 @@ CHARACTER.LevelUpWindow.prototype = {
         archetype_entry.setLinesCountersParent( this );
         archetype_entry.computeHtml( archetype_name, character_object.getArchetypeHistory().getTakenValuesForEntry( archetype_entry.getUUID() ) );
         SERVICE.DOM.addElementTo( archetype_entry.getDomElement(), this.content_dom_element_target );
+    },
+
+    _buildHistoricSection: function ( historic_entry, historic_name ) {
+        historic_entry.setLinesCountersParent( this );
+        historic_entry.computeHtml( historic_name );
+        SERVICE.DOM.addElementTo( historic_entry.getDomElement(), this.content_dom_element_target );
     },
 
     _buildClassBar: function ( character_object, with_life ) {

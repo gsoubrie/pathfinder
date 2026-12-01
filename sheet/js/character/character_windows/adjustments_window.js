@@ -301,6 +301,9 @@ CHARACTER.AdjustmentsWindow.prototype = {
         if ( kind_key === "language" ) {
             return RACES.getKnownLanguages();
         }
+        if ( kind_key === "sense" ) {
+            return ADJUSTMENT.getKnownSenses();
+        }
         if ( kind_key === "lore" ) {
             return HISTORICS.getKnownLores();
         }

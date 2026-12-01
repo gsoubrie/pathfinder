@@ -83,6 +83,13 @@ CHARACTERISTICS.Characteristics.prototype = {
                 params[ "param__characteristics__object" ] = this;
                 this.getObjectForDoActionAfter( event_name, params ).doActionAfter( event_name, params );
                 return;
+            // Replay post-chargement : chaque ligne rejoue la consommation de
+            // ses cellules EDITED (utile quand le save arrive dans un ordre
+            // quelconque, ex. Firestore)
+            case "event__replay_saved_bonuses":
+                params[ "param__characteristics__object" ] = this;
+                this.doActionAfterContentChildren( event_name, params );
+                return;
         }
         CHARACTER.ContainerComponentInterface.prototype.doActionAfter.call( this, event_name, params );
     },

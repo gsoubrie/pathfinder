@@ -21,6 +21,7 @@ CHARACTER.Current = function () {
     this.levels_history    = new CHARACTER.LevelsHistory();
     this.ancestry_history  = new CHARACTER.AncestryHistory();
     this.archetype_history = new CHARACTER.ArchetypeHistory();
+    this.historic_history  = new CHARACTER.HistoricHistory();
     this.adjustments       = new CHARACTER.Adjustments();
     this.stuffs            = new CHARACTER.Stuffs();
     this.coins             = new CHARACTER.Coins();
@@ -41,6 +42,7 @@ CHARACTER.Current = function () {
     this.children.add( this.levels_history );
     this.children.add( this.ancestry_history );
     this.children.add( this.archetype_history );
+    this.children.add( this.historic_history );
     this.children.add( this.adjustments );
     this.children.add( this.stuffs );
     this.children.add( this.coins );
@@ -62,6 +64,32 @@ CHARACTER.Current.prototype = {
         }
         this.stuffs.pushBulkCounters( this );
         this.doActionAfter( "event__data_loaded__done", { "param__current_character__object": this } );
+    },
+    // Firestore does not preserve the save field order : the in-case syncs
+    // may run before the characteristics (the additional skills/languages
+    // counts read the Intelligence modifier) or the race are loaded. The
+    // sync is idempotent : one final pass once EVERY key is set, whatever
+    // the order, lands the right line count
+    updateData: function ( data ) {
+        CHARACTER.ComponentInterface.prototype.updateData.call( this, data );
+        if ( data ) {
+            // param__level_up__final_load : synchro FINALE, une fois toutes les
+            // cles posees — seule elle consomme le staging level_skill des
+            // entrees (les synchros intermediaires, ordre Firestore, peuvent
+            // tourner avant les caracteristiques et reconstruire les lignes
+            // avec un mauvais mod INT : le staging leur reste applique)
+            let _final_params = { "param__current_character__object": this, "param__level_up__final_load": true };
+            this.levels_history.doActionAfter( "event__level_up__sync_lines", _final_params );
+            this.ancestry_history.doActionAfter( "event__level_up__sync_lines", _final_params );
+            this.archetype_history.doActionAfter( "event__level_up__sync_lines", _final_params );
+            this.historic_history.doActionAfter( "event__level_up__sync_lines", _final_params );
+            // Firestore ne preserve pas l'ordre des champs : si les
+            // caracteristiques ont ete relues avant leur source (race, classe,
+            // historique), les poses EDITED du save ont eu lieu sur des pools
+            // vides — on rejoue leur consommation une fois tout pose (les
+            // pools etant bornes a 0, c'est idempotent dans l'ordre normal)
+            this.characteristics.doActionAfter( "event__replay_saved_bonuses", {} );
+        }
     },
     //********************************************  EVENT LISTENER  **************************************************//
     doActionAfter: function ( event_name, params ) {
@@ -142,6 +170,7 @@ CHARACTER.Current.prototype = {
                 this.levels_history.doActionAfter( event_name, params );
                 this.ancestry_history.doActionAfter( event_name, params );
                 this.archetype_history.doActionAfter( event_name, params );
+                this.historic_history.doActionAfter( event_name, params );
                 // The validation may move the skill ranks: the feat options
                 // depend on them
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
@@ -153,11 +182,13 @@ CHARACTER.Current.prototype = {
             case "event__level_up__qualifier_filter_enter":
             case "event__level_up__select_qualifier":
                 this.levels_history.doActionAfter( event_name, params );
+                this.historic_history.doActionAfter( event_name, params );
                 break;
             case "event__level_up__toggle_selector":
                 this.levels_history.doActionAfter( event_name, params );
                 this.ancestry_history.doActionAfter( event_name, params );
                 this.archetype_history.doActionAfter( event_name, params );
+                this.historic_history.doActionAfter( event_name, params );
                 break;
             // The « + » of a library card poses the archetype of the
             // CHARACTER (user decision: one field, visible from the start),
@@ -186,6 +217,9 @@ CHARACTER.Current.prototype = {
                 else {
                     this.characteristics.doActionAfter( "event__reset_object_bonuses", { "param__is_for": HISTORICS.key_element } );
                 }
+                // The historic grants (qualified skills, skill feat) get their
+                // Progression section materialized / wiped
+                this.historic_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 break;
             }
             case "event__adjustment__add":
@@ -288,11 +322,13 @@ CHARACTER.Current.prototype = {
             case "event__get__rank_contributions":
                 this.class.doActionAfterContentChildren( event_name, params );
                 this.levels_history.doActionAfterContentChildren( event_name, params );
+                this.historic_history.doActionAfterContentChildren( event_name, params );
                 this.adjustments.doActionAfter( event_name, params );
                 break;
             case "event__get__active_feats":
                 this.levels_history.doActionAfterContentChildren( event_name, params );
                 this.ancestry_history.doActionAfterContentChildren( event_name, params );
+                this.historic_history.doActionAfterContentChildren( event_name, params );
                 break;
             case "event__get__deity_choice":
                 // The adjustment of kind "deity" is routed LAST : it always
@@ -368,6 +404,7 @@ CHARACTER.Current.prototype = {
         this.levels_history.addParamForEvents( key, value );
         this.ancestry_history.addParamForEvents( key, value );
         this.archetype_history.addParamForEvents( key, value );
+        this.historic_history.addParamForEvents( key, value );
     },
     //********************************************  COMPUTE   **************************************************//
     computeTotalLife: function () {
@@ -407,10 +444,9 @@ CHARACTER.Current.prototype = {
             case this.race.getKey():
                 this.race.updateData( value );
                 this.characteristics.doActionAfter( "event__set_object_bonuses", { "param__current__object": this.getRace(), "param__is_for": RACES.key_element } );
-                // The race arrives in ANY order in the old files : the
-                // ancestry sections materialize at load, not only at the
-                // next event
-                this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                // Pas de synchro ici : setData ne tourne qu'au chargement, le
+                // passage final de updateData materialise les sections une fois
+                // TOUTES les cles posees (ordre des champs indifferent)
                 break;
             // FOSSILS : the oldest files carry ONE root class object —
             // today's model lives by the classes container. The name is
@@ -496,25 +532,22 @@ CHARACTER.Current.prototype = {
                     this.historic.setValue( _old_historic );
                 }
                 // The entries rebuild their lines while loading: the case
-                // level_skill of each entry constructs them from the save
+                // level_skill of each entry constructs them from the save.
+                // Pas de synchro ici : le passage final de updateData sync
+                // toutes les histories une fois TOUTES les cles posees (une
+                // synchro intermediaire, ordre Firestore, detruirait les
+                // entrees d'ascendance/archétype/historique si leur source
+                // n'est pas encore chargee, staging compris)
                 this.levels_history.updateData( value );
-                // The characteristics are loaded before the history: the
-                // additional skills lines sync on the fresh Intelligence
-                this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
-                // The race is loaded before the history: the ancestry entries
-                // materialize (an old save carries no ancestry key)
-                this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
-                // The classes are loaded before the history: the archetype
-                // sections materialize (an old save carries no archetype key)
-                this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 break;
             case "ancestry_history":
                 this.ancestry_history.updateData( value );
-                this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 break;
             case "archetype_history":
                 this.archetype_history.updateData( value );
-                this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                break;
+            case "historic_history":
+                this.historic_history.updateData( value );
                 break;
             case "adjustments":
                 this.adjustments.updateData( value );
@@ -638,6 +671,12 @@ CHARACTER.Current.prototype = {
      */
     getArchetypeHistory: function () {
         return this.archetype_history;
+    },
+    /**
+     * @returns {CHARACTER.HistoricHistory}
+     */
+    getHistoricHistory: function () {
+        return this.historic_history;
     },
     /**
      * @returns {CHARACTER.Adjustments}

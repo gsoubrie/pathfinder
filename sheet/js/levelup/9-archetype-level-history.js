@@ -39,7 +39,7 @@ CHARACTER.ArchetypeLevelHistory.prototype = {
     // The single line of the section builds once (consuming the loaded
     // staging), a change of archetype empties a choice the new one doesn't
     // carry (user decision: the sections resynchronize)
-    syncLine: function ( archetype_name ) {
+    syncLine: function ( archetype_name, is_final_load ) {
         let line = this.getLine();
         if ( !line ) {
             line = this.add( new CHARACTER.LevelUpSkillWithSelect( {
@@ -68,9 +68,12 @@ CHARACTER.ArchetypeLevelHistory.prototype = {
             }
         }
         line.setOptions( options );
-        // The staging is consumed: a later sync must not replay it over a
-        // fresh choice
-        this.level_skill = null;
+        // The staging is consumed only by the final load sync (all the save
+        // keys set, whatever their order): an intermediate sync may rebuild
+        // the line, the staging stays applied to it
+        if ( is_final_load ) {
+            this.level_skill = null;
+        }
     },
     clearLineCounter: function () {
         let line = this.getLine();

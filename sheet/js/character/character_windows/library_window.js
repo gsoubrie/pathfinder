@@ -1167,7 +1167,17 @@ CHARACTER.LibraryWindow.prototype = {
             "name"       : feat.name,
             "tags"       : tags,
             "required"   : Array.isArray( feat.required ) ? feat.required : ( feat.required ? this._formatRequired( feat.required ) : [] ),
-            "description": feat.description
+            "description": feat.description,
+            // The "+" adds the feat to the Adjustments (kind feat, empty
+            // explanation — edited after creation) and lands the sheet on
+            // the Adjustments tab ; the value rides by data-attribute (the
+            // feat names carry apostrophes), the dedup lives in the domain
+            "add"        : {
+                class       : "library-card-add",
+                title       : "Ajouter aux ajustements",
+                "data-value": feat.name,
+                onclick     : "MANAGER.EventManagerV2.doActionAfter(event,'event__adjustment__add',{'param__adjustment__kind':'feat','param__adjustment__value':this.getAttribute('data-value'),'param__adjustment__explanation':''});CHARACTER.LibraryWindow.goToSheet('" + CHARACTER.AdjustmentsWindow.NAME + "')"
+            }
         } );
     },
 

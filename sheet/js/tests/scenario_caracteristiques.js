@@ -593,3 +593,55 @@ TEST.RUNNER.register( "[CARACTERISTIQUES] grille : entêtes, colonne Historique,
         TEST.ASSERT.equal( _reloaded.getClasses().getContentByUUID( "Acrobate" ), null, "L'Acrobate reste un historique, pas une classe" );
     } );
 } );
+
+// Firestore ne preserve pas l'ordre des champs : si "characteristics" est
+// relu AVANT "race", la pose rejouee des cellules EDITED du save a lieu
+// alors que le pool de bonus de race n'est pas initialise — le pool reste
+// non consomme et la colonne Race affiche un warning fantome
+TEST.RUNNER.register( "[CARACTERISTIQUES] ordre Firestore (characteristics avant race) : le libre de race pose ne laisse pas de warning", function () {
+    TEST.RESET.sheet();
+    TEST_openRacePopup();
+    return TEST.clickTab( "body > .popup", "Homme-rat" ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.LevelUpWindow.NAME );
+    } ).then( function () {
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+        if ( !_character ) {
+            return;
+        }
+        // Homme-rat : DEX/INT forces, malus FOR, 1 bonus libre — on le pose sur CON
+        let _pane     = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.LevelUpWindow.NAME + "']" );
+        let _con_more = _pane.querySelector( ".characteristic-line[data-name='CON'] .characteristic-bonus-race [data-name='event__more_button']" );
+        TEST.ASSERT.notNull( _con_more, "Pre-condition : le + de la cellule race de CON devrait etre rendu" );
+        if ( !_con_more ) {
+            return;
+        }
+        _con_more.click();
+        let _race_bonus = _character.getCharacteristics().getRaceBonus();
+        TEST.ASSERT.equal( _character.getCharacteristics().getContentByUUID( "CON" ).race_bonus.getValue(), 2, "Pre-condition : le libre de race pose sur CON (+2), obtenu : " + _character.getCharacteristics().getContentByUUID( "CON" ).race_bonus.getValue() );
+        TEST.ASSERT.equal( _race_bonus.bonus.getRemaining(), 0, "Pre-condition : pool de bonus race consomme apres la pose, obtenu : " + _race_bonus.bonus.getRemaining() );
+        TEST.ASSERT.equal( _race_bonus.getCounter( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS ).getValue(), 0, "Pre-condition : aucun warning sur la colonne Race, obtenu : " + _race_bonus.getCounter( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS ).getValue() );
+        let _save = JSON.parse( JSON.stringify( _character.getDataToSave() ) );
+        // Ordre Firestore : characteristics AVANT race
+        let _reordered = { "characteristics": _save[ "characteristics" ] };
+        let _keys      = Object.keys( _save );
+        for ( let k = 0, _size_k = _keys.length; k < _size_k; k++ ) {
+            if ( _keys[ k ] !== "characteristics" ) {
+                _reordered[ _keys[ k ] ] = _save[ _keys[ k ] ];
+            }
+        }
+        CONTROLLER.Character._boot( _save.uuid, _reordered );
+        let _loaded           = CONTROLLER.Character.current_character;
+        TEST.ASSERT.notNull( _loaded, "Le boot sur le save reordonne devrait reussir" );
+        if ( !_loaded ) {
+            return;
+        }
+        let _loaded_race_bonus = _loaded.getCharacteristics().getRaceBonus();
+        TEST.ASSERT.equal( _loaded.getCharacteristics().getContentByUUID( "CON" ).race_bonus.getValue(), 2, "Apres boot ordre inverse, le libre de race sur CON devrait etre relu (+2), obtenu : " + _loaded.getCharacteristics().getContentByUUID( "CON" ).race_bonus.getValue() );
+        TEST.ASSERT.equal( _loaded_race_bonus.bonus.getRemaining(), 0, "Apres boot ordre inverse, le pool de bonus race devrait etre consomme, obtenu : " + _loaded_race_bonus.bonus.getRemaining() );
+        TEST.ASSERT.equal( _loaded_race_bonus.getCounter( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS ).getValue(), 0, "Apres boot ordre inverse, aucun warning fantome sur la colonne Race, obtenu : " + _loaded_race_bonus.getCounter( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS ).getValue() );
+    } );
+} );

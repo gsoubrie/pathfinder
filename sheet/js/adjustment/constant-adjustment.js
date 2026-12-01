@@ -35,10 +35,9 @@ ADJUSTMENT.KINDS = [
         value_picker: "selector"
     },
     {
-        key               : "sense",
-        label             : "Sens",
-        value_picker      : "input",
-        value_placeholder : "Sens"
+        key         : "sense",
+        label       : "Sens",
+        value_picker: "selector"
     },
     {
         key         : "speed",
@@ -79,6 +78,35 @@ ADJUSTMENT.KINDS = [
 
 // Speed modes beyond the race walk, hand-written PF2 list
 ADJUSTMENT.SPEED_MODES = [ "Vol", "Nage", "Escalade", "Creusage" ];
+
+// Known senses proposed by the selector: the hand-written PF2 list, plus
+// the senses scraped on the ancestries (a re-scrap only adds entries)
+ADJUSTMENT.KNOWN_SENSES = [ "Vision nocturne", "Vision dans le noir", "Odorat", "Sens des vibrations", "Perception aveugle", "Vision de l'invisible", "Vision dans la chaleur" ];
+
+ADJUSTMENT.getKnownSenses = function () {
+    let to_return = [];
+    let seen      = {};
+    let pushKnown = function ( sense ) {
+        if ( !sense ) {
+            return;
+        }
+        let seen_key = sense.toLowerCase();
+        if ( seen[ seen_key ] ) {
+            return;
+        }
+        seen[ seen_key ] = true;
+        to_return.push( { "name": sense } );
+    };
+    for ( let i = 0, _size_i = ADJUSTMENT.KNOWN_SENSES.length; i < _size_i; i++ ) {
+        pushKnown( ADJUSTMENT.KNOWN_SENSES[ i ] );
+    }
+    let _keys = Object.keys( RACES.ENUM );
+    for ( let i = 0, _size_i = _keys.length; i < _size_i; i++ ) {
+        pushKnown( RACES.ENUM[ _keys[ i ] ].sens );
+    }
+    to_return.sort( function ( sense_a, sense_b ) { return sense_a.name.localeCompare( sense_b.name, "fr" ); } );
+    return to_return;
+};
 
 // Ranks proposed for a manual mastery: qualification and above, displayed
 // "Label (short)", ex: "Expert (E)"
