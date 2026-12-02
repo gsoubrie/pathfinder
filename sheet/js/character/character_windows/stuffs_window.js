@@ -111,61 +111,11 @@ CHARACTER.StuffsWindow.prototype = {
             // The wallet refreshes on its own events (the domain already
             // landed, the character broadcast them here)
             // An operation that moved nothing (clamped to zero on the
-            // leaving location) gets a user feedback in the operation row
+            // leaving location) gets a user feedback under the zone title
             case "event__coins__operation": {
                 let coins = CONTROLLER.Character.current_character.getCoins();
                 this._coins_operation_error = coins.getLastOperationMoved() ? null : "Opération impossible — pas assez de pièces à l'emplacement de départ";
                 this._refreshContent();
-                return;
-            }
-            // The Valider of an operation row : the window assembles the
-            // operation (the row's op gives from/to, the unsigned amounts and
-            // the optional label are read from the row, never inline) and
-            // re-dispatches to the character ; the refresh follows with the
-            // operation broadcast
-            case "event__coins__commit_operation": {
-                // La ligne cliquée porte son opération (gain / spend / move)
-                let op      = params[ "param__coins__op" ];
-                let add_row = this.content_dom_element_target.querySelector( ".stuffs-coins-add[data-op='" + op + "']" );
-                if ( !add_row ) {
-                    return;
-                }
-                let commit_params = {
-                    "param__coins__label": add_row.querySelector( ".stuffs-coins-add-label" ).value
-                };
-                // Gagner = Extérieur → Bourse, Dépenser = Bourse → Extérieur,
-                // Déplacer lit ses deux sélecteurs d'emplacements
-                if ( op === "gain" ) {
-                    commit_params[ "param__coins__from" ] = STUFF.COIN_OPERATION_OUTSIDE.key;
-                    commit_params[ "param__coins__to" ]   = STUFF.LOCATIONS[ 0 ].key;
-                }
-                else if ( op === "spend" ) {
-                    commit_params[ "param__coins__from" ] = STUFF.LOCATIONS[ 0 ].key;
-                    commit_params[ "param__coins__to" ]   = STUFF.COIN_OPERATION_OUTSIDE.key;
-                }
-                else {
-                    commit_params[ "param__coins__from" ] = add_row.querySelector( ".stuffs-coins-add-from" ).value;
-                    commit_params[ "param__coins__to" ]   = add_row.querySelector( ".stuffs-coins-add-to" ).value;
-                }
-                let has_amount = false;
-                let add_inputs = add_row.querySelectorAll( ".stuffs-coins-add-amount" );
-                for ( let i = 0, _size_i = add_inputs.length; i < _size_i; i++ ) {
-                    let coin_key = add_inputs[ i ].getAttribute( "data-coin" );
-                    let amount   = parseInt( add_inputs[ i ].value, 10 ) || 0;
-                    commit_params[ "param__coins__" + coin_key ] = amount;
-                    if ( amount > 0 ) {
-                        has_amount = true;
-                    }
-                }
-                if ( has_amount && commit_params[ "param__coins__from" ] !== commit_params[ "param__coins__to" ] ) {
-                    CONTROLLER.Character.current_character.doActionAfter( "event__coins__operation", commit_params );
-                }
-                else if ( has_amount ) {
-                    // "de" and "vers" identical : nothing can move, the row
-                    // says so instead of staying silent
-                    this._coins_operation_error = "Opération impossible — « de » et « vers » sont identiques";
-                    this._refreshContent();
-                }
                 return;
             }
         }
@@ -236,7 +186,9 @@ CHARACTER.StuffsWindow.prototype = {
     _buildCoinsZone: function ( parent ) {
         let coins = CONTROLLER.Character.current_character.getCoins();
         let zone  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-zone" } ), parent );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-title" }, "Argent — total : " + STUFF.formatCoinsTotal( coins.getTotalCoinsMap() ) ), zone );
+        let title = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-title" } ), zone );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-title-total" }, "Argent — total : " + STUFF.formatCoinsTotal( coins.getTotalCoinsMap() ) ), title );
+        this._buildCoinsOpButtons( title );
         for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
             let location_data = STUFF.LOCATIONS[ l ];
             if ( this.current_filter !== STUFF.FILTER_ALL && this.current_filter !== location_data.key ) {
@@ -252,7 +204,7 @@ CHARACTER.StuffsWindow.prototype = {
     // l'argent ne se modifie QUE par une opération (la ligne du journal)
     _buildCoinsLocationRow: function ( parent, coins, location_data ) {
         let row     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-location", "data-location": location_data.key } ), parent );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-location-label" }, STUFF.getCoinsLocationLabel( location_data.key ) ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-location-icon", title: STUFF.getCoinsLocationLabel( location_data.key ) }, STUFF.getCoinsLocationIcon( location_data.key ) ), row );
         let amounts = coins.getAmountsByLocation( location_data.key );
         for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
             let coin     = STUFF.COINS[ c ];
@@ -273,18 +225,6 @@ CHARACTER.StuffsWindow.prototype = {
     _buildCoinsJournal: function ( parent, coins ) {
 
         let journal = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-journal" } ), parent );
-
-        // Trois lignes d'opération : gagner (Extérieur → Bourse), dépenser
-        // (Bourse → Extérieur) et déplacer (entre emplacements) — les deux
-        // premières sont fixes, seule la troisième porte des sélecteurs
-        let operations = [
-            { "op": "gain",  "label": "Gagner",   "route": "Extérieur → Bourse" },
-            { "op": "move",  "label": "Déplacer"                              },
-            { "op": "spend", "label": "Dépenser", "route": "Bourse → Extérieur" }
-        ];
-        for ( let o = 0, _size_o = operations.length; o < _size_o; o++ ) {
-            this._buildCoinsAddRow( journal, operations[ o ] );
-        }
 
         // User feedback when the last operation was impossible (nothing
         // moved) : rendered once, then consumed
@@ -309,68 +249,36 @@ CHARACTER.StuffsWindow.prototype = {
         }
     },
 
-    // Une ligne d'opération : libellé, sélecteurs de/vers (ligne Déplacer
-    // seule), 4 montants dont l'unité est collée au champ, libellé
-    // optionnel, Valider. Les valeurs se lisent de la ligne au clic
-    _buildCoinsAddRow: function ( journal, op_data ) {
-        let add_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-add", "data-op": op_data.op } ), journal );
-
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-add-operation" }, op_data.label ), add_row );
-
-        // Colonne « route » de largeur fixe : texte fixe pour Gagner /
-        // Dépenser, les deux sélecteurs pour Déplacer — les champs de
-        // monnaies des trois lignes restent alignés
-        let route = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-add-route" } ), add_row );
-        if ( op_data.op === "move" ) {
-            let from_select = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "select", { class: "stuffs-coins-add-from" } ), route );
-            let to_select   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "select", { class: "stuffs-coins-add-to" } ), route );
-            for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "option", { "value": STUFF.LOCATIONS[ l ].key }, STUFF.getCoinsLocationLabel( STUFF.LOCATIONS[ l ].key ) ), from_select );
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "option", { "value": STUFF.LOCATIONS[ l ].key }, STUFF.getCoinsLocationLabel( STUFF.LOCATIONS[ l ].key ) ), to_select );
-            }
-            from_select.value = STUFF.LOCATIONS[ 0 ].key;
-            if ( STUFF.LOCATIONS[ 1 ] ) {
-                to_select.value = STUFF.LOCATIONS[ 1 ].key;
-            }
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-add-arrow" }, "→" ), route );
-        }
-        else {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-add-route-label" }, op_data.route ), route );
-        }
-
-        for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
-            let coin     = STUFF.COINS[ c ];
-            let coin_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-add-coin" } ), add_row );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-coin-icon stuffs-coin-" + coin.key } ), coin_box );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
-                "class"      : "stuffs-coins-add-amount",
-                "type"       : "number",
-                "min"        : "0",
-                "step"       : "1",
-                "data-coin"  : coin.key,
-                "placeholder": "0"
-            } ), coin_box );
-            // L'unité collée au champ : « 25pp », pas « 25 pp »
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-add-unit" }, coin.key ), coin_box );
-        }
-
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
-            class      : "stuffs-coins-add-label",
-            type       : "text",
-            placeholder: "Libellé (optionnel)"
-        } ), add_row );
-
+    // Les trois boutons d'opération du titre (POC validé) : gain (flèche
+    // verte qui rentre dans la bourse), dépense (flèche rouge qui sort),
+    // transfert (flèche blanche entre bourse et sac). Chacun ouvre la popup
+    // d'opération avec sa route pré-réglée
+    _buildCoinsOpButtons: function ( title ) {
+        let box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-op-buttons" } ), title );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
-            class  : "stuffs-coins-add-button",
-            title  : "Valider l'opération (applique les montants aux soldes)",
-            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__coins__commit_operation',{'param__coins__op':this.parentNode.getAttribute('data-op')})"
-        }, "Valider" ), add_row );
+            class  : "stuffs-coins-op-button",
+            "data-op": "gain",
+            title  : "Gain — rentre dans la Bourse (depuis l'Extérieur)",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__coins__open_operation',{'param__coins__op':'gain'})"
+        }, '<span class="coins-op-arrow coins-op-arrow-gain coins-op-overlap-right">➡</span><span class="coins-op-anchor">' + STUFF.getCoinsLocationIcon( "equipped" ) + '</span>' ), box );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
+            class  : "stuffs-coins-op-button",
+            "data-op": "spend",
+            title  : "Dépense — sort de la Bourse (vers l'Extérieur)",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__coins__open_operation',{'param__coins__op':'spend'})"
+        }, '<span class="coins-op-anchor">' + STUFF.getCoinsLocationIcon( "equipped" ) + '</span><span class="coins-op-arrow coins-op-arrow-spend coins-op-overlap-left">➡</span>' ), box );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
+            class  : "stuffs-coins-op-button",
+            "data-op": "move",
+            title  : "Transférer — d'un emplacement à un autre",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__coins__open_operation',{'param__coins__op':'move'})"
+        }, '<span class="coins-op-anchor">' + STUFF.getCoinsLocationIcon( "equipped" ) + '</span><span class="coins-op-arrow coins-op-arrow-move">➡</span><span class="coins-op-anchor">' + STUFF.getCoinsLocationIcon( "backpack" ) + '</span>' ), box );
     },
 
     _buildCoinsJournalEntry: function ( parent, entry ) {
         let row           = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-entry", "data-location": entry.location } ), parent );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-date" }, this._formatCoinsDate( entry.timestamp ) ), row );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-location" }, STUFF.getCoinsLocationLabel( entry.location ) ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-icon", title: STUFF.getCoinsLocationLabel( entry.location ) }, STUFF.getCoinsLocationIcon( entry.location ) ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-amount" }, STUFF.formatCoinsDelta( entry.coins ) ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-label" }, entry.label ), row );
     },

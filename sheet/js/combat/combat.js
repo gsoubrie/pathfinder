@@ -195,6 +195,20 @@ CHARACTER.Combat.prototype = {
                 "is_stuff"     : true
             } );
         }
+        // The natural attacks (ancestry, feats, any manual attack) ride the
+        // unarmed slot : in PF2 they are unarmed strikes. Their adjustment
+        // value carries "name — damage — characteristic key"
+        let natural_attacks = character_object.getAdjustments().getEntriesByKind( "attack" );
+        for ( let i = 0, _size_i = natural_attacks.length; i < _size_i; i++ ) {
+            let parts = natural_attacks[ i ].value.split( " — " );
+            to_return.push( {
+                "name"         : parts[ 0 ],
+                "slot"         : COMBAT.UNARMED_SLOT,
+                "characteristic": parts[ 2 ] || COMBAT.MELEE_CHARACTERISTIC,
+                "damage"       : parts[ 1 ] || "",
+                "is_stuff"     : false
+            } );
+        }
         return to_return;
     },
     _getWeaponSlot: function ( weapon ) {

@@ -159,9 +159,10 @@ var SKILLS     = {
             characteristic: CHARACTERISTICS.INT.key
         },
         CRAFTING    : {
-            label         : "Artisanat",
-            characteristic: CHARACTERISTICS.INT.key,
-            need_qualifier: true
+            label             : "Artisanat",
+            characteristic    : CHARACTERISTICS.INT.key,
+            need_qualifier    : true,
+            optional_qualifier: true
         },
         ATHLETICS   : {
             label         : "Athlétisme",
@@ -260,8 +261,14 @@ var SKILLS     = {
         if ( !is_as_skill || !is_as_skill.need_qualifier ) {
             return [];
         }
+        let to_return = [];
+        // Une spécialité optionnelle (Artisanat) s'ouvre sur le choix
+        // explicite "Sans spécialité" : la valeur posée reste la compétence
+        // de base nue
+        if ( is_as_skill.optional_qualifier ) {
+            to_return.push( { "name": SKILLS.NO_QUALIFIER_LABEL } );
+        }
         if ( is_as_skill.label === SKILLS.LIST.LORE.label ) {
-            let to_return = [];
             let known_lores = HISTORICS.getKnownLores();
             for ( let i = 0, _size_i = known_lores.length; i < _size_i; i++ ) {
                 // l'option porte le type SEUL : la valeur gardee reste
@@ -275,7 +282,6 @@ var SKILLS     = {
         }
         for ( let i = 0, _size_i = SKILLS.QUALIFIER_LISTS.length; i < _size_i; i++ ) {
             if ( SKILLS.QUALIFIER_LISTS[ i ].label === is_as_skill.label ) {
-                let to_return = [];
                 let list = SKILLS.QUALIFIER_LISTS[ i ].entries;
                 for ( let j = 0, _size_j = list.length; j < _size_j; j++ ) {
                     to_return.push( { "name": list[ j ] } );
@@ -283,9 +289,13 @@ var SKILLS     = {
                 return to_return;
             }
         }
-        return [];
+        return to_return;
     }
 };
+// Choix explicite d'une compétence à spécialité optionnelle (Artisanat) :
+// la valeur posée reste la compétence de base nue, son rang vit sur le slot
+// de base (jamais de slot "sans spécialité")
+SKILLS.NO_QUALIFIER_LABEL = "Sans spécialité";
 // Types d'Artisanat, main list (survit au re-scrap) ; Connaissance vit dans
 // HISTORICS.getKnownLores
 SKILLS.QUALIFIER_LISTS = [

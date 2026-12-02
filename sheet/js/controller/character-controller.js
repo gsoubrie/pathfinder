@@ -272,6 +272,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__load__commit":
 
+            case "event__coins__commit_operation":
+
                 this.edition_popup.doActionAfter( event_name, params );
 
                 break;
@@ -354,6 +356,15 @@ CONTROLLER.Character = (function ( self ) {
 
                 break;
 
+            // The three operation buttons of the Argent zone open the
+            // coin operation popup with their preset route
+
+            case "event__coins__open_operation":
+
+                this.edition_popup = new CHARACTER.CoinsOperationPopup( params[ "param__coins__op" ] );
+
+                break;
+
             case "event__spell__open_add_popup":
 
                 this.edition_popup = new CHARACTER.SpellAddPopup();
@@ -375,8 +386,6 @@ CONTROLLER.Character = (function ( self ) {
             case "event__stuff__edit_characteristics":
 
             case "event__stuff__filter_location":
-
-            case "event__coins__commit_operation":
 
             case "event__stuff__edit_quantity":
 

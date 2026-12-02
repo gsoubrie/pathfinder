@@ -69,7 +69,7 @@ CHARACTER.LevelUpSkillWithSelect.prototype = {
         CHARACTER.LevelUpSkillBasic.prototype.doActionAfter.call( this, event_name, params );
     },
     //********************************************  GETTER SETTER  **************************************************//
-    setSelectedValue  : function ( to_set ) {
+    setSelectedValue  : function ( to_set, from_save ) {
         this.selected_value = to_set || null;
         this.qualifier_value = null;
         // The loaded value may carry the qualified form "Connaissance (du
@@ -80,6 +80,14 @@ CHARACTER.LevelUpSkillWithSelect.prototype = {
             if ( qualified_match && this._isQualifiedSkill( qualified_match[ 1 ] ) ) {
                 this.selected_value  = qualified_match[ 1 ];
                 this.qualifier_value = qualified_match[ 2 ];
+            }
+            else if ( from_save && this.selected_value && this._isQualifiedSkill( this.selected_value ) ) {
+                // A skill with an optional specialty saved bare ("Artisanat")
+                // restores its explicit "Sans spécialité" choice
+                let skill_data = SKILLS.isASkill( this.selected_value );
+                if ( skill_data.optional_qualifier ) {
+                    this.qualifier_value = SKILLS.NO_QUALIFIER_LABEL;
+                }
             }
         }
         this._updateSelectedPhase();
@@ -97,13 +105,21 @@ CHARACTER.LevelUpSkillWithSelect.prototype = {
         this.updateHtml();
     },
     // The value flowing to the masteries and the save : the qualified form
-    // carries its type, a qualified skill never validates without it
+    // carries its type, the explicit "Sans spécialité" leaves the skill bare
+    // (its rank lands on the base slot) — a qualified skill never validates
+    // without a type choice
     getQualifiedValue: function () {
         if ( !this.selected_value ) {
             return null;
         }
         if ( this._needsQualifier() ) {
-            return this.qualifier_value ? this.selected_value + " (" + this.qualifier_value + ")" : null;
+            if ( !this.qualifier_value ) {
+                return null;
+            }
+            if ( this.qualifier_value === SKILLS.NO_QUALIFIER_LABEL ) {
+                return this.selected_value;
+            }
+            return this.selected_value + " (" + this.qualifier_value + ")";
         }
         return this.selected_value;
     },
@@ -179,7 +195,7 @@ CHARACTER.LevelUpSkillWithSelect.prototype = {
                 this.options = value;
                 break;
             case "level_skill":
-                this.setSelectedValue( value ? value[ this.slot_key ] : null );
+                this.setSelectedValue( value ? value[ this.slot_key ] : null, true );
                 break;
             default:
                 CHARACTER.LevelUpSkillBasic.prototype.setData.call( this, key, value );

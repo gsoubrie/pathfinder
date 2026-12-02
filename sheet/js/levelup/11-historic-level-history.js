@@ -116,7 +116,7 @@ CHARACTER.HistoricLevelHistory.prototype = {
                 // The loaded staging wins when it carries the slot, otherwise
                 // the fixed grant validates by default
                 if ( this.level_skill && this.level_skill[ spec.slot_key ] !== undefined ) {
-                    line.setSelectedValue( this.level_skill[ spec.slot_key ] || null );
+                    line.setSelectedValue( this.level_skill[ spec.slot_key ] || null, true );
                 }
                 else {
                     line.setSelectedValue( spec.default_value );
@@ -124,7 +124,7 @@ CHARACTER.HistoricLevelHistory.prototype = {
             }
             else {
                 if ( this.level_skill && this.level_skill[ spec.slot_key ] !== undefined ) {
-                    line.setSelectedValue( this.level_skill[ spec.slot_key ] || null );
+                    line.setSelectedValue( this.level_skill[ spec.slot_key ] || null, true );
                 }
                 line.setOptions( spec.options );
             }

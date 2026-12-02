@@ -558,7 +558,23 @@ niveau 5, "expertise en réflexes" validée) :
 
 ## À faire (dans l'ordre logique)
 
-0. EN ATTENTE DE DÉCISION UTILISATEUR (maquettes proposées, non validées) :
+0. VERSION IMPRIMABLE (demande utilisateur 2026-12-01, plan consigné pour
+   plus tard — aucun code écrit) : aucun `@media print`/`@page` n'existe ; la
+   feuille est une page fixe sombre 1240×1754 (`overflow: hidden`), onglets
+   = `.gs-tab-pane` masqués par `.gs-hidden`. Plan prévu : nouveau
+   `sheet/css/print.css` chargé en dernier dans `index.html`, tout en
+   `@media print` — `@page A4`, palette claire par redéfinition des
+   variables `--*`, `.character-content` en `width:100%; height:auto;
+   overflow:visible`, tous les onglets affichés (`.gs-tab-pane.gs-hidden
+   { display:block !important }`) avec `page-break-before: always` par
+   onglet, barre d'onglets/popups/contrôles d'édition masqués,
+   `page-break-inside: avoid` sur les blocs ; JS `beforeprint` pour ouvrir
+   les `<details>` (journal Argent) ; bouton 🖨 optionnel → `window.print()`.
+   Validation : `msedge --headless --print-to-pdf` sur `index.html?id=<perso>`
+   (profil dédié), éventuellement outil `sheet/tools/print_check.ps1`.
+   Option avancée : fiche compacte 1-2 pages via `print.html?id=` (modèle
+   `responsive.html`). Piège : `style.css` en `\r\r\n`, `print.css` neuf en LF.
+2. EN ATTENTE DE DÉCISION UTILISATEUR (maquettes proposées, non validées) :
    - **Bonus optionnel sur les actions** : champ bonus (+ type, ex.
      « +1 » « Circonstance ») sur les entrées `action` des Ajustements,
      affiché dans la zone Actions du Général (« Détecter la magie +1

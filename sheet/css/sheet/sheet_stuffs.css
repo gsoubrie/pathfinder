@@ -657,9 +657,12 @@
 }
 
 .stuffs-coins-title {
+    align-items  : center;
     border-bottom: 1px solid var(--c-border-dark);
     color        : var(--c-text);
+    display      : flex;
     font-size    : 14px;
+    justify-content: space-between;
     padding      : 4px 2px 6px;
 }
 
@@ -670,9 +673,12 @@
     gap        : var(--s-sm);
 }
 
-.stuffs-coins-location-label {
-    color    : var(--c-text-muted);
-    min-width: 90px;
+/* L'emplacement se lit en icône (💰/👜/🛢️), le nom reste en infobulle */
+.stuffs-coins-location-icon {
+    cursor   : help;
+    font-size: 16px;
+    min-width: 24px;
+    text-align: center;
 }
 
 /* Une puce de monnaie en LECTURE SEULE : icône de la pièce + montant +
@@ -710,92 +716,58 @@
     font-size: 10px;
 }
 
-.stuffs-coins-add-amount,
-.stuffs-coins-add-label,
-.stuffs-coins-add-from,
-.stuffs-coins-add-to {
-    background   : var(--c-bg-dark);
-    border       : var(--b-thin) solid var(--c-border-dark);
-    border-radius: var(--r-sm);
-    color        : var(--c-text);
-    padding      : 2px 6px;
+/* Les trois boutons d'opération du titre (POC validé) : fond sombre,
+   bordure, au survol seule la bordure passe dorée — les emojis jaunes
+   restent lisibles */
+.stuffs-coins-op-buttons {
+    display: inline-flex;
+    gap    : var(--s-sm);
 }
 
-.stuffs-coins-add-amount {
-    width: 56px;
-}
-
-/* Dans la ligne d'opération, l'icône de la pièce precede le champ */
-.stuffs-coins-add-coin .stuffs-coins-coin-icon {
-    height: 12px;
-    width : 12px;
-}
-
-.stuffs-coins-add-label {
-    flex    : 1 1 auto;
-    min-width: 140px;
-}
-
-.stuffs-coins-add {
-    align-items: center;
-    display    : flex;
-    flex-wrap  : wrap;
-    gap        : var(--s-sm);
-}
-
-.stuffs-coins-add-operation,
-.stuffs-coins-add-arrow {
-    color: var(--c-text-muted);
-}
-
-.stuffs-coins-add-operation {
-    min-width: 84px;
-}
-
-/* Colonne « route » de largeur fixe (texte fixe pour Gagner/Dépenser,
-   deux sélecteurs pour Déplacer) : les champs de monnaies des trois
-   lignes restent alignés */
-.stuffs-coins-add-route {
-    align-items: center;
-    display    : inline-flex;
-    flex       : 0 0 auto;
-    gap        : var(--s-sm);
-    width      : 260px;
-}
-
-.stuffs-coins-add-route-label {
-    color: var(--c-text-muted);
-}
-
-/* Chaque montant est suivi de son unité collée : « 25pp », pas « 25 pp » */
-.stuffs-coins-add-coin {
-    align-items: center;
-    display    : inline-flex;
-    gap        : 2px;
-}
-
-.stuffs-coins-add-unit {
-    color    : var(--c-text-muted);
-    font-size: 12px;
-}
-
-.stuffs-coins-add-button {
+.stuffs-coins-op-button {
     align-items   : center;
-    background    : var(--g-gold);
-    border        : var(--b-thin) solid var(--c-gold-light);
+    background    : var(--c-bg-dark);
+    border        : var(--b-thin) solid var(--c-border-dark);
     border-radius : var(--r-sm);
-    color         : var(--c-text-dark);
+    color         : var(--c-text);
     cursor        : pointer;
     display       : flex;
-    font-size     : 13px;
+    font-size     : 18px;
     justify-content: center;
-    min-height    : 22px;
+    min-height    : 30px;
     padding       : 0 10px;
 }
 
-.stuffs-coins-add-button:hover {
-    background: var(--c-gold-light);
+.stuffs-coins-op-button:hover {
+    border-color: var(--c-gold);
 }
+
+.coins-op-anchor {
+    display   : inline-block;
+    line-height: 1;
+}
+
+/* La flèche horizontale, 2px plus bas, chevauche légèrement la bourse ;
+   couleur selon le signe : vert = gain, rouge = dépense, blanc = transfert */
+.coins-op-arrow {
+    align-items  : center;
+    color        : #FFFFFF;
+    display      : inline-flex;
+    font-size    : 20px;
+    font-weight  : bold;
+    line-height  : 1;
+    pointer-events: none;
+    position     : relative;
+    top          : 2px;
+    text-shadow  : 0 0 3px #0D0604, 0 0 2px #0D0604;
+    z-index      : 2;
+}
+
+.coins-op-arrow-gain  { color: var(--c-health-heal); }
+.coins-op-arrow-spend { color: var(--c-bulk-error); }
+.coins-op-overlap-right { margin-right: -6px; }
+.coins-op-overlap-left  { margin-left : -6px; }
+.coins-op-arrow-move    { margin: 0 -4px; }
 
 /* Retour utilisateur quand une opération ne déplace rien (clamp à zéro)
    ou de = vers identiques */
@@ -852,9 +824,10 @@
     color: var(--c-text-muted);
 }
 
-.stuffs-coins-entry-location {
-    color    : var(--c-text-muted);
-    min-width: 90px;
+.stuffs-coins-entry-icon {
+    font-size: 13px;
+    min-width: 18px;
+    text-align: center;
 }
 
 .stuffs-coins-entry-amount {
@@ -864,6 +837,66 @@
 .stuffs-coins-entry-label {
     color: var(--c-text);
     flex : 1 1 auto;
+}
+
+/* Popup d'opération d'argent (ouverte par les 3 boutons du titre) */
+.coins-operation-popup-route {
+    align-items: center;
+    gap        : var(--s-md);
+}
+
+.coins-operation-popup-route select {
+    background   : var(--c-bg-dark);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text);
+    flex         : 1 1 auto;
+    padding      : 3px 6px;
+}
+
+.coins-operation-popup-arrow {
+    color: var(--c-text-muted);
+}
+
+.coins-operation-popup-coins {
+    flex-wrap: wrap;
+    gap      : var(--s-sm);
+}
+
+.coins-operation-popup-coin {
+    align-items: center;
+    display    : inline-flex;
+    gap        : 2px;
+}
+
+.coins-operation-popup-coin .stuffs-coins-coin-icon {
+    height: 12px;
+    width : 12px;
+}
+
+.coins-operation-popup-amount {
+    background   : var(--c-bg-dark);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text);
+    padding      : 2px 6px;
+    width        : 64px;
+}
+
+.coins-operation-popup-unit {
+    color    : var(--c-text-muted);
+    font-size: 12px;
+}
+
+.coins-operation-popup-label {
+    flex     : 1 1 auto;
+    min-width: 140px;
+}
+
+.coins-operation-popup-error {
+    color     : var(--c-bulk-error);
+    font-size : 12px;
+    min-height: 14px;
 }
 
 /* Schéma du corps (section Équipé) + vignettes cliquables (Sac à dos) */

@@ -104,7 +104,11 @@ CHARACTERISTICS.Characteristic.prototype = {
                 return;
             case "event__set_forbidden_bonus":
                 let object = this.getObjectForDoActionAfter( params );
-                if ( object.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_FORCED ) ) {
+                // FORCED vient de la donnee, EDITED du save (ou d'une pose) :
+                // aucune des deux ne se re-marque ici — sinon une source relue
+                // APRES characteristics (ordre Firestore) effacerait la pose
+                // sauvegardee (EDITED retrograde en TO_EDIT puis valeur a 0)
+                if ( object.isInPhase( [ GS.OBJECT.CONST.PHASE.SETTINGS_FORCED, GS.OBJECT.CONST.PHASE.SETTINGS_EDITED ] ) ) {
                     return;
                 }
                 let direct_choice = params[ "param__bonuses__object" ].getContentByUUID( this.getUUID() );

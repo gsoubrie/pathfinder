@@ -464,7 +464,12 @@ CHARACTER.Current.prototype = {
                 // Un historique vide ne distribute rien : les cellules
                 // restent a leur phase de depart (jamais FORBIDDEN, le
                 // round-trip du save le verrouille)
-                this.characteristics.doActionAfter( "event__reset_characteristics_bonuses", { "param__is_for": HISTORICS.key_element } );
+                // Chargement : reset du POOL seul, jamais des cellules — si la cle
+                // characteristics est arrivee AVANT (ordre Firestore), ses
+                // cellules EDITED relues du save sont la source de verite et
+                // ne se vident pas (le wipe des cellules reste le geste runtime
+                // de event__historic__select)
+                this.characteristics.doActionAfter( "event__reset_object_bonuses", { "param__is_for": HISTORICS.key_element } );
                 if ( this.historic.characteristics_bonus ) {
                     this.characteristics.doActionAfter( "event__set_object_bonuses", { "param__current__object": this.historic, "param__is_for": HISTORICS.key_element } );
                 }

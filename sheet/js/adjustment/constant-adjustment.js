@@ -30,6 +30,13 @@ ADJUSTMENT.KINDS = [
         value_picker: "selector"
     },
     {
+        key               : "attack",
+        label             : "Attaques",
+        value_picker      : "attack",
+        name_placeholder  : "Attaque",
+        damage_placeholder: "Dégâts"
+    },
+    {
         key         : "deity",
         label       : "Divinité",
         value_picker: "selector"
@@ -78,6 +85,10 @@ ADJUSTMENT.KINDS = [
 
 // Speed modes beyond the race walk, hand-written PF2 list
 ADJUSTMENT.SPEED_MODES = [ "Vol", "Nage", "Escalade", "Creusage" ];
+
+// Striking characteristics proposed for a natural attack (PF2 : Strength, or
+// Dexterity with the finesse trait) — keys resolved through CHARACTERISTICS.ENUM
+ADJUSTMENT.ATTACK_CHARACTERISTIC_KEYS = [ "FOR", "DEX" ];
 
 // Known senses proposed by the selector: the hand-written PF2 list, plus
 // the senses scraped on the ancestries (a re-scrap only adds entries)

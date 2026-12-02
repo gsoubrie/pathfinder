@@ -135,9 +135,24 @@ STUFF.COINS = [
 STUFF.COIN_VALUE_IN_PC = { "pp": 1000, "po": 100, "pa": 10, "pc": 1 };
 
 // The "outside" side of a coin operation : a GAIN comes FROM the outside,
-// a EXPENSE goes TO it — the operation line of the Argent zone offers it as
-// a fourth entry of its from/to selectors
-STUFF.COIN_OPERATION_OUTSIDE = { "key": "outside", "label": "Extérieur" };
+// a EXPENSE goes TO it — the operation popup offers it as a fourth entry
+// of its from/to selectors
+STUFF.COIN_OPERATION_OUTSIDE = { "key": "outside", "label": "Extérieur", "icon": "🧭" };
+
+// Icons of the locations on the Argent side (validated POC) : the wallet
+// 💰, the backpack 👜, the storage 🛢️, the outside 🧭 — the label stays in
+// the infobulle (title), the icon carries the row
+STUFF.COINS_LOCATION_ICONS = { "equipped": "💰", "backpack": "👜", "stored": "🛢️" };
+
+STUFF.getCoinsLocationIcon = function ( location_key ) {
+    if ( location_key === STUFF.COIN_OPERATION_OUTSIDE.key ) {
+        return STUFF.COIN_OPERATION_OUTSIDE.icon;
+    }
+    if ( STUFF.COINS_LOCATION_ICONS[ location_key ] ) {
+        return STUFF.COINS_LOCATION_ICONS[ location_key ];
+    }
+    return "";
+};
 
 // La zone Argent parle de « Bourse » pour l'emplacement equipped (l'argent
 // porté sur soi) — l'inventaire, lui, garde « Équipé »

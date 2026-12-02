@@ -20,15 +20,21 @@
  *  3. La seconde ligne propose TOUJOURS "Connaissance" (un autre type
  *     reste prenable) : y choisir "Artisanat" puis le type "Alchimie" —
  *     SELECTED, slot distinct, valeur composite.
+ *  3b. Une troisième ligne choisit "Artisanat" puis "Sans spécialité"
+ *     (spécialité optionnelle pour l'Artisanat) : la ligne valide, la
+ *     valeur posée reste la compétence de base NUE, le rang Q vit sur le
+ *     slot de base (aucune ligne qualifiée séparée).
  *  4. Onglet Général : le bloc Compétences rend une LIGNE par compétence
  *     qualifiée possédée (libellé entre parenthèses, badge du rang sur
- *     SON slot).
+ *     SON slot) ; la ligne de base "Artisanat" porte le badge Q.
  *  5. Save → relecture en mémoire : le choix composite est restauré
- *     (compétence + type + phase).
+ *     (compétence + type + phase), "Sans spécialité" restaure la valeur nue.
  */
 TEST.RUNNER.register( "[COMPETENCE QUALIFIEE] type = second sélecteur, validation par le type, slot et zone Général dédiés", function () {
     TEST.RESET.sheet();
     TEST_openRacePopup();
+    let _no_specialty_slot_key = null;
+    let _base_crafting_slot    = MASTERY.getSkillSlot( "Artisanat" );
     return TEST.clickTab( "body > .popup", "Elfe" ).then( function () {
         CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
         return TEST_AjouterClasse( "Magicien" );
@@ -129,6 +135,44 @@ TEST.RUNNER.register( "[COMPETENCE QUALIFIEE] type = second sélecteur, validati
         TEST.ASSERT.equal( _row_1.dataset.currentPhase, "SELECTED", "Poser le type Alchimie devrait valider la ligne, obtenu : " + _row_1.dataset.currentPhase );
         let _crafting_qualified            = "Artisanat (Alchimie)";
         TEST.ASSERT.equal( _character.getMasteries().getFinalRank( _character, MASTERY.getSkillSlot( _crafting_qualified ) ), "Q", "L'Artisanat qualifié validé devrait etre Qualifié sur son slot, obtenu : " + _character.getMasteries().getFinalRank( _character, MASTERY.getSkillSlot( _crafting_qualified ) ) );
+        // 3b. Une compétence à spécialité optionnelle (Artisanat) se valide
+        // par le choix explicite "Sans spécialité" : la valeur posée reste
+        // la compétence de base nue, son rang vit sur le slot de base
+        let _free_rows                     = _pane.querySelectorAll( ".level-up-block[data-level-number='1'] .level-up-row[data-slot-key^='additional_skill_']" );
+        let _row_2                         = null;
+        for ( let _i = 0, _size_i = _free_rows.length; _i < _size_i; _i++ ) {
+            if ( _free_rows[ _i ].dataset.currentPhase === "RUNNING" ) {
+                _row_2 = _free_rows[ _i ];
+                break;
+            }
+        }
+        TEST.ASSERT.notNull( _row_2, "Pre-condition : une ligne de compétence supplémentaire encore en attente" );
+        if ( _row_2 ) {
+            _no_specialty_slot_key         = _row_2.getAttribute( "data-slot-key" );
+            let _artisanat_option_2        = _row_2.querySelector( ".single-select-option[data-value='Artisanat']" );
+            TEST.ASSERT.notNull( _artisanat_option_2, "La ligne libre devrait encore proposer Artisanat (la valeur qualifiée d'Alchimie ne bloque pas la base)" );
+            if ( _artisanat_option_2 ) {
+                _artisanat_option_2.click();
+            }
+            let _crafting_qualifier_2      = _row_2.querySelector( ".level-up-row-qualifier .single-select-container" );
+            TEST.ASSERT.notNull( _crafting_qualifier_2, "Choisir Artisanat devrait faire apparaitre le sélecteur de type" );
+            if ( _crafting_qualifier_2 ) {
+                let _no_specialty_option   = _crafting_qualifier_2.querySelector( ".single-select-option[data-value='" + SKILLS.NO_QUALIFIER_LABEL + "']" );
+                TEST.ASSERT.notNull( _no_specialty_option, "Le sélecteur de type d'Artisanat devrait proposer 'Sans spécialité'" );
+                TEST.ASSERT.equal( _row_2.dataset.currentPhase, "RUNNING", "La ligne Artisanat sans choix de type devrait rester en attente, obtenu : " + _row_2.dataset.currentPhase );
+                if ( _no_specialty_option ) {
+                    _no_specialty_option.click();
+                }
+                TEST.ASSERT.equal( _row_2.dataset.currentPhase, "SELECTED", "Le choix 'Sans spécialité' devrait valider la ligne, obtenu : " + _row_2.dataset.currentPhase );
+            }
+            let _entry_1                   = _character.getLevelHistory().getContentByUUID( "1" );
+            let _line_2                    = _entry_1 ? _entry_1.getContentByUUID( "1__" + _no_specialty_slot_key ) : null;
+            TEST.ASSERT.notNull( _line_2, "La ligne 'Sans spécialité' devrait exister dans son entrée" );
+            if ( _line_2 ) {
+                TEST.ASSERT.equal( _line_2.getQualifiedValue(), "Artisanat", "Le choix 'Sans spécialité' devrait poser la compétence de base nue, obtenu : " + _line_2.getQualifiedValue() );
+            }
+            TEST.ASSERT.equal( _character.getMasteries().getFinalRank( _character, _base_crafting_slot ), "Q", "Le rang Q devrait vivre sur le slot de base de l'Artisanat, obtenu : " + _character.getMasteries().getFinalRank( _character, _base_crafting_slot ) );
+        }
         // 4. La zone area-ancestry-info du Général spécifie les compétences
         // qualifiées (comme les langues choisies de l'ascendance)
         return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME ).then( function () {
@@ -155,6 +199,14 @@ TEST.RUNNER.register( "[COMPETENCE QUALIFIEE] type = second sélecteur, validati
                 TEST.ASSERT.equal( _crafting_row.querySelector( ".saves-label" ).textContent, _crafting_qualified, "La ligne de l'Artisanat qualifié devrait porter son type entre parenthèses, obtenu : " + _crafting_row.querySelector( ".saves-label" ).textContent );
                 TEST.ASSERT.equal( _crafting_row.querySelector( ".saves-rank" ).textContent, "Q", "La ligne de l'Artisanat qualifié devrait porter le badge Q, obtenu : " + _crafting_row.querySelector( ".saves-rank" ).textContent );
             }
+            // "Sans spécialité" : pas de ligne qualifiée séparée, le badge Q
+            // se lit sur la ligne de base de l'Artisanat
+            let _base_crafting_row          = _general_pane.querySelector( ".jets-skills-block .saves-row[data-slot='" + _base_crafting_slot + "']" );
+            TEST.ASSERT.notNull( _base_crafting_row, "La ligne de base de l'Artisanat devrait exister dans le bloc Compétences, slot : " + _base_crafting_slot );
+            if ( _base_crafting_row ) {
+                TEST.ASSERT.equal( _base_crafting_row.querySelector( ".saves-label" ).textContent, "Artisanat", "La ligne de base devrait porter le libellé nu, obtenu : " + _base_crafting_row.querySelector( ".saves-label" ).textContent );
+                TEST.ASSERT.equal( _base_crafting_row.querySelector( ".saves-rank" ).textContent, "Q", "La ligne de base devrait porter le badge Q, obtenu : " + _base_crafting_row.querySelector( ".saves-rank" ).textContent );
+            }
             // 5. Save → relecture en mémoire : le composite se restaure
             let _saved                     = _character.getDataToSave();
             let _saved_entry               = _saved.levels_history ? _saved.levels_history[ 0 ] : null;
@@ -164,6 +216,9 @@ TEST.RUNNER.register( "[COMPETENCE QUALIFIEE] type = second sélecteur, validati
             }
             TEST.ASSERT.equal( _saved_entry[ "level_skill" ][ "additional_skill_0" ], _qualified_value, "Le save devrait porter la valeur composite de la ligne qualifiée, obtenu : " + _saved_entry[ "level_skill" ][ "additional_skill_0" ] );
             TEST.ASSERT.equal( _saved_entry[ "level_skill" ][ "additional_skill_1" ], _crafting_qualified, "Le save devrait porter la valeur composite de l'Artisanat qualifié, obtenu : " + _saved_entry[ "level_skill" ][ "additional_skill_1" ] );
+            if ( _no_specialty_slot_key ) {
+                TEST.ASSERT.equal( _saved_entry[ "level_skill" ][ _no_specialty_slot_key ], "Artisanat", "Le save devrait porter la compétence de base nue pour le choix 'Sans spécialité', obtenu : " + _saved_entry[ "level_skill" ][ _no_specialty_slot_key ] );
+            }
             let _reloaded                  = new CHARACTER.Current();
             _reloaded.updateData( _saved );
             _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
@@ -175,6 +230,15 @@ TEST.RUNNER.register( "[COMPETENCE QUALIFIEE] type = second sélecteur, validati
                 TEST.ASSERT.equal( _reloaded_line.getQualifiedValue(), _qualified_value, "La valeur composite devrait etre restauree, obtenu : " + _reloaded_line.getQualifiedValue() );
             }
             TEST.ASSERT.equal( _reloaded.getMasteries().getFinalRank( _reloaded, _qualified_slot ), "Q", "La relecture devrait restaurer le rang de la compétence qualifiée sur son slot, obtenu : " + _reloaded.getMasteries().getFinalRank( _reloaded, _qualified_slot ) );
+            if ( _no_specialty_slot_key ) {
+                let _reloaded_line_2        = _reloaded.getLevelHistory().getContentByUUID( "1" ).getContentByUUID( "1__" + _no_specialty_slot_key );
+                TEST.ASSERT.notNull( _reloaded_line_2, "La ligne 'Sans spécialité' devrait exister après relecture" );
+                if ( _reloaded_line_2 ) {
+                    TEST.ASSERT.ok( _reloaded_line_2.isActive(), "La validation 'Sans spécialité' devrait etre restauree, obtenu : " + _reloaded_line_2.isActive() );
+                    TEST.ASSERT.equal( _reloaded_line_2.getQualifiedValue(), "Artisanat", "La relecture devrait restaurer la compétence de base nue, obtenu : " + _reloaded_line_2.getQualifiedValue() );
+                }
+                TEST.ASSERT.equal( _reloaded.getMasteries().getFinalRank( _reloaded, _base_crafting_slot ), "Q", "La relecture devrait restaurer le rang Q sur le slot de base, obtenu : " + _reloaded.getMasteries().getFinalRank( _reloaded, _base_crafting_slot ) );
+            }
         } );
     } );
 } );

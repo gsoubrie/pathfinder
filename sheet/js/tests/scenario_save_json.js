@@ -604,3 +604,99 @@ TEST.RUNNER.register( "[LOAD SPLINTER] ordre des champs indifferent sur le vrai 
         TEST.ASSERT.equal( _badge, _sources_b, "Le badge Progression devrait valoir la somme des warnings du domaine (" + _sources_b + "), obtenu : " + _badge );
     } );
 } );
+
+// Verrou du bug "chargement Firestore" (splinter) : quand la cle
+// characteristics arrive AVANT historic, le case de chargement de
+// l'historique ne doit plus vider les cellules EDITED relues du save (ni
+// le pool), sous peine de perdre les poses de l'historique ET, en cascade,
+// le mod INT donc une ligne de langue. Le vrai save de splinter est boote
+// dans N permutations aleatoires des cles racine : chaque boot doit
+// restaurer cellules, pools, mod INT, nombre de lignes de langues et langues
+// choisies.
+TEST.RUNNER.register( "[LOAD SPLINTER] permutations aleatoires des cles : cellules historique, pools, mod INT et langues intacts", function () {
+    let _uuid = "splinter_U99f0513b7c35225bc9d25c8bcb0242b4";
+    let _save = SERVICE.DATA.loadDataByUUID( _uuid );
+    TEST.ASSERT.notNull( _save, "Pre-condition : save de splinter charge" );
+    if ( !_save ) {
+        return;
+    }
+    // Generateur seeded : les permutations sont reproductibles d'un run a l'autre
+    let _seed = 42;
+    function _rand() {
+        _seed = ( _seed * 1103515245 + 12345 ) % 2147483648;
+        return _seed / 2147483648;
+    }
+    function _shuffle( obj ) {
+        let _out = {};
+        let _ks  = Object.keys( obj );
+        while ( _ks.length ) {
+            let _i = Math.floor( _rand() * _ks.length );
+            let _k = _ks.splice( _i, 1 )[ 0 ];
+            _out[ _k ] = obj[ _k ];
+        }
+        return _out;
+    }
+    let _PH_E     = GS.OBJECT.CONST.PHASE.SETTINGS_EDITED;
+    let _PH_F     = GS.OBJECT.CONST.PHASE.SETTINGS_FORCED;
+    let _failures = [];
+    let _N        = 32;
+    for ( let n = 0; n < _N; n++ ) {
+        let _data  = _shuffle( JSON.parse( JSON.stringify( _save ) ) );
+        let _order = Object.keys( _data ).join( "," );
+        CONTROLLER.Character._boot( _uuid, _data );
+        let _c     = CONTROLLER.Character.current_character;
+        let _probs = [];
+        function _cell( label, cell, exp_value, exp_phase ) {
+            if ( !cell ) {
+                _probs.push( label + ": cellule absente" );
+                return;
+            }
+            if ( cell.getValue() !== exp_value || cell.getCurrentPhase() !== exp_phase ) {
+                _probs.push( label + ": value=" + cell.getValue() + " phase=" + cell.getCurrentPhase() + " (attendu " + exp_value + "/" + exp_phase + ")" );
+            }
+        }
+        let _ch = _c.getCharacteristics();
+        _cell( "INT.historic", _ch.getContentByUUID( "INT" ).historic_bonus, 2, _PH_E );
+        _cell( "CHA.historic", _ch.getContentByUUID( "CHA" ).historic_bonus, 2, _PH_E );
+        _cell( "CON.race",     _ch.getContentByUUID( "CON" ).race_bonus,     2, _PH_E );
+        _cell( "FOR.race",     _ch.getContentByUUID( "FOR" ).race_bonus,    -2, _PH_F );
+        _cell( "DEX.race",     _ch.getContentByUUID( "DEX" ).race_bonus,     2, _PH_F );
+        _cell( "INT.race",     _ch.getContentByUUID( "INT" ).race_bonus,     2, _PH_F );
+        _cell( "DEX.level1",   _ch.getContentByUUID( "DEX" ).level1_bonus,   2, _PH_E );
+        _cell( "INT.class",    _ch.getContentByUUID( "INT" ).class_bonus,    2, _PH_F );
+        // La cascade langue : le mod INT restauré maintient les 4 lignes de
+        // langues du niveau 1 d'ascendance et les 3 langues choisies
+        if ( _ch.getContentByUUID( "INT" ).getModifierValue() !== 4 ) {
+            _probs.push( "mod INT=" + _ch.getContentByUUID( "INT" ).getModifierValue() + " (attendu 4)" );
+        }
+        let _entry1 = _c.getAncestryHistory().getContentByUUID( "1" );
+        let _nb_lang_lines = 0;
+        if ( _entry1 ) {
+            for ( let l = 0; l < _entry1.getSize(); l++ ) {
+                if ( _entry1.getContent( l ).getSlotKey().indexOf( "additional_language_" ) === 0 ) {
+                    _nb_lang_lines++;
+                }
+            }
+        }
+        if ( _nb_lang_lines !== 4 ) {
+            _probs.push( "nb lignes langues=" + _nb_lang_lines + " (attendu 4)" );
+        }
+        let _langs = _c.getAncestryHistory().getSelectedLanguages();
+        let _expected_langs = [ "Draconique", "Nain", "Gnomien" ];
+        for ( let l = 0; l < _expected_langs.length; l++ ) {
+            if ( _langs.indexOf( _expected_langs[ l ] ) === -1 ) {
+                _probs.push( "langue manquante: " + _expected_langs[ l ] + " (obtenu " + JSON.stringify( _langs ) + ")" );
+            }
+        }
+        if ( _ch.getHistoricBonus().bonus.getRemaining() !== 0 ) {
+            _probs.push( "pool historique restant=" + _ch.getHistoricBonus().bonus.getRemaining() + " (attendu 0)" );
+        }
+        if ( _ch.getRaceBonus().bonus.getRemaining() !== 0 ) {
+            _probs.push( "pool race restant=" + _ch.getRaceBonus().bonus.getRemaining() + " (attendu 0)" );
+        }
+        if ( _probs.length ) {
+            _failures.push( "ordre[" + n + "] " + _order + " => " + _probs.join( " ; " ) );
+        }
+    }
+    TEST.ASSERT.equal( _failures.length, 0, "Aucune perte quel que soit l'ordre des champs (" + _failures.length + "/" + _N + " ordres en perte) : " + _failures.slice( 0, 5 ).join( " || " ) );
+} );

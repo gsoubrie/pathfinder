@@ -206,6 +206,21 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 "data-name": "adjustment-bonus"
             } ), add_row );
         }
+        if ( kind_data.value_picker === "attack" ) {
+            // Une attaque naturelle (race, don...) : nom et dégâts saisis,
+            // la caractéristique d'attaque choisie dans son sélecteur
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+                class      : "adjustments-add-input",
+                placeholder: kind_data.name_placeholder,
+                "data-name": "adjustment-attack-name"
+            } ), add_row );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+                class      : "adjustments-add-input",
+                placeholder: kind_data.damage_placeholder,
+                "data-name": "adjustment-attack-damage"
+            } ), add_row );
+            this._buildSelector( add_row, kind_data.key + "__characteristic" );
+        }
         if ( kind_data.value_picker === "input" ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
                 class      : "adjustments-add-input",
@@ -343,6 +358,15 @@ CHARACTER.AdjustmentsWindow.prototype = {
         if ( kind_key === "skill_bonus" ) {
             return CLASSES.getChoices( null, "amelioration_de_competence" ).entries;
         }
+        // Natural attack: the striking characteristic (Force, or Dextérité
+        // with the finesse trait), displayed by its label like the boost
+        if ( kind_key === "attack__characteristic" ) {
+            let to_return = [];
+            for ( let i = 0, _size_i = ADJUSTMENT.ATTACK_CHARACTERISTIC_KEYS.length; i < _size_i; i++ ) {
+                to_return.push( { "name": CHARACTERISTICS[ ADJUSTMENT.ATTACK_CHARACTERISTIC_KEYS[ i ] ].label } );
+            }
+            return to_return;
+        }
         return [];
     },
 
@@ -367,15 +391,16 @@ CHARACTER.AdjustmentsWindow.prototype = {
         }
         else if ( kind_data.value_picker === "mastery" ) {
             // "Artisanat (alchimie) — Expert (E)" : la compétence — avec son
-            // type quand elle en demande un (le + ne crée rien sans lui),
-            // puis le rang choisi
+            // type quand elle en demande un (le + ne crée rien sans lui,
+            // le choix explicite "Sans spécialité" laisse la compétence de
+            // base nue) — puis le rang choisi
             let skill      = this.pending_values[ kind_key ];
             let qualifier = this.pending_values[ kind_key + "__qualifier" ];
             let rank      = this.pending_values[ kind_key + "__rank" ];
             let skill_data = skill ? SKILLS.isASkill( skill ) : false;
             let needs_type = !!( skill_data && skill_data.need_qualifier );
             if ( skill && ( !needs_type || qualifier ) ) {
-                let skill_value = needs_type ? skill + " (" + qualifier + ")" : skill;
+                let skill_value = needs_type && qualifier !== SKILLS.NO_QUALIFIER_LABEL ? skill + " (" + qualifier + ")" : skill;
                 value = rank ? skill_value + " — " + rank : skill_value;
             }
         }
@@ -390,6 +415,18 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 value = this.pending_values[ kind_key ] + " — " + bonus_text;
             }
         }
+        else if ( kind_data.value_picker === "attack" ) {
+            // "Morsure — 1d6 perforant — FOR" : le nom saisi, les dégâts
+            // saisis, la caractéristique choisie (clé résolue depuis son
+            // libellé) — l'attaque roulera sur le slot mains nues
+            let name_input           = section.querySelector( '[data-name="adjustment-attack-name"]' );
+            let damage_input         = section.querySelector( '[data-name="adjustment-attack-damage"]' );
+            let characteristic_label = this.pending_values[ kind_key + "__characteristic" ];
+            let characteristic_key   = characteristic_label ? CHARACTERISTICS.getKeyByLabel( characteristic_label ) : null;
+            if ( name_input && damage_input && name_input.value.trim() && damage_input.value.trim() && characteristic_key ) {
+                value = name_input.value.trim() + " — " + damage_input.value.trim() + " — " + characteristic_key;
+            }
+        }
         else {
             let value_input = section.querySelector( '[data-name="adjustment-value"]' );
             if ( value_input ) {
@@ -402,9 +439,10 @@ CHARACTER.AdjustmentsWindow.prototype = {
             // The picked values are consumed BEFORE the dispatch : the add
             // broadcast rebuilds the row synchronously, the rebuilt
             // selectors must return to their empty option
-            this.pending_values[ kind_key ]                  = null;
-            this.pending_values[ kind_key + "__qualifier" ] = null;
-            this.pending_values[ kind_key + "__rank" ]       = null;
+            this.pending_values[ kind_key ]                       = null;
+            this.pending_values[ kind_key + "__qualifier" ]      = null;
+            this.pending_values[ kind_key + "__rank" ]            = null;
+            this.pending_values[ kind_key + "__characteristic" ]  = null;
             CONTROLLER.Character.current_character.doActionAfter( "event__adjustment__add", {
                 "param__adjustment__kind"       : kind_key,
                 "param__adjustment__value"      : value,

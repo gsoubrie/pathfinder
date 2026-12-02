@@ -470,3 +470,32 @@ TEST.RUNNER.register( "[COMBAT] mode mort : PV < 0 = état dead + badge Mort, re
         TEST.ASSERT.ok( _death.offsetParent === null, "Le badge Mort devrait être masqué hors mode mort" );
     }
 } );
+
+// Une attaque naturelle posée en ajustement (race, don...) rejoint le tableau
+// des attaques sur le slot mains nues, sans popup objet ; le retrait la rend
+TEST.RUNNER.register( "[COMBAT] attaque naturelle d'ajustement = ligne du tableau attaques, slot mains nues", function () {
+    let _character    = CONTROLLER.Character.current_character;
+    let _pane         = TEST_combatPane();
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
+    if ( !_pane || !_character ) {
+        return;
+    }
+    let _rows_before  = _pane.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" ).length;
+    CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "attack", "param__adjustment__value": "Morsure — 1d6 perforant — FOR", "param__adjustment__explanation": "Héritage félin" } );
+    return TEST.wait().then( function () {
+        let _rows             = _pane.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" );
+        TEST.ASSERT.equal( _rows.length, _rows_before + 1, "L'attaque naturelle devrait rejoindre le tableau, obtenu : " + _rows.length + " au lieu de " + ( _rows_before + 1 ) );
+        let _row              = _rows[ _rows.length - 1 ];
+        TEST.ASSERT.equal( _row.querySelector( ".combat-attack-name" ).textContent, "Morsure", "La ligne devrait porter le nom de l'attaque, obtenu : [" + _row.querySelector( ".combat-attack-name" ).textContent + "]" );
+        TEST.ASSERT.equal( _row.querySelector( ".combat-attack-col-damage" ).textContent, "1d6 perforant", "La ligne devrait porter les dégâts saisis, obtenu : [" + _row.querySelector( ".combat-attack-col-damage" ).textContent + "]" );
+        let _expected_roll    = _character.getMasteries().getRollModifier( _character, { "slot": COMBAT.UNARMED_SLOT, "characteristic": "FOR" } );
+        TEST.ASSERT.equal( _row.querySelector( ".combat-attack-col-roll" ).textContent, "" + _expected_roll, "Le jet devrait valoir le slot mains nues sur la Force, obtenu : [" + _row.querySelector( ".combat-attack-col-roll" ).textContent + "]" );
+        TEST.ASSERT.isNull( _row.querySelector( ".combat-attack-info" ), "Une attaque naturelle ne porte pas de popup objet" );
+        // Retrait : la ligne repart
+        CONTROLLER.Character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "attack", "param__adjustment__value": "Morsure — 1d6 perforant — FOR" } );
+        return TEST.wait().then( function () {
+            let _rows_after   = _pane.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" );
+            TEST.ASSERT.equal( _rows_after.length, _rows_before, "Le retrait devrait rendre la ligne, obtenu : " + _rows_after.length + " au lieu de " + _rows_before );
+        } );
+    } );
+} );

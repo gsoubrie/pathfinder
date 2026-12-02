@@ -75,7 +75,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] onglet = une section par catégorie avec sa
             // en champ libre sinon ; l'explication reste toujours libre
             let _expected_selectors     = ( _kind_data.value_picker === "input" ) ? 0 : ( _kind_data.value_picker === "mastery" ? 2 : 1 );
             TEST.ASSERT.equal( _section.querySelectorAll( ".single-select-container" ).length, _expected_selectors, "La section " + _kind_data.key + " devrait porter " + _expected_selectors + " sélecteur de valeur, obtenu : " + _section.querySelectorAll( ".single-select-container" ).length );
-            let _expected_inputs        = ( _kind_data.value_picker === "input" ) ? 2 : ( ( _kind_data.value_picker === "speed" || _kind_data.value_picker === "skill_bonus" ) ? 2 : 1 );
+            let _expected_inputs        = ( _kind_data.value_picker === "input" ) ? 2 : ( ( _kind_data.value_picker === "speed" || _kind_data.value_picker === "skill_bonus" ) ? 2 : ( _kind_data.value_picker === "attack" ? 3 : 1 ) );
             TEST.ASSERT.equal( _section.querySelectorAll( ".adjustments-add-input" ).length, _expected_inputs, "La section " + _kind_data.key + " devrait porter " + _expected_inputs + " champ(s) libre(s), obtenu : " + _section.querySelectorAll( ".adjustments-add-input" ).length );
             TEST.ASSERT.notNull( _section.querySelector( ".adjustments-add-button" ), "La section " + _kind_data.key + " devrait porter son bouton d'ajout" );
         }
@@ -761,6 +761,137 @@ TEST.RUNNER.register( "[AJUSTEMENTS] maîtrise qualifiée = type révélé par l
                             TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "mastery" ).length, 0, "Nettoyage : aucune maîtrise ne devrait rester, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "mastery" ) ) );
                         } );
                     } );
+                } );
+            } );
+        } );
+    } );
+} );
+
+TEST.RUNNER.register( "[AJUSTEMENTS] Artisanat = spécialité optionnelle, le choix 'Sans spécialité' assemble la compétence de base", function () {
+    let _character                      = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _section                    = _pane.querySelector( ".adjustments-section[data-kind='mastery']" );
+        TEST.ASSERT.notNull( _section, "La section Compétences devrait etre rendue" );
+        if ( !_section ) {
+            return;
+        }
+        let _skill_option               = _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Artisanat']" );
+        TEST.ASSERT.notNull( _skill_option, "Le sélecteur de compétence devrait proposer Artisanat" );
+        if ( !_skill_option ) {
+            return;
+        }
+        _skill_option.click();
+        return TEST.wait().then( function () {
+            // Le choix d'Artisanat révèle le sélecteur de type, qui ouvre sur
+            // le choix explicite "Sans spécialité"
+            let _fresh_section          = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='mastery']" );
+            let _qualifier              = _fresh_section.querySelector( ".adjustments-mastery-qualifier .single-select-container" );
+            TEST.ASSERT.notNull( _qualifier, "Choisir Artisanat devrait révéler le sélecteur de type" );
+            if ( !_qualifier ) {
+                return;
+            }
+            let _no_specialty_option    = _qualifier.querySelector( ".single-select-option[data-value='" + SKILLS.NO_QUALIFIER_LABEL + "']" );
+            TEST.ASSERT.notNull( _no_specialty_option, "Le sélecteur de type d'Artisanat devrait proposer 'Sans spécialité', obtenu : " + Array.prototype.map.call( _qualifier.querySelectorAll( ".single-select-option" ), function ( o ) { return o.getAttribute( "data-value" ); } ).join( " | " ) );
+            // Le + ne crée RIEN sans le choix de type (cohérence Progression)
+            _fresh_section.querySelector( ".adjustments-add-button" ).click();
+            TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "mastery" ).length, 0, "Le + sans type ne devrait créer aucune entrée, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "mastery" ) ) );
+            if ( _no_specialty_option ) {
+                _no_specialty_option.click();
+            }
+            return TEST.wait().then( function () {
+                let _fresh2             = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='mastery']" );
+                let _rank_option        = _fresh2.querySelector( ".adjustments-add-row .single-select-option[data-value='Qualifié (Q)']" );
+                if ( _rank_option ) {
+                    _rank_option.click();
+                }
+                return TEST.wait().then( function () {
+                    let _fresh3         = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='mastery']" );
+                    _fresh3.querySelector( ".adjustments-add-button" ).click();
+                    return TEST.wait().then( function () {
+                        let _mastery_value  = "Artisanat — Qualifié (Q)";
+                        let _base_slot      = MASTERY.getSkillSlot( "Artisanat" );
+                        TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "mastery" ).indexOf( _mastery_value ) !== -1, "Le choix 'Sans spécialité' devrait poser la compétence de base sans parenthèses, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "mastery" ) ) );
+                        TEST.ASSERT.equal( _character.getMasteries().getFinalRank( _character, _base_slot ), "Q", "Le rang Q devrait vivre sur le slot de base de l'Artisanat, obtenu : " + _character.getMasteries().getFinalRank( _character, _base_slot ) );
+                        let _slot_data      = _character.getMasteries().getDataBySlot( _character )[ _base_slot ];
+                        TEST.ASSERT.ok( _slot_data, "La collecte devrait porter le slot de base, obtenu : " + JSON.stringify( _character.getMasteries().getDataBySlot( _character ) ) );
+                        if ( _slot_data ) {
+                            TEST.ASSERT.equal( _slot_data.label, "Artisanat", "Le label du slot de base devrait rester la compétence nue, obtenu : " + _slot_data.label );
+                        }
+                        let _saved          = _character.getDataToSave();
+                        TEST.ASSERT.ok( _saved.adjustments && _saved.adjustments.some( function ( a ) { return a.kind === "mastery" && a.value === _mastery_value; } ), "Le save devrait porter l'entrée sans parenthèses, obtenu : " + JSON.stringify( _saved.adjustments ) );
+                        // Nettoyage : la suite repart sans maîtrise
+                        let _fresh4         = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+                        let _entry          = _fresh4.querySelector( ".adjustments-section[data-kind='mastery'] .adjustments-entry[data-value=\"" + _mastery_value + "\"]" );
+                        let _remove         = _entry ? _entry.querySelector( ".adjustments-entry-remove" ) : null;
+                        if ( _remove ) {
+                            _remove.click();
+                        }
+                        return TEST.wait().then( function () {
+                            TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "mastery" ).length, 0, "Nettoyage : aucune maîtrise ne devrait rester, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "mastery" ) ) );
+                        } );
+                    } );
+                } );
+            } );
+        } );
+    } );
+} );
+
+TEST.RUNNER.register( "[AJUSTEMENTS] attaque naturelle = nom + dégâts + caractéristique, valeur composite au +", function () {
+    let _character                      = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _section                    = _pane.querySelector( ".adjustments-section[data-kind='attack']" );
+        TEST.ASSERT.notNull( _section, "La section Attaques devrait etre rendue" );
+        if ( !_section ) {
+            return;
+        }
+        let _name_input                 = _section.querySelector( '[data-name="adjustment-attack-name"]' );
+        let _damage_input               = _section.querySelector( '[data-name="adjustment-attack-damage"]' );
+        TEST.ASSERT.notNull( _name_input, "La ligne d'ajout devrait porter le champ nom" );
+        TEST.ASSERT.notNull( _damage_input, "La ligne d'ajout devrait porter le champ dégâts" );
+        if ( !_name_input || !_damage_input ) {
+            return;
+        }
+        _name_input.value               = "Morsure";
+        _damage_input.value             = "1d6 perforant";
+        // Le + sans caractéristique choisie ne crée rien
+        _section.querySelector( ".adjustments-add-button" ).click();
+        TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "attack" ).length, 0, "Le + sans caractéristique ne devrait créer aucune entrée, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "attack" ) ) );
+        let _char_option                = _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Force']" );
+        TEST.ASSERT.notNull( _char_option, "Le sélecteur de caractéristique devrait proposer Force" );
+        if ( _char_option ) {
+            _char_option.click();
+        }
+        return TEST.wait().then( function () {
+            let _fresh                  = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='attack']" );
+            _fresh.querySelector( ".adjustments-add-button" ).click();
+            return TEST.wait().then( function () {
+                let _value              = "Morsure — 1d6 perforant — FOR";
+                TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "attack" ).indexOf( _value ) !== -1, "L'attaque naturelle assemblée devrait vivre dans les ajustements, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "attack" ) ) );
+                let _saved              = _character.getDataToSave();
+                TEST.ASSERT.ok( _saved.adjustments && _saved.adjustments.some( function ( a ) { return a.kind === "attack" && a.value === _value; } ), "Le save devrait porter l'attaque naturelle, obtenu : " + JSON.stringify( _saved.adjustments ) );
+                // Nettoyage : la suite repart sans attaque
+                let _fresh2             = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+                let _entry              = _fresh2.querySelector( ".adjustments-section[data-kind='attack'] .adjustments-entry[data-value=\"" + _value + "\"]" );
+                let _remove             = _entry ? _entry.querySelector( ".adjustments-entry-remove" ) : null;
+                if ( _remove ) {
+                    _remove.click();
+                }
+                return TEST.wait().then( function () {
+                    TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "attack" ).length, 0, "Nettoyage : aucune attaque ne devrait rester, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "attack" ) ) );
                 } );
             } );
         } );
