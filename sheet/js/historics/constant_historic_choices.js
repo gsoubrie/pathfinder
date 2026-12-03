@@ -16,7 +16,11 @@
  *                         "linked_feats": { "Duperie": "...", "*": "..." } } ]
  *                     a choice line among the skills ; linked_feats maps a
  *                     chosen option to the skill feat it grants ("*" = any
- *                     chosen skill), the feat line follows automatically
+ *                     chosen skill), the feat line follows automatically.
+ *                     "from_scraped": true — the scraper read « au choix dans
+ *                     X, Y ou Z » as one qualify entry per option in skills :
+ *                     those scraped entries are consumed into this single
+ *                     choice line instead of becoming fixed grants (Érudit)
  *   "feat"          : { "fixed": "X" } | { "options": [ "A", "B" ] } |
  *                     { "linked": true } — overrides gift_skill (1 = fixed
  *                     pre-validated, >1 = a choice by default)
@@ -52,6 +56,13 @@ HISTORICS.CHOICES = {
     },
     "De sang royal": {
         "feat": { "fixed": "Manières courtoises" }
+    },
+    "Chercheur de sort": {
+        "skill_picks": [ { "options": [ "Arcanes", "Occultisme" ] } ],
+        "fixed_lores": [ "des bibliothèques" ]
+    },
+    "Clés de la destinée": {
+        "lore_picks": [ { "options": [ "artistique", "de l'ingénierie", "de l'agriculture", "de l'herboristerie", "du travail", "commerciale", "du copiste", "théâtrale", "de la guerre" ] } ]
     },
     "Chercheur de la Concordance": {
         "lore_picks": [ { "count": 4, "options": [ "du Plan de l'Air", "du Plan de la Terre", "du Plan du Feu", "du Plan du Métal", "du Plan de l'Eau", "du Bois" ] } ]
@@ -100,6 +111,10 @@ HISTORICS.CHOICES = {
         "skill_picks": [ { "options": [ "Athlétisme", "Vol" ], "linked_feats": { "Athlétisme": "Lutteur contre les titans", "Vol": "Sale coup" } } ],
         "fixed_lores": [ "des bêtes légendaires" ]
     },
+    "Déterminé par le Tourment": {
+        "skill_picks": [ { "options": [ "Occultisme", "Représentation", "Société" ] } ],
+        "fixed_lores": [ "du jeu du Tourment" ]
+    },
     "Dresseur animalier": {
         "skill_picks": [ { "options": [ "Athlétisme", "Nature" ], "linked_feats": { "Athlétisme": "Lutteur contre les titans", "Nature": "Dressage animalier" } } ],
         "lore_picks": [ { "options": null } ]
@@ -132,6 +147,9 @@ HISTORICS.CHOICES = {
         "skill_picks": [ { "options": [ "Artisanat", "Société" ] } ],
         "fixed_lores": [ "de la cuisine" ]
     },
+    "Érudit": {
+        "skill_picks": [ { "options": [ "Arcanes", "Nature", "Occultisme", "Religion" ], "from_scraped": true, "linked_feats": { "*": "Assurance" } } ]
+    },
     "Érudit de Crête nord": {
         "feat": { "fixed": "Connaissance supplémentaire" },
         "fixed_lores": [ "universitaire" ]
@@ -149,11 +167,23 @@ HISTORICS.CHOICES = {
         "skill_picks": [ { "options": [ "Occultisme", "Religion" ] } ],
         "fixed_lores": [ "des dieux-héros" ]
     },
+    "Étudiant du Magaambya": {
+        "skill_picks": [ { "options": [ "Arcanes", "Nature" ] } ],
+        "fixed_lores": [ "universitaire" ]
+    },
+    "Étudiant en magie": {
+        "skill_picks": [ { "options": [ "Arcanes", "Nature", "Occultisme", "Religion" ] } ],
+        "fixed_lores": [ "universitaire" ]
+    },
     "Fabricant de jouets": {
         "fixed_lores": [ "commerciale" ]
     },
     "Fangeux désabusé": {
         "lore_picks": [ { "options": [ "du travail", "de la pègre" ] } ]
+    },
+    "Favori": {
+        "skill_picks": [ { "options": [ "Diplomatie", "Représentation", "Société" ] } ],
+        "lore_picks": [ { "options": null } ]
     },
     "Fouilleur thassilonnien": {
         "fixed_lores": [ "de l'histoire du Thassilon" ],
@@ -183,6 +213,9 @@ HISTORICS.CHOICES = {
     "Héritier d'Herméa": {
         "feat": { "options": [ "Polyglotte", "Assurance" ] },
         "fixed_lores": [ "des lois" ]
+    },
+    "Imprégné par les éléments": {
+        "lore_picks": [ { "options": [ "du Plan de l'Air", "du Plan du Bois", "du Plan de l'Eau", "du Plan du Feu", "du Plan de la Terre", "du Plan du Métal" ] } ]
     },
     "Incantateur de Balbuzard": {
         "skill_picks": [ { "options": [ "Arcanes", "Nature", "Occultisme", "Religion" ] } ],
@@ -269,6 +302,10 @@ HISTORICS.CHOICES = {
     "Pilote": {
         "lore_picks": [ { "options": [ "du pilotage", "de la conduite" ] } ]
     },
+    "Prodige de la garde instruite": {
+        "skill_picks": [ { "options": [ "Arcanes", "Occultisme" ] } ],
+        "fixed_lores": [ "des lois" ]
+    },
     "Pouvoir total": {
         "feat": { "fixed": "Regard intimidant" },
         "fixed_lores": [ "juridique" ]
@@ -283,6 +320,10 @@ HISTORICS.CHOICES = {
     "Reconquérant d'Isger": {
         "fixed_lores": [ "de l'Isger" ],
         "languages": [ "Hallit" ]
+    },
+    "Réfugié de la Tapisserie": {
+        "skill_picks": [ { "options": [ "Médecine", "Discrétion" ], "linked_feats": { "*": "Assurance" } } ],
+        "lore_picks": [ { "options": null } ]
     },
     "Reconstitueur historique": {
         "skill_picks": [ { "options": [ "Représentation", "Société" ], "linked_feats": { "Représentation": "Représentation impressionnante", "Société": "Savoir douteux" } } ],
@@ -326,6 +367,9 @@ HISTORICS.CHOICES = {
         "feat": { "options": [ "Savoir douteux", "Identification rapide" ] },
         "fixed_lores": [ "des insectes" ]
     },
+    "Survivant du Tourbillon de sable": {
+        "lore_picks": [ { "count": 2, "options": null } ]
+    },
     "Soutenu par un village": {
         "skill_picks": [ { "options": [ "Artisanat", "Survie" ], "linked_feats": { "Artisanat": "Évaluation de l'artisan", "Survie": "Glaneur" } } ],
         "lore_picks": [ { "options": null } ]
@@ -340,6 +384,10 @@ HISTORICS.CHOICES = {
     },
     "Tueur de démons": {
         "fixed_lores": [ "des démons" ]
+    },
+    "Tuteur mystique": {
+        "skill_picks": [ { "options": [ "Arcanes", "Occultisme" ] } ],
+        "fixed_lores": [ "universitaire" ]
     },
     "Vagabond d'obari": {
         "skill_picks": [ { "options": [ "Acrobaties", "Survie" ], "linked_feats": { "Acrobaties": "Chute féline", "Survie": "Expertise du terrain" } } ],

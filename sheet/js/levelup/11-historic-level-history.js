@@ -134,10 +134,24 @@ CHARACTER.HistoricLevelHistory.prototype = {
         let skills        = data && data.skills ? data.skills : [];
         let fixed_lores   = this.choices && this.choices.fixed_lores ? this.choices.fixed_lores : [];
         let lore_picks    = this.choices && this.choices.lore_picks ? this.choices.lore_picks : [];
+        let skill_picks   = this.choices && this.choices.skill_picks ? this.choices.skill_picks : [];
+        // A pick flagged "from_scraped" consumes the scraped skill entries
+        // whose label is one of its options : the scraper read « qualifié au
+        // choix dans X, Y ou Z » as one qualify entry per option — they form
+        // ONE choice line, not fixed grants (Round 112, Érudit)
+        let consumed      = [];
+        for ( let j = 0, _size_j = skill_picks.length; j < _size_j; j++ ) {
+            if ( skill_picks[ j ].from_scraped ) {
+                consumed = consumed.concat( skill_picks[ j ].options );
+            }
+        }
         let lore_index    = 0;
         let fixed_index   = 0;
         for ( let i = 0, _size_i = skills.length; i < _size_i; i++ ) {
             let skill = skills[ i ];
+            if ( consumed.indexOf( skill.label ) !== -1 ) {
+                continue;
+            }
             if ( skill.label === "Connaissance" && fixed_index < fixed_lores.length ) {
                 let value = "Connaissance (" + fixed_lores[ fixed_index ] + ")";
                 fixed_index++;
@@ -174,7 +188,6 @@ CHARACTER.HistoricLevelHistory.prototype = {
             let value = skill.qualifier ? skill.label + " (" + skill.qualifier + ")" : skill.label;
             targets.push( this._fixedTarget( i, value ) );
         }
-        let skill_picks = this.choices && this.choices.skill_picks ? this.choices.skill_picks : [];
         for ( let j = 0, _size_j = skill_picks.length; j < _size_j; j++ ) {
             let options = [];
             for ( let o = 0, _size_o = skill_picks[ j ].options.length; o < _size_o; o++ ) {

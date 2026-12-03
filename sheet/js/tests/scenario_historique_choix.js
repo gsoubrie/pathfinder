@@ -303,3 +303,82 @@ TEST.RUNNER.register( "[HISTORIQUE CHOIX] save -> load : Charretier capable + Du
         }
     } );
 } );
+
+TEST.RUNNER.register( "[HISTORIQUE CHOIX] Érudit (from_scraped) : les 4 compétences scrapées forment UNE ligne au choix, Connaissance universitaire fixe, don Assurance lié", function () {
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge (suite du test 5)" );
+    if ( !_character ) {
+        return;
+    }
+    CONTROLLER.Character.doActionAfter( "event__historic__select", { "param__historic__name": "Érudit" } );
+    let _entry = _character.getHistoricHistory().getContentByUUID( "1" );
+    TEST.ASSERT.notNull( _entry, "L'entree 1 devrait exister" );
+    if ( !_entry ) {
+        return;
+    }
+    // 3 lignes : Connaissance (universitaire) fixe + 1 ligne au choix + le don
+    TEST.ASSERT.equal( _entry.getSize(), 3, "Érudit devrait porter 3 lignes (lore fixe + choix + don), obtenu : " + _entry.getSize() );
+    // Les 4 compétences scrapées (skills[0..3]) ne sont PAS des lignes fixes
+    for ( let i = 0; i < 4; i++ ) {
+        TEST.ASSERT.isNull( _entry.getContentByUUID( "1__historic_skill_" + i ), "La compétence scrapée skills[" + i + "] ne devrait pas etre une ligne fixe (consommée par le pick from_scraped)" );
+    }
+    let _lore = _entry.getContentByUUID( "1__historic_skill_4" );
+    TEST.ASSERT.notNull( _lore, "La ligne Connaissance (skills[4]) devrait exister" );
+    if ( _lore ) {
+        TEST.ASSERT.equal( _lore.getQualifiedValue(), "Connaissance (universitaire)", "La Connaissance universitaire devrait etre fixe, obtenue : " + _lore.getQualifiedValue() );
+        TEST.ASSERT.equal( _lore.isActive(), true, "La Connaissance universitaire devrait etre pré-validée" );
+    }
+    let _choice = _entry.getContentByUUID( "1__historic_choice_0" );
+    let _feat   = _entry.getContentByUUID( "1__historic_feat" );
+    TEST.ASSERT.notNull( _choice, "La ligne au choix devrait exister (1__historic_choice_0)" );
+    TEST.ASSERT.notNull( _feat, "La ligne don devrait exister (1__historic_feat)" );
+    if ( !_choice || !_feat ) {
+        return;
+    }
+    TEST.ASSERT.equal( _choice.options.length, 4, "Le choix devrait proposer les 4 compétences, obtenu : " + _choice.options.length );
+    TEST.ASSERT.equal( _choice.isActive(), false, "Le choix devrait etre en attente" );
+    TEST.ASSERT.equal( _feat.isActive(), false, "Le don lié devrait etre en attente tant que la compétence n'est pas choisie" );
+    // Choisir Arcanes : rang Q + don Assurance posé automatiquement
+    CONTROLLER.Character.doActionAfter( "event__level_up__select_choice", { "param__level_up_skill__uuid": "1__historic_choice_0", "param__choice_value": "Arcanes" } );
+    TEST.ASSERT.equal( _choice.isActive(), true, "Le choix Arcanes devrait valider la ligne" );
+    TEST.ASSERT.equal( _feat.getSelectedValue(), "Assurance", "Le don lié devrait etre posé automatiquement (Assurance), obtenu : " + _feat.getSelectedValue() );
+    TEST.ASSERT.equal( _feat.isActive(), true, "Le don lié devrait etre SELECTED automatiquement" );
+    let _masteries = _character.getMasteries().getDataBySlot( _character );
+    let _slot      = MASTERY.getSkillSlot( "Arcanes" );
+    TEST.ASSERT.ok( _masteries[ _slot ] && _masteries[ _slot ].rank === "Q", "Arcanes devrait etre qualifiée (Q), obtenu : " + ( _masteries[ _slot ] ? _masteries[ _slot ].rank : "absente" ) );
+    // Les 3 autres compétences ne sont PAS qualifiées
+    let _nat_slot = MASTERY.getSkillSlot( "Nature" );
+    TEST.ASSERT.ok( !_masteries[ _nat_slot ] || _masteries[ _nat_slot ].rank !== "Q", "Nature ne devrait pas etre qualifiée par le choix d'Arcanes" );
+    // Save : le choix part par slot
+    let _save   = _character.getDataToSave();
+    let _skills = _save.historic_history[ 0 ].level_skill;
+    TEST.ASSERT.equal( _skills[ "historic_choice_0" ], "Arcanes", "Le save devrait porter le choix, obtenu : " + _skills[ "historic_choice_0" ] );
+    // Étudiant en magie : même phrase mais options PAS scrapées -> carte classique
+    CONTROLLER.Character.doActionAfter( "event__historic__select", { "param__historic__name": "Étudiant en magie" } );
+    let _entry2 = _character.getHistoricHistory().getContentByUUID( "1" );
+    TEST.ASSERT.notNull( _entry2, "L'entree 1 devrait exister (Étudiant en magie)" );
+    if ( _entry2 ) {
+        TEST.ASSERT.equal( _entry2.getSize(), 3, "Étudiant en magie devrait porter 3 lignes (lore fixe + choix + don), obtenu : " + _entry2.getSize() );
+        let _lore2 = _entry2.getContentByUUID( "1__historic_skill_0" );
+        TEST.ASSERT.notNull( _lore2, "La ligne Connaissance devrait exister (skills[0])" );
+        if ( _lore2 ) {
+            TEST.ASSERT.equal( _lore2.getQualifiedValue(), "Connaissance (universitaire)", "La Connaissance universitaire devrait etre fixe, obtenue : " + _lore2.getQualifiedValue() );
+        }
+        let _choice2 = _entry2.getContentByUUID( "1__historic_choice_0" );
+        let _feat2   = _entry2.getContentByUUID( "1__historic_feat" );
+        TEST.ASSERT.notNull( _choice2, "La ligne au choix devrait exister" );
+        if ( _choice2 ) {
+            TEST.ASSERT.equal( _choice2.options.length, 4, "Le choix devrait proposer les 4 compétences, obtenu : " + _choice2.options.length );
+            CONTROLLER.Character.doActionAfter( "event__level_up__select_choice", { "param__level_up_skill__uuid": "1__historic_choice_0", "param__choice_value": "Nature" } );
+            let _m2      = _character.getMasteries().getDataBySlot( _character );
+            let _nat2    = MASTERY.getSkillSlot( "Nature" );
+            TEST.ASSERT.ok( _m2[ _nat2 ] && _m2[ _nat2 ].rank === "Q", "Nature devrait etre qualifiée (Q) après le choix, obtenu : " + ( _m2[ _nat2 ] ? _m2[ _nat2 ].rank : "absente" ) );
+        }
+        TEST.ASSERT.notNull( _feat2, "La ligne don devrait exister" );
+        if ( _feat2 ) {
+            // Don scrapé unique (Reconnaître des sorts) : pré-validé sans lien
+            TEST.ASSERT.equal( _feat2.getSelectedValue(), "Reconnaître des sorts", "Le don unique scrapé devrait etre pré-validé, obtenu : " + _feat2.getSelectedValue() );
+            TEST.ASSERT.equal( _feat2.isActive(), true, "Le don devrait etre SELECTED" );
+        }
+    }
+} );
