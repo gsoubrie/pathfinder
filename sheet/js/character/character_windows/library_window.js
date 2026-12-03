@@ -487,6 +487,9 @@ CHARACTER.LibraryWindow.prototype = {
         else if ( this.current_subject === "actions" ) {
             this._renderActionList( list_dom, character_object );
         }
+        else if ( this.current_subject === "deities" ) {
+            this._renderDeityList( list_dom, character_object );
+        }
         else {
             this._renderStuffList( list_dom, character_object );
         }
@@ -848,6 +851,86 @@ CHARACTER.LibraryWindow.prototype = {
             "key_line"   : entry.action_cost ? "Coût " + OBJECT.ACTION_COST_LABELS[ entry.action_cost ] : null,
             "description": entry.description
         } );
+    },
+
+    // The deities subject : one sectionless alphabetical list of the
+    // compendium deity entries. The key line carries what the card displays
+    // (domains, favored weapon, font, skill) — and is searchable like the
+    // name and the full description
+    _renderDeityList: function ( list_dom, character_object ) {
+        let self         = this;
+        let deities      = OBJECT.getKnownDeities();
+        let deity_choice = character_object ? character_object.getDeityChoice() : null;
+        let filtered     = [];
+        for ( let i = 0, _size_i = deities.length; i < _size_i; i++ ) {
+            let entry    = OBJECT.getDeityInformation( deities[ i ].name );
+            let key_line = this._getDeityKeyLine( entry );
+            if ( !this._matchesSearchFilters( deities[ i ].name, [], entry ? entry.description : "", "Divinité", key_line ) ) {
+                continue;
+            }
+            filtered.push( { "name": deities[ i ].name, "uuid": deities[ i ].uuid, "entry": entry, "key_line": key_line } );
+        }
+        this._renderInBatches( list_dom, filtered, function ( parent, item ) {
+            self._buildDeityCard( parent, item, deity_choice );
+        } );
+    },
+
+    _getDeityKeyLine: function ( entry ) {
+        if ( !entry ) {
+            return "";
+        }
+        let parts   = [];
+        let domains = [];
+        if ( entry.deity_domains ) {
+            if ( entry.deity_domains.primary ) {
+                domains = domains.concat( entry.deity_domains.primary );
+            }
+            if ( entry.deity_domains.alternate ) {
+                domains = domains.concat( entry.deity_domains.alternate );
+            }
+        }
+        if ( domains.length ) {
+            parts.push( "Domaines : " + domains.join( ", " ) );
+        }
+        if ( entry.deity_weapons && entry.deity_weapons.length ) {
+            parts.push( "Arme : " + entry.deity_weapons.join( ", " ) );
+        }
+        if ( entry.deity_font && entry.deity_font.length ) {
+            parts.push( "Font : " + entry.deity_font.join( ", " ) );
+        }
+        if ( entry.deity_skill && entry.deity_skill.length ) {
+            parts.push( "Compétence : " + entry.deity_skill.join( ", " ) );
+        }
+        return parts.join( " — " );
+    },
+
+    // The deity card : the name opens the full popup (structured data of
+    // the compendium entry), the "+" poses the deity as the character's
+    // choice (a "deity" adjustment, like the feats) and lands on the
+    // Adjustments tab. The chosen deity carries the "Ma divinité" tag
+    _buildDeityCard: function ( parent, item, deity_choice ) {
+        let tags = [ { "label": "Divinité", "css": "library-tag--deity" } ];
+        if ( deity_choice && deity_choice.name === item.name ) {
+            tags.push( { "label": "Ma divinité", "css": "library-tag--owned" } );
+        }
+        let card = this._buildCard( parent, {
+            "name"       : item.name,
+            "tags"       : tags,
+            "key_line"   : item.key_line || null,
+            "description": item.entry ? item.entry.description : "",
+            "add"        : {
+                class       : "library-card-add",
+                title       : "Choisir comme divinité du personnage",
+                "data-value": item.name,
+                onclick     : "MANAGER.EventManagerV2.doActionAfter(event,'event__adjustment__add',{'param__adjustment__kind':'deity','param__adjustment__value':this.getAttribute('data-value'),'param__adjustment__explanation':''});CHARACTER.LibraryWindow.goToSheet('" + CHARACTER.AdjustmentsWindow.NAME + "')"
+            }
+        } );
+        // The name opens the deity popup : the value rides its data-value,
+        // read at the click, never inline (the deity names carry apostrophes)
+        let name_dom = card.querySelector( ".library-card-name" );
+        name_dom.classList.add( "gs-link-information" );
+        name_dom.setAttribute( "data-value", item.name );
+        name_dom.setAttribute( "onclick", "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__deity',{'param__deity_name':this.getAttribute('data-value')})" );
     },
 
     _renderStuffList: function ( list_dom, character_object ) {

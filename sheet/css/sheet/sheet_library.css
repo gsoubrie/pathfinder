@@ -445,6 +445,7 @@
 .library-window .library-tag--stuff     { background: #3a3242; border: 1px solid #6a5a3a; color: #c8b890; }
 .library-window .library-tag--action    { background: #2a3a2a; border: 1px solid #4a7a4a; color: #90d890; }
 .library-window .library-tag--rank      { background: #2a2a3a; border: 1px solid #4a4a6a; color: #a0b0d0; }
+.library-window .library-tag--deity     { background: #4a4226; border: 1px solid #8a7a3a; color: #e8d890; }
 
 /* --- LIGNE CLÉ --- */
 

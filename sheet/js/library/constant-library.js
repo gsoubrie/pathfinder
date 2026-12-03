@@ -39,6 +39,11 @@ LIBRARY.SUBJECTS = [
         "key"        : "actions",
         "label"      : "Actions",
         "placeholder": "Rechercher une action..."
+    },
+    {
+        "key"        : "deities",
+        "label"      : "Divinités",
+        "placeholder": "Rechercher une divinité..."
     }
 ];
 

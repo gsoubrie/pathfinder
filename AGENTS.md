@@ -32,6 +32,14 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
 
 ## Règles d'affichage et de nommage (décisions utilisateur, non négociables)
 
+- Sujet « Divinités » de la Bibliothèque (puce en dernier, 2026-12-03) :
+  liste alphabétique des entrées `deity` du compendium (`OBJECT.getKnownDeities`),
+  carte = tag Divinité + key line « Domaines : … — Arme : … — Font : … —
+  Compétence : … » (cherchable comme le nom et la description complète) ;
+  le NOM de la carte ouvre la popup divinité (données structurées, uuid =
+  id compendium), le « + » pose la divinité comme choix du personnage
+  (ajustement `deity` + bascule Ajustements) et la carte choisie porte le
+  tag « Ma divinité » (`library-tag--owned`).
 - Onglet « Notes » (dernier de la navigation, actif sans pré-condition,
   2026-12-03) : informations libres du personnage (rencontres, lieux,
   quêtes...) groupées par catégorie saisie librement à l'ajout — la
