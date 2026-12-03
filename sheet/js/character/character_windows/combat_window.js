@@ -462,6 +462,14 @@ CHARACTER.CombatWindow.prototype = {
         let row         = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-row" } ), parent );
         let name_cell   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-name" } ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-name" }, attack_line.name ), name_cell );
+        // Les traits d'une attaque naturelle (ajustement) rendent en chips
+        // à côté du nom
+        if ( attack_line.traits && attack_line.traits.length ) {
+            let traits_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-traits" } ), name_cell );
+            for ( let t = 0, _size_t = attack_line.traits.length; t < _size_t; t++ ) {
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-trait" }, attack_line.traits[ t ] ), traits_box );
+            }
+        }
         if ( attack_line.is_stuff ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
                 class  : "combat-attack-info",

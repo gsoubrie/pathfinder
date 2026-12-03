@@ -33,6 +33,7 @@ CHARACTER.HistoricLevelHistory.prototype = {
             case "event__level_up__toggle_selector":
             case "event__level_up__toggle_qualifier_selector":
             case "event__level_up__qualifier_filter_enter":
+            case "event__level_up__lore_filter_enter":
             case "event__level_up__select_qualifier": {
                 let line = this.getContentByUUID( params[ "param__level_up_skill__uuid" ] );
                 if ( line ) {

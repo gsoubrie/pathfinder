@@ -382,3 +382,61 @@ TEST.RUNNER.register( "[HISTORIQUE CHOIX] Érudit (from_scraped) : les 4 compét
         }
     }
 } );
+TEST.RUNNER.register( "[HISTORIQUE CHOIX] lore au choix : Entrée sur le filtre accepte un label personnalisé « Connaissance (…) »", function () {
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge (suite du test 6)" );
+    if ( !_character ) {
+        return;
+    }
+    CONTROLLER.Character.doActionAfter( "event__historic__select", { "param__historic__name": "Âme réincarnée" } );
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.LevelUpWindow.NAME ).then( function () {
+        return TEST.wait( 400 );
+    } ).then( function () {
+        let _entry = _character.getHistoricHistory().getContentByUUID( "1" );
+        TEST.ASSERT.notNull( _entry, "L'entree 1 devrait exister" );
+        if ( !_entry ) {
+            return;
+        }
+        let _lore = _entry.getContentByUUID( "1__historic_lore_0" );
+        TEST.ASSERT.notNull( _lore, "La ligne lore devrait exister (1__historic_lore_0)" );
+        if ( !_lore ) {
+            return;
+        }
+        let _row = TEST_historicChoicePane() ? TEST_historicChoicePane().querySelector( ".level-up-row[data-slot-key='historic_lore_0']" ) : null;
+        TEST.ASSERT.notNull( _row, "La ligne lore devrait etre rendue" );
+        if ( !_row ) {
+            return;
+        }
+        let _filter = _row.querySelector( ".single-select-filter" );
+        TEST.ASSERT.notNull( _filter, "Le sélecteur de la ligne lore devrait porter sa ligne de filtre" );
+        if ( !_filter ) {
+            return;
+        }
+        // Label inconnu : accepté comme qualificatif personnalisé
+        _filter.value = "du tissulien";
+        _filter.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter" } ) );
+        return TEST.wait().then( function () {
+            TEST.ASSERT.equal( _lore.getSelectedValue(), "Connaissance (du tissulien)", "Le label libre devrait devenir « Connaissance (du tissulien) », obtenu : " + _lore.getSelectedValue() );
+            TEST.ASSERT.equal( _lore.isActive(), true, "La ligne lore devrait etre SELECTED après le label libre" );
+            let _slot      = MASTERY.getSkillSlot( "Connaissance (du tissulien)" );
+            let _masteries = _character.getMasteries().getDataBySlot( _character );
+            TEST.ASSERT.ok( _masteries[ _slot ] && _masteries[ _slot ].rank === "Q", "La lore personnalisée devrait porter le rang Q sur son slot, obtenu : " + ( _masteries[ _slot ] ? _masteries[ _slot ].rank : "absente" ) );
+            let _save   = _character.getDataToSave();
+            let _skills = _save.historic_history[ 0 ].level_skill;
+            TEST.ASSERT.equal( _skills[ "historic_lore_0" ], "Connaissance (du tissulien)", "Le save devrait porter le label personnalisé, obtenu : " + _skills[ "historic_lore_0" ] );
+            // Un nom exact de la liste reste canonique (pas de double wrapping)
+            let _known = HISTORICS.getKnownLores();
+            TEST.ASSERT.ok( _known.length > 0, "Pre-condition : lores connus" );
+            let _row2  = TEST_historicChoicePane().querySelector( ".level-up-row[data-slot-key='historic_lore_1']" );
+            if ( _row2 ) {
+                let _filter2 = _row2.querySelector( ".single-select-filter" );
+                _filter2.value = _known[ 0 ].name.replace( /^Connaissance\s+/i, "" );
+                _filter2.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter" } ) );
+                return TEST.wait().then( function () {
+                    let _lore1 = _entry.getContentByUUID( "1__historic_lore_1" );
+                    TEST.ASSERT.equal( _lore1.getSelectedValue(), "Connaissance (" + _known[ 0 ].name.replace( /^Connaissance\s+/i, "" ) + ")", "Un type connu saisi tel quel devrait rester canonique, obtenu : " + _lore1.getSelectedValue() );
+                } );
+            }
+        } );
+    } );
+} );

@@ -23,6 +23,7 @@ CHARACTER.Current = function () {
     this.archetype_history = new CHARACTER.ArchetypeHistory();
     this.historic_history  = new CHARACTER.HistoricHistory();
     this.adjustments       = new CHARACTER.Adjustments();
+    this.notes             = new CHARACTER.Notes();
     this.stuffs            = new CHARACTER.Stuffs();
     this.coins             = new CHARACTER.Coins();
     this.spells            = new CHARACTER.Spells();
@@ -44,6 +45,7 @@ CHARACTER.Current = function () {
     this.children.add( this.archetype_history );
     this.children.add( this.historic_history );
     this.children.add( this.adjustments );
+    this.children.add( this.notes );
     this.children.add( this.stuffs );
     this.children.add( this.coins );
     this.children.add( this.spells );
@@ -182,6 +184,7 @@ CHARACTER.Current.prototype = {
             // feat options do not move with it (the base rank never moves)
             case "event__level_up__toggle_qualifier_selector":
             case "event__level_up__qualifier_filter_enter":
+            case "event__level_up__lore_filter_enter":
             case "event__level_up__select_qualifier":
                 this.levels_history.doActionAfter( event_name, params );
                 this.historic_history.doActionAfter( event_name, params );
@@ -241,6 +244,14 @@ CHARACTER.Current.prototype = {
             // input of the entry follows in place and keeps its focus
             case "event__adjustment__edit_explanation":
                 this.adjustments.doActionAfter( event_name, params );
+                break;
+            // Les notes atterrissent sur leur domaine, puis les fenêtres se
+            // rafraîchissent sur l'état frais
+            case "event__note__add":
+            case "event__note__remove":
+            case "event__note__edit":
+                this.notes.doActionAfter( event_name, params );
+                this.windows.doActionAfterContentChildren( event_name, params );
                 break;
             case "event__stuff__add":
             case "event__stuff__remove":
@@ -560,6 +571,9 @@ CHARACTER.Current.prototype = {
                 this.adjustments.updateData( value );
                 this.characteristics.doActionAfter( "event__adjustments__changed", { "param__current_character__object": this } );
                 break;
+            case "notes":
+                this.notes.updateData( value );
+                break;
             case "stuffs":
                 this.stuffs.updateData( value );
                 this.stuffs.pushBulkCounters( this );
@@ -690,6 +704,12 @@ CHARACTER.Current.prototype = {
      */
     getAdjustments: function () {
         return this.adjustments;
+    },
+    /**
+     * @returns {CHARACTER.Notes}
+     */
+    getNotes: function () {
+        return this.notes;
     },
     /**
      * @returns {CHARACTER.Stuffs}

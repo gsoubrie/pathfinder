@@ -90,6 +90,16 @@ ADJUSTMENT.SPEED_MODES = [ "Vol", "Nage", "Escalade", "Creusage" ];
 // Dexterity with the finesse trait) — keys resolved through CHARACTERISTICS.ENUM
 ADJUSTMENT.ATTACK_CHARACTERISTIC_KEYS = [ "FOR", "DEX" ];
 
+// Traits proposed for a natural attack : the melee/unarmed subset of the
+// scraped weapon trait vocabulary (hand-written list, survives a re-scrap).
+// "Finesse" is functional : the combat domain lets the attack roll on
+// Dexterity when its modifier beats Strength
+ADJUSTMENT.ATTACK_TRAITS = [
+    "Agile", "Finesse", "Allonge", "Balayage", "Croc-en-jambe", "Désarmer",
+    "Pousser", "Saisir", "Non-létal", "Polyvalent P", "Polyvalent T",
+    "Polyvalent C", "Mortel", "Fatal", "Mains nues"
+];
+
 // Known senses proposed by the selector: the hand-written PF2 list, plus
 // the senses scraped on the ancestries (a re-scrap only adds entries)
 ADJUSTMENT.KNOWN_SENSES = [ "Vision nocturne", "Vision dans le noir", "Odorat", "Sens des vibrations", "Perception aveugle", "Vision de l'invisible", "Vision dans la chaleur" ];

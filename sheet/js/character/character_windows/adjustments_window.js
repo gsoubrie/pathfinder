@@ -43,6 +43,10 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 this._commitAddRow( params[ "param__adjustment__kind" ] );
                 return;
             }
+            case "event__adjustment__remove_trait": {
+                this._removeTrait( params[ "param__adjustment__kind" ], params[ "param__adjustment__trait" ] );
+                return;
+            }
             // Enter validates the value like a pick (exact match takes the
             // canonical name, otherwise the raw filter text becomes the
             // value as if it existed) — the entry waits for the +, the
@@ -58,10 +62,22 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 }
                 let value   = params[ "param__filter_value" ];
                 let options = container.querySelectorAll( ".single-select-option" );
+                let matched = false;
                 for ( let i = 0, _size_i = options.length; i < _size_i; i++ ) {
                     if ( options[ i ].getAttribute( "data-value" ).toLowerCase() === value.toLowerCase() ) {
                         value = options[ i ].getAttribute( "data-value" );
+                        matched = true;
                         break;
+                    }
+                }
+                // Connaissances : un label inconnu du filtre est accepté
+                // comme label personnalisé, normalisé en « Connaissance … »
+                // pour rester cohérent avec les lores connus (affichage
+                // Général, saves)
+                if ( !matched && kind === "lore" ) {
+                    value = value.trim();
+                    if ( value && value.toLowerCase().indexOf( "connaissance" ) !== 0 ) {
+                        value = "Connaissance " + value;
                     }
                 }
                 this._pickValue( kind, value );
@@ -208,7 +224,9 @@ CHARACTER.AdjustmentsWindow.prototype = {
         }
         if ( kind_data.value_picker === "attack" ) {
             // Une attaque naturelle (race, don...) : nom et dégâts saisis,
-            // la caractéristique d'attaque choisie dans son sélecteur
+            // la caractéristique d'attaque choisie dans son sélecteur, et
+            // ses traits choisis un par un dans leur sélecteur (les traits
+            // posés s'affichent en chips retirables sous la ligne)
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
                 class      : "adjustments-add-input",
                 placeholder: kind_data.name_placeholder,
@@ -220,6 +238,11 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 "data-name": "adjustment-attack-damage"
             } ), add_row );
             this._buildSelector( add_row, kind_data.key + "__characteristic" );
+            this._buildSelector( add_row, kind_data.key + "__traits" );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+                class     : "adjustments-attack-traits",
+                "data-kind": kind_data.key
+            } ), section );
         }
         if ( kind_data.value_picker === "input" ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
@@ -266,8 +289,24 @@ CHARACTER.AdjustmentsWindow.prototype = {
     },
 
     // The picked value waits in pending_values until the +, the header of
-    // the selector follows in place
+    // the selector follows in place. A "__traits" pick is a MULTI-pick: the
+    // value appends to the traits array, the selector resets, the chips
+    // re-render
     _pickValue: function ( kind, value ) {
+        if ( kind.slice( -8 ) === "__traits" && value ) {
+            let traits = this.pending_values[ kind ] || [];
+            if ( traits.indexOf( value ) === -1 ) {
+                traits.push( value );
+            }
+            this.pending_values[ kind ] = traits;
+            let component = this.selector_components[ kind ];
+            if ( component ) {
+                component.setSelectedName( "" );
+                component.hidePopup();
+            }
+            this._renderAttackTraitChips();
+            return;
+        }
         this.pending_values[ kind ] = value;
         let component = this.selector_components[ kind ];
         if ( component ) {
@@ -279,6 +318,34 @@ CHARACTER.AdjustmentsWindow.prototype = {
         if ( kind === "mastery" ) {
             this.pending_values[ "mastery__qualifier" ] = null;
             this._renderMasteryQualifier();
+        }
+    },
+
+    // A trait chip is removed by its × : the value rides the data-value of
+    // the chip, read at click, never inline
+    _removeTrait: function ( kind, trait ) {
+        let traits = this.pending_values[ kind ] || [];
+        this.pending_values[ kind ] = traits.filter( function ( t ) { return t !== trait; } );
+        this._renderAttackTraitChips();
+    },
+
+    // Les traits d'attaque en attente rendent en chips retirables sous la
+    // ligne d'ajout de la section Attaques
+    _renderAttackTraitChips: function () {
+        let box = this.content_dom_element_target ? this.content_dom_element_target.querySelector( ".adjustments-attack-traits" ) : null;
+        if ( !box ) {
+            return;
+        }
+        SERVICE.DOM.empty( box );
+        let traits = this.pending_values[ "attack__traits" ] || [];
+        for ( let i = 0, _size_i = traits.length; i < _size_i; i++ ) {
+            let chip = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "adjustments-attack-trait" }, traits[ i ] ), box );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class  : "adjustments-attack-trait-remove",
+                title  : "Retirer ce trait",
+                "data-trait": traits[ i ],
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__adjustment__remove_trait',{'param__adjustment__kind':'attack__traits','param__adjustment__trait':this.getAttribute('data-trait')})"
+            }, "×" ), chip );
         }
     },
 
@@ -367,6 +434,14 @@ CHARACTER.AdjustmentsWindow.prototype = {
             }
             return to_return;
         }
+        // Natural attack traits : one pick = one trait chip (multi-pick)
+        if ( kind_key === "attack__traits" ) {
+            let to_return = [];
+            for ( let i = 0, _size_i = ADJUSTMENT.ATTACK_TRAITS.length; i < _size_i; i++ ) {
+                to_return.push( { "name": ADJUSTMENT.ATTACK_TRAITS[ i ] } );
+            }
+            return to_return;
+        }
         return [];
     },
 
@@ -416,15 +491,20 @@ CHARACTER.AdjustmentsWindow.prototype = {
             }
         }
         else if ( kind_data.value_picker === "attack" ) {
-            // "Morsure — 1d6 perforant — FOR" : le nom saisi, les dégâts
-            // saisis, la caractéristique choisie (clé résolue depuis son
-            // libellé) — l'attaque roulera sur le slot mains nues
+            // "Morsure — 1d6 perforant — FOR — Agile, Allonge" : le nom
+            // saisi, les dégâts saisis, la caractéristique choisie (clé
+            // résolue depuis son libellé), les traits choisis en chips —
+            // l'attaque roulera sur le slot mains nues
             let name_input           = section.querySelector( '[data-name="adjustment-attack-name"]' );
             let damage_input         = section.querySelector( '[data-name="adjustment-attack-damage"]' );
             let characteristic_label = this.pending_values[ kind_key + "__characteristic" ];
             let characteristic_key   = characteristic_label ? CHARACTERISTICS.getKeyByLabel( characteristic_label ) : null;
+            let traits               = this.pending_values[ kind_key + "__traits" ] || [];
             if ( name_input && damage_input && name_input.value.trim() && damage_input.value.trim() && characteristic_key ) {
                 value = name_input.value.trim() + " — " + damage_input.value.trim() + " — " + characteristic_key;
+                if ( traits.length ) {
+                    value += " — " + traits.join( ", " );
+                }
             }
         }
         else {
@@ -443,6 +523,7 @@ CHARACTER.AdjustmentsWindow.prototype = {
             this.pending_values[ kind_key + "__qualifier" ]      = null;
             this.pending_values[ kind_key + "__rank" ]            = null;
             this.pending_values[ kind_key + "__characteristic" ]  = null;
+            this.pending_values[ kind_key + "__traits" ]          = null;
             CONTROLLER.Character.current_character.doActionAfter( "event__adjustment__add", {
                 "param__adjustment__kind"       : kind_key,
                 "param__adjustment__value"      : value,

@@ -15,6 +15,12 @@ REMOTE.Save = (function ( self ) {
     self.auth  = null;
     self.ready = false;
     self.user  = null;
+    // L'état d'auth est connu dès que onAuthStateChanged a tiré (même avec
+    // null) : sans ce flag, un whenAuth() appelé après l'event pousserait
+    // un listener jamais rappelé (feuille vide sans ?id= : _ensure n'est
+    // lancé qu'au premier 💾, l'event auth a déjà tiré) et la promesse ne
+    // résoudrait jamais — la sauvegarde resterait bloquée sans rien faire
+    self.auth_known = false;
 
     self._tried           = false;
     self._auth_listeners  = [];
@@ -39,6 +45,7 @@ REMOTE.Save = (function ( self ) {
             console.log( "[REMOTE] Firestore prêt, projet " + REMOTE.FIREBASE_CONFIG.projectId );
             self.auth.onAuthStateChanged( function ( user ) {
                 self.user             = user;
+                self.auth_known       = true;
                 console.log( "[REMOTE] auth:", user ? user.uid : "pas connecté" );
                 if ( user ) {
                     self.ensureUserProfile( user );
@@ -67,7 +74,7 @@ REMOTE.Save = (function ( self ) {
         if ( !self.ready ) {
             return Promise.resolve( null );
         }
-        if ( self.user ) {
+        if ( self.auth_known ) {
             return Promise.resolve( self.user );
         }
         return new Promise( function ( resolve ) {

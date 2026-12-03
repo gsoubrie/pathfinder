@@ -95,6 +95,31 @@ TEST.RUNNER.register( "[SAVE FIRESTORE] init(uuid) démarre depuis la donnée re
     } ), function () { _restore(); TEST.RESET.sheet(); } );
 } );
 
+TEST.RUNNER.register( "[SAVE FIRESTORE] whenAuth résout quand l'état auth est déjà connu à null (feuille vide sans ?id=)", function () {
+    // Sur une feuille vide (pas de ?id=), _ensure n'est lancé qu'au premier
+    // 💾 : onAuthStateChanged a déjà tiré (user null, auth_known) AVANT le
+    // premier whenAuth() — sans le flag, le listener poussé ne serait jamais
+    // rappelé et la promesse resterait bloquée (sauvegarde morte, rien ne
+    // se passe au Valider)
+    let _orig_ready = REMOTE.Save.ready;
+    let _orig_known = REMOTE.Save.auth_known;
+    let _orig_user  = REMOTE.Save.user;
+    REMOTE.Save.ready      = true;
+    REMOTE.Save.auth_known = true;
+    REMOTE.Save.user       = null;
+    let _resolved          = "unset";
+    let _promise           = REMOTE.Save.whenAuth().then( function ( u ) { _resolved = ( u === null ? "null" : "user" ); } );
+    let _timeout           = new Promise( function ( resolve ) { setTimeout( function () { resolve( "timeout" ); }, 500 ); } );
+    return TEST.withCleanup( Promise.race( [ _promise.then( function () { return "resolved"; } ), _timeout ] ).then( function ( race ) {
+        TEST.ASSERT.equal( race, "resolved", "whenAuth() devrait se résoudre même quand l'état auth est déjà connu à null, obtenu : " + race );
+        TEST.ASSERT.equal( _resolved, "null", "L'utilisateur résolu devrait être null (pas connecté), obtenu : " + _resolved );
+    } ), function () {
+        REMOTE.Save.ready      = _orig_ready;
+        REMOTE.Save.auth_known = _orig_known;
+        REMOTE.Save.user       = _orig_user;
+    } );
+} );
+
 TEST.RUNNER.register( "[SAVE FIRESTORE] init(uuid) sans donnée remote retombe sur le save local", function () {
     let _store    = {};
     let _restore  = TEST_stubRemoteSave( _store, { "uid": "test-uid" } );

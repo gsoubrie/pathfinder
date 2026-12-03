@@ -244,6 +244,12 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__adjustment__edit_explanation":
 
+            case "event__note__add":
+
+            case "event__note__remove":
+
+            case "event__note__edit":
+
             case "event__stuff__add":
 
             case "event__stuff__remove":
@@ -311,6 +317,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__level_up__qualifier_filter_enter":
 
+            case "event__level_up__lore_filter_enter":
+
             case "event__level_up__select_qualifier":
 
             case "event__daily_spell__toggle_selector":
@@ -321,7 +329,11 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__adjustment__commit":
 
+            case "event__adjustment__remove_trait":
+
             case "event__adjustment__filter_enter":
+
+            case "event__note__commit":
 
                 self.current_character.windows.doActionAfterContentChildren( event_name, params );
 
@@ -354,6 +366,10 @@ CONTROLLER.Character = (function ( self ) {
             case "event__stuff__commit_edit":
 
             case "event__stuff__commit_remove":
+
+            case "event__note__commit_edit":
+
+            case "event__note__commit_remove":
 
             case "event__spell__pick":
 
@@ -474,6 +490,15 @@ CONTROLLER.Character = (function ( self ) {
             case "event__stuff__open_edit_popup":
 
                 this.edition_popup = new CHARACTER.StuffEditPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ] );
+
+                break;
+
+            // The gear of a note opens its edit popup : the entry identity
+            // travels by the plate, never inline (apostrophes)
+
+            case "event__note__open_edit_popup":
+
+                this.edition_popup = new CHARACTER.NoteEditPopup( params[ "param__note__uuid" ] );
 
                 break;
 

@@ -499,3 +499,51 @@ TEST.RUNNER.register( "[COMBAT] attaque naturelle d'ajustement = ligne du tablea
         } );
     } );
 } );
+// Les traits d'une attaque naturelle (ajustement) rendent en chips sur la
+// ligne du tableau, et le trait Finesse fait rouler l'attaque sur Dextérité
+// quand son modificateur dépasse celui de la Force
+TEST.RUNNER.register( "[COMBAT] attaque naturelle avec traits = chips sur la ligne ; Finesse = Dextérité si mod supérieure", function () {
+    let _character    = CONTROLLER.Character.current_character;
+    let _pane         = TEST_combatPane();
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
+    if ( !_pane || !_character ) {
+        return;
+    }
+    let _rows_before  = _pane.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" ).length;
+    let _value        = "Griffe — 1d6 tranchant — FOR — Agile, Finesse";
+    CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "attack", "param__adjustment__value": _value, "param__adjustment__explanation": "Héritage" } );
+    return TEST.wait().then( function () {
+        let _rows             = _pane.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" );
+        TEST.ASSERT.equal( _rows.length, _rows_before + 1, "L'attaque devrait rejoindre le tableau" );
+        let _row              = _rows[ _rows.length - 1 ];
+        let _chips            = _row.querySelectorAll( ".combat-attack-trait" );
+        TEST.ASSERT.equal( _chips.length, 2, "La ligne devrait porter les 2 traits en chips, obtenu : " + _chips.length );
+        TEST.ASSERT.equal( _chips[ 0 ].textContent, "Agile", "Premier trait = Agile, obtenu : [" + _chips[ 0 ].textContent + "]" );
+        TEST.ASSERT.equal( _chips[ 1 ].textContent, "Finesse", "Second trait = Finesse, obtenu : [" + _chips[ 1 ].textContent + "]" );
+        // Le domaine porte les traits sur la ligne
+        let _lines            = _character.getCombat().getAttackLines( _character );
+        let _line             = null;
+        for ( let i = 0; i < _lines.length; i++ ) {
+            if ( _lines[ i ].name === "Griffe" ) { _line = _lines[ i ]; }
+        }
+        TEST.ASSERT.notNull( _line, "La ligne Griffe devrait exister dans le domaine" );
+        if ( _line ) {
+            TEST.ASSERT.deepEqual( _line.traits, [ "Agile", "Finesse" ], "Les traits devraient être parsés, obtenus : " + JSON.stringify( _line.traits ) );
+        }
+        // Finesse : résolution Dextérité si mod DEX > mod FOR (règle PF2)
+        let _fake = { "getCharacteristics": function () {
+            return { "getContentByUUID": function ( key ) {
+                return { "getModifierValue": function () { return key === "DEX" ? 4 : 2; } };
+            } };
+        } };
+        TEST.ASSERT.equal( _character.getCombat()._resolveNaturalCharacteristic( _fake, "FOR", [ "Finesse" ] ), "DEX", "Finesse + DEX(4) > FOR(2) devrait résoudre DEX" );
+        TEST.ASSERT.equal( _character.getCombat()._resolveNaturalCharacteristic( _fake, "FOR", [ "Agile" ] ), "FOR", "Sans le trait Finesse, la caractéristique choisie reste FOR" );
+        TEST.ASSERT.equal( _character.getCombat()._resolveNaturalCharacteristic( _fake, "DEX", [ "Finesse" ] ), "DEX", "Un choix DEX explicite reste DEX" );
+        // Retrait : nettoyage
+        CONTROLLER.Character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "attack", "param__adjustment__value": _value } );
+        return TEST.wait().then( function () {
+            let _rows_after   = _pane.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" );
+            TEST.ASSERT.equal( _rows_after.length, _rows_before, "Le retrait devrait rendre la ligne" );
+        } );
+    } );
+} );
