@@ -221,6 +221,22 @@ TEST.wait                                   = function ( delay ) {
 };
 
 /**
+ * Exécute une chaîne de test en garantissant le nettoyage (restore de stub,
+ * RESET de la feuille) même si une assertion lève en cours de chaîne : sans
+ * ça, le stub reste en place et fait échouer en cascade toutes les suites
+ * suivantes (Round 111).
+ */
+TEST.withCleanup                            = function ( promise, cleanup ) {
+    return promise.then( function ( value ) {
+        cleanup();
+        return value;
+    }, function ( error ) {
+        cleanup();
+        throw error;
+    } );
+};
+
+/**
  * Attends la CONVERGENCE d'un badge de compteur : la valeur data-number
  * s'écrit en dérbauchée au bout de la chaîne clic → phase (callback au
  * tick suivant) → compteurs → badge (_askUpdateHTML 50 ms), et un onglet
@@ -330,5 +346,10 @@ TEST.RESET.sheet                            = function ( character_uuid ) {
     delete document.body.dataset.isRaceSet;
     delete document.body.dataset.isClassSet;
     delete document.body.dataset.levelupMissing;
+    delete document.body.dataset.remoteAccess;
+    let _access_badge                      = document.querySelector( ".character-sheet-windows .remote-access-badge" );
+    if ( _access_badge ) {
+        _access_badge.parentNode.removeChild( _access_badge );
+    }
     CONTROLLER.Character.init( character_uuid );
 };

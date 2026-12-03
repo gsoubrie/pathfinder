@@ -1,11 +1,12 @@
 "use strict";
 // Persistance distante des personnages : un document Firestore par
 // personnage dans la collection "characters" (id = uuid, champs save/name/
-// owner/updatedAt). Le repo étant public, l'accès est verrouillé par
-// propriétaire : auth Firebase email/mot de passe, règles Firestore
-// "request.auth.uid == resource.data.owner" (get/create/update), pas de
-// list. Sans config (placeholder) ou sans SDK (tests hors ligne), tout
-// résout null/false : le fallback local prend le relais, aucun appel réel.
+// owner/members/updatedAt). Le repo étant public, l'accès est verrouillé :
+// auth Firebase email/mot de passe, règles Firestore — get pour tout compte
+// connecté (l'invité voit la fiche en lecture seule), create/update pour le
+// propriétaire et les membres (owner inchangé), pas de list. Sans config
+// (placeholder) ou sans SDK (tests hors ligne), tout résout null/false :
+// le fallback local prend le relais, aucun appel réel.
 REMOTE.Save = (function ( self ) {
 
     self.COLLECTION = "characters";
@@ -158,12 +159,23 @@ REMOTE.Save = (function ( self ) {
 
     //********************************************  READ / WRITE  **************************************************//
     self._pushAs = function ( user, uuid, save_data, name ) {
-        return self.db.collection( self.COLLECTION ).doc( uuid ).set( {
-            "save"     : save_data,
-            "name"     : name || uuid,
-            "owner"    : user.uid,
-            "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
-        }, { "merge": true } ).then( function () {
+        let _doc_ref = self.db.collection( self.COLLECTION ).doc( uuid );
+        // Un document existant garde son propriétaire : un membre pousse
+        // save/name/updatedAt par update() SANS owner (la règle Firestore
+        // exige owner inchangé — un set() avec owner = uid du membre serait
+        // refusé, et la sauvegarde retomberait sur le fichier .js local)
+        return _doc_ref.get().then( function ( snap ) {
+            let _data = {
+                "save"     : save_data,
+                "name"     : name || uuid,
+                "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if ( !snap.exists ) {
+                _data.owner = user.uid;
+                return _doc_ref.set( _data );
+            }
+            return _doc_ref.update( _data );
+        } ).then( function () {
             console.log( "[REMOTE] push OK:", uuid );
             return true;
         } ).catch( function ( err ) {
@@ -348,15 +360,20 @@ REMOTE.Save = (function ( self ) {
         } );
     };
 
-    // Les demandes en attente d'un personnage (list public en lecture)
+    // Les demandes en attente d'un personnage (list public en lecture).
+    // Un seul where + filtre status côté client : deux where == exigeraient
+    // un index composite Firestore à créer à la main dans la console
     self.listAccessRequests = function ( uuid ) {
         if ( !self.ready ) {
             return Promise.resolve( [] );
         }
-        return self.db.collection( self.REQUESTS_COLLECTION ).where( "character", "==", uuid ).where( "status", "==", "pending" ).get().then( function ( snap ) {
+        return self.db.collection( self.REQUESTS_COLLECTION ).where( "character", "==", uuid ).get().then( function ( snap ) {
             let to_return = [];
             snap.forEach( function ( doc ) {
                 let _data    = doc.data();
+                if ( _data.status !== "pending" ) {
+                    return;
+                }
                 to_return.push( { "id": doc.id, "uid": _data.uid, "email": _data.email, "status": _data.status } );
             } );
             return to_return;

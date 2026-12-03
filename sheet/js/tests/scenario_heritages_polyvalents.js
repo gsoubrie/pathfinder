@@ -186,6 +186,34 @@ TEST.RUNNER.register( "[HÉRITAGES POLYVALENTS] Humain = polyvalents sans doublo
     } );
 } );
 
+TEST.RUNNER.register( "[HÉRITAGES POLYVALENTS] Humain = aucun onglet « undefined » (noms scrapés non résolus ignorés)", function () {
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    TEST.ASSERT.equal( _character.getRace().getValue(), "Humain", "Pre-condition : ascendance Humain (fin du test precedent), obtenu : " + _character.getRace().getValue() );
+    // Domaine : chaque entrée disponible a une clé résolue dans l'ENUM
+    let _legacies = _character.getRace().available_legacies;
+    for ( let i = 0, _size_i = _legacies.getSize(); i < _size_i; i++ ) {
+        let _entry = _legacies.getContent( i );
+        TEST.ASSERT.ok( !!_entry.getKey(), "Chaque héritage disponible devrait avoir une clé, obtenu : " + _entry.getKey() );
+        TEST.ASSERT.notNull( LEGACIES.getDataByName( _entry.getKey() ), "La clé [" + _entry.getKey() + "] devrait résoudre dans LEGACIES.ENUM" );
+    }
+    // Le scrap d'Humain embarque de la prose et des noms absents de l'ENUM :
+    // la popup ne construit aucun onglet « undefined »
+    TEST_openLegacyPopup();
+    let _popup = document.querySelector( "body > .popup" );
+    TEST.ASSERT.notNull( _popup, "La popup d'édition de l'héritage devrait etre ouverte" );
+    if ( !_popup ) {
+        return;
+    }
+    let _bad_tabs = _popup.querySelectorAll( ".gs-window-element-V2[data-name='undefined'], .gs-window-element-V2[data-name='null']" );
+    TEST.ASSERT.equal( _bad_tabs.length, 0, "Aucun onglet « undefined »/« null » ne devrait etre rendu, obtenu : " + _bad_tabs.length );
+    CONTROLLER.Character.doActionAfter( "event__form__reset" );
+    TEST.ASSERT.isNull( document.querySelector( "body > .popup" ), "La popup devrait etre refermee" );
+} );
+
 TEST.RUNNER.register( "[HÉRITAGES POLYVALENTS] Sang-dragon = dons sang-dragon dans le pool du don d'ascendance", function () {
     let _character                      = CONTROLLER.Character.current_character;
     TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
