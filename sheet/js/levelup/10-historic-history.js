@@ -25,6 +25,24 @@ CHARACTER.HistoricHistory.prototype = {
     getUUID: function () {
         return "historic_history";
     },
+    // The languages chosen on the historic language lines (fixed or pick),
+    // read by the ancestry info zone of the General window
+    getSelectedLanguages: function () {
+        let to_return = [];
+        for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            let entry = this.getContent( i );
+            for ( let l = 0, _size_l = entry.getSize(); l < _size_l; l++ ) {
+                let line = entry.getContent( l );
+                if ( line.getSlotKey().indexOf( LEVELUP.ADDITIONAL_LANGUAGE_KEY ) !== 0 ) {
+                    continue;
+                }
+                if ( line.getSelectedValue() ) {
+                    to_return.push( line.getSelectedValue() );
+                }
+            }
+        }
+        return to_return;
+    },
     //********************************************  DATA   **************************************************//
     // The historic grants (qualified skills, skill feat) belong to character
     // level 1: a single entry exists while a historic is set. The entry

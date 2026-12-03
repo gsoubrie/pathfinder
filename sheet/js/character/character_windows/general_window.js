@@ -182,6 +182,7 @@ CHARACTER.GeneralWindow.prototype = {
         }
         let languages = ( race.language || [] ).concat(
             character_object.getAncestryHistory().getSelectedLanguages(),
+            character_object.getHistoricHistory().getSelectedLanguages(),
             character_object.getAdjustments().getValuesByKind( "language" )
         );
         this._computeAncestryInfoList( "language", "Langues", languages );

@@ -15,7 +15,15 @@ LEGACIES.Legacies.prototype = {
             if ( LEGACIES.isVersatile( data[ i ] ) ) {
                 continue;
             }
-            let to_add = new LEGACIES.LegacyPopup( LEGACIES.getDataByName( data[ i ] ) );
+            // La liste scrapée d'une ascendance peut contenir de la prose
+            // (ex. Humain : « Ces héritages proviennent de la Boîte
+            // d'initiation... ») ou un héritage absent de l'ENUM : aucun
+            // onglet « undefined » ne se construit
+            let legacy_data = LEGACIES.getDataByName( data[ i ] );
+            if ( !legacy_data ) {
+                continue;
+            }
+            let to_add = new LEGACIES.LegacyPopup( legacy_data );
             this.add( to_add );
         }
     }

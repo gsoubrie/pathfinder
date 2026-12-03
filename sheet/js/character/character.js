@@ -175,6 +175,8 @@ CHARACTER.Current.prototype = {
                 // depend on them
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                // The historic linked feats follow the chosen skill
+                this.historic_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 break;
             // The type of a qualified skill validates its line alone : the
             // feat options do not move with it (the base rank never moves)
