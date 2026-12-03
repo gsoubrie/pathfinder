@@ -36,6 +36,7 @@ CHARACTER.LevelUpWindow.prototype = {
             case "event__level_up__toggle_selector":
             case "event__level_up__toggle_qualifier_selector":
             case "event__level_up__qualifier_filter_enter":
+            case "event__level_up__lore_filter_enter":
             case "event__level_up__select_qualifier":
                 // The line phase updates in place and the counter chain
                 // refreshes the tab badge — but the jets table of this tab

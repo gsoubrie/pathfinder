@@ -67,6 +67,16 @@ LEVELUP.HISTORIC_SKILL_KEY   = "historic_skill_";
 LEVELUP.HISTORIC_FEAT_KEY    = "historic_feat";
 LEVELUP.HISTORIC_FEAT_LABEL  = "Don de compétence";
 
+// Choice lines of a historic (HISTORICS.CHOICES) : a skill pick among
+// several skills (the chosen one may need a type selector, like the
+// additional skills) and a lore pick (the options carry the qualified form
+// "Connaissance (X)" whole, no split) — both land a "Q" rank on the chosen
+// slot, both stay pending until a value is chosen
+LEVELUP.HISTORIC_CHOICE_KEY   = "historic_choice_";
+LEVELUP.HISTORIC_CHOICE_LABEL = "Compétence au choix";
+LEVELUP.HISTORIC_LORE_KEY     = "historic_lore_";
+LEVELUP.HISTORIC_LORE_LABEL   = "Connaissance au choix";
+
 // Phases of a level-up line. Domain values, NOT GS.OBJECT.CONST.PHASE ones:
 // a phase value carries global utility styles (SLEEPING = cursor not-allowed
 // + children pointer-events none) that contradict a line which stays

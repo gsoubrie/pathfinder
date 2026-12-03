@@ -15,6 +15,9 @@ CONTROLLER.Character = (function ( self ) {
 
     //********************************************  INIT  **************************************************//
 
+    // Niveau d'accès distant du personnage chargé : "owner", "member", "readonly", "local"
+    self.remote_access      = "local";
+
     self.init               = function ( uuid ) {
 
         // The asked uuid resolves case-insensitively against the loaded
@@ -35,25 +38,38 @@ CONTROLLER.Character = (function ( self ) {
 
         if ( asked_uuid && REMOTE.Save.isConfigured() ) {
             REMOTE.Save.whenAuth().then( function ( user ) {
+                let _fetch_doc = function ( logged_user ) {
+                    REMOTE.Save.fetchDoc( asked_uuid ).then( function ( doc ) {
+                        if ( doc && logged_user && !REMOTE.Save.isMember( doc, logged_user.uid ) ) {
+                            self.remote_access = "readonly";
+                            REMOTE.Save.askAccess( asked_uuid, doc, function () {
+                                // L'invite voit la feuille EN LECTURE SEULE depuis le doc distant :
+                                // un boot local sans save local eval() un uuid inconnu et plante
+                                self._boot( asked_uuid, doc.save );
+                            } );
+                            return;
+                        }
+                        self.remote_access = !doc ? "local" : ( doc.owner === ( logged_user ? logged_user.uid : null ) ? "owner" : "member" );
+                        self._boot( asked_uuid, doc ? doc.save : null );
+                    } );
+                };
                 if ( !user ) {
                     REMOTE.Save.askLogin( function ( logged_user ) {
                         if ( logged_user ) {
-                            REMOTE.Save.fetch( asked_uuid ).then( function ( remote_data ) {
-                                self._boot( asked_uuid, remote_data );
-                            } );
+                            _fetch_doc( logged_user );
                         }
                         else {
+                            self.remote_access = "local";
                             self._boot( asked_uuid );
                         }
                     } );
                     return;
                 }
-                REMOTE.Save.fetch( asked_uuid ).then( function ( remote_data ) {
-                    self._boot( asked_uuid, remote_data );
-                } );
+                _fetch_doc( user );
             } );
             return;
         }
+        self.remote_access = "local";
         self._boot( asked_uuid );
 
     };
@@ -93,8 +109,99 @@ CONTROLLER.Character = (function ( self ) {
 
         self.current_character.computeHTML();
 
+        // Niveau d'accès distant posé sur le body : le bouton 💾 se désactive
+        // en lecture seule et un badge qualifie la feuille (partagée / lecture seule)
+        document.body.dataset.remoteAccess = self.remote_access || "local";
+        let _save_button = document.querySelector( ".character-sheet-windows .save-button" );
+        if ( _save_button && _save_button.parentNode ) {
+            _save_button.setAttribute( "data-disabled", self.remote_access === "readonly" ? "1" : "0" );
+            if ( self.remote_access === "readonly" ) {
+                _save_button.setAttribute( "title", "Lecture seule — demandez l'accès au propriétaire" );
+            }
+            let _badge = _save_button.parentNode.querySelector( ".remote-access-badge" );
+            if ( !_badge && ( self.remote_access === "readonly" || self.remote_access === "member" ) ) {
+                _badge = SERVICE.DOM.createElement( "div", { class: "remote-access-badge" } );
+                _save_button.parentNode.insertBefore( _badge, _save_button.nextSibling );
+            }
+            if ( _badge ) {
+                if ( self.remote_access === "readonly" || self.remote_access === "member" ) {
+                    _badge.textContent = self.remote_access === "readonly" ? "Lecture seule" : "Partagé";
+                    _badge.setAttribute( "data-mode", self.remote_access );
+                }
+                else {
+                    _badge.parentNode.removeChild( _badge );
+                }
+            }
+        }
+
     };
 
+    //********************************************  SHARE ACTIONS  **************************************************//
+
+    // Les gestes de la section Partage de la popup 💾 passent par le bus :
+    // le contrôleur fait l'appel Firestore, puis pousse les données fraîches
+    // à la popup (event__share__data)
+    self._doShareAction     = function ( event_name, params ) {
+        let _uuid   = self.current_uuid;
+        let _refresh = function () {
+            self._refreshShareData();
+        };
+        switch ( event_name ) {
+            case "event__share__add":
+                REMOTE.Save.findUidByEmail( params[ "param__share__email" ] ).then( function ( uid ) {
+                    if ( !uid ) {
+                        self._showSaveToast( "Aucun compte avec cet e-mail" );
+                        return;
+                    }
+                    REMOTE.Save.addMember( _uuid, uid ).then( function ( ok ) {
+                        self._showSaveToast( ok ? "Membre ajouté" : "Ajout refusé" );
+                        _refresh();
+                    } );
+                } );
+                return;
+            case "event__share__remove":
+                REMOTE.Save.removeMember( _uuid, params[ "param__share__uid" ] ).then( _refresh );
+                return;
+            case "event__share__accept":
+                REMOTE.Save.acceptRequest( _uuid, { "id": params[ "param__share__request_id" ], "uid": params[ "param__share__uid" ] } ).then( function ( ok ) {
+                    self._showSaveToast( ok ? "Demande acceptée" : "Acceptation refusée" );
+                    _refresh();
+                } );
+                return;
+            case "event__share__copy_link": {
+                let _link = location.origin + location.pathname + "?id=" + _uuid;
+                if ( navigator.clipboard && navigator.clipboard.writeText ) {
+                    navigator.clipboard.writeText( _link ).then( function () {
+                        self._showSaveToast( "Lien copié : " + _link );
+                    } ).catch( function () {
+                        self._showSaveToast( _link );
+                    } );
+                }
+                else {
+                    self._showSaveToast( _link );
+                }
+                return;
+            }
+        }
+    };
+
+    self._refreshShareData  = function () {
+        if ( !self.edition_popup || typeof self.edition_popup.doActionAfter !== "function" ) {
+            return;
+        }
+        REMOTE.Save.fetchDoc( self.current_uuid ).then( function ( doc ) {
+            if ( !doc ) {
+                return;
+            }
+            Promise.all( [ REMOTE.Save.getMemberInfos( doc ), REMOTE.Save.listAccessRequests( self.current_uuid ) ] ).then( function ( results ) {
+                self.edition_popup.doActionAfter( "event__share__data", {
+                    "param__share__members" : results[ 0 ],
+                    "param__share__requests": results[ 1 ],
+                    "param__share__owner"   : doc.owner
+                } );
+            } );
+        } );
+    };
     //********************************************  EVENT LISTENER  **************************************************//
 
     self.doActionAfter      = function ( event_name, params ) {
@@ -136,6 +243,12 @@ CONTROLLER.Character = (function ( self ) {
             case "event__adjustment__remove":
 
             case "event__adjustment__edit_explanation":
+
+            case "event__note__add":
+
+            case "event__note__remove":
+
+            case "event__note__edit":
 
             case "event__stuff__add":
 
@@ -204,6 +317,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__level_up__qualifier_filter_enter":
 
+            case "event__level_up__lore_filter_enter":
+
             case "event__level_up__select_qualifier":
 
             case "event__daily_spell__toggle_selector":
@@ -214,7 +329,11 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__adjustment__commit":
 
+            case "event__adjustment__remove_trait":
+
             case "event__adjustment__filter_enter":
+
+            case "event__note__commit":
 
                 self.current_character.windows.doActionAfterContentChildren( event_name, params );
 
@@ -247,6 +366,10 @@ CONTROLLER.Character = (function ( self ) {
             case "event__stuff__commit_edit":
 
             case "event__stuff__commit_remove":
+
+            case "event__note__commit_edit":
+
+            case "event__note__commit_remove":
 
             case "event__spell__pick":
 
@@ -284,7 +407,21 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__save__open_popup":
 
+                if ( self.remote_access === "readonly" ) {
+                    self._showSaveToast( "Lecture seule — demandez l'accès au propriétaire" );
+                    break;
+                }
                 this.edition_popup = new CHARACTER.SavePopup();
+                self._refreshShareData();
+
+                break;
+
+            case "event__share__add":
+            case "event__share__remove":
+            case "event__share__accept":
+            case "event__share__copy_link":
+
+                self._doShareAction( event_name, params );
 
                 break;
 
@@ -353,6 +490,15 @@ CONTROLLER.Character = (function ( self ) {
             case "event__stuff__open_edit_popup":
 
                 this.edition_popup = new CHARACTER.StuffEditPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ] );
+
+                break;
+
+            // The gear of a note opens its edit popup : the entry identity
+            // travels by the plate, never inline (apostrophes)
+
+            case "event__note__open_edit_popup":
+
+                this.edition_popup = new CHARACTER.NoteEditPopup( params[ "param__note__uuid" ] );
 
                 break;
 

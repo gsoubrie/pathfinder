@@ -36,6 +36,7 @@ CHARACTER.LevelHistory.prototype = {
             // one : the qualifier value assembles ON the line
             case "event__level_up__toggle_qualifier_selector":
             case "event__level_up__qualifier_filter_enter":
+            case "event__level_up__lore_filter_enter":
             case "event__level_up__select_qualifier": {
                 let level_up_skill = this.getContentByUUID( params[ "param__level_up_skill__uuid" ] );
                 if ( level_up_skill ) {

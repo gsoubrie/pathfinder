@@ -1,0 +1,39 @@
+// Scan : détecte les historiques dont la description contient un CHOIX de
+// compétences (phrase "qualifié ... ou/soit ..." avec >= 2 compétences) et
+// vérifie que la carte HISTORICS.CHOICES a un skill_picks qui les couvre.
+// Usage : node sheet/tools/scan_historic_choices.js
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..', '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+
+const D = new Function('var CHARACTERISTICS={FOR:{key:"FOR"},DEX:{key:"DEX"},CON:{key:"CON"},INT:{key:"INT"},SAG:{key:"SAG"},CHA:{key:"CHA"}}; var COMBAT={};' + read('sheet/js/constant_divers.js') + '; return SKILLS;')();
+const skillLabels = Object.keys(D.LIST).map(k => D.LIST[k].label);
+const H = new Function(read('sheet/js/historics/constant_historic.js') + '; return HISTORICS;')();
+const C = new Function('var HISTORICS = {};' + read('sheet/js/historics/constant_historic_choices.js') + '; return HISTORICS;')();
+const choices = C.CHOICES || {};
+
+function escRegExp(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+const seen = new Set();
+let uncovered = 0;
+for (const h of H.ENUM) {
+    const desc = (h.description || []).join(' ');
+    const sentences = desc.match(/[^.]*qualifi[^.]*\./gi) || [];
+    for (const sent of sentences) {
+        if (!/\bou\b|soit/i.test(sent)) { continue; }
+        const found = skillLabels.filter(l => l !== 'Connaissance' && new RegExp('\\b' + escRegExp(l) + '\\b', 'i').test(sent));
+        if (found.length < 2) { continue; }
+        if (seen.has(h.name)) { continue; }
+        seen.add(h.name);
+        const card = choices[h.name];
+        const covered = !!(card && card.skill_picks && card.skill_picks.some(p => found.every(f => p.options.indexOf(f) !== -1)));
+        const scrapPlain = (h.skills || []).filter(s => s.label !== 'Connaissance').map(s => s.label);
+        if (!covered) { uncovered++; }
+        console.log((covered ? 'OK  ' : 'MISS'), JSON.stringify(h.name),
+            '| opts=', found.join('/'),
+            '| scrap=', scrapPlain.join(',') || '-',
+            '| card=', card ? Object.keys(card).join('+') : 'none');
+    }
+}
+console.log('---- historiques avec phrase de choix de compétence:', seen.size, '| non couverts:', uncovered);

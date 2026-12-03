@@ -18,6 +18,7 @@ CHARACTER.WindowGroup.prototype = {
         this.addSpecific( new CHARACTER.SpellsWindow( this.getName() ), character_object );
         this.addSpecific( new CHARACTER.AdjustmentsWindow( this.getName() ), character_object );
         this.addSpecific( new CHARACTER.LevelUpWindow( this.getName() ), character_object );
+        this.addSpecific( new CHARACTER.NotesWindow( this.getName() ), character_object );
         // Aucune fenêtre n'est conditionnelle (décision utilisateur : tout
         // s'affiche, tout le temps)
         this.setActiveWindow( CHARACTER.GeneralWindow.NAME );

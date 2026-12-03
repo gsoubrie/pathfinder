@@ -1,11 +1,12 @@
 "use strict";
 // Persistance distante des personnages : un document Firestore par
 // personnage dans la collection "characters" (id = uuid, champs save/name/
-// owner/updatedAt). Le repo étant public, l'accès est verrouillé par
-// propriétaire : auth Firebase email/mot de passe, règles Firestore
-// "request.auth.uid == resource.data.owner" (get/create/update), pas de
-// list. Sans config (placeholder) ou sans SDK (tests hors ligne), tout
-// résout null/false : le fallback local prend le relais, aucun appel réel.
+// owner/members/updatedAt). Le repo étant public, l'accès est verrouillé :
+// auth Firebase email/mot de passe, règles Firestore — get pour tout compte
+// connecté (l'invité voit la fiche en lecture seule), create/update pour le
+// propriétaire et les membres (owner inchangé), pas de list. Sans config
+// (placeholder) ou sans SDK (tests hors ligne), tout résout null/false :
+// le fallback local prend le relais, aucun appel réel.
 REMOTE.Save = (function ( self ) {
 
     self.COLLECTION = "characters";
@@ -14,6 +15,12 @@ REMOTE.Save = (function ( self ) {
     self.auth  = null;
     self.ready = false;
     self.user  = null;
+    // L'état d'auth est connu dès que onAuthStateChanged a tiré (même avec
+    // null) : sans ce flag, un whenAuth() appelé après l'event pousserait
+    // un listener jamais rappelé (feuille vide sans ?id= : _ensure n'est
+    // lancé qu'au premier 💾, l'event auth a déjà tiré) et la promesse ne
+    // résoudrait jamais — la sauvegarde resterait bloquée sans rien faire
+    self.auth_known = false;
 
     self._tried           = false;
     self._auth_listeners  = [];
@@ -38,7 +45,11 @@ REMOTE.Save = (function ( self ) {
             console.log( "[REMOTE] Firestore prêt, projet " + REMOTE.FIREBASE_CONFIG.projectId );
             self.auth.onAuthStateChanged( function ( user ) {
                 self.user             = user;
+                self.auth_known       = true;
                 console.log( "[REMOTE] auth:", user ? user.uid : "pas connecté" );
+                if ( user ) {
+                    self.ensureUserProfile( user );
+                }
                 let _listeners        = self._auth_listeners;
                 self._auth_listeners  = [];
                 for ( let i = 0, _size = _listeners.length; i < _size; i++ ) {
@@ -63,7 +74,7 @@ REMOTE.Save = (function ( self ) {
         if ( !self.ready ) {
             return Promise.resolve( null );
         }
-        if ( self.user ) {
+        if ( self.auth_known ) {
             return Promise.resolve( self.user );
         }
         return new Promise( function ( resolve ) {
@@ -155,12 +166,23 @@ REMOTE.Save = (function ( self ) {
 
     //********************************************  READ / WRITE  **************************************************//
     self._pushAs = function ( user, uuid, save_data, name ) {
-        return self.db.collection( self.COLLECTION ).doc( uuid ).set( {
-            "save"     : save_data,
-            "name"     : name || uuid,
-            "owner"    : user.uid,
-            "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
-        }, { "merge": true } ).then( function () {
+        let _doc_ref = self.db.collection( self.COLLECTION ).doc( uuid );
+        // Un document existant garde son propriétaire : un membre pousse
+        // save/name/updatedAt par update() SANS owner (la règle Firestore
+        // exige owner inchangé — un set() avec owner = uid du membre serait
+        // refusé, et la sauvegarde retomberait sur le fichier .js local)
+        return _doc_ref.get().then( function ( snap ) {
+            let _data = {
+                "save"     : save_data,
+                "name"     : name || uuid,
+                "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
+            };
+            if ( !snap.exists ) {
+                _data.owner = user.uid;
+                return _doc_ref.set( _data );
+            }
+            return _doc_ref.update( _data );
+        } ).then( function () {
             console.log( "[REMOTE] push OK:", uuid );
             return true;
         } ).catch( function ( err ) {
@@ -197,6 +219,21 @@ REMOTE.Save = (function ( self ) {
     // règles). Essaie l'uuid tel quel puis en minuscules. Résout l'objet
     // save, ou null (pas de doc, pas connecté, ou erreur réseau)
     self.fetch = function ( uuid ) {
+        return self.fetchDoc( uuid ).then( function ( doc ) {
+            return doc ? doc.save : null;
+        } );
+    };
+
+    //********************************************  SHARING (membres)  **************************************************//
+    // Un personnage appartient à un propriétaire (owner) et peut être
+    // partagé en écriture à des membres (tableau d'uids). users/{uid} porte
+    // l'e-mail public du compte (résolution e-mail -> uid), access_requests
+    // porte les demandes d'accès en attente du propriétaire
+    self.USERS_COLLECTION    = "users";
+    self.REQUESTS_COLLECTION = "access_requests";
+
+    // Le doc complet du personnage : { save, name, owner, members } ou null
+    self.fetchDoc = function ( uuid ) {
         return self.whenAuth().then( function ( user ) {
             if ( !user || !self.ready ) {
                 return null;
@@ -204,7 +241,7 @@ REMOTE.Save = (function ( self ) {
             let _get = function ( doc_id ) {
                 return self.db.collection( self.COLLECTION ).doc( doc_id ).get().then( function ( snap ) {
                     if ( snap.exists ) {
-                        return snap.data().save || null;
+                        return snap.data();
                     }
                     return null;
                 } );
@@ -218,6 +255,211 @@ REMOTE.Save = (function ( self ) {
                 return null;
             } );
         } );
+    };
+
+    self.isMember = function ( doc_data, uid ) {
+        if ( !doc_data || !uid ) {
+            return false;
+        }
+        if ( doc_data.owner === uid ) {
+            return true;
+        }
+        let members = doc_data.members || [];
+        return members.indexOf( uid ) !== -1;
+    };
+
+    // Upsert du profil public users/{uid} = { email } à chaque connexion
+    self.ensureUserProfile = function ( user ) {
+        if ( !self.ready || !user ) {
+            return Promise.resolve( false );
+        }
+        return self.db.collection( self.USERS_COLLECTION ).doc( user.uid ).set( {
+            "email"    : user.email || "",
+            "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
+        }, { "merge": true } ).then( function () {
+            return true;
+        } ).catch( function () {
+            return false;
+        } );
+    };
+
+    // Résout un e-mail en uid via la collection users (list/get publics)
+    self.findUidByEmail = function ( email ) {
+        let _trimmed = ( email || "" ).trim().toLowerCase();
+        if ( !_trimmed || !self.ready ) {
+            return Promise.resolve( null );
+        }
+        return self.db.collection( self.USERS_COLLECTION ).where( "email", "==", _trimmed ).limit( 1 ).get().then( function ( snap ) {
+            if ( snap.empty ) {
+                return null;
+            }
+            return snap.docs[ 0 ].id;
+        } ).catch( function () {
+            return null;
+        } );
+    };
+
+    // Les membres du doc avec leur e-mail résolu : [ { uid, email } ]
+    self.getMemberInfos = function ( doc_data ) {
+        if ( !self.ready || !doc_data ) {
+            return Promise.resolve( [] );
+        }
+        let members = doc_data.members || [];
+        let _infos  = [ { "uid": doc_data.owner, "email": null, "owner": true } ];
+        let _promises = members.map( function ( uid ) {
+            return self.db.collection( self.USERS_COLLECTION ).doc( uid ).get().then( function ( snap ) {
+                return { "uid": uid, "email": snap.exists ? snap.data().email : null };
+            } ).catch( function () {
+                return { "uid": uid, "email": null };
+            } );
+        } );
+        return Promise.all( _promises ).then( function ( resolved ) {
+            return _infos.concat( resolved );
+        } );
+    };
+
+    self.addMember = function ( uuid, member_uid ) {
+        if ( !self.ready || !member_uid ) {
+            return Promise.resolve( false );
+        }
+        return self.db.collection( self.COLLECTION ).doc( uuid ).update( {
+            "members": firebase.firestore.FieldValue.arrayUnion( member_uid )
+        } ).then( function () {
+            return true;
+        } ).catch( function () {
+            return false;
+        } );
+    };
+
+    self.removeMember = function ( uuid, member_uid ) {
+        if ( !self.ready || !member_uid ) {
+            return Promise.resolve( false );
+        }
+        return self.db.collection( self.COLLECTION ).doc( uuid ).update( {
+            "members": firebase.firestore.FieldValue.arrayRemove( member_uid )
+        } ).then( function () {
+            return true;
+        } ).catch( function () {
+            return false;
+        } );
+    };
+
+    //********************************************  ACCESS REQUESTS  **************************************************//
+    self._requestId = function ( uuid, uid ) {
+        return uuid + "__" + uid;
+    };
+
+    // L'invité (connecté, non membre) dépose une demande d'accès
+    self.createAccessRequest = function ( uuid, user ) {
+        if ( !self.ready || !user ) {
+            return Promise.resolve( false );
+        }
+        return self.db.collection( self.REQUESTS_COLLECTION ).doc( self._requestId( uuid, user.uid ) ).set( {
+            "character": uuid,
+            "uid"      : user.uid,
+            "email"    : user.email || "",
+            "status"   : "pending",
+            "createdAt": firebase.firestore.FieldValue.serverTimestamp()
+        } ).then( function () {
+            return true;
+        } ).catch( function () {
+            return false;
+        } );
+    };
+
+    // Les demandes en attente d'un personnage (list public en lecture).
+    // Un seul where + filtre status côté client : deux where == exigeraient
+    // un index composite Firestore à créer à la main dans la console
+    self.listAccessRequests = function ( uuid ) {
+        if ( !self.ready ) {
+            return Promise.resolve( [] );
+        }
+        return self.db.collection( self.REQUESTS_COLLECTION ).where( "character", "==", uuid ).get().then( function ( snap ) {
+            let to_return = [];
+            snap.forEach( function ( doc ) {
+                let _data    = doc.data();
+                if ( _data.status !== "pending" ) {
+                    return;
+                }
+                to_return.push( { "id": doc.id, "uid": _data.uid, "email": _data.email, "status": _data.status } );
+            } );
+            return to_return;
+        } ).catch( function () {
+            return [];
+        } );
+    };
+
+    self.hasPendingRequest = function ( uuid, uid ) {
+        if ( !self.ready || !uid ) {
+            return Promise.resolve( false );
+        }
+        return self.db.collection( self.REQUESTS_COLLECTION ).doc( self._requestId( uuid, uid ) ).get().then( function ( snap ) {
+            return snap.exists && snap.data().status === "pending";
+        } ).catch( function () {
+            return false;
+        } );
+    };
+
+    // Le propriétaire accepte : le demandeur rejoint les membres, la
+    // demande passe à "accepted"
+    self.acceptRequest = function ( uuid, request ) {
+        if ( !self.ready || !request ) {
+            return Promise.resolve( false );
+        }
+        return self.addMember( uuid, request.uid ).then( function ( added ) {
+            if ( !added ) {
+                return false;
+            }
+            return self.db.collection( self.REQUESTS_COLLECTION ).doc( request.id ).update( { "status": "accepted" } ).then( function () {
+                return true;
+            } ).catch( function () {
+                return true;
+            } );
+        } );
+    };
+
+    // L'invité non membre se voit proposer l'écran de demande d'accès :
+    // « Demander l'accès » dépose la demande, « Fermer » retombe en local
+    self.askAccess = function ( uuid, doc_data, on_done ) {
+        self._ensure();
+        if ( !self.ready ) {
+            if ( on_done ) { on_done( "local" ); }
+            return;
+        }
+        let overlay = SERVICE.DOM.createElement( "div", { class: "remote-login-overlay" } );
+        let box     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "remote-login-box" } ), overlay );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "remote-login-title" }, "Personnage partagé" ), box );
+        let info = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "remote-login-error" }, "Ce personnage appartient à un autre compte." ), box );
+        let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "remote-login-actions" } ), box );
+        let close_access = function ( result ) {
+            if ( overlay.parentNode ) {
+                overlay.parentNode.removeChild( overlay );
+            }
+            if ( on_done ) { on_done( result ); }
+        };
+        overlay.addEventListener( "click", function ( event ) {
+            let _target = event.target;
+            if ( _target.classList.contains( "remote-login-close" ) ) {
+                close_access( "local" );
+                return;
+            }
+            if ( _target.classList.contains( "remote-access-request" ) ) {
+                self.whenAuth().then( function ( user ) {
+                    if ( !user ) {
+                        close_access( "local" );
+                        return;
+                    }
+                    self.createAccessRequest( uuid, user ).then( function () {
+                        info.textContent = "Demande envoyée au propriétaire.";
+                        _target.textContent = "Demande en attente";
+                        _target.setAttribute( "data-sent", "1" );
+                    } );
+                } );
+            }
+        } );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "remote-login-button remote-access-request" }, "Demander l'accès" ), actions );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "remote-login-close", title: "Fermer (la feuille reste visible en lecture seule)" }, "×" ), box );
+        document.body.appendChild( overlay );
     };
 
     return self;

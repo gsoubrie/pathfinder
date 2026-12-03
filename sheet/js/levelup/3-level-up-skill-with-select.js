@@ -34,6 +34,12 @@ CHARACTER.LevelUpSkillWithSelect.prototype = {
             case "event__level_up__qualifier_filter_enter":
                 this.setQualifierValue( this._canonicalQualifierValue( params[ "param__filter_value" ] ) );
                 return;
+            // Enter on a LORE pick line filter: exact option wins, otherwise
+            // the raw text becomes the lore qualifier — a custom label is
+            // accepted for the cases the known list does not foresee
+            case "event__level_up__lore_filter_enter":
+                this.setSelectedValue( this._canonicalLoreValue( params[ "param__filter_value" ] ) );
+                return;
             // A validated feat line feeds the active feats of the character
             case "event__get__active_feats": {
                 if ( !this.isActive() || LEVELUP.FEAT_TYPES.indexOf( this.type ) === -1 ) {
@@ -211,6 +217,12 @@ CHARACTER.LevelUpSkillWithSelect.prototype = {
         this.select_component.addParamsForEvents( { "param__level_up_skill__uuid": this.uuid } );
         this.select_component.setToggleEventName( "event__level_up__toggle_selector" );
         this.select_component.setClickEventName( "event__level_up__select_choice" );
+        // Only the lore pick lines open their filter to free text : the
+        // other choice lines (schools, feats…) keep the generic Enter
+        // (exact option, or the single visible one)
+        if ( this.slot_key.indexOf( LEVELUP.HISTORIC_LORE_KEY ) === 0 ) {
+            this.select_component.setFilterEnterEventName( "event__level_up__lore_filter_enter" );
+        }
         let is_feat_line      = LEVELUP.FEAT_TYPES.indexOf( this.type ) !== -1;
         let has_choice_info   = !is_feat_line && this._hasChoiceInformation();
         if ( is_feat_line ) {
@@ -334,6 +346,28 @@ CHARACTER.LevelUpSkillWithSelect.prototype = {
             }
         }
         return trimmed;
+    },
+    // Lore pick line, Enter on the filter : the exact option wins ; an
+    // unknown label is accepted as the qualifier — « du tissulien » becomes
+    // « Connaissance (du tissulien) », a raw « Connaissance (…) » form keeps
+    // its inner type. The qualified form stays whole on the line (no split,
+    // the lore slot reads it as-is)
+    _canonicalLoreValue: function ( raw_value ) {
+        let trimmed = ( raw_value || "" ).trim();
+        if ( !trimmed ) {
+            return "";
+        }
+        for ( let i = 0, _size_i = this.options.length; i < _size_i; i++ ) {
+            if ( this.options[ i ].name.toLowerCase() === trimmed.toLowerCase() ) {
+                return this.options[ i ].name;
+            }
+        }
+        let qualified_match = trimmed.match( /^Connaissance \((.+)\)$/i );
+        if ( qualified_match ) {
+            return "Connaissance (" + qualified_match[ 1 ] + ")";
+        }
+        let without_prefix = trimmed.replace( /^Connaissance\s+/i, "" );
+        return "Connaissance (" + without_prefix + ")";
     },
     //********************************************  SAVE   **************************************************//
     getDataToSave: function () {

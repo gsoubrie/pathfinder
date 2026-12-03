@@ -179,7 +179,9 @@ TEST.RUNNER.register( "[HISTORIQUE PROGRESSION] changement d'historique : sectio
         return;
     }
     let _data = HISTORICS.getDataByName( "À la recherche de gloire" );
-    TEST.ASSERT.equal( _entry.getSize(), _data.skills.length + 1, "La section devrait etre reconstruite (skills + don), attendu : " + ( _data.skills.length + 1 ) + ", obtenu : " + _entry.getSize() );
+    // La carte CHOICES ajoute le skill pick (Intimidation/Representation lie au don) : lore fixe + skill pick + don
+    TEST.ASSERT.equal( _entry.getSize(), 3, "La section devrait etre reconstruite (lore fixe + skill pick + don), obtenu : " + _entry.getSize() );
+    TEST.ASSERT.notNull( _entry.getContentByUUID( "1__historic_choice_0" ), "Le skill pick devrait exister (1__historic_choice_0)" );
     // Les anciennes lignes de l'Acolyte ont disparu
     TEST.ASSERT.equal( _entry.getContentByUUID( "1__historic_skill_0" ).getSelectedValue(), "Connaissance", "La 1re ligne devrait suivre le nouvel historique (Connaissance), obtenu : " + _entry.getContentByUUID( "1__historic_skill_0" ).getSelectedValue() );
     // Le don a 2 options reste en attente (pas de pre-selection)

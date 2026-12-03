@@ -682,3 +682,20 @@
         grid-template-columns : 90px 1fr;
     }
 }
+
+/* Traits d'une attaque naturelle, en chips à côté du nom */
+.combat-attack-traits {
+    display     : inline-flex;
+    flex-wrap   : wrap;
+    gap         : var(--s-xs, 4px);
+    margin-left : var(--s-sm, 4px);
+}
+
+.combat-attack-trait {
+    background    : var(--c-trait-bg);
+    border        : var(--b-thin) solid var(--c-trait-border);
+    color         : var(--c-trait-text);
+    border-radius : var(--r-sm);
+    font-size     : 11px;
+    padding       : 0 6px;
+}

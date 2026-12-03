@@ -274,3 +274,32 @@
     overflow-wrap : break-word;
     white-space   : normal;
 }
+
+/* Traits d'attaque naturelle en attente : chips retirables sous la ligne
+   d'ajout de la section Attaques */
+.adjustments-attack-traits {
+    display   : flex;
+    flex-wrap : wrap;
+    gap       : var(--s-xs, 4px);
+    margin-top: 4px;
+}
+
+.adjustments-attack-trait {
+    display       : inline-flex;
+    align-items   : center;
+    gap           : 4px;
+    background    : var(--c-trait-bg);
+    border        : var(--b-thin) solid var(--c-trait-border);
+    color         : var(--c-trait-text);
+    border-radius : var(--r-sm);
+    font-size     : 12px;
+    padding       : 1px 8px;
+}
+
+.adjustments-attack-trait-remove {
+    cursor : pointer;
+}
+
+.adjustments-attack-trait-remove:hover {
+    color: var(--c-gold-light);
+}

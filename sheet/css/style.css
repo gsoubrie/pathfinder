@@ -621,3 +621,88 @@ body {
     }
 
 }
+/* Badge de niveau d'accès distant (partage) à côté du bouton 💾, et bouton
+   désactivé en lecture seule (document d'un autre compte) */
+.character-sheet-windows .remote-access-badge {
+
+    color       : var(--c-text-gold);
+    font-size   : 11px;
+    padding     : 2px 8px;
+    border      : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    margin-left : var(--s-sm);
+}
+
+.character-sheet-windows .remote-access-badge[data-mode='readonly'] {
+
+    color : var(--c-bulk-error, #c0392b);
+}
+
+.character-sheet-windows .save-button[data-disabled='1'] {
+
+    opacity        : 0.4;
+    cursor         : not-allowed;
+    pointer-events : none;
+}
+
+/* Section Partage de la popup 💾 : lien, membres, ajout par e-mail,
+   demandes d'accès en attente */
+.save-popup .save-popup-share {
+
+    display        : flex;
+    flex-direction : column;
+    gap            : var(--s-sm);
+    border-top     : var(--b-thin) solid var(--c-border-dark);
+    padding-top    : var(--s-sm);
+}
+
+.save-popup .save-popup-share-title {
+
+    color : var(--c-text-gold);
+}
+
+.save-popup .save-popup-share-link {
+
+    color      : var(--c-text);
+    font-size  : 12px;
+    word-break : break-all;
+    flex       : 1;
+}
+
+.save-popup .save-popup-share-member,
+.save-popup .save-popup-share-request {
+
+    display     : flex;
+    align-items : center;
+    gap         : var(--s-sm);
+    color       : var(--c-text);
+}
+
+.save-popup .save-popup-share-member-label,
+.save-popup .save-popup-share-request-label {
+
+    flex : 1;
+}
+
+.save-popup .save-popup-share-remove {
+
+    cursor : pointer;
+    color  : var(--c-bulk-error, #c0392b);
+}
+
+.save-popup .save-popup-share-email-input {
+
+    background   : var(--c-bg-dark);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text);
+    padding      : 4px 8px;
+    flex         : 1;
+}
+
+.save-popup .save-popup-share-add-row {
+
+    display : flex;
+    gap     : var(--s-sm);
+}
+

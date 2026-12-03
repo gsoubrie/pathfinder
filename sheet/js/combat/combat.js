@@ -197,19 +197,37 @@ CHARACTER.Combat.prototype = {
         }
         // The natural attacks (ancestry, feats, any manual attack) ride the
         // unarmed slot : in PF2 they are unarmed strikes. Their adjustment
-        // value carries "name — damage — characteristic key"
+        // value carries "name — damage — characteristic key — traits, …"
+        // (the traits part is optional, old saves carry three parts only)
         let natural_attacks = character_object.getAdjustments().getEntriesByKind( "attack" );
         for ( let i = 0, _size_i = natural_attacks.length; i < _size_i; i++ ) {
-            let parts = natural_attacks[ i ].value.split( " — " );
+            let parts  = natural_attacks[ i ].value.split( " — " );
+            let traits = parts[ 3 ] ? parts[ 3 ].split( "," ).map( function ( t ) { return t.trim(); } ).filter( function ( t ) { return !!t; } ) : [];
+            let chosen = parts[ 2 ] || COMBAT.MELEE_CHARACTERISTIC;
             to_return.push( {
                 "name"         : parts[ 0 ],
                 "slot"         : COMBAT.UNARMED_SLOT,
-                "characteristic": parts[ 2 ] || COMBAT.MELEE_CHARACTERISTIC,
+                "characteristic": this._resolveNaturalCharacteristic( character_object, chosen, traits ),
                 "damage"       : parts[ 1 ] || "",
+                "traits"       : traits,
                 "is_stuff"     : false
             } );
         }
         return to_return;
+    },
+
+    // Finesse trait on a natural attack : the strike may use Dexterity
+    // instead of Strength when its modifier is higher (PF2 finesse rule)
+    _resolveNaturalCharacteristic: function ( character_object, chosen_key, traits ) {
+        if ( chosen_key !== COMBAT.MELEE_CHARACTERISTIC || traits.indexOf( COMBAT.FINESSE_TRAIT ) === -1 ) {
+            return chosen_key;
+        }
+        let characteristics = character_object.getCharacteristics();
+        let for_value       = characteristics.getContentByUUID( COMBAT.MELEE_CHARACTERISTIC );
+        let dex_value       = characteristics.getContentByUUID( COMBAT.RANGED_CHARACTERISTIC );
+        let for_mod         = for_value ? for_value.getModifierValue() : 0;
+        let dex_mod         = dex_value ? dex_value.getModifierValue() : 0;
+        return dex_mod > for_mod ? COMBAT.RANGED_CHARACTERISTIC : chosen_key;
     },
     _getWeaponSlot: function ( weapon ) {
         if ( weapon.getCharacteristicValue( COMBAT.GROUP_FIELD ) === COMBAT.BOMB_GROUP ) {

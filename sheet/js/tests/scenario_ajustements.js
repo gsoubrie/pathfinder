@@ -73,7 +73,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] onglet = une section par catégorie avec sa
             TEST.ASSERT.equal( _title_el.textContent, _expected_title, "Le titre de " + _kind_data.key + " devrait afficher " + _expected_title + ", obtenu : " + _title_el.textContent );
             // La valeur se choisit dans un sélecteur quand une liste existe,
             // en champ libre sinon ; l'explication reste toujours libre
-            let _expected_selectors     = ( _kind_data.value_picker === "input" ) ? 0 : ( _kind_data.value_picker === "mastery" ? 2 : 1 );
+            let _expected_selectors     = ( _kind_data.value_picker === "input" ) ? 0 : ( _kind_data.value_picker === "mastery" ? 2 : ( _kind_data.value_picker === "attack" ? 2 : 1 ) );
             TEST.ASSERT.equal( _section.querySelectorAll( ".single-select-container" ).length, _expected_selectors, "La section " + _kind_data.key + " devrait porter " + _expected_selectors + " sélecteur de valeur, obtenu : " + _section.querySelectorAll( ".single-select-container" ).length );
             let _expected_inputs        = ( _kind_data.value_picker === "input" ) ? 2 : ( ( _kind_data.value_picker === "speed" || _kind_data.value_picker === "skill_bonus" ) ? 2 : ( _kind_data.value_picker === "attack" ? 3 : 1 ) );
             TEST.ASSERT.equal( _section.querySelectorAll( ".adjustments-add-input" ).length, _expected_inputs, "La section " + _kind_data.key + " devrait porter " + _expected_inputs + " champ(s) libre(s), obtenu : " + _section.querySelectorAll( ".adjustments-add-input" ).length );
@@ -892,6 +892,122 @@ TEST.RUNNER.register( "[AJUSTEMENTS] attaque naturelle = nom + dégâts + caract
                 }
                 return TEST.wait().then( function () {
                     TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "attack" ).length, 0, "Nettoyage : aucune attaque ne devrait rester, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "attack" ) ) );
+                } );
+            } );
+        } );
+    } );
+} );
+
+TEST.RUNNER.register( "[AJUSTEMENTS] attaque naturelle : traits choisis en chips retirables, valeur composite avec traits au +", function () {
+    let _character                      = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _section                    = _pane.querySelector( ".adjustments-section[data-kind='attack']" );
+        TEST.ASSERT.notNull( _section, "La section Attaques devrait etre rendue" );
+        if ( !_section ) {
+            return;
+        }
+        // Le sélecteur de traits propose la liste des traits d'attaque
+        let _trait_option               = _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Agile']" );
+        TEST.ASSERT.notNull( _trait_option, "Le sélecteur de traits devrait exister et proposer Agile" );
+        _section.querySelector( '[data-name="adjustment-attack-name"]' ).value   = "Griffe";
+        _section.querySelector( '[data-name="adjustment-attack-damage"]' ).value = "1d6 tranchant";
+        _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Force']" ).click();
+        // Deux picks de traits = deux chips en attente
+        _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Agile']" ).click();
+        _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Finesse']" ).click();
+        return TEST.wait().then( function () {
+            let _fresh    = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='attack']" );
+            let _chips    = _fresh.querySelectorAll( ".adjustments-attack-trait" );
+            TEST.ASSERT.equal( _chips.length, 2, "Deux traits choisis devraient rendre deux chips, obtenu : " + _chips.length );
+            // Retrait d'un chip par son ×
+            let _remove = _fresh.querySelector( ".adjustments-attack-trait-remove[data-trait='Finesse']" );
+            TEST.ASSERT.notNull( _remove, "Le chip Finesse devrait porter son ×" );
+            if ( _remove ) {
+                _remove.click();
+            }
+            return TEST.wait().then( function () {
+                let _fresh2   = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='attack']" );
+                let _chips2   = _fresh2.querySelectorAll( ".adjustments-attack-trait" );
+                TEST.ASSERT.equal( _chips2.length, 1, "Apres retrait du chip, un seul trait devrait rester, obtenu : " + _chips2.length );
+                // Re-pick de Finesse puis commit
+                _fresh2.querySelector( ".adjustments-add-row .single-select-option[data-value='Finesse']" ).click();
+                return TEST.wait().then( function () {
+                    let _fresh3 = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='attack']" );
+                    _fresh3.querySelector( ".adjustments-add-button" ).click();
+                    return TEST.wait().then( function () {
+                        let _value = "Griffe — 1d6 tranchant — FOR — Agile, Finesse";
+                        TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "attack" ).indexOf( _value ) !== -1, "La valeur composite avec traits devrait vivre dans les ajustements, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "attack" ) ) );
+                        let _saved = _character.getDataToSave();
+                        TEST.ASSERT.ok( _saved.adjustments && _saved.adjustments.some( function ( a ) { return a.kind === "attack" && a.value === _value; } ), "Le save devrait porter les traits, obtenu : " + JSON.stringify( _saved.adjustments ) );
+                        // Nettoyage
+                        CONTROLLER.Character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "attack", "param__adjustment__value": _value } );
+                        return TEST.wait().then( function () {
+                            TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "attack" ).length, 0, "Nettoyage : aucune attaque ne devrait rester" );
+                        } );
+                    } );
+                } );
+            } );
+        } );
+    } );
+} );
+
+TEST.RUNNER.register( "[AJUSTEMENTS] connaissance : label personnalisé accepté au filtre, normalisé en « Connaissance … »", function () {
+    let _character                      = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _section                    = _pane.querySelector( ".adjustments-section[data-kind='lore']" );
+        TEST.ASSERT.notNull( _section, "La section Connaissances devrait etre rendue" );
+        if ( !_section ) {
+            return;
+        }
+        // Label inconnu au filtre : Entrée = valeur en attente normalisée
+        let _filter                     = _section.querySelector( ".single-select-filter" );
+        TEST.ASSERT.notNull( _filter, "Le sélecteur de connaissances devrait porter sa ligne de filtre" );
+        if ( !_filter ) {
+            return;
+        }
+        _filter.value                   = "tissulien";
+        _filter.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter" } ) );
+        return TEST.wait().then( function () {
+            let _fresh                = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='lore']" );
+            TEST.ASSERT.equal( _fresh.querySelector( ".single-select-selector-label" ).textContent, "Connaissance tissulien", "Le label libre devrait etre normalisé en « Connaissance tissulien » en attente, obtenu : [" + _fresh.querySelector( ".single-select-selector-label" ).textContent + "]" );
+            _fresh.querySelector( ".adjustments-add-button" ).click();
+            return TEST.wait().then( function () {
+                TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "lore" ).indexOf( "Connaissance tissulien" ) !== -1, "Le lore personnalisé devrait vivre dans les ajustements, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "lore" ) ) );
+                let _saved            = _character.getDataToSave();
+                TEST.ASSERT.ok( _saved.adjustments && _saved.adjustments.some( function ( a ) { return a.kind === "lore" && a.value === "Connaissance tissulien"; } ), "Le save devrait porter le lore personnalisé, obtenu : " + JSON.stringify( _saved.adjustments ) );
+                // Affichage Général
+                return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME ).then( function () {
+                    return TEST.wait();
+                } ).then( function () {
+                    let _general_pane = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
+                    TEST.ASSERT.notNull( TEST_ancestryInfoEntry( _general_pane, "Connaissance tissulien" ), "Le lore personnalisé devrait etre affiché dans la liste Connaissances du Général" );
+                    // Nettoyage
+                    return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME ).then( function () {
+                        return TEST.wait();
+                    } ).then( function () {
+                        let _fresh2  = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='lore']" );
+                        let _remove  = _fresh2.querySelector( ".adjustments-entry[data-value='Connaissance tissulien'] .adjustments-entry-remove" );
+                        if ( _remove ) {
+                            _remove.click();
+                        }
+                        return TEST.wait().then( function () {
+                            TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "lore" ).length, 0, "Nettoyage : aucune connaissance ne devrait rester, obtenu : " + _character.getAdjustments().getValuesByKind( "lore" ).length );
+                        } );
+                    } );
                 } );
             } );
         } );

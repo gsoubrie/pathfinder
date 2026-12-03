@@ -1505,3 +1505,133 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] « + » d'une carte de don = ajustement f
         } );
     } );
 } );
+
+
+// La fenêtre Bibliothèque comme objet (pour appeler ses méthodes privées
+// de calcul de key line : le compte attendu du filtre suivra le domaine)
+function TEST_libraryWindowObject () {
+    let _windows = CONTROLLER.Character.current_character.windows;
+    for ( let i = 0, _size_i = _windows.contents.length; i < _size_i; i++ ) {
+        if ( _windows.contents[ i ].getName() === CHARACTER.LibraryWindow.NAME ) {
+            return _windows.contents[ i ];
+        }
+    }
+    return null;
+}
+
+TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Divinités = liste alphabétique, carte (key line, nom en popup, + choix), filtre par domaine, tag « Ma divinité »", function () {
+    let _character                       = CONTROLLER.Character.current_character;
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.LibraryWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _chips                       = TEST_libraryWindowDom().querySelectorAll( ".library-subject-btn" );
+        TEST.ASSERT.ok( _chips.length > 0, "Pre-condition : puces de sujets rendues" );
+        TEST.ASSERT.equal( _chips[ _chips.length - 1 ].textContent, "Divinités", "La puce Divinités devrait etre en dernier, obtenu : " + _chips[ _chips.length - 1 ].textContent );
+        let _chip                        = TEST_librarySubjectChip( "Divinités" );
+        TEST.ASSERT.notNull( _chip, "Le sujet Divinités devrait exister dans la rangée de sujets" );
+        if ( !_chip ) {
+            return;
+        }
+        _chip.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _window_dom                  = TEST_libraryWindowDom();
+        TEST.ASSERT.notNull( _window_dom, "Pre-condition : fenêtre rendue" );
+        if ( !_window_dom ) {
+            return;
+        }
+        let _search                      = _window_dom.querySelector( ".library-search" );
+        TEST.ASSERT.equal( _search ? _search.getAttribute( "placeholder" ) : null, "Rechercher une divinité...", "Le placeholder du sujet Divinités, obtenu : [" + ( _search ? _search.getAttribute( "placeholder" ) : "null" ) + "]" );
+        TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-filter-btn" ).length, 0, "Le sujet Divinités ne devrait porter aucune chip de type, obtenu : " + _window_dom.querySelectorAll( ".library-filter-btn" ).length );
+        TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-owned-checkbox" ).length, 0, "La case « Mes dons » ne vit que sur le sujet Dons, obtenu : " + _window_dom.querySelectorAll( ".library-owned-checkbox" ).length );
+        let _expected_count              = OBJECT.getKnownDeities().length;
+        let _cards                       = TEST_libraryCards();
+        TEST.ASSERT.ok( _expected_count > 0, "Pre-condition : le dataset porte des divinités" );
+        TEST.ASSERT.equal( _cards.length, _expected_count, "Toutes les divinités devraient etre rendues (" + _expected_count + "), obtenu : " + _cards.length );
+        let _win                         = TEST_libraryWindowObject();
+        TEST.ASSERT.notNull( _win, "Pre-condition : fenêtre Bibliothèque instanciée" );
+        let _first                       = OBJECT.getKnownDeities()[ 0 ];
+        let _entry                       = OBJECT.getDeityInformation( _first.name );
+        let _card                        = _cards[ 0 ];
+        let _name_dom                    = _card.querySelector( ".library-card-name" );
+        TEST.ASSERT.equal( _name_dom.textContent, _first.name, "La première carte devrait etre la première divinité alphabétique [" + _first.name + "]" );
+        TEST.ASSERT.ok( _name_dom.classList.contains( "gs-link-information" ), "Le nom de la carte devrait etre un lien d'info (popup divinité)" );
+        TEST.ASSERT.equal( _name_dom.getAttribute( "data-value" ), _first.name, "Le data-value du nom devrait porter le nom de la divinité" );
+        TEST.ASSERT.notNull( _card.querySelector( ".library-tag--deity" ), "Chaque carte devrait porter son tag Divinité" );
+        TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-card-add" ).length, _cards.length, "Chaque carte devrait porter son « + », obtenu : " + _window_dom.querySelectorAll( ".library-card-add" ).length );
+        let _key_dom                     = _card.querySelector( ".library-card-key-line" );
+        TEST.ASSERT.equal( _key_dom ? _key_dom.textContent : null, _win._getDeityKeyLine( _entry ), "La key line devrait suivre le domaine (domaines/arme/font), obtenu : [" + ( _key_dom ? _key_dom.textContent : "null" ) + "]" );
+        let _domain_deity                = null;
+        let _domain_filter               = null;
+        let _deities                     = OBJECT.getKnownDeities();
+        for ( let i = 0, _size_i = _deities.length; i < _size_i; i++ ) {
+            let _e = OBJECT.getDeityInformation( _deities[ i ].name );
+            if ( _e && _e.deity_domains && _e.deity_domains.primary && _e.deity_domains.primary.length ) {
+                _domain_deity  = _deities[ i ];
+                _domain_filter = _e.deity_domains.primary[ 0 ].toLowerCase();
+                break;
+            }
+        }
+        TEST.ASSERT.notNull( _domain_deity, "Pre-condition : une divinité avec domaine existe dans le dataset" );
+        if ( _domain_deity ) {
+            TEST_libraryCommitFilterByEnter( _domain_filter );
+            let _expected_domain = 0;
+            for ( let i = 0, _size_i = _deities.length; i < _size_i; i++ ) {
+                let _e      = OBJECT.getDeityInformation( _deities[ i ].name );
+                let _key    = _win._getDeityKeyLine( _e );
+                if ( TEST_libraryEntryMatchesFilter( _deities[ i ].name, [], _e ? _e.description : "", "Divinité", _key, _domain_filter ) ) {
+                    _expected_domain++;
+                }
+            }
+            TEST.ASSERT.ok( _expected_domain > 0, "Pre-condition : le filtre domaine devrait matcher des cartes, obtenu : " + _expected_domain );
+            TEST.ASSERT.equal( TEST_libraryCards().length, _expected_domain, "Le filtre par domaine ne devrait garder que les divinités le portant (key line cherchable), attendu : " + _expected_domain + ", obtenu : " + TEST_libraryCards().length );
+            TEST_libraryRemoveTag( _domain_filter );
+            TEST.ASSERT.equal( TEST_libraryCards().length, _expected_count, "Le retrait du tag devrait rendre toutes les divinités, obtenu : " + TEST_libraryCards().length );
+        }
+        let _add_btn                     = TEST_libraryWindowDom().querySelector( ".library-card-add[data-value=\"" + _first.name + "\"]" );
+        TEST.ASSERT.notNull( _add_btn, "Pre-condition : le « + » de la première carte devrait etre rendu" );
+        if ( !_add_btn ) {
+            return;
+        }
+        _add_btn.click();
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "deity" ).indexOf( OBJECT.getKnownDeities()[ 0 ].name ) !== -1, "Le « + » devrait créer l'ajustement deity [" + OBJECT.getKnownDeities()[ 0 ].name + "], obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "deity" ) ) );
+        TEST.ASSERT.equal( _character.windows.getActiveWindow().getName(), CHARACTER.AdjustmentsWindow.NAME, "Le « + » devrait basculer sur l'onglet Ajustements, obtenu : " + _character.windows.getActiveWindow().getName() );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.LibraryWindow.NAME ).then( function () {
+            return TEST.wait();
+        } ).then( function () {
+            TEST_librarySubjectChip( "Divinités" ).click();
+            return TEST.wait();
+        } ).then( function () {
+            TEST_libraryLoadAll();
+            let _first              = OBJECT.getKnownDeities()[ 0 ];
+            let _owned_card         = TEST_libraryWindowDom().querySelector( ".library-card .library-card-name[data-value=\"" + _first.name + "\"]" );
+            TEST.ASSERT.notNull( _owned_card, "Pre-condition : carte de la divinité choisie rendue" );
+            if ( _owned_card ) {
+                let _owned_tag      = _owned_card.parentNode.parentNode.querySelector( ".library-tag--owned" );
+                TEST.ASSERT.notNull( _owned_tag, "La divinité choisie devrait porter le tag « Ma divinité »" );
+                TEST.ASSERT.equal( _owned_tag ? _owned_tag.textContent : null, "Ma divinité", "Le tag devrait s'appeler « Ma divinité »" );
+                _owned_card.click();
+            }
+            return TEST.wait();
+        } ).then( function () {
+            let _overlay            = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+            TEST.ASSERT.notNull( _overlay, "Le clic sur le nom devrait ouvrir la popup divinité (overlay RUNNING)" );
+            let _entry              = OBJECT.getDeityInformation( OBJECT.getKnownDeities()[ 0 ].name );
+            if ( _overlay ) {
+                TEST.ASSERT.equal( _overlay.getAttribute( "data-popup-uuid" ), _entry.id, "L'uuid de la popup devrait etre l'id compendium de la divinité, obtenu : [" + _overlay.getAttribute( "data-popup-uuid" ) + "]" );
+            }
+            if ( _entry ) {
+                CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": _entry.id } );
+            }
+            return TEST.wait();
+        } ).then( function () {
+            TEST.ASSERT.isNull( document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" ), "La popup divinité devrait etre refermée par son uuid" );
+            _character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "deity", "param__adjustment__value": OBJECT.getKnownDeities()[ 0 ].name } );
+            return TEST.wait();
+        } ).then( function () {
+            TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "deity" ).length, 0, "Nettoyage : l'ajustement deity devrait etre retiré, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "deity" ) ) );
+        } );
+    } );
+} );
