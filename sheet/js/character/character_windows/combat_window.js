@@ -48,6 +48,11 @@ CHARACTER.CombatWindow.prototype = {
                 this._refreshHealthBand( CONTROLLER.Character.current_character );
                 this._refreshCombatZones( CONTROLLER.Character.current_character );
                 break;
+            // Le max PV a été recalculé hors des événements déjà suivis ici :
+            // la bande PV suit en place
+            case "event__health__max_changed":
+                this._refreshHealthBand( CONTROLLER.Character.current_character );
+                break;
             // Changement de race/héritage/classe : la vitesse, la CA et les
             // astérisques de bonus conditionnel suivent (l'héritage peut
             // porter ou retirer un bonus)
@@ -114,7 +119,11 @@ CHARACTER.CombatWindow.prototype = {
 
     _computeHealthBand: function ( character_object ) {
         this.band_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-health-band" } ), this.main_column );
-        let points        = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-health-points" } ), this.band_element );
+        let points        = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+            class  : "combat-health-points health-link",
+            title  : "Détail du calcul des points de vie",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__health')"
+        } ), this.band_element );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-health-label" }, "Points de vie" ), points );
         this.dom_element_current_hp          = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-health-points-value" } ), points );
         this.dom_element_health_percentage   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-health-percentage between-parentheses" } ), points );
@@ -219,6 +228,15 @@ CHARACTER.CombatWindow.prototype = {
             title      : "Détails de l'équipement",
             onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__item',{'param__stuff__value':this.getAttribute('data-value')})"
         }, "?" ), name_dom );
+        // The display traits of the piece : infobulle + chips sous le nom
+        let traits = STUFFS.getTraits( entry.value );
+        if ( traits.length ) {
+            item_dom.setAttribute( "title", "Traits : " + traits.join( ", " ) );
+            let traits_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-item-traits" } ), item_dom );
+            for ( let t = 0, _size_t = traits.length; t < _size_t; t++ ) {
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-trait" }, traits[ t ] ), traits_box );
+            }
+        }
         // The durability of the piece : Solidité · PV −/+ · SR — the −/+
         // send a delta, the identity rides the data attributes (the names
         // carry apostrophes, jamais inline)

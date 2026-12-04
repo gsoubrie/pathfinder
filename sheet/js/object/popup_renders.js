@@ -213,10 +213,11 @@ SERVICE.CLASS.addPrototype( OBJECT.SpellSlotsPopupRenderer, OBJECT.BasePopupRend
 /**
  * @class OBJECT.HealthPopupRenderer
  * @extends OBJECT.BasePopupRenderer
- * Renders the total hit points with every source of the calculation (data
- * built by CHARACTER.Health, one line per source with the value it
- * carries: the ancestry start life once, then each active level with its
- * class life and CON modifier).
+ * Renders the total hit points with the per-level calculation table (data
+ * built by CHARACTER.Health: each active level with its class life, CON
+ * modifier, feat HP bonus and line total) and the sources list (one line per
+ * source: the ancestry start life once, each active level, the « HP per
+ * level » feats).
  */
 OBJECT.HealthPopupRenderer = function ( object_data ) {
     this.init( object_data );
@@ -224,24 +225,57 @@ OBJECT.HealthPopupRenderer = function ( object_data ) {
 OBJECT.HealthPopupRenderer.prototype = {
     computeHtml: function () {
         const object_data = this.object_data;
-        const text        = object_data.text ? object_data.text : "";
+        const text        = object_data.title ? object_data.title : ( object_data.text ? object_data.text : "" );
         this.dom_element  = SERVICE.DOM.createElement( "div", {}, `
           <div class="popup-header popup-header--default">
             <h2 class="popup-title">${text}</h2>
           </div>
 
           <div class="popup-health-total">${object_data.health_total} PV</div>
+          ${this._levelsTable()}
           ${this._sourcesList()}` );
+    },
+
+    // Tableau du calcul PAR NIVEAU : PV de classe + mod CON + dons « PV par
+    // niveau » = total de la ligne (les niveaux désactivés n'y figurent pas,
+    // ils ne comptent pas dans le total)
+    _levelsTable: function () {
+        const levels = this.object_data.levels_detail || [];
+        if ( !levels.length ) {
+            return "";
+        }
+        let rows = `
+          <div class="popup-health-table-row popup-health-table-head">
+            <span class="popup-health-cell-level">Niveau</span>
+            <span class="popup-health-cell-class">Classe</span>
+            <span class="popup-health-cell-num">PV classe</span>
+            <span class="popup-health-cell-num">Mod CON</span>
+            <span class="popup-health-cell-num">Dons</span>
+            <span class="popup-health-cell-num">Total</span>
+          </div>`;
+        for ( let i = 0, _size_i = levels.length; i < _size_i; i++ ) {
+            rows += `
+          <div class="popup-health-table-row">
+            <span class="popup-health-cell-level">${levels[ i ].level}</span>
+            <span class="popup-health-cell-class">${levels[ i ].class_name}</span>
+            <span class="popup-health-cell-num">${levels[ i ].class_pv}</span>
+            <span class="popup-health-cell-num">${levels[ i ].con_mod >= 0 ? "+" + levels[ i ].con_mod : levels[ i ].con_mod}</span>
+            <span class="popup-health-cell-num">${levels[ i ].feat_pv > 0 ? "+" + levels[ i ].feat_pv : levels[ i ].feat_pv}</span>
+            <span class="popup-health-cell-num popup-health-cell-total">${levels[ i ].total}</span>
+          </div>`;
+        }
+        return `<div class="popup-health-table">${rows}</div>`;
     },
 
     _sourcesList: function () {
         const sources = this.object_data.health_sources || [];
         let rows      = "";
         for ( let i = 0, _size_i = sources.length; i < _size_i; i++ ) {
+            // Texte d'abord, valeur ensuite (colonne alignée à droite)
             rows += `
               <div class="popup-health-source">
-                <span class="popup-health-source-value">${sources[ i ].value}</span>
                 <span class="popup-health-source-text">${sources[ i ].text}</span>
+                <span class="popup-health-source-value">${sources[ i ].value}</span>
               </div>`;
         }
         return `<div class="popup-health-sources">${rows}</div>`;
@@ -274,10 +308,11 @@ OBJECT.ArmorClassPopupRenderer.prototype = {
         const sources = this.object_data.armor_class_sources || [];
         let rows      = "";
         for ( let i = 0, _size_i = sources.length; i < _size_i; i++ ) {
+            // Texte d'abord, valeur ensuite (colonne alignée à droite)
             rows += `
               <div class="popup-health-source">
-                <span class="popup-health-source-value">${sources[ i ].value}</span>
                 <span class="popup-health-source-text">${sources[ i ].text}</span>
+                <span class="popup-health-source-value">${sources[ i ].value}</span>
               </div>`;
         }
         return `<div class="popup-health-sources">${rows}</div>`;

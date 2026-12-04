@@ -45,6 +45,9 @@ CHARACTER.Health.prototype = {
                 params[ "param__character_health__object" ] = this;
                 this.history_entries.doActionAfter( event_name, params );
                 break;
+            case "event__health_history__remove_entry":
+                this.history_entries.doActionAfter( event_name, params );
+                break;
         }
     },
 
@@ -108,25 +111,46 @@ CHARACTER.Health.prototype = {
     // CON, cf. computeTotalLife du personnage — la popup lit l'etat, elle
     // ne recalcule rien)
     getInformationData: function ( character_object ) {
-        let sources       = [];
-        let levels        = character_object.getLevelHistory();
-        let con_modifier  = character_object.getCharacteristics().getContentByUUID( CHARACTERISTICS.CON.key ).getModifierValue();
-        let has_active    = false;
+        let sources        = [];
+        let levels_detail  = [];
+        let levels         = character_object.getLevelHistory();
+        let con_modifier   = character_object.getCharacteristics().getContentByUUID( CHARACTERISTICS.CON.key ).getModifierValue();
+        let has_active     = false;
+        let active_count   = 0;
+        // Dons « PV par niveau » (Robustesse...) : X PV max par niveau actif
+        let hp_feats       = character_object.getFeatHpPerLevel();
         for ( let i = 0, _size_i = levels.getSize(); i < _size_i; i++ ) {
             let entry = levels.getContent( i );
             if ( !entry.isEnabled() ) {
                 continue;
             }
             has_active = true;
+            active_count++;
             sources.push( {
                 "value": entry.life_class + con_modifier,
                 "text" : "Niveau " + entry.getUUID() + " — " + entry.getClassName()
+            } );
+            // Le détail par niveau : chaque colonne du calcul, le don PV
+            // compté dans le total de la ligne (c'est sa contribution réelle)
+            levels_detail.push( {
+                "level"     : entry.getUUID(),
+                "class_name": entry.getClassName(),
+                "class_pv"  : entry.life_class,
+                "con_mod"   : con_modifier,
+                "feat_pv"   : hp_feats.per_level,
+                "total"     : entry.life_class + con_modifier + hp_feats.per_level
             } );
         }
         if ( has_active && character_object.getRace().isSet() ) {
             sources.unshift( {
                 "value": character_object.getRace().start_life || 0,
                 "text" : character_object.getRace().getValue() + " (départ)"
+            } );
+        }
+        if ( has_active && hp_feats.per_level > 0 ) {
+            sources.push( {
+                "value": hp_feats.per_level * active_count,
+                "text" : "Dons (" + hp_feats.feats.join( ", " ) + ") : " + hp_feats.per_level + " × " + active_count + " niveau" + ( active_count > 1 ? "x" : "" )
             } );
         }
         if ( !sources.length ) {
@@ -137,7 +161,9 @@ CHARACTER.Health.prototype = {
             "category"      : "health",
             "title"         : "Points de vie",
             "health_total"  : this.getMaxHP(),
-            "health_sources": sources
+            "health_sources": sources,
+            "levels_detail" : levels_detail,
+            "feat_hp"       : hp_feats
         };
     },
     //********************************************  SAVE / LOADING  **************************************************//
@@ -225,6 +251,12 @@ CHARACTER.HealthHistoryEntries.prototype = {
                 };
                 let added     = this.add( new CHARACTER.HealthHistoryEntry( entry_data ) );
                 added.doActionAfter( event_name, params );
+                this.refresh();
+                return;
+            // La suppression ne rejoue rien : le PV courant est une donnée
+            // sauvegardée, le journal n'est qu'un log (cf. applyToHealth)
+            case "event__health_history__remove_entry":
+                this.removeContent( params[ "param__health_history_entry__uuid" ], null, true );
                 this.refresh();
                 return;
         }
@@ -315,7 +347,7 @@ CHARACTER.HealthHistoryEntry.prototype = {
     },
     //********************************************  HTML  **************************************************//
     computeHtml: function () {
-        this.dom_element = SERVICE.DOM.createElement( "div", { class: "health-history-entry", "data-type": this.type } );
+        this.dom_element = SERVICE.DOM.createElement( "div", { class: "health-history-entry", "data-type": this.type, "data-entry-uuid": this.getUUID() } );
         let header       = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "health-history-entry__header" } ), this.dom_element );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "health-history-entry__icon" }, this.getTypeIcon() ), header );
         let info = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "health-history-entry__info" } ), header );
@@ -325,6 +357,13 @@ CHARACTER.HealthHistoryEntry.prototype = {
         if ( this.damage_type ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "health-history-entry__damage-type" }, this.damage_type ), title );
         }
+        // La croix retire l'entrée du journal : l'uuid (timestamp) se lit du
+        // data-attribute au clic, jamais inline
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+            class  : "health-history-entry__remove",
+            title  : "Retirer cette entrée du journal (les PV courants restent inchangés)",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__health_history__remove_entry',{'param__health_history_entry__uuid':this.closest('.health-history-entry').getAttribute('data-entry-uuid')})"
+        }, "×" ), header );
         if ( this.source || this.comment ) {
             let details = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "health-history-entry__details" } ), this.dom_element );
             if ( this.source ) {

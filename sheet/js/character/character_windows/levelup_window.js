@@ -67,6 +67,16 @@ CHARACTER.LevelUpWindow.prototype = {
                 SERVICE.DOM.empty( this.content_dom_element_target );
                 this._buildContent( CONTROLLER.Character.current_character );
                 break;
+            // Le max PV a été recalculé (don « PV par niveau » validé/retiré,
+            // niveau pris/retiré/désactivé, boost CON...) : la ligne PV suit
+            // en place, sans réactivation de l'onglet
+            case "event__health__max_changed": {
+                let _life_value = this.content_dom_element_target ? this.content_dom_element_target.querySelector( ".level-up-life-total-value" ) : null;
+                if ( _life_value ) {
+                    _life_value.textContent = "Points de vie : " + CONTROLLER.Character.current_character.getHealth().getMaxHP();
+                }
+                break;
+            }
             // The characteristics block lives in this window : a +/− on
             // a characteristic moves the additional lines (skills N + INT,
             // languages INT) in the domain, no tab activation follows —

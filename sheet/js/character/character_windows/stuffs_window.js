@@ -523,6 +523,14 @@ CHARACTER.StuffsWindow.prototype = {
                 onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__item',{'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value')})"
             }, "?" ), object_cell );
         }
+        // The display traits of the scraped entry, small chips under the name
+        let traits = STUFFS.getTraits( stuff.value );
+        if ( traits.length ) {
+            let traits_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-traits" } ), object_cell );
+            for ( let t = 0, _size_t = traits.length; t < _size_t; t++ ) {
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-trait" }, traits[ t ] ), traits_box );
+            }
+        }
     },
 
     _addCharsCell: function ( entry, stuff ) {

@@ -1052,3 +1052,20 @@
     margin-bottom: var(--s-md);
     text-align   : center;
 }
+
+/* Traits de l'objet scrapé, petites chips sous le nom dans la cellule objet */
+.stuffs-entry-traits {
+    display     : inline-flex;
+    flex-wrap   : wrap;
+    gap         : var(--s-xs);
+    margin-left : var(--s-sm);
+}
+
+.stuffs-entry-trait {
+    background    : var(--c-trait-bg);
+    border        : var(--b-thin) solid var(--c-trait-border);
+    color         : var(--c-trait-text);
+    border-radius : var(--r-sm);
+    font-size     : 11px;
+    padding       : 0 6px;
+}

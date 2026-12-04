@@ -267,6 +267,21 @@ TEST.RUNNER.register( "[COMBAT] attaques = mains nues + armes équipées, armure
     TEST.ASSERT.equal( _offhand_values.length ? _offhand_values[ 0 ].textContent : null, "Arc long", "La rangée Main secondaire devrait porter l'arc, obtenu : [" + ( _offhand_values.length ? _offhand_values[ 0 ].textContent : "null" ) + "]" );
     TEST.ASSERT.equal( _armor_entry ? _armor_entry.getSlot() : null, "armor", "L'armure devrait prendre son emplacement par défaut (usage scrapé), obtenu : " + ( _armor_entry ? _armor_entry.getSlot() : "null" ) );
     TEST.ASSERT.isNull( _pane.querySelector( ".combat-schema-row[data-slot='shield']" ), "Sans bouclier équipé la rangée Bouclier ne devrait pas exister" );
+    // Les traits de l'arme équipée rendent en chips sur sa ligne d'attaque
+    let _sword_traits = STUFFS.getTraits( "Épée longue" );
+    TEST.ASSERT.ok( _sword_traits.length > 0, "Pre-condition : l'épée longue porte des traits scrapés" );
+    let _attack_trait_chips = _rows_after[ 1 ].querySelectorAll( ".combat-attack-trait" );
+    TEST.ASSERT.equal( _attack_trait_chips.length, _sword_traits.length, "La ligne d'attaque de l'épée longue devrait porter une chip par trait, attendu : " + _sword_traits.length + ", obtenu : " + _attack_trait_chips.length );
+    for ( let t = 0, _size_t = _sword_traits.length; t < _size_t; t++ ) {
+        TEST.ASSERT.ok( _rows_after[ 1 ].querySelector( ".combat-attack-traits" ).textContent.indexOf( _sword_traits[ t ] ) !== -1, "La chip du trait « " + _sword_traits[ t ] + " » devrait etre sur la ligne d'attaque" );
+    }
+    // La vignette Équipé porte aussi les traits (chips + infobulle)
+    let _main_item = _main_row ? _main_row.querySelector( ".combat-schema-item" ) : null;
+    TEST.ASSERT.notNull( _main_item, "Pre-condition : vignette de l'épée longue dans la rangée Main" );
+    if ( _main_item ) {
+        TEST.ASSERT.equal( _main_item.querySelectorAll( ".combat-schema-item-traits .combat-attack-trait" ).length, _sword_traits.length, "La vignette devrait porter les chips traits de la pièce, attendu : " + _sword_traits.length + ", obtenu : " + _main_item.querySelectorAll( ".combat-schema-item-traits .combat-attack-trait" ).length );
+        TEST.ASSERT.ok( ( _main_item.getAttribute( "title" ) || "" ).indexOf( "Traits : " + _sword_traits.join( ", " ) ) !== -1, "L'infobulle de la vignette devrait lister les traits, obtenu : [" + _main_item.getAttribute( "title" ) + "]" );
+    }
     // Le "?" d'une arme ouvre la popup d'objet (uuid = stuff__<nom>)
     _rows_after[ 1 ].querySelector( ".combat-attack-info" ).click();
     let _popup = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
@@ -545,5 +560,154 @@ TEST.RUNNER.register( "[COMBAT] attaque naturelle avec traits = chips sur la lig
             let _rows_after   = _pane.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" );
             TEST.ASSERT.equal( _rows_after.length, _rows_before, "Le retrait devrait rendre la ligne" );
         } );
+    } );
+} );
+
+// La CA inclut le NIVEAU du personnage dans le bonus de maîtrise (PF2 :
+// Qualifié et plus = bonus de rang + niveau ; Inexpérimenté = +0, pas de
+// niveau) — le niveau n'était pas compté (bug utilisateur)
+TEST.RUNNER.register( "[COMBAT] CA = 10 + dex + armure + rang + NIVEAU (bonus de maîtrise PF2)", function () {
+    let _character    = CONTROLLER.Character.current_character;
+    let _pane         = TEST_combatPane();
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
+    if ( !_pane || !_character ) {
+        return;
+    }
+    // Etat de la chaîne : Magicien niveau 5, bouclier en acier équipé (ce
+    // n'est pas une armure) -> défense sans armure, rang Q du Magicien
+    TEST.ASSERT.equal( _character.getLevel(), 5, "Pre-condition : niveau 5, obtenu : " + _character.getLevel() );
+    let _combat       = _character.getCombat();
+    let _data         = _combat.getArmorClassData( _character );
+    TEST.ASSERT.equal( _data.armor, null, "Pre-condition : aucune armure portée (défense sans armure)" );
+    let _rank         = _character.getMasteries().getFinalRank( _character, COMBAT.UNARMORED_DEFENSE_SLOT );
+    TEST.ASSERT.equal( _rank, "Q", "Pre-condition : défense sans armure Qualifiée, obtenu : " + _rank );
+    let _dex_value    = _character.getCharacteristics().getContentByUUID( CHARACTERISTICS.DEX.key );
+    let _dex_mod      = _dex_value ? _dex_value.getModifierValue() : 0;
+    let _expected     = COMBAT.BASE_ARMOR_CLASS + _dex_mod + MASTERY.getByShort( "Q" ).bonus + _character.getLevel();
+    TEST.ASSERT.equal( _data.value, _expected, "La CA devrait valoir 10 + dex + rang Q + NIVEAU = " + _expected + ", obtenu : " + _data.value );
+    TEST.ASSERT.notEqual( _data.value, COMBAT.BASE_ARMOR_CLASS + _dex_mod + MASTERY.getByShort( "Q" ).bonus, "La CA ne devrait PAS valoir l'ancien calcul sans niveau" );
+    // La cellule affichée suit le domaine
+    let _armor_cell   = _pane.querySelector( ".combat-reference-cell[data-name='armor_class'] .combat-reference-value" );
+    TEST.ASSERT.equal( _armor_cell.textContent, "" + _data.value, "La CA affichée devrait suivre le domaine, obtenu : [" + _armor_cell.textContent + "]" );
+    // La popup détaille le niveau comme source du calcul
+    _pane.querySelector( ".combat-reference-cell[data-name='armor_class']" ).click();
+    let _popup        = document.querySelector( ".popup-overlay[data-popup-uuid='character__armor_class'][data-current-phase='RUNNING']" );
+    TEST.ASSERT.notNull( _popup, "Le clic sur la CA devrait ouvrir sa popup" );
+    if ( _popup ) {
+        let _sources    = _popup.querySelectorAll( ".popup-health-source" );
+        let _level_line = null;
+        for ( let i = 0, _size_i = _sources.length; i < _size_i; i++ ) {
+            if ( _sources[ i ].textContent.indexOf( "Niveau" ) !== -1 ) {
+                _level_line = _sources[ i ];
+            }
+        }
+        TEST.ASSERT.notNull( _level_line, "La popup devrait porter une source « Niveau », obtenu : [" + _popup.textContent + "]" );
+        if ( _level_line ) {
+            TEST.ASSERT.equal( _level_line.querySelector( ".popup-health-source-value" ).textContent, "" + _character.getLevel(), "La source Niveau devrait valoir le niveau du personnage (" + _character.getLevel() + "), obtenu : [" + _level_line.querySelector( ".popup-health-source-value" ).textContent + "]" );
+        }
+        CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "character__armor_class" } );
+    }
+    // Branche Inexpérimenté : pas de bonus de maîtrise, donc pas de niveau
+    let _stub_char  = {
+        "getStuffs": function () {
+            return { "getStuffsByLocation": function () { return []; } };
+        },
+        "getCharacteristics": function () {
+            return { "getContentByUUID": function () { return { "getModifierValue": function () { return 3; } }; } };
+        },
+        "getMasteries": function () {
+            return { "getFinalRank": function () { return null; } };
+        },
+        "getLevel": function () { return 7; }
+    };
+    let _ca_untrained = _combat.getArmorClassData( _stub_char );
+    TEST.ASSERT.equal( _ca_untrained.value, COMBAT.BASE_ARMOR_CLASS + 3, "Sans rang de défense, la CA devrait valoir 10 + dex (pas de niveau), obtenu : " + _ca_untrained.value );
+} );
+
+// Le total de PV de la bande Combat ouvre au clic la popup du détail du
+// calcul : tableau par niveau (classe / CON / dons / total) + sources
+TEST.RUNNER.register( "[COMBAT] clic sur le total PV de la bande = popup détail (tableau par niveau)", function () {
+    let _character    = CONTROLLER.Character.current_character;
+    let _pane         = TEST_combatPane();
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
+    if ( !_pane || !_character ) {
+        return;
+    }
+    let _band         = _pane.querySelector( ".combat-health-band .combat-health-points.health-link" );
+    TEST.ASSERT.notNull( _band, "Pre-condition : le total PV de la bande devrait porter la classe health-link (cliquable)" );
+    if ( !_band ) {
+        return;
+    }
+    _band.click();
+    let _popup        = document.querySelector( ".popup-overlay[data-popup-uuid='character__health'][data-current-phase='RUNNING']" );
+    TEST.ASSERT.notNull( _popup, "Le clic sur le total PV de la bande devrait ouvrir la popup de détail" );
+    if ( _popup ) {
+        // Ordre des sources : le texte d'abord, la valeur ensuite (colonne alignée à droite)
+        let _first_source = _popup.querySelector( ".popup-health-source" );
+        TEST.ASSERT.ok( _first_source && _first_source.firstElementChild.classList.contains( "popup-health-source-text" ) && _first_source.lastElementChild.classList.contains( "popup-health-source-value" ), "Chaque source devrait lire texte puis valeur, obtenu : [" + ( _first_source ? _first_source.textContent : "null" ) + "]" );
+    }
+    if ( !_popup ) {
+        return;
+    }
+    TEST.ASSERT.equal( _popup.querySelector( ".popup-health-total" ).textContent, _character.getHealth().getMaxHP() + " PV", "La popup devrait afficher le total PV du domaine, obtenu : [" + _popup.querySelector( ".popup-health-total" ).textContent + "]" );
+    let _table        = _popup.querySelector( ".popup-health-table" );
+    TEST.ASSERT.notNull( _table, "La popup devrait porter le tableau d'explication par niveau" );
+    if ( _table ) {
+        let _active   = 0;
+        let _lh       = _character.getLevelHistory();
+        for ( let i = 0, _size_i = _lh.getSize(); i < _size_i; i++ ) {
+            if ( _lh.getContent( i ).isEnabled() ) {
+                _active++;
+            }
+        }
+        let _rows     = _table.querySelectorAll( ".popup-health-table-row" );
+        TEST.ASSERT.equal( _rows.length, 1 + _active, "Le tableau devrait porter 1 en-tête + une ligne par niveau actif (" + _active + "), obtenu : " + _rows.length );
+        TEST.ASSERT.ok( _rows[ 0 ].classList.contains( "popup-health-table-head" ), "La première ligne du tableau devrait être l'en-tête" );
+    }
+    CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "character__health" } );
+} );
+
+// Chaque entrée du journal PV porte une croix de suppression : le clic la
+// retire du domaine ET du DOM, sans toucher au PV courant (donnée sauvegardée,
+// jamais rejouée depuis le log), et la suppression persiste au save
+TEST.RUNNER.register( "[COMBAT] journal PV : la croix × retire l'entrée (domaine + DOM + save), PV inchangé", function () {
+    let _character    = CONTROLLER.Character.current_character;
+    let _pane         = TEST_combatPane();
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
+    if ( !_pane || !_character ) {
+        return;
+    }
+    let _health       = _character.getHealth();
+    let _entries      = _health.getHistoryEntries();
+    let _before       = _entries.getSize();
+    TEST.ASSERT.ok( _before > 0, "Pre-condition : le journal devrait contenir des entrées, obtenu : " + _before );
+    if ( !_before ) {
+        return;
+    }
+    let _dom_before   = _pane.querySelectorAll( ".combat-health-history .health-history-entry" ).length;
+    TEST.ASSERT.equal( _dom_before, _before, "Le DOM du journal devrait porter toutes les entrées (" + _before + "), obtenu : " + _dom_before );
+    let _hp_before    = _health.getCurrentHP();
+    let _max_before   = _health.getMaxHP();
+    let _remove       = _pane.querySelector( ".combat-health-history .health-history-entry .health-history-entry__remove" );
+    TEST.ASSERT.notNull( _remove, "Pre-condition : chaque entrée devrait porter sa croix de suppression" );
+    if ( !_remove ) {
+        return;
+    }
+    let _uuid         = _remove.closest( ".health-history-entry" ).getAttribute( "data-entry-uuid" );
+    _remove.click();
+    return TEST.wait().then( function () {
+        TEST.ASSERT.equal( _entries.getSize(), _before - 1, "L'entrée devrait être retirée du domaine, obtenu : " + _entries.getSize() + " au lieu de " + ( _before - 1 ) );
+        TEST.ASSERT.isNull( _entries.getContentByUUID( _uuid ), "L'entrée retirée ne devrait plus être dans le conteneur" );
+        let _dom_after = _pane.querySelectorAll( ".combat-health-history .health-history-entry" ).length;
+        TEST.ASSERT.equal( _dom_after, _before - 1, "Le DOM du journal devrait suivre la suppression, obtenu : " + _dom_after );
+        TEST.ASSERT.equal( _health.getCurrentHP(), _hp_before, "Le PV courant ne devrait PAS être modifié par la suppression (donnée sauvegardée), obtenu : " + _health.getCurrentHP() + " au lieu de " + _hp_before );
+        TEST.ASSERT.equal( _health.getMaxHP(), _max_before, "Le PV max ne devrait pas bouger" );
+        // Persistance : save -> relecture
+        let _saved     = _character.getDataToSave();
+        TEST.ASSERT.equal( _saved[ "health" ].history.length, _before - 1, "Le save devrait porter le journal amputé, obtenu : " + _saved[ "health" ].history.length );
+        let _reloaded   = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
+        TEST.ASSERT.equal( _reloaded.getHealth().getHistoryEntries().getSize(), _before - 1, "Le journal relu devrait rester amputé, obtenu : " + _reloaded.getHealth().getHistoryEntries().getSize() );
     } );
 } );

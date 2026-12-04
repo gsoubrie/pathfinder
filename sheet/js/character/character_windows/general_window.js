@@ -34,6 +34,12 @@ CHARACTER.GeneralWindow.prototype = {
             case "event__less_button":
                 this._updateHealthPointsField( CONTROLLER.Character.current_character );
                 break;
+            // Le max PV a été recalculé hors des événements déjà suivis ici
+            // (validation d'une ligne de don « PV par niveau » dans la Progression,
+            // niveau pris/retiré/désactivé) : le champ PV suit en place
+            case "event__health__max_changed":
+                this._updateHealthPointsField( CONTROLLER.Character.current_character );
+                break;
             case "event__photo__set":
             case "event__photo__remove":
                 this.computeArea__photo( CONTROLLER.Character.current_character );

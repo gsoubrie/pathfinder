@@ -120,6 +120,7 @@ CHARACTER.Current.prototype = {
                 _new_entry.setData( "class_name", params[ "param__class_name" ] );
                 _new_entry.setData( "life_class", CLASSES.getDataByName( params[ "param__class_name" ] ).life_point_by_level );
                 this.computeTotalLife();
+                this._broadcastHealthMaxChanged();
                 this.class.updateHtmlData();
                 this.levels_history.buildSkills();
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
@@ -153,6 +154,7 @@ CHARACTER.Current.prototype = {
                     this.getCharacteristics().doActionAfter( "event__set_object_bonuses", { "param__current__object": this.class.getBonusesData(), "param__is_for": CLASSES.key_element } );
                 }
                 this.computeTotalLife();
+                this._broadcastHealthMaxChanged();
                 this.class.updateHtmlData();
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
@@ -164,6 +166,7 @@ CHARACTER.Current.prototype = {
                 if ( _level_entry ) {
                     _level_entry.setEnabled( !_level_entry.isEnabled() );
                     this.computeTotalLife();
+                    this._broadcastHealthMaxChanged();
                     this.windows.doActionAfterContentChildren( event_name, params );
                 }
                 break;
@@ -179,6 +182,10 @@ CHARACTER.Current.prototype = {
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 // The historic linked feats follow the chosen skill
                 this.historic_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                // The validation may pose a feat « HP per level » (Robustesse
+                // ...) : the max HP moves with the active feats
+                this.computeTotalLife();
+                this._broadcastHealthMaxChanged();
                 break;
             // The type of a qualified skill validates its line alone : the
             // feat options do not move with it (the base rank never moves)
@@ -237,6 +244,7 @@ CHARACTER.Current.prototype = {
                 // Constitution change les PV : recalcul avant le broadcast
                 this.stuffs.pushBulkCounters( this );
                 this.computeTotalLife();
+                this._broadcastHealthMaxChanged();
                 // The displays consuming the adjustments refresh with the entry
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
@@ -369,6 +377,7 @@ CHARACTER.Current.prototype = {
                     // fresh state (PV field of the General, band of the Combat,
                     // life line of the Progression)
                     this.computeTotalLife();
+                    this._broadcastHealthMaxChanged();
                     // The characteristics grid lives IN the Progression
                     // window : its additional lines (skills N + INT,
                     // languages INT) follow the domain here, but no tab
@@ -395,6 +404,11 @@ CHARACTER.Current.prototype = {
                 this.health.doActionAfter( event_name, params );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
+            // La croix d'une entrée du journal PV la retire du log (le PV
+            // courant n'est pas rejoué) : le conteneur se re-rend en place
+            case "event__health_history__remove_entry":
+                this.health.doActionAfter( event_name, params );
+                break;
             case "click_on__window_navigation__done":
                 params[ "param__current_character__object" ] = this;
                 this.windows.doActionAfter( event_name, params );
@@ -420,16 +434,50 @@ CHARACTER.Current.prototype = {
         this.historic_history.addParamForEvents( key, value );
     },
     //********************************************  COMPUTE   **************************************************//
+    // Somme des bonus de PV max « par niveau » des dons actifs du personnage
+    // (lignes validées de la Progression + dons posés en ajustement), d'après
+    // la carte écrite à la main DON.FEAT_HP_PER_LEVEL (Robustesse...) — un don
+    // pos plusieurs fois compte une fois (getActiveFeats déduplique)
+    getFeatHpPerLevel: function () {
+        let names      = {};
+        let active     = this.getGifts().getActiveFeats( this );
+        for ( let i = 0, _size_i = active.length; i < _size_i; i++ ) {
+            names[ active[ i ].name ] = true;
+        }
+        let manual     = this.getAdjustments().getValuesByKind( "feat" );
+        for ( let j = 0, _size_j = manual.length; j < _size_j; j++ ) {
+            names[ manual[ j ] ] = true;
+        }
+        let per_level  = 0;
+        let feats      = [];
+        let keys       = Object.keys( names );
+        for ( let k = 0, _size_k = keys.length; k < _size_k; k++ ) {
+            let bonus  = DON.getFeatHpPerLevel( keys[ k ] );
+            if ( bonus > 0 ) {
+                per_level += bonus;
+                feats.push( keys[ k ] );
+            }
+        }
+        feats.sort( function ( feat_a, feat_b ) { return feat_a.localeCompare( feat_b, "fr" ); } );
+        return { "per_level": per_level, "feats": feats };
+    },
+    // Après un recalcul du max PV, les affichages PV des fenêtres suivent en
+    // place (champ PV du Général, bande du Combat, ligne de la Progression)
+    _broadcastHealthMaxChanged: function () {
+        this.windows.doActionAfterContentChildren( "event__health__max_changed", { "param__current_character__object": this } );
+    },
     computeTotalLife: function () {
         let total_life           = 0;
         let life_point_from_cons = this.getCharacteristics().getContentByUUID( CHARACTERISTICS.CON.key );
         let has_active_level     = false;
+        let active_level_count   = 0;
         for ( let i = 0, _size_i = this.getLevelHistory().getSize(); i < _size_i; i++ ) {
             let _level = this.getLevelHistory().getContent( i );
             if ( !_level.isEnabled() ) {
                 continue;
             }
             has_active_level = true;
+            active_level_count++;
             total_life += life_point_from_cons.getModifierValue();
             total_life += _level.life_class;
         }
@@ -438,6 +486,10 @@ CHARACTER.Current.prototype = {
         if ( has_active_level && this.getRace().isSet() ) {
             total_life += this.getRace().start_life || 0;
         }
+        // Les dons « PV par niveau » (Robustesse...) ajoutent X PV max par
+        // niveau actif du personnage (PF2 : « votre niveau » = niveaux actifs)
+        let hp_feats   = this.getFeatHpPerLevel();
+        total_life    += hp_feats.per_level * active_level_count;
         this.health.setMaxHP( total_life );
         this.health.applyPendingState();
     },

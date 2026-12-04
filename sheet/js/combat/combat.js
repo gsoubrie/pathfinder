@@ -54,8 +54,9 @@ CHARACTER.Combat.prototype = {
     },
     //********************************************  ARMOR CLASS  **************************************************//
     // PF2 : CA = 10 + dexterity (capped by the worn armor) + the item bonus
-    // of the armor + the profiency bonus of the matching defense rank ; no
-    // armor worn : the unarmored rank drives the class, the dexterity stays
+    // of the armor + the proficiency bonus of the matching defense rank
+    // (rank bonus + CHARACTER LEVEL ; untrained = +0, no level) ; no armor
+    // worn : the unarmored rank drives the class, the dexterity stays
     // uncapped. Every step of the total is a source of the popup
     getArmorClassData: function ( character_object ) {
         let armor     = this.getWornArmor( character_object );
@@ -66,7 +67,12 @@ CHARACTER.Combat.prototype = {
         let armor_bonus = armor ? ( COMBAT.parseSignedNumber( armor.getCharacteristicValue( COMBAT.ARMOR_BONUS_FIELD ) ) || 0 ) : 0;
         let defense_slot = armor ? ( COMBAT.ARMOR_CATEGORY_SLOTS[ armor.getCharacteristicValue( COMBAT.CATEGORY_FIELD ) ] || null ) : COMBAT.UNARMORED_DEFENSE_SLOT;
         let rank       = defense_slot ? character_object.getMasteries().getFinalRank( character_object, defense_slot ) : null;
-        let rank_bonus = rank ? MASTERY.getByShort( rank ).bonus : 0;
+        let rank_data  = rank ? MASTERY.getByShort( rank ) : null;
+        // PF2 : le bonus de maîtrise n'est dû qu'à partir de Qualifié —
+        // Inexpérimenté vaut +0, le niveau du personnage n'est pas ajouté
+        let proficient = rank_data && rank_data.short !== "I";
+        let level      = proficient ? character_object.getLevel() : 0;
+        let rank_bonus = proficient ? rank_data.bonus : 0;
         let sources    = [
             { "value": COMBAT.BASE_ARMOR_CLASS, "text": "Base" },
             { "value": dex_used,                "text": "Dextérité" }
@@ -74,14 +80,17 @@ CHARACTER.Combat.prototype = {
         if ( armor_bonus ) {
             sources.push( { "value": armor_bonus, "text": armor.value } );
         }
+        if ( level ) {
+            sources.push( { "value": level, "text": "Niveau" } );
+        }
         if ( rank_bonus ) {
             sources.push( {
                 "value": rank_bonus,
-                "text" : MASTERY.getSlotLabel( defense_slot ) + " " + MASTERY.getByShort( rank ).label
+                "text" : MASTERY.getSlotLabel( defense_slot ) + " " + rank_data.label
             } );
         }
         return {
-            "value"      : COMBAT.BASE_ARMOR_CLASS + dex_used + armor_bonus + rank_bonus,
+            "value"      : COMBAT.BASE_ARMOR_CLASS + dex_used + armor_bonus + level + rank_bonus,
             "rank"       : rank,
             "armor"      : armor,
             "dex_used"   : dex_used,
@@ -192,6 +201,7 @@ CHARACTER.Combat.prototype = {
                 "slot"         : this._getWeaponSlot( weapons[ i ] ),
                 "characteristic": this._getWeaponCharacteristic( weapons[ i ] ),
                 "damage"       : weapons[ i ].getCharacteristicValue( COMBAT.DAMAGE_FIELD ),
+                "traits"       : STUFFS.getTraits( weapons[ i ].value ),
                 "is_stuff"     : true
             } );
         }

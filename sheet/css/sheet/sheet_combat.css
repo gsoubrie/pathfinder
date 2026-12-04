@@ -91,6 +91,16 @@
     font-weight : bold;
 }
 
+/* Le total de PV de la bande ouvre au clic la popup du détail du calcul
+   (tableau par niveau + sources) */
+.combat-health-band .health-link {
+    cursor: pointer;
+}
+
+.combat-health-band .health-link:hover .combat-health-points-value {
+    color: var( --c-gold-light, #FFD700 );
+}
+
 .combat-health-percentage {
     color     : var( --c-text-muted, #C8B89A );
     font-size : 12px;
@@ -215,6 +225,18 @@
     color       : var(--c-text-gold);
     font-size   : 14px;
     flex-shrink : 0;
+}
+
+/* Croix de suppression d'une entrée du journal (en tête, à droite) */
+.health-history-entry__remove {
+    color       : var( --c-text-muted, #C8B89A );
+    cursor      : pointer;
+    flex-shrink : 0;
+    margin-left : auto;
+}
+
+.health-history-entry__remove:hover {
+    color: var( --c-gold-light, #FFD700 );
 }
 
 .health-history-entry__title {
@@ -709,4 +731,13 @@
         overflow-y : visible;
     }
 
+}
+
+/* Traits de la pièce équipée sur sa vignette (les chips réutilisent
+   .combat-attack-trait) */
+.combat-schema-item-traits {
+    display    : flex;
+    flex-wrap  : wrap;
+    gap        : var(--s-xs, 4px);
+    margin-top : var(--s-xs, 2px);
 }

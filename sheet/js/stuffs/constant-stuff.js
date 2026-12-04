@@ -514,6 +514,13 @@ STUFFS.hasTrait = function ( name, trait_label ) {
     return entry.traits.indexOf( trait_label ) !== -1;
 };
 
+// The display traits of a scraped entry (empty for a free-named entry
+// outside the dataset)
+STUFFS.getTraits = function ( name ) {
+    let entry = STUFFS.getByName( name );
+    return entry && entry.traits ? entry.traits : [];
+};
+
 // The item popup data (renderer "item" : name, level badge, traits,
 // bulk, price, kind detail fields scraped, description) — static data,
 // the popup caches by uuid

@@ -426,6 +426,7 @@
     color      : var(--pf-gold-bright);
     font-size  : 16px;
     margin     : 6px 0 12px;
+    padding    : 0 20px;
     text-align : center;
 }
 
@@ -436,6 +437,14 @@
     text-align : center;
 }
 
+/* Liste des sources : bloc aéré comme les autres zones de la popup
+   (padding horizontal de 20px, cf. .popup-description) */
+.popup-health-sources {
+    padding: 0 20px;
+}
+
+/* Texte d'abord, valeur ensuite : la valeur forme une colonne alignée
+   à droite (min-width + text-align) */
 .popup-health-source {
     align-items    : center;
     border-bottom  : 1px solid var(--pf-border-subtle);
@@ -443,7 +452,7 @@
     font-size      : 13px;
     gap            : 10px;
     justify-content: space-between;
-    padding        : 6px 2px;
+    padding        : 6px 0;
 }
 
 .popup-health-source:last-child {
@@ -458,6 +467,47 @@
 }
 
 .popup-health-source-text {
+    color: var(--pf-text-muted);
+}
+
+/* Tableau du calcul PAR NIVEAU (popup PV) : une ligne par niveau actif,
+   colonnes Niveau / Classe / PV classe / Mod CON / Dons / Total */
+.popup-health-table {
+    border        : 1px solid var(--pf-border-subtle);
+    border-radius : var(--r-md, 6px);
+    font-size     : 12px;
+    margin        : 0 20px 10px;
+    overflow      : hidden;
+}
+
+.popup-health-table-row {
+    align-items : center;
+    display     : grid;
+    gap         : 8px;
+    grid-template-columns: 3.5em 1fr repeat(4, 4.5em);
+    padding     : 4px 8px;
+}
+
+.popup-health-table-row + .popup-health-table-row {
+    border-top: 1px solid var(--pf-border-subtle);
+}
+
+.popup-health-table-head {
+    background: var(--pf-bg-raised, rgba(255, 255, 255, 0.04));
+    color     : var(--pf-text-muted);
+    font-size : 11px;
+}
+
+.popup-health-cell-num {
+    color      : var(--pf-text);
+    text-align : right;
+}
+
+.popup-health-cell-total {
+    color: var(--pf-gold);
+}
+
+.popup-health-cell-class {
     color: var(--pf-text-muted);
 }
 

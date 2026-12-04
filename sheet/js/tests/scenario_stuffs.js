@@ -325,6 +325,13 @@ TEST.RUNNER.register( "[STUFFS] épée longue = sac à dos + roue crantée équi
 TEST.ASSERT.notNull( _sword_chars, "L'entrée d'arme devrait porter sa colonne de caractéristiques" );
 TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Dégâts" ) !== -1 && _sword_chars.textContent.indexOf( STUFFS.getFieldValue( "Épée longue", "Dégâts" ) ) !== -1, "L'entrée d'arme devrait porter ses Dégâts libellés, obtenu : [" + ( _sword_chars ? _sword_chars.textContent : "null" ) + "]" );
 TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== -1, "L'entrée d'arme devrait porter ses Mains libellées, obtenu : [" + ( _sword_chars ? _sword_chars.textContent : "null" ) + "]" );
+        let _sword_traits = STUFFS.getTraits( "Épée longue" );
+        let _trait_chips  = _entry_dom.querySelectorAll( ".stuffs-entry-trait" );
+        TEST.ASSERT.ok( _sword_traits.length > 0, "Pre-condition : l'épée longue porte des traits scrapés" );
+        TEST.ASSERT.equal( _trait_chips.length, _sword_traits.length, "La ligne devrait porter une chip par trait de l'objet, attendu : " + _sword_traits.length + ", obtenu : " + _trait_chips.length );
+        for ( let t = 0, _size_t = _sword_traits.length; t < _size_t; t++ ) {
+            TEST.ASSERT.ok( _entry_dom.querySelector( ".stuffs-entry-trait" ) && _entry_dom.querySelector( ".stuffs-entry-traits" ).textContent.indexOf( _sword_traits[ t ] ) !== -1, "La chip du trait « " + _sword_traits[ t ] + " » devrait etre rendue, obtenu : [" + ( _entry_dom.querySelector( ".stuffs-entry-traits" ) ? _entry_dom.querySelector( ".stuffs-entry-traits" ).textContent : "null" ) + "]" );
+        }
         let _sword_quantity_input = _entry_dom.querySelector( ".stuffs-entry-quantity" );
         TEST.ASSERT.notNull( _sword_quantity_input, "Toute entrée AFFICHE sa quantité (l'édition vit dans la popup de la roue crantée, jamais d'input dans la liste)" );
         TEST.ASSERT.notEqual( _sword_quantity_input ? _sword_quantity_input.tagName : null, "INPUT", "La quantité de la ligne reste en lecture, obtenu : [" + ( _sword_quantity_input ? _sword_quantity_input.tagName : "null" ) + "]" );
