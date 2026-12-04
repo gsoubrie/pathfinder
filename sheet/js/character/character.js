@@ -23,6 +23,7 @@ CHARACTER.Current = function () {
     this.archetype_history = new CHARACTER.ArchetypeHistory();
     this.historic_history  = new CHARACTER.HistoricHistory();
     this.adjustments       = new CHARACTER.Adjustments();
+    this.effects           = new CHARACTER.Effects();
     this.notes             = new CHARACTER.Notes();
     this.stuffs            = new CHARACTER.Stuffs();
     this.coins             = new CHARACTER.Coins();
@@ -45,6 +46,7 @@ CHARACTER.Current = function () {
     this.children.add( this.archetype_history );
     this.children.add( this.historic_history );
     this.children.add( this.adjustments );
+    this.children.add( this.effects );
     this.children.add( this.notes );
     this.children.add( this.stuffs );
     this.children.add( this.coins );
@@ -91,6 +93,9 @@ CHARACTER.Current.prototype = {
             // vides — on rejoue leur consommation une fois tout pose (les
             // pools etant bornes a 0, c'est idempotent dans l'ordre normal)
             this.characteristics.doActionAfter( "event__replay_saved_bonuses", {} );
+            // Le max PV dépend aussi des effets activables (cle "effects") :
+            // recalculé ici, il est indépendant de l'ordre des champs
+            this.computeTotalLife();
         }
     },
     //********************************************  EVENT LISTENER  **************************************************//
@@ -252,6 +257,17 @@ CHARACTER.Current.prototype = {
             // input of the entry follows in place and keeps its focus
             case "event__adjustment__edit_explanation":
                 this.adjustments.doActionAfter( event_name, params );
+                break;
+            // Les effets activables atterrissent sur leur domaine, le total
+            // PV est recalculé AVANT le broadcast (un effet sur les PV max
+            // change le max), les fenêtres suivent sur l'état frais
+            case "event__effect__add":
+            case "event__effect__remove":
+            case "event__effect__toggle":
+                this.effects.doActionAfter( event_name, params );
+                this.computeTotalLife();
+                this._broadcastHealthMaxChanged();
+                this.windows.doActionAfterContentChildren( event_name, params );
                 break;
             // Les notes atterrissent sur leur domaine, puis les fenêtres se
             // rafraîchissent sur l'état frais
@@ -490,6 +506,11 @@ CHARACTER.Current.prototype = {
         // niveau actif du personnage (PF2 : « votre niveau » = niveaux actifs)
         let hp_feats   = this.getFeatHpPerLevel();
         total_life    += hp_feats.per_level * active_level_count;
+        // Les effets activables sur les PV max s'ajoutent au total (un
+        // niveau actif est requis, comme le reste du calcul)
+        if ( has_active_level ) {
+            total_life += this.effects.getActiveBonusByField( "pv_max" ).value;
+        }
         this.health.setMaxHP( total_life );
         this.health.applyPendingState();
     },
@@ -622,6 +643,9 @@ CHARACTER.Current.prototype = {
             case "adjustments":
                 this.adjustments.updateData( value );
                 this.characteristics.doActionAfter( "event__adjustments__changed", { "param__current_character__object": this } );
+                break;
+            case "effects":
+                this.effects.updateData( value );
                 break;
             case "notes":
                 this.notes.updateData( value );
@@ -756,6 +780,12 @@ CHARACTER.Current.prototype = {
      */
     getAdjustments: function () {
         return this.adjustments;
+    },
+    /**
+     * @returns {CHARACTER.Effects}
+     */
+    getEffects    : function () {
+        return this.effects;
     },
     /**
      * @returns {CHARACTER.Notes}

@@ -460,6 +460,29 @@ n'est consommé que par ce passage.
   partagées (`grid-template-columns` identique header + lignes), jamais `auto`
   (chaque ligne se dimensionnerait sur son propre contenu).
 
+Effets activables (domaine `sheet/js/effect/`, namespace `EFFECT`, 2026-12-04) :
+les effets se créent dans l'onglet Ajustements (section « Effets activables » :
+formulaire nom + lignes Champ/Valeur/Précision en colonnes, Valider pose
+`event__effect__add` au personnage — aucune valeur ne voyage inline) et se
+retrouvent dans une section de l'onglet Combat SANS titre de zone. Domaine :
+`CHARACTER.Effect` (name, mods `[{field, value, note}]`, phase ACTIVE/INACTIVE
+= SELECTED/RUNNING — l'interrupteur est le `.level-up-row-toggle` de la
+Progression, scopé `.adjustments-window`/`.combat-window` dans
+`sheet_effect.css`) + `CHARACTER.Effects` (enfant du personnage, save clé
+`effects`, `getActiveBonusByField` somme les effets ACTIFS avec leurs sources).
+Champs cibles = uniquement ceux que Combat affiche (`EFFECT.FIELDS` : CA,
+Vitesse, PV max, Initiative, les 3 sauvegardes ; étendre = une entrée + un
+consommateur). Affichage Combat : la valeur modifiée est affichée avec un
+marqueur doré `(+4)` dont l'infobulle cite chaque source (« Posture de la
+montagne : +4 ») — décision utilisateur (contraire à la convention bonus
+conditionnels Round 88, qui garde le jet brut) ; la CA cite aussi les effets
+dans sa popup de sources. `computeTotalLife` ajoute le bonus `pv_max` des
+effets actifs (recalculé au passage final de `updateData`, ordre Firestore
+indifférent). Champs du formulaire en fond papier clair `--c-bg-paper-light`
+(lisibles sur la carte). Scénario `scenario_effets.js` (après
+`scenario_niveaux_multiple`, avant `scenario_reset`). Run headless :
+307 OK / 0 ECHEC ×2.
+
 ### Scénarios de test (chaîne séquentielle, ordre = ordre des balises)
 
 La chaîne du levelup court EN DERNIER dans tests.html : le run se termine

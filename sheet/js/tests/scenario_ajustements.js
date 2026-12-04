@@ -37,7 +37,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] onglet = une section par catégorie avec sa
                 _grouped_count++;
             }
         }
-        TEST.ASSERT.equal( _sections.length, ADJUSTMENT.KINDS.length - _grouped_count, "L'onglet devrait rendre une section par catégorie non groupée (" + ( ADJUSTMENT.KINDS.length - _grouped_count ) + "), obtenu : " + _sections.length );
+        TEST.ASSERT.equal( _sections.length, ADJUSTMENT.KINDS.length - _grouped_count + 1, "L'onglet devrait rendre une section par catégorie non groupée (" + ( ADJUSTMENT.KINDS.length - _grouped_count ) + ") + la section Effets activables, obtenu : " + _sections.length );
         // La partie Compétences est unique et contient deux sous-parties
         let _mastery_section            = _pane.querySelector( ".adjustments-section[data-kind='mastery']" );
         TEST.ASSERT.notNull( _mastery_section, "La section Compétences devrait etre rendue" );

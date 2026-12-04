@@ -48,6 +48,14 @@ CHARACTER.CombatWindow.prototype = {
                 this._refreshHealthBand( CONTROLLER.Character.current_character );
                 this._refreshCombatZones( CONTROLLER.Character.current_character );
                 break;
+            // Les effets activables bougent : la section Effets et les
+            // valeurs qu'ils modifient suivent sur l'état frais
+            case "event__effect__add":
+            case "event__effect__remove":
+            case "event__effect__toggle":
+                this._refreshHealthBand( CONTROLLER.Character.current_character );
+                this._refreshCombatZones( CONTROLLER.Character.current_character );
+                break;
             // Le max PV a été recalculé hors des événements déjà suivis ici :
             // la bande PV suit en place
             case "event__health__max_changed":
@@ -102,6 +110,7 @@ CHARACTER.CombatWindow.prototype = {
             this.main_column = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-main-column" } ), this.body_element );
             SERVICE.DOM.setDataSet( this.main_column, "currentMode", this.current_mode );
             this._computeHealthBand( character_object );
+            this._computeEffectsZone( character_object );
             this._computeReferenceZone( character_object );
             this._computeEquipmentZone( character_object );
             this._computeSavesZone( character_object );
@@ -145,6 +154,69 @@ CHARACTER.CombatWindow.prototype = {
             class  : "combat-health-button combat-health-button--damage",
             onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__open_modal__hp_damage')"
         }, "Dégâts" ), actions );
+    },
+
+    //********************************************  EFFECTS ZONE   **************************************************//
+
+    // La section des effets activables (pas de titre de zone, le contenu se
+    // suffit) : une ligne par effet avec l'interrupteur de la Progression,
+    // les champs modifiés en colonne. La zone se re-rend sur l'état frais
+    _computeEffectsZone: function ( character_object ) {
+
+        this.effects_zone = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-effects-zone" } ), this.main_column );
+        this.effects_list = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-effects-list" } ), this.effects_zone );
+    },
+
+    _refreshEffectsZone: function ( character_object ) {
+
+        if ( !this.effects_list || !character_object ) {
+
+            return;
+        }
+        SERVICE.DOM.empty( this.effects_list );
+        let effects = character_object.getEffects().getAllEffects();
+        if ( !effects.length ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-effects-empty" }, "Aucun effet activable — créez-en un dans l'onglet Ajustements." ), this.effects_list );
+            return;
+        }
+        for ( let i = 0, _size_i = effects.length; i < _size_i; i++ ) {
+            this._buildEffectLine( effects[ i ] );
+        }
+    },
+
+    _buildEffectLine: function ( effect ) {
+
+        let entry = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+            class              : "effect-entry",
+            "data-uuid"        : effect.getUUID(),
+            "data-current-phase": effect.isActive() ? "SELECTED" : "RUNNING"
+        } ), this.effects_list );
+        let toggle = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+            class  : "level-up-row-toggle",
+            title  : "Activer / désactiver l'effet",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__effect__toggle',{'param__effect__uuid':this.parentNode.getAttribute('data-uuid')})"
+        } ), entry );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "level-up-row-toggle-knob" } ), toggle );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-name" }, effect.getName() ), entry );
+        SERVICE.DOM.addElementTo( effect.buildModsElement(), entry );
+    },
+
+    // Pose la valeur d'une zone + le marqueur doré des effets actifs qui la
+    // modifient (l'infobulle du marqueur cite chaque source et sa valeur)
+    _setZoneValue: function ( dom_element, text, effect_bonus ) {
+
+        SERVICE.DOM.empty( dom_element );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-zone-value-text" }, text ), dom_element );
+        if ( effect_bonus && effect_bonus.value ) {
+            let titles = [];
+            for ( let i = 0, _size_i = effect_bonus.contributions.length; i < _size_i; i++ ) {
+                titles.push( effect_bonus.contributions[ i ].name + " : " + EFFECT.formatSigned( effect_bonus.contributions[ i ].value ) );
+            }
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class: "effect-marker",
+                title: titles.join( "\n" )
+            }, "(" + EFFECT.formatSigned( effect_bonus.value ) + ")" ), dom_element );
+        }
     },
 
     //********************************************  REFERENCE ZONE   **************************************************//
@@ -414,6 +486,7 @@ CHARACTER.CombatWindow.prototype = {
         if ( !this.dom_element_armor_class || !character_object ) {
             return;
         }
+        this._refreshEffectsZone( character_object );
         this._refreshReferenceZone( character_object );
         this._refreshEquipmentZone( character_object );
         this._refreshSavesZone( character_object );
@@ -424,11 +497,16 @@ CHARACTER.CombatWindow.prototype = {
     },
 
     _refreshReferenceZone: function ( character_object ) {
-        let race = character_object.getRace();
-        this.dom_element_speed.textContent = race.isSet() && race.speed !== undefined ? race.speed + " mètres" : "—";
-        let masteries = character_object.getMasteries();
-        this.dom_element_initiative.textContent = masteries.getRollModifier( character_object, COMBAT.INITIATIVE_ROLL );
-        this.dom_element_armor_class.textContent = character_object.getCombat().getArmorClassData( character_object ).value;
+        let race        = character_object.getRace();
+        let effects     = character_object.getEffects();
+        let speed_base  = race.isSet() && race.speed !== undefined ? race.speed : null;
+        let speed_bonus = effects.getActiveBonusByField( "vitesse" );
+        this._setZoneValue( this.dom_element_speed, speed_base !== null ? ( speed_base + speed_bonus.value ) + " mètres" : "—", speed_bonus );
+        let masteries        = character_object.getMasteries();
+        let initiative_bonus = effects.getActiveBonusByField( "initiative" );
+        this._setZoneValue( this.dom_element_initiative, "" + ( masteries.getRollModifier( character_object, COMBAT.INITIATIVE_ROLL ) + initiative_bonus.value ), initiative_bonus );
+        let armor_bonus = effects.getActiveBonusByField( "ca" );
+        this._setZoneValue( this.dom_element_armor_class, "" + character_object.getCombat().getArmorClassData( character_object ).value, armor_bonus );
     },
 
     _refreshSavesZone: function ( character_object ) {
@@ -442,10 +520,13 @@ CHARACTER.CombatWindow.prototype = {
             }
             // Le jet affiché reste le jet BRUT : les bonus conditionnels ne
             // s'appliquent que contre des tentatives précises (le MJ les applique)
-            value_element.textContent = masteries.getRollModifier( character_object, {
+            let field_key    = EFFECT.getFieldKeyBySlot( save.slot );
+            let effect_bonus = field_key ? character_object.getEffects().getActiveBonusByField( field_key ) : { "value": 0, "contributions": [] };
+            let save_roll    = masteries.getRollModifier( character_object, {
                 "slot"         : save.slot,
                 "characteristic": save.characteristic
-            } );
+            } ) + effect_bonus.value;
+            this._setZoneValue( value_element, "" + save_roll, effect_bonus );
             // L'astérisque n'apparaît que quand un bonus conditionnel actif
             // vise cette sauvegarde : il ouvre la popup explicative
             let bonus_cell = this.content_dom_element_target.querySelector( ".combat-save-bonus[data-name='" + save.slot + "']" );
@@ -563,7 +644,8 @@ CHARACTER.CombatWindow.prototype = {
             return;
         }
         let health = character_object.getHealth();
-        this.dom_element_current_hp.textContent        = health.getCurrentHP() + " / " + health.getMaxHP();
+        let hp_bonus = character_object.getEffects().getActiveBonusByField( "pv_max" );
+        this._setZoneValue( this.dom_element_current_hp, health.getCurrentHP() + " / " + health.getMaxHP(), hp_bonus );
         this.dom_element_health_percentage.textContent = health.getHealthPercentage() + "%";
         this.dom_element_temp_hp.textContent           = "" + health.getTempHP();
         // Mode mort : PV < 0, l'état vit dans la data de la bande, le CSS peint

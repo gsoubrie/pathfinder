@@ -83,6 +83,26 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 this._pickValue( kind, value );
                 return;
             }
+            case "event__effect__add":
+            case "event__effect__remove":
+                this._refreshEffectsList();
+                break;
+            // La phase de l'entrée met à jour son DOM en place (data-current-phase)
+            case "event__effect__toggle":
+                break;
+            case "event__effect__add_mod_row":
+                this._addEffectModRow();
+                return;
+            case "event__effect__remove_mod_row": {
+                let row = params[ "param__dom_element" ];
+                if ( row ) {
+                    SERVICE.DOM.removeElement( row );
+                }
+                return;
+            }
+            case "event__effect__commit":
+                this._commitEffectForm();
+                return;
         }
         WINDOW_V2.Element.prototype.doActionAfter.call( this, event_name, params );
     },
@@ -138,6 +158,7 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 this._buildAddRow( section, kind_data );
             }
         }
+        this._buildEffectsSection();
     },
 
     // Une sous-partie de section (décision utilisateur : la partie
@@ -530,6 +551,123 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 "param__adjustment__explanation": explanation
             } );
         }
+    },
+
+    //********************************************  EFFECTS SECTION   **************************************************//
+    // La section « Effets activables » : la liste des effets (chaque entrée
+    // possède son DOM, la phase pilote l'interrupteur en place) puis le
+    // formulaire de création (nom + lignes Champ/Valeur/Précision en
+    // colonnes). Le Valider assemble et pose event__effect__add au
+    // personnage — aucune valeur ne voyage inline (les apostrophes)
+    _buildEffectsSection: function () {
+        let section = SERVICE.DOM.addElementTo(
+            SERVICE.DOM.createElement( "div", { class: "adjustments-section adjustments-section--effects", "data-kind": "effect" } ),
+            this.content_dom_element_target
+        );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "adjustments-section-title" }, "Effets activables" ), section );
+        this.effects_list = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effects-list" } ), section );
+        this._refreshEffectsList();
+        let form     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-form" } ), section );
+        let name_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-form-name-row" } ), form );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-form-label" }, "Nom de l'effet :" ), name_row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+            class     : "effect-form-input",
+            type      : "text",
+            "data-name": "effect-name"
+        } ), name_row );
+        let head = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-mod-grid effect-mod-grid--head" } ), form );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {}, "Champ" ), head );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {}, "Valeur" ), head );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {}, "Précision (optionnel)" ), head );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {} ), head );
+        this.effect_mod_rows = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-mod-rows" } ), form );
+        this._addEffectModRow();
+        let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-form-actions" } ), form );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+            class  : "adjustments-add-button",
+            title  : "Ajouter un champ modifié",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__effect__add_mod_row')"
+        }, "+ Ajouter un champ" ), actions );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+            class  : "adjustments-add-button",
+            title  : "Créer l'effet",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__effect__commit')"
+        }, "Valider" ), actions );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-form-error" } ), form );
+    },
+
+    _refreshEffectsList: function () {
+        if ( !this.effects_list ) {
+            return;
+        }
+        SERVICE.DOM.empty( this.effects_list );
+        let effects = CONTROLLER.Character.current_character.getEffects().getAllEffects();
+        for ( let i = 0, _size_i = effects.length; i < _size_i; i++ ) {
+            effects[ i ].computeHtml( true );
+            SERVICE.DOM.addElementTo( effects[ i ].getDomElement(), this.effects_list );
+        }
+    },
+
+    _addEffectModRow: function () {
+        let options = "";
+        for ( let i = 0, _size_i = EFFECT.FIELDS.length; i < _size_i; i++ ) {
+            let field = EFFECT.FIELDS[ i ];
+            options += "<option value=\"" + field.key + "\">" + field.label + ( field.unit ? " (" + field.unit.trim() + ")" : "" ) + "</option>";
+        }
+        let row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-mod-row effect-mod-grid" } ), this.effect_mod_rows );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "select", { class: "effect-mod-field effect-form-input" }, options ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { class: "effect-mod-value effect-form-input", type: "text" } ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { class: "effect-mod-note effect-form-input", type: "text" } ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+            class  : "effect-mod-remove",
+            title  : "Retirer ce champ",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__effect__remove_mod_row',{'param__dom_element':this.parentNode})"
+        }, "×" ), row );
+    },
+
+    // Le commit lit l'état du formulaire dans le DOM (nom, lignes champ /
+    // valeur / précision), valide, puis pose l'effet au personnage par le
+    // plat ; le formulaire revient à une ligne de champ vierge
+    _commitEffectForm: function () {
+        let section    = this.content_dom_element_target.querySelector( ".adjustments-section--effects" );
+        if ( !section ) {
+            return;
+        }
+        let error_box  = section.querySelector( ".effect-form-error" );
+        let name_input = section.querySelector( '[data-name="effect-name"]' );
+        let name       = name_input ? name_input.value.trim() : "";
+        if ( !name ) {
+            error_box.textContent = "Nommez l'effet (ex. Posture de la montagne).";
+            return;
+        }
+        let mods = [];
+        let rows = section.querySelectorAll( ".effect-mod-row" );
+        for ( let i = 0, _size_i = rows.length; i < _size_i; i++ ) {
+            let field = rows[ i ].querySelector( ".effect-mod-field" ).value;
+            let raw   = rows[ i ].querySelector( ".effect-mod-value" ).value;
+            let note  = rows[ i ].querySelector( ".effect-mod-note" ).value.trim();
+            if ( raw.trim() === "" ) {
+                continue;
+            }
+            let value = EFFECT.parseSigned( raw );
+            if ( value === null ) {
+                error_box.textContent = "Valeur invalide « " + raw.trim() + " » — ex. +4 ou -3.";
+                return;
+            }
+            mods.push( { "field": field, "value": value, "note": note || null } );
+        }
+        if ( !mods.length ) {
+            error_box.textContent = "Ajoutez au moins un champ modifié (ex. CA +4).";
+            return;
+        }
+        error_box.textContent = "";
+        CONTROLLER.Character.current_character.doActionAfter( "event__effect__add", {
+            "param__effect__name": name,
+            "param__effect__mods": mods
+        } );
+        name_input.value = "";
+        SERVICE.DOM.empty( this.effect_mod_rows );
+        this._addEffectModRow();
     }
 };
 

@@ -89,8 +89,18 @@ CHARACTER.Combat.prototype = {
                 "text" : MASTERY.getSlotLabel( defense_slot ) + " " + rank_data.label
             } );
         }
+        // Les effets activables sur la CA s'ajoutent au total et citent
+        // leurs sources dans la popup
+        let effect_bonus = character_object.getEffects().getActiveBonusByField( "ca" );
+        if ( effect_bonus.value ) {
+            let effect_names = [];
+            for ( let e = 0, _size_e = effect_bonus.contributions.length; e < _size_e; e++ ) {
+                effect_names.push( effect_bonus.contributions[ e ].name );
+            }
+            sources.push( { "value": effect_bonus.value, "text": effect_names.join( ", " ) } );
+        }
         return {
-            "value"      : COMBAT.BASE_ARMOR_CLASS + dex_used + armor_bonus + level + rank_bonus,
+            "value"      : COMBAT.BASE_ARMOR_CLASS + dex_used + armor_bonus + level + rank_bonus + effect_bonus.value,
             "rank"       : rank,
             "armor"      : armor,
             "dex_used"   : dex_used,

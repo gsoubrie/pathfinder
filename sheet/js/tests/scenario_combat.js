@@ -618,7 +618,10 @@ TEST.RUNNER.register( "[COMBAT] CA = 10 + dex + armure + rang + NIVEAU (bonus de
         "getMasteries": function () {
             return { "getFinalRank": function () { return null; } };
         },
-        "getLevel": function () { return 7; }
+        "getLevel": function () { return 7; },
+        "getEffects": function () {
+            return { "getActiveBonusByField": function () { return { "value": 0, "contributions": [] }; } };
+        }
     };
     let _ca_untrained = _combat.getArmorClassData( _stub_char );
     TEST.ASSERT.equal( _ca_untrained.value, COMBAT.BASE_ARMOR_CLASS + 3, "Sans rang de défense, la CA devrait valoir 10 + dex (pas de niveau), obtenu : " + _ca_untrained.value );

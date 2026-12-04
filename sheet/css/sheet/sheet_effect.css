@@ -1,0 +1,197 @@
+/* PATHFINDER - Effets activables (domaine effect) : entrées partagées entre
+   l'onglet Ajustements (édition) et l'onglet Combat (lecture + interrupteur),
+   formulaire de création, marqueurs dorés des valeurs modifiées */
+
+/* ===== Entrée d'effet ===== */
+.effects-list {
+    display        : flex;
+    flex-direction : column;
+    padding-top    : var(--s-sm);
+}
+
+.effect-entry {
+    align-items   : flex-start;
+    background    : none; /* couvre le fond bleu utilitaire de la phase RUNNING */
+    border-radius : var(--r-sm);
+    display       : flex;
+    gap           : var(--s-lg);
+    padding       : var(--s-md) var(--s-sm);
+}
+.effect-entry[data-current-phase='RUNNING'] { background: none; }
+
+.adjustments-window .effect-entry:hover,
+.combat-window .effect-entry:hover {
+    background: var(--c-bg-card-light);
+}
+
+.effect-entry .level-up-row-toggle { margin-top: 2px; }
+
+.effect-name {
+    color     : var(--c-text);
+    min-width : 220px;
+}
+
+/* Les champs modifiés se lisent en colonne, un point par ligne, numérotés */
+.effect-mods {
+    align-items    : flex-start;
+    display        : flex;
+    flex           : 1;
+    flex-direction : column;
+    gap            : var(--s-xs);
+}
+
+.effect-mod-chip {
+    background    : var(--c-bg-inset);
+    border-radius : var(--r-sm);
+    color         : var(--c-text-muted);
+    padding       : var(--s-xs) var(--s-md);
+}
+
+.effect-mod-index {
+    font-size   : var(--font-size-xs);
+    margin-right: var(--s-sm);
+    opacity     : 0.55;
+}
+
+.effect-mod-value { color: var(--c-gold); }
+.effect-mod-note  { color: var(--c-text-muted); }
+
+.effect-remove {
+    color   : var(--c-text-muted);
+    cursor  : pointer;
+    padding : 0 var(--s-md);
+}
+.effect-remove:hover { color: var(--c-bulk-error); }
+
+/* ===== Interrupteur, identique à l'onglet Progression (pilule + bouton
+   coulissant, sans texte) : l'état actif se lit sur data-current-phase ===== */
+.adjustments-window .level-up-row-toggle,
+.combat-window .level-up-row-toggle {
+    background    : var(--g-card);
+    border        : var(--b-thin) solid var(--c-border-dark);
+    border-radius : 999px;
+    cursor        : pointer;
+    flex-shrink   : 0;
+    height        : 16px;
+    position      : relative;
+    transition    : all 0.15s ease;
+    width         : 34px;
+}
+
+.adjustments-window .level-up-row-toggle:hover,
+.combat-window .level-up-row-toggle:hover {
+    border-color: var(--c-gold-dark);
+}
+
+.adjustments-window .level-up-row-toggle-knob,
+.combat-window .level-up-row-toggle-knob {
+    background    : var(--c-text-muted);
+    border-radius : 999px;
+    height        : 12px;
+    left          : 1px;
+    position      : absolute;
+    top           : 50%;
+    transform     : translateY( -50% );
+    transition    : all 0.15s ease;
+    width         : 12px;
+}
+
+.effect-entry[data-current-phase='SELECTED'] .level-up-row-toggle {
+    background : var(--g-gold);
+    border     : var(--b-thin) solid var(--c-gold-light);
+    box-shadow : var(--sh-gold-sm);
+}
+
+.effect-entry[data-current-phase='SELECTED'] .level-up-row-toggle-knob {
+    background : var(--c-text-dark);
+    left       : 19px;
+}
+
+/* ===== Formulaire de création (Ajustements) ===== */
+.effect-form { margin-top: var(--s-md); }
+
+.effect-form-name-row {
+    align-items : center;
+    display    : flex;
+    gap        : var(--s-md);
+    margin-bottom: var(--s-md);
+}
+
+.effect-form-label { color: var(--c-text-muted); }
+.effect-form-name-row .effect-form-input { flex: 1; min-width: 260px; }
+
+/* Les champs à remplir se voient : fond papier clair, texte sombre */
+.effect-form input,
+.effect-form select {
+    background    : var(--c-bg-paper-light);
+    border        : none;
+    border-radius : var(--r-sm);
+    color         : var(--c-text-dark);
+    font-size     : var(--font-size-sm);
+    padding       : var(--s-sm) var(--s-md);
+}
+.effect-form input:focus,
+.effect-form select:focus {
+    outline: 2px solid var(--c-gold);
+}
+
+/* La liste des champs en colonnes : Champ | Valeur | Précision | × */
+.effect-mod-grid {
+    align-items       : center;
+    display           : grid;
+    gap               : var(--s-md);
+    grid-template-columns: 200px 90px 1fr 30px;
+}
+
+.effect-mod-grid--head {
+    color        : var(--c-text-muted);
+    margin-bottom: var(--s-xs);
+}
+
+.effect-mod-row { margin-bottom: var(--s-sm); }
+.effect-mod-field, .effect-mod-value, .effect-mod-note { width: 100%; }
+
+.effect-mod-remove {
+    color      : var(--c-text-muted);
+    cursor     : pointer;
+    text-align : center;
+}
+.effect-mod-remove:hover { color: var(--c-bulk-error); }
+
+.effect-form-actions {
+    display : flex;
+    gap     : var(--s-md);
+    margin-top: var(--s-md);
+}
+
+.effect-form-error {
+    color      : var(--c-bulk-error);
+    margin-top : var(--s-sm);
+    min-height : var(--s-lg);
+}
+
+/* ===== Zone Effets de l'onglet Combat ===== */
+.combat-effects-zone {
+    background    : var(--g-panel);
+    border        : var(--b-normal) solid var(--c-gold-dark);
+    border-radius : var(--r-lg);
+    padding       : var(--s-md) var(--s-lg);
+}
+
+.combat-effects-list {
+    display        : flex;
+    flex-direction : column;
+}
+
+.combat-effects-empty {
+    color   : var(--c-text-muted);
+    padding : var(--s-sm) 0;
+}
+
+/* Marqueur doré à côté d'une valeur modifiée par un effet actif */
+.effect-marker {
+    color       : var(--c-gold);
+    cursor      : help;
+    font-size   : var(--font-size-base);
+    margin-left : var(--s-sm);
+}

@@ -244,6 +244,12 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__adjustment__edit_explanation":
 
+            case "event__effect__add":
+
+            case "event__effect__remove":
+
+            case "event__effect__toggle":
+
             case "event__note__add":
 
             case "event__note__remove":
@@ -336,6 +342,12 @@ CONTROLLER.Character = (function ( self ) {
             case "event__adjustment__filter_enter":
 
             case "event__note__commit":
+
+            case "event__effect__add_mod_row":
+
+            case "event__effect__commit":
+
+            case "event__effect__remove_mod_row":
 
                 self.current_character.windows.doActionAfterContentChildren( event_name, params );
 
