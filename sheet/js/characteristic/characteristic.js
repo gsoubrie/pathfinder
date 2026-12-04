@@ -18,6 +18,14 @@ CHARACTERISTICS.Characteristic.prototype = {
         // creation du conteneur, sa valeur se pose pleine (jamais 2 a la
         // suite sur la meme colonne)
         this.level1_bonus    = new OBJECT.ConfigurableValue( "level1_bonus", 0, "FREE" );
+        // Les primes des paliers de niveau (colonnes Niv5/10/15/20) : une
+        // cellule par bloc de 5 niveaux, posable UNE fois par bloc (garde
+        // SETTINGS_EDITED) — le + posé au niveau 2 ne se rallume pas aux
+        // niveaux 3, 4, 5
+        this.level5_bonus    = new OBJECT.ConfigurableValue( "level5_bonus", 0, "FREE" );
+        this.level10_bonus   = new OBJECT.ConfigurableValue( "level10_bonus", 0, "FREE" );
+        this.level15_bonus   = new OBJECT.ConfigurableValue( "level15_bonus", 0, "FREE" );
+        this.level20_bonus   = new OBJECT.ConfigurableValue( "level20_bonus", 0, "FREE" );
         // Les boosts venus des AJUSTEMENTS (colonne Autre) : ils ne se
         // posent pas ici, l'onglet Ajustements les possede
         this.adjustment_boost = 0;
@@ -28,6 +36,10 @@ CHARACTERISTICS.Characteristic.prototype = {
         this.historic_bonus.addParamForEvents( "param__is_for", HISTORICS.key_element );
         this.class_bonus.addParamForEvents( "param__is_for", CLASSES.key_element );
         this.level1_bonus.addParamForEvents( "param__is_for", CHARACTERISTICS.creation_key );
+        this.level5_bonus.addParamForEvents( "param__is_for", CHARACTERISTICS.boostBlockKey( 5 ) );
+        this.level10_bonus.addParamForEvents( "param__is_for", CHARACTERISTICS.boostBlockKey( 10 ) );
+        this.level15_bonus.addParamForEvents( "param__is_for", CHARACTERISTICS.boostBlockKey( 15 ) );
+        this.level20_bonus.addParamForEvents( "param__is_for", CHARACTERISTICS.boostBlockKey( 20 ) );
         this.computeFinalValue();
 
         this.children = new OBJECT.InterfaceContainer();
@@ -37,6 +49,10 @@ CHARACTERISTICS.Characteristic.prototype = {
         this.children.add( this.historic_bonus );
         this.children.add( this.class_bonus );
         this.children.add( this.level1_bonus );
+        this.children.add( this.level5_bonus );
+        this.children.add( this.level10_bonus );
+        this.children.add( this.level15_bonus );
+        this.children.add( this.level20_bonus );
     },
     //********************************************  EVENT LISTENER  *****************************************************//
     doActionAfter            : function ( event_name, params ) {
@@ -54,6 +70,10 @@ CHARACTERISTICS.Characteristic.prototype = {
                 }
                 this.historic_bonus.updateData( _saved[ "historic_bonus" ] );
                 this.level1_bonus.updateData( _saved[ "level1_bonus" ] );
+                this.level5_bonus.updateData( _saved[ "level5_bonus" ] );
+                this.level10_bonus.updateData( _saved[ "level10_bonus" ] );
+                this.level15_bonus.updateData( _saved[ "level15_bonus" ] );
+                this.level20_bonus.updateData( _saved[ "level20_bonus" ] );
                 // FOSSILE : les vieux fichiers portent les boosts de
                 // creation sur la cellule initial_value (la base etait
                 // modifiable a la main) — le delta demenage sur la colonne
@@ -183,6 +203,18 @@ CHARACTERISTICS.Characteristic.prototype = {
             case CHARACTERISTICS.creation_key:
             case "level1_bonus":
                 return this.level1_bonus;
+            case "level5":
+            case "level5_bonus":
+                return this.level5_bonus;
+            case "level10":
+            case "level10_bonus":
+                return this.level10_bonus;
+            case "level15":
+            case "level15_bonus":
+                return this.level15_bonus;
+            case "level20":
+            case "level20_bonus":
+                return this.level20_bonus;
         }
     },
     moreBonus                : function ( params ) {
@@ -237,6 +269,18 @@ CHARACTERISTICS.Characteristic.prototype = {
         if ( this.level1_bonus.isSet() ) {
             computed_value += this.level1_bonus.value;
         }
+        if ( this.level5_bonus.isSet() ) {
+            computed_value += this.level5_bonus.value;
+        }
+        if ( this.level10_bonus.isSet() ) {
+            computed_value += this.level10_bonus.value;
+        }
+        if ( this.level15_bonus.isSet() ) {
+            computed_value += this.level15_bonus.value;
+        }
+        if ( this.level20_bonus.isSet() ) {
+            computed_value += this.level20_bonus.value;
+        }
         computed_value += this.adjustment_boost * 2;
         this.final_value.setValue( computed_value );
         this.computeModifier();
@@ -262,7 +306,11 @@ CHARACTERISTICS.Characteristic.prototype = {
             { "cell": this.race_bonus,     "is_for": RACES.key_element,            "malus_if_negative": true },
             { "cell": this.class_bonus,    "is_for": CLASSES.key_element,           "malus_if_negative": true },
             { "cell": this.historic_bonus, "is_for": HISTORICS.key_element,         "malus_if_negative": false },
-            { "cell": this.level1_bonus,   "is_for": CHARACTERISTICS.creation_key, "malus_if_negative": false }
+            { "cell": this.level1_bonus,   "is_for": CHARACTERISTICS.creation_key, "malus_if_negative": false },
+            { "cell": this.level5_bonus,    "is_for": CHARACTERISTICS.boostBlockKey( 5 ),  "malus_if_negative": false },
+            { "cell": this.level10_bonus,   "is_for": CHARACTERISTICS.boostBlockKey( 10 ), "malus_if_negative": false },
+            { "cell": this.level15_bonus,   "is_for": CHARACTERISTICS.boostBlockKey( 15 ), "malus_if_negative": false },
+            { "cell": this.level20_bonus,   "is_for": CHARACTERISTICS.boostBlockKey( 20 ), "malus_if_negative": false }
         ];
         for ( let i = 0, _size_i = _cells.length; i < _size_i; i++ ) {
             if ( !_cells[ i ].cell.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_EDITED ) ) {
@@ -280,6 +328,10 @@ CHARACTERISTICS.Characteristic.prototype = {
         this.historic_bonus.addParamForEvents( key, value );
         this.class_bonus.addParamForEvents( key, value );
         this.level1_bonus.addParamForEvents( key, value );
+        this.level5_bonus.addParamForEvents( key, value );
+        this.level10_bonus.addParamForEvents( key, value );
+        this.level15_bonus.addParamForEvents( key, value );
+        this.level20_bonus.addParamForEvents( key, value );
     },
     getModifierValue : function ( key, value ) {
         return this.modifier_value.value;
@@ -323,10 +375,14 @@ CHARACTERISTICS.Characteristic.prototype = {
         var bonus_level1 = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-bonus characteristic-bonus-level1" } ), this.dom_element_characteristics );
         SERVICE.DOM.addElementTo( this.level1_bonus.dom_element_characteristics, bonus_level1 );
 
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-bonus-niv5" }, "" ), this.dom_element_characteristics );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-bonus-niv10" }, "" ), this.dom_element_characteristics );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-bonus-niv15" }, "" ), this.dom_element_characteristics );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-bonus-niv20" }, "" ), this.dom_element_characteristics );
+        var bonus_niv5  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-bonus characteristic-bonus-niv5" } ), this.dom_element_characteristics );
+        SERVICE.DOM.addElementTo( this.level5_bonus.dom_element_characteristics, bonus_niv5 );
+        var bonus_niv10 = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-bonus characteristic-bonus-niv10" } ), this.dom_element_characteristics );
+        SERVICE.DOM.addElementTo( this.level10_bonus.dom_element_characteristics, bonus_niv10 );
+        var bonus_niv15 = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-bonus characteristic-bonus-niv15" } ), this.dom_element_characteristics );
+        SERVICE.DOM.addElementTo( this.level15_bonus.dom_element_characteristics, bonus_niv15 );
+        var bonus_niv20 = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-bonus characteristic-bonus-niv20" } ), this.dom_element_characteristics );
+        SERVICE.DOM.addElementTo( this.level20_bonus.dom_element_characteristics, bonus_niv20 );
 
         // Les boosts poses par l'onglet Ajustements se lisent ici
         this.dom_element_adjustment = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell characteristic-adjustment-value" }, this.adjustment_boost ? "+" + this.adjustment_boost * 2 : "—" ), this.dom_element_characteristics );

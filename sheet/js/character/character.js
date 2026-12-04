@@ -33,6 +33,10 @@ CHARACTER.Current = function () {
     this.gifts             = new CHARACTER.Gifts();
     this.masteries         = new CHARACTER.Masteries();
     this.combat            = new CHARACTER.Combat();
+    // Règle des primes d'attribut des paliers de niveau (colonnes
+    // Niv5/10/15/20) : standard (4 primes aux niveaux 5/10/15/20) ou
+    // alternative (1 prime à chaque niveau 2,3,4,5,7,8,9,10,...)
+    this.boost_rule        = CHARACTERISTICS.BOOST_RULE.STANDARD;
     this.children          = new OBJECT.InterfaceContainer();
     this.children.add( this.player );
     this.children.add( this.name_object );
@@ -93,6 +97,10 @@ CHARACTER.Current.prototype = {
             // vides — on rejoue leur consommation une fois tout pose (les
             // pools etant bornes a 0, c'est idempotent dans l'ordre normal)
             this.characteristics.doActionAfter( "event__replay_saved_bonuses", {} );
+            // Les pools de primes des paliers Niv5/10/15/20 se distribuent
+            // selon le niveau relu — APRÈS le replay des poses (la synchro
+            // recalcule le restant des cellules EDITED depuis zéro)
+            this._syncLevelBoostPools();
             // Le max PV dépend aussi des effets activables (cle "effects") :
             // recalculé ici, il est indépendant de l'ordre des champs
             this.computeTotalLife();
@@ -111,6 +119,9 @@ CHARACTER.Current.prototype = {
                 params[ "param__current_character__object" ] = this;
                 params[ "param__characteristics__object" ]   = this.getCharacteristics();
                 this.getObjectByKey( params[ "param__property" ] ).doActionAfter( event_name, params );
+                // La classe posée/retirée change le niveau : les jetons de
+                // primes des paliers suivent
+                this._syncLevelBoostPools();
                 this.levels_history.buildSkills();
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
@@ -131,6 +142,9 @@ CHARACTER.Current.prototype = {
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                // Le niveau change : les jetons de primes du bloc correspondant
+                // suivent (règle standard ou alternative)
+                this._syncLevelBoostPools();
                 break;
             case "event__level_up__remove_level":
                 params[ "param__current_character__object" ] = this;
@@ -164,6 +178,7 @@ CHARACTER.Current.prototype = {
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                this._syncLevelBoostPools();
                 break;
             case "event__level__toggle":
                 params[ "param__current_character__object" ] = this;
@@ -174,6 +189,16 @@ CHARACTER.Current.prototype = {
                     this._broadcastHealthMaxChanged();
                     this.windows.doActionAfterContentChildren( event_name, params );
                 }
+                break;
+            // La règle des primes de paliers (standard / alternative) change :
+            // on la pose, les pools Niv5/10/15/20 se redistribuent selon le
+            // niveau courant. PAS de broadcast aux fenêtres ici (l'événement
+            // vient de la fenêtre Progression, qui se re-rend elle-même —
+            // sinon boucle) : les phases des cellules suivent en place via
+            // le recompute des pools
+            case "event__level_up__select_boost_rule":
+                this.setData( "boost_rule", params[ "param__boost_rule" ] );
+                this._syncLevelBoostPools();
                 break;
             case "event__level_up__toggle_skill":
             case "event__level_up__select_choice":
@@ -264,6 +289,7 @@ CHARACTER.Current.prototype = {
             case "event__effect__add":
             case "event__effect__remove":
             case "event__effect__toggle":
+            case "event__effect__edit":
                 this.effects.doActionAfter( event_name, params );
                 this.computeTotalLife();
                 this._broadcastHealthMaxChanged();
@@ -522,6 +548,8 @@ CHARACTER.Current.prototype = {
         to_return = Object.assign( to_return, this.health.getDataToSave() );
         // La photo (dataURL) ne vit pas dans les children : sa cle rejoint le save explicitement, comme health
         to_return[ "photo" ] = this.photo || null;
+        // La règle des primes de paliers (standard / alternative)
+        to_return[ "boost_rule" ] = this.boost_rule;
         return to_return;
     },
     //********************************************  UPDATE DATA   **************************************************//
@@ -578,6 +606,11 @@ CHARACTER.Current.prototype = {
                 this.characteristics.updateData( value );
                 break;
             case "uuid":
+                break;
+            case "boost_rule":
+                // La distribution des pools suivra au passage final de
+                // updateData (le niveau n'est pas forcément relu à ce stade)
+                this.boost_rule = value === CHARACTERISTICS.BOOST_RULE.VARIANT ? CHARACTERISTICS.BOOST_RULE.VARIANT : CHARACTERISTICS.BOOST_RULE.STANDARD;
                 break;
             case "levels_history":
                 // FOSSILS : the old entries carry no class_name and numeric
@@ -741,6 +774,18 @@ CHARACTER.Current.prototype = {
      */
     getLevel: function () {
         return this.class.getLevel();
+    },
+    /**
+     * @returns {string} CHARACTERISTICS.BOOST_RULE value ("standard" | "variant")
+     */
+    getBoostRule: function () {
+        return this.boost_rule;
+    },
+    // Distribue les pools de primes des paliers Niv5/10/15/20 selon le
+    // niveau courant et la règle choisie (event__sync_level_boosts sur le
+    // conteneur de caractéristiques)
+    _syncLevelBoostPools: function () {
+        this.characteristics.doActionAfter( "event__sync_level_boosts", { "param__current_character__object": this } );
     },
     /**
      * @returns {number}

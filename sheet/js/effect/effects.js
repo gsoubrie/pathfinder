@@ -30,6 +30,13 @@ CHARACTER.Effects.prototype = {
                 }
                 return;
             }
+            case "event__effect__edit": {
+                let effect = this.getContentByUUID( params[ "param__effect__uuid" ] );
+                if ( effect ) {
+                    effect.setData( "mods", params[ "param__effect__mods" ] );
+                }
+                return;
+            }
         }
     },
     //********************************************  GETTER SETTER  **************************************************//
@@ -64,14 +71,15 @@ CHARACTER.Effects.prototype = {
         return to_return;
     },
     //********************************************  DATA   **************************************************//
-    // Same name = same effect : the add is a no-op on a duplicate
+    // Same name = same effect : the add is a no-op on a duplicate. The
+    // creation leaves the effect INACTIVE (user decision) : it is activated
+    // with its toggle, in Ajustements or in Combat
     addEffect: function ( effect_name, mods ) {
         if ( !effect_name || this.getContentByUUID( "effect__" + effect_name ) ) {
             return;
         }
         let effect = new CHARACTER.Effect( effect_name );
         effect.setData( "mods", mods );
-        effect.setIsActive( true );
         this.add( effect );
     },
     //********************************************  SAVE   **************************************************//

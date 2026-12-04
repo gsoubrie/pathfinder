@@ -41,7 +41,7 @@
 }
 
 .effect-mod-chip {
-    background    : var(--c-bg-inset);
+    background    : none;
     border-radius : var(--r-sm);
     color         : var(--c-text-muted);
     padding       : var(--s-xs) var(--s-md);
@@ -62,6 +62,15 @@
     padding : 0 var(--s-md);
 }
 .effect-remove:hover { color: var(--c-bulk-error); }
+
+/* La roue crantée de l'entrée ouvre la popup d'édition de l'effet */
+.effect-edit {
+    color       : var(--c-gold);
+    cursor      : pointer;
+    font-size   : 16px;
+    line-height : 1;
+}
+.effect-edit:hover { color: var(--c-gold-light); }
 
 /* ===== Interrupteur, identique à l'onglet Progression (pilule + bouton
    coulissant, sans texte) : l'état actif se lit sur data-current-phase ===== */
@@ -118,22 +127,10 @@
 }
 
 .effect-form-label { color: var(--c-text-muted); }
-.effect-form-name-row .effect-form-input { flex: 1; min-width: 260px; }
+.effect-form-name-row .adjustments-add-input { flex: 1; min-width: 260px; }
 
-/* Les champs à remplir se voient : fond papier clair, texte sombre */
-.effect-form input,
-.effect-form select {
-    background    : var(--c-bg-paper-light);
-    border        : none;
-    border-radius : var(--r-sm);
-    color         : var(--c-text-dark);
-    font-size     : var(--font-size-sm);
-    padding       : var(--s-sm) var(--s-md);
-}
-.effect-form input:focus,
-.effect-form select:focus {
-    outline: 2px solid var(--c-gold);
-}
+/* Les saisies du formulaire portent .adjustments-add-input comme le
+   reste de la page (fond carte, bordure sombre, texte crème) */
 
 /* La liste des champs en colonnes : Champ | Valeur | Précision | × */
 .effect-mod-grid {
@@ -194,4 +191,55 @@
     cursor      : help;
     font-size   : var(--font-size-base);
     margin-left : var(--s-sm);
+}
+
+/* ===== Popup d'édition d'un effet (roue crantée d'Ajustements) ===== */
+/* Comme les autres popups d'édition sur le slot edition_popup : le
+   conteneur double avec .edition-property-popup pour passer devant
+   popup.css (fond panneau sombre du thème) */
+.popup .edition-property-popup.effect-edit-popup {
+    background: var(--g-panel-dark);
+    width     : 640px;
+}
+
+.effect-edit-popup-body {
+    display        : flex;
+    flex-direction : column;
+    gap            : var(--s-md);
+    padding        : var(--s-md) var(--s-lg);
+}
+
+.effect-edit-popup-row {
+    align-items : center;
+    color      : var(--c-text);
+    display    : flex;
+    font-size  : 14px;
+    gap        : var(--s-md);
+}
+
+.effect-edit-popup-label {
+    color    : var(--c-text-muted);
+    flex     : 0 0 90px;
+    font-size: 14px;
+    padding  : 0 2px;
+}
+
+/* Le nom reste en lecture seule (c'est l'identité de l'entrée) */
+.effect-edit-popup-name {
+    color      : var(--c-text);
+    font-size  : 14px;
+    font-weight: bold;
+}
+
+.effect-edit-popup .effect-mod-rows {
+    display        : flex;
+    flex-direction : column;
+}
+
+.effect-edit-popup .effect-form-actions { margin-top: 0; }
+
+.effect-edit-popup-remove-button {
+    background  : transparent;
+    border-color: var(--c-bulk-error);
+    color       : var(--c-bulk-error);
 }

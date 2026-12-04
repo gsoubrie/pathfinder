@@ -478,10 +478,49 @@ montagne : +4 ») — décision utilisateur (contraire à la convention bonus
 conditionnels Round 88, qui garde le jet brut) ; la CA cite aussi les effets
 dans sa popup de sources. `computeTotalLife` ajoute le bonus `pv_max` des
 effets actifs (recalculé au passage final de `updateData`, ordre Firestore
-indifférent). Champs du formulaire en fond papier clair `--c-bg-paper-light`
-(lisibles sur la carte). Scénario `scenario_effets.js` (après
-`scenario_niveaux_multiple`, avant `scenario_reset`). Run headless :
-307 OK / 0 ECHEC ×2.
+indifférent). Décisions utilisateur 2026-12-04 (retours sur le POC) :
+(1) la création laisse l'effet INACTIF — l'activation se fait par le toggle,
+dans Ajustements comme dans Combat ; (2) les valeurs acceptent les décimales
+(« 1,5 m ») — `EFFECT.parseSigned` parse les flottants (virgule ou point),
+`EFFECT.formatNumber` affiche avec une virgule, Combat enveloppe ses sommes
+dans `formatNumber` ; (3) les saisies du formulaire et de la popup portent la
+classe standard `.adjustments-add-input` comme le reste de la page (plus de
+fond papier clair dédié), champs laissés vides sans placeholder ; (4) la
+roue crantée ⚙ de l'entrée d'Ajustements (classe `.effect-edit`, pas dans
+Combat) ouvre `CHARACTER.EffectEditPopup` sur le slot `edition_popup` :
+nom en lecture seule (l'uuid en dérive), lignes Champ/Valeur/Précision
+éditables pré-remplies, Valider pose `event__effect__edit` (re-rend la liste
+d'Ajustements via `resetHtml()` + `computeHtml(true)`), Retirer pose
+`event__effect__remove`, Quitter ferme sans rien changer ; (5) les chips
+`.effect-mod-chip` n'ont plus de fond (`background: none`). Scénario
+`scenario_effets.js` (après `scenario_niveaux_multiple`, avant
+`scenario_reset`). Run headless : 311 OK / 0 ECHEC ×2.
+
+Primes d'attribut des paliers — colonnes Niv5/10/15/20 actives + règle
+alternative (2026-12-04) : les 4 colonnes NivX de la grille de la
+Progression portent désormais une cellule `+`/− par caractéristique
+(`OBJECT.ConfigurableValue` `level5_bonus`…`level20_bonus` sur chaque
+`CHARACTERISTICS.Characteristic`, mêmes mécanismes que la colonne Niv1 :
+pool `CHARACTERISTICS.Bonuses` par bloc sur le conteneur, choix listés =
+les 6 caractéristiques, une pose par cellule et par bloc — garde
+SETTINGS_EDITED, donc le « + » posé au niveau 2 ne se rallume pas aux
+niveaux 3, 4, 5). Jetons d'un bloc = `CHARACTERISTICS.getBlockBoostCount(
+rule, bloc, niveau)` : standard → 4 au palier (5/10/15/20), variante → 1
+par niveau du bloc (2,3,4,5 / 7,8,9,10 … ; `getBoostBlockLevel` =
+ceil(niv/5)*5, les niveaux 2-4 vivent dans la colonne Niv5). La règle vit
+sur le personnage (`boost_rule`, save, case à cocher
+`.level-up-boost-rule-checkbox` dans la barre de classe de la Progression,
+`event__level_up__select_boost_rule` routé liste fenêtres → la fenêtre
+forward au personnage, PAS de broadcast retour sinon boucle). Distribution
+des pools par `event__sync_level_boosts` (conteneur characteristics) :
+appelée au passage final de `updateData` (APRÈS `event__replay_saved_bonuses`,
+le restant est recalculé de zéro = max(0, jetons − cellules EDITED)), à
+`take_level`/`remove_level` et `event__form__element_changed`. Compteurs
+de jetons restants sur les en-têtes NivX comme Niv1 (badge d'attente).
+Les lignes 💪 `attribute_boost` des niveaux 5/10/15/20 (données de classe)
+restent des validations de classe indépendantes. Scénario
+`scenario_boosts_alternatifs.js` (après `scenario_caracteristiques_progression`).
+Run headless : 316 OK / 0 ECHEC ×2.
 
 ### Scénarios de test (chaîne séquentielle, ordre = ordre des balises)
 
@@ -645,6 +684,22 @@ niveau 5, "expertise en réflexes" validée) :
    (profil dédié), éventuellement outil `sheet/tools/print_check.ps1`.
    Option avancée : fiche compacte 1-2 pages via `print.html?id=` (modèle
    `responsive.html`). Piège : `style.css` en `\r\r\n`, `print.css` neuf en LF.
+1. RESPONSIVE — `characteristic-container` NE SUPPORTE PAS LA DIMINUTION
+   D'ÉCRAN (remontée utilisateur 2026-12-04) : le bloc caractéristiques en
+   tête de l'onglet Progression déborde en largeur quand la fenêtre
+   rétrécit (constaté via `sheet/tools/check_responsive.ps1`). À faire :
+   trouver un moyen de le faire rentrer à l'écran (media query, passage
+   des lignes en colonne/plusieurs colonnes, réduction des pistes), en
+   respectant la règle du scroll unique — sous 1100px c'est la PAGE qui
+   scrolle, aucun sous-bloc ne scrolle en interne.
+1. PRIME DE CARACTÉRISTIQUE AU-DELÀ DE 18 (remontée utilisateur 2026-12-04)
+   : en PF2, à 18 ou plus, chaque prime ne vaut +1 (18 → 19), pas +2.
+   Piste : `computeBonusDelta` (`sheet/js/characteristic/characteristic.js:294`)
+   teste `final_value.value > 18 ? 1 : 2` — à 18 le boost passe encore à +2
+   (18 → 20) ; la condition devrait être `>= 18`. Vérifier aussi que la
+   valeur testée est la valeur AVANT pose du boost (sinon la prime déjà
+   posée fausse le calcul), et répercuter dans l'affichage des cellules
+   (Niv1/Niv5…/Race/Classe/Historique) + scénarios.
 2. EN ATTENTE DE DÉCISION UTILISATEUR (maquettes proposées, non validées) :
    - **Bonus optionnel sur les actions** : champ bonus (+ type, ex.
      « +1 » « Circonstance ») sur les entrées `action` des Ajustements,

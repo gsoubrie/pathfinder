@@ -30,8 +30,9 @@ CHARACTER.Effect.prototype = {
     //********************************************  HTML   **************************************************//
     // The entry line of the Adjustments tab owns its DOM : the phase is
     // branched on it, the toggle flips data-current-phase in place. The
-    // Combat tab renders its own read-only line from buildModsElement()
-    computeHtml: function ( with_remove ) {
+    // Combat tab renders its own read-only line from buildModsElement().
+    // with_actions (Ajustements only) adds the gear (edit popup) and the ×
+    computeHtml: function ( with_actions ) {
         if ( this.dom_element ) {
             return;
         }
@@ -45,13 +46,23 @@ CHARACTER.Effect.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "level-up-row-toggle-knob" } ), toggle );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-name" }, this.name ), this.dom_element );
         SERVICE.DOM.addElementTo( this.buildModsElement(), this.dom_element );
-        if ( with_remove ) {
+        if ( with_actions ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class  : "effect-edit",
+                title  : "Modifier l'effet",
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__effect__open_edit_popup',{'param__effect__uuid':this.parentNode.getAttribute('data-uuid')})"
+            }, "⚙" ), this.dom_element );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
                 class  : "effect-remove",
                 title  : "Retirer l'effet",
                 onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__effect__remove',{'param__effect__uuid':this.parentNode.getAttribute('data-uuid')})"
             }, "×" ), this.dom_element );
         }
+    },
+    // The entry re-renders after an edit (the mods changed) : the window
+    // drops the built DOM, computeHtml rebuilds it and rebranches the phase
+    resetHtml: function () {
+        this.dom_element = null;
     },
     // One line per modified field, numbered (1), 2)…, with its optional note
     buildModsElement: function () {

@@ -16,6 +16,13 @@ CHARACTERISTICS.Characteristics.prototype = {
         this.historic_bonus = new CHARACTERISTICS.Bonuses( "historic_bonus", this );
         this.class_bonus    = new CHARACTERISTICS.Bonuses( "class_bonus", this );
         this.level1_bonus   = new CHARACTERISTICS.Bonuses( "level1_bonus", this );
+        // Les pools des primes de paliers (colonnes Niv5/10/15/20) : leur
+        // nombre de jetons dépend du niveau du personnage et de la règle
+        // choisie, distribué par event__sync_level_boosts
+        this.level5_bonus   = new CHARACTERISTICS.Bonuses( "level5_bonus", this );
+        this.level10_bonus  = new CHARACTERISTICS.Bonuses( "level10_bonus", this );
+        this.level15_bonus  = new CHARACTERISTICS.Bonuses( "level15_bonus", this );
+        this.level20_bonus  = new CHARACTERISTICS.Bonuses( "level20_bonus", this );
         for ( let i = 0, _size_i = CHARACTERISTICS.ENUM.length; i < _size_i; i++ ) {
             this.add( new CHARACTERISTICS.Characteristic( CHARACTERISTICS.ENUM[ i ] ) );
         }
@@ -90,6 +97,44 @@ CHARACTERISTICS.Characteristics.prototype = {
                 params[ "param__characteristics__object" ] = this;
                 this.doActionAfterContentChildren( event_name, params );
                 return;
+            // Distribution (ou re-distribution) des pools de primes des
+            // paliers Niv5/10/15/20 selon le niveau du personnage et la
+            // règle choisie (standard : 4 jetons au palier ; alternative :
+            // 1 jeton par niveau du bloc 2,3,4,5 / 7,8,9,10 ...). Les
+            // cellules déjà posées (SETTINGS_EDITED) sont décomptées du
+            // restant — une caractéristique ne se prime qu'une fois par bloc
+            case "event__sync_level_boosts": {
+                let _character = params[ "param__current_character__object" ];
+                let _level     = _character && _character.getLevel ? _character.getLevel() : 1;
+                let _rule      = _character && _character.getBoostRule ? _character.getBoostRule() : CHARACTERISTICS.BOOST_RULE.STANDARD;
+                for ( let b = 0, _size_b = CHARACTERISTICS.BOOST_BLOCKS.length; b < _size_b; b++ ) {
+                    let _block  = CHARACTERISTICS.BOOST_BLOCKS[ b ];
+                    let _key    = CHARACTERISTICS.boostBlockKey( _block );
+                    let _number = CHARACTERISTICS.getBlockBoostCount( _rule, _block, _level );
+                    let _placed = 0;
+                    for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+                        let _cell = this.getContent( i ).getObjectForDoActionAfter( { "param__is_for": _key } );
+                        if ( _cell && _cell.isPhase( GS.OBJECT.CONST.PHASE.SETTINGS_EDITED ) ) {
+                            _placed++;
+                        }
+                    }
+                    params[ "param__current__object" ] = { "characteristics_bonus": { "number": _number, "choice": CHARACTERISTICS.getBoostChoices() } };
+                    params[ "param__is_for" ]          = _key;
+                    this.doActionAfter( "event__set_object_bonuses", params );
+                    // initWithData a remis le restant au total : les cellules
+                    // posées consomment leur jeton de bloc
+                    let _pool      = this.getLevelBonusPool( _block );
+                    let _remaining = Math.max( 0, _number - _placed );
+                    _pool.bonus.setRemaining( _remaining );
+                    _pool.bonus.setFreeNumber( 0 );
+                    params[ "param__remaining" ]               = _remaining;
+                    params[ "param__free_remaining" ]          = 0;
+                    params[ "param__characteristics__object" ] = this;
+                    this.doActionAfter( "event__recompute_settable", params );
+                    _pool.computeCounters();
+                }
+                return;
+            }
         }
         CHARACTER.ContainerComponentInterface.prototype.doActionAfter.call( this, event_name, params );
     },
@@ -103,6 +148,14 @@ CHARACTERISTICS.Characteristics.prototype = {
                 return this.getClassBonus();
             case CHARACTERISTICS.creation_key:
                 return this.getLevel1Bonus();
+            case "level5":
+                return this.getLevel5Bonus();
+            case "level10":
+                return this.getLevel10Bonus();
+            case "level15":
+                return this.getLevel15Bonus();
+            case "level20":
+                return this.getLevel20Bonus();
         }
     },
     setData                  : function ( key, value ) {
@@ -127,6 +180,28 @@ CHARACTERISTICS.Characteristics.prototype = {
     },
     getLevel1Bonus: function () {
         return this.level1_bonus;
+    },
+    getLevel5Bonus: function () {
+        return this.level5_bonus;
+    },
+    getLevel10Bonus: function () {
+        return this.level10_bonus;
+    },
+    getLevel15Bonus: function () {
+        return this.level15_bonus;
+    },
+    getLevel20Bonus: function () {
+        return this.level20_bonus;
+    },
+    // The boost pool of a block level (5, 10, 15, 20)
+    getLevelBonusPool: function ( block_level ) {
+        switch ( block_level ) {
+            case 5:  return this.level5_bonus;
+            case 10: return this.level10_bonus;
+            case 15: return this.level15_bonus;
+            case 20: return this.level20_bonus;
+        }
+        return null;
     },
     getUUID      : function () {
         return "CHARACTERISTICS.Characteristics";
@@ -165,10 +240,16 @@ CHARACTERISTICS.Characteristics.prototype = {
         this.level1_bonus.getCounter( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS ).setParent( counter_warning_l1 );
         SERVICE.DOM.addElementTo( counter_warning_l1.dom_element, header_level1 );
 
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell header" }, "Niv5" ), headers );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell header" }, "Niv10" ), headers );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell header" }, "Niv15" ), headers );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell header" }, "Niv20" ), headers );
+        // Les paliers de primes portent leur compteur de jetons restants
+        // comme la colonne Niv1 (badge d'attente à placer)
+        for ( let b = 0, _size_b = CHARACTERISTICS.BOOST_BLOCKS.length; b < _size_b; b++ ) {
+            let _block   = CHARACTERISTICS.BOOST_BLOCKS[ b ];
+            let _header  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell header" }, "Niv" + _block ), headers );
+            let _counter = new GS.OBJECT.CounterV2( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS );
+            _counter.computeHtml();
+            this.getLevelBonusPool( _block ).getCounter( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS ).setParent( _counter );
+            SERVICE.DOM.addElementTo( _counter.dom_element, _header );
+        }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "cell header" }, "Autre" ), headers );
 
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {

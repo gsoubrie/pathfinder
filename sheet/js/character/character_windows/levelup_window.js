@@ -59,6 +59,7 @@ CHARACTER.LevelUpWindow.prototype = {
                 break;
             case "event__level_up__take_level":
             case "event__level_up__remove_level":
+            case "event__level_up__select_boost_rule":
                 CONTROLLER.Character.current_character.doActionAfter( event_name, params );
                 SERVICE.DOM.empty( this.content_dom_element_target );
                 this._buildContent( CONTROLLER.Character.current_character );
@@ -236,9 +237,31 @@ CHARACTER.LevelUpWindow.prototype = {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "level-up-life-total-value" }, "Points de vie : " + character_object.getHealth().getMaxHP() ), life_line );
         }
         this._buildClassSelector( character_object, bar );
+        if ( with_life ) {
+            this._buildBoostRuleToggle( character_object, bar );
+        }
         if ( bar.children.length > 0 ) {
             SERVICE.DOM.addElementTo( bar, this.content_dom_element_target );
         }
+    },
+
+    // Case à cocher de la règle des primes d'attribut des paliers
+    // (colonnes Niv5/10/15/20 de la grille) : standard (4 primes au palier
+    // 5, 10, 15, 20) ou alternative (1 prime à CHAQUE niveau du bloc :
+    // 2, 3, 4, 5, 7, 8, 9, 10, ...). Le choix vit sur le personnage (save
+    // "boost_rule") ; à la pose, les pools des colonnes se redistribuent
+    _buildBoostRuleToggle: function ( character_object, bar ) {
+        let label    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "label", {
+            class : "level-up-boost-rule",
+            title : "Règle alternative : une prime d'attribut à chaque niveau (2, 3, 4, 5, 7, 8, 9, 10, 12, ...) au lieu de 4 primes aux niveaux 5, 10, 15, 20. Dans un bloc de 5 niveaux, une caractéristique ne peut être primée qu'une fois."
+        } ), bar );
+        let checkbox = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+            class   : "level-up-boost-rule-checkbox",
+            type    : "checkbox",
+            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__level_up__select_boost_rule',{'param__boost_rule': this.checked ? 'variant' : 'standard'})"
+        } ), label );
+        checkbox.checked = character_object.getBoostRule() === CHARACTERISTICS.BOOST_RULE.VARIANT;
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "level-up-boost-rule-label" }, "Primes d'attribut à chaque niveau (règle alternative)" ), label );
     },
 
     _buildClassSelector: function ( character_object, bar ) {

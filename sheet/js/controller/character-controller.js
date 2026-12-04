@@ -250,6 +250,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__effect__toggle":
 
+            case "event__effect__edit":
+
             case "event__note__add":
 
             case "event__note__remove":
@@ -310,6 +312,8 @@ CONTROLLER.Character = (function ( self ) {
             case "event__combat__select_mode":
 
             case "event__level_up__select_class":
+
+            case "event__level_up__select_boost_rule":
 
             case "event__level_up__take_level":
 
@@ -384,6 +388,15 @@ CONTROLLER.Character = (function ( self ) {
             case "event__note__commit_edit":
 
             case "event__note__commit_remove":
+
+            case "event__effect__commit_edit":
+
+            case "event__effect__commit_remove":
+
+            case "event__effect__edit_add_mod_row":
+
+            case "event__effect__edit_remove_mod_row":
+
 
             case "event__spell__pick":
 
@@ -513,6 +526,15 @@ CONTROLLER.Character = (function ( self ) {
             case "event__note__open_edit_popup":
 
                 this.edition_popup = new CHARACTER.NoteEditPopup( params[ "param__note__uuid" ] );
+
+                break;
+
+            // La roue crantée d'un effet ouvre sa popup d'édition :
+            // l'identité de l'entrée voyage par le plat, jamais inline
+
+            case "event__effect__open_edit_popup":
+
+                this.edition_popup = new CHARACTER.EffectEditPopup( params[ "param__effect__uuid" ] );
 
                 break;
 

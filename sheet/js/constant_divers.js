@@ -121,6 +121,18 @@ var CHARACTERISTICS = {
     FREE         : {
         "key"  : "FREE",
         "label": "Libre"
+    },
+    // Boosts de niveau (colonnes Niv5/10/15/20 de la grille de la
+    // Progression) : règle standard (4 primes au palier 5, 10, 15, 20) ou
+    // règle alternative choisie par l'utilisateur (1 prime à CHAQUE niveau
+    // 2, 3, 4, 5, 7, 8, 9, 10, 12, ...). Dans un bloc de 5 niveaux, une
+    // caractéristique ne peut être primée qu'une fois (garde SETTINGS_EDITED
+    // de sa cellule) — le "+" posé au niveau 2 ne se rallume pas aux
+    // niveaux 3, 4, 5
+    BOOST_BLOCKS: [ 5, 10, 15, 20 ],
+    BOOST_RULE   : {
+        STANDARD: "standard",
+        VARIANT : "variant"
     }
 };
 CHARACTERISTICS.FOR = CHARACTERISTICS.ENUM[ 0 ];
@@ -145,6 +157,58 @@ CHARACTERISTICS.getKeyByLabel = function ( label ) {
         }
     }
     return null;
+};
+
+/**
+ * @param {number} block_level  A BOOST_BLOCKS entry, ex: 5
+ * @returns {string} The pool/cell key of the block, ex: "level5"
+ */
+CHARACTERISTICS.boostBlockKey = function ( block_level ) {
+    return "level" + block_level;
+};
+
+/**
+ * The block (colonne NivX) a character level belongs to : 1-5 → 5,
+ * 6-10 → 10, ... (les niveaux 2, 3, 4 de la règle alternative vivent dans
+ * le bloc 5, donc dans la colonne Niv5)
+ *
+ * @param {number} level  Character level
+ * @returns {number} 5, 10, 15 or 20
+ */
+CHARACTERISTICS.getBoostBlockLevel = function ( level ) {
+    return Math.max( 5, Math.min( 20, Math.ceil( level / 5 ) * 5 ) );
+};
+
+/**
+ * How many boosts the block grants at a character level, per rule.
+ * Standard : 4 when the block level is reached. Variant : 1 per level of
+ * the block (block-3 .. block), ex. block 5 → levels 2, 3, 4, 5.
+ *
+ * @param {string} rule         CHARACTERISTICS.BOOST_RULE value
+ * @param {number} block_level  A BOOST_BLOCKS entry
+ * @param {number} char_level   Character level
+ * @returns {number} 0..4
+ */
+CHARACTERISTICS.getBlockBoostCount = function ( rule, block_level, char_level ) {
+    if ( rule === CHARACTERISTICS.BOOST_RULE.VARIANT ) {
+        if ( char_level < block_level - 3 ) {
+            return 0;
+        }
+        return Math.min( 4, char_level - block_level + 4 );
+    }
+    return char_level >= block_level ? 4 : 0;
+};
+
+/**
+ * @returns {string[]} The listed choices of a level-boost pool : the six
+ * characteristics, each placeable once per block
+ */
+CHARACTERISTICS.getBoostChoices = function () {
+    let to_return = [];
+    for ( let i = 0, _size_i = CHARACTERISTICS.ENUM.length; i < _size_i; i++ ) {
+        to_return.push( CHARACTERISTICS.ENUM[ i ].key );
+    }
+    return to_return;
 };
 
 var SKILLS     = {

@@ -55,21 +55,29 @@ EFFECT.getFieldKeyBySlot = function ( slot ) {
 };
 
 /**
- * @param {number} value  Signed number, ex: -3
- * @returns {string}      Display form, ex: "+4" / "−3"
+ * @param {number} value  Number, ex: 1.5
+ * @returns {string}      French display form, ex: "1,5" (virgule décimale)
  */
-EFFECT.formatSigned = function ( value ) {
-    return ( value >= 0 ? "+" : "−" ) + Math.abs( value );
+EFFECT.formatNumber = function ( value ) {
+    return String( value ).replace( ".", "," );
 };
 
 /**
- * @param {string} text  Raw input, ex: "+4", "-3", "−3"
- * @returns {number|null} The parsed integer, null when invalid
+ * @param {number} value  Signed number, ex: -3 / 1.5
+ * @returns {string}      Display form, ex: "+4" / "−3" / "+1,5"
+ */
+EFFECT.formatSigned = function ( value ) {
+    return ( value >= 0 ? "+" : "−" ) + EFFECT.formatNumber( Math.abs( value ) );
+};
+
+/**
+ * @param {string} text  Raw input, ex: "+4", "-3", "−3", "1,5", "1.5"
+ * @returns {number|null} The parsed number (decimals accepted), null when invalid
  */
 EFFECT.parseSigned = function ( text ) {
-    let normalized = String( text ).trim().replace( "−", "-" );
-    if ( !/^[+-]?\d+$/.test( normalized ) ) {
+    let normalized = String( text ).trim().replace( "−", "-" ).replace( ",", "." );
+    if ( !/^[+-]?\d+(\.\d+)?$/.test( normalized ) ) {
         return null;
     }
-    return parseInt( normalized, 10 );
+    return parseFloat( normalized );
 };

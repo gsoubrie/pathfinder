@@ -87,6 +87,12 @@ CHARACTER.AdjustmentsWindow.prototype = {
             case "event__effect__remove":
                 this._refreshEffectsList();
                 break;
+            // L'édition par la roue crantée change les champs modifiés :
+            // la liste se re-rend sur l'état frais (chaque entrée possède
+            // son DOM, il faut le lâcher avant de re-rendre)
+            case "event__effect__edit":
+                this._refreshEffectsList( true );
+                break;
             // La phase de l'entrée met à jour son DOM en place (data-current-phase)
             case "event__effect__toggle":
                 break;
@@ -571,7 +577,7 @@ CHARACTER.AdjustmentsWindow.prototype = {
         let name_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-form-name-row" } ), form );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-form-label" }, "Nom de l'effet :" ), name_row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
-            class     : "effect-form-input",
+            class     : "adjustments-add-input",
             type      : "text",
             "data-name": "effect-name"
         } ), name_row );
@@ -596,13 +602,16 @@ CHARACTER.AdjustmentsWindow.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-form-error" } ), form );
     },
 
-    _refreshEffectsList: function () {
+    _refreshEffectsList: function ( force ) {
         if ( !this.effects_list ) {
             return;
         }
         SERVICE.DOM.empty( this.effects_list );
         let effects = CONTROLLER.Character.current_character.getEffects().getAllEffects();
         for ( let i = 0, _size_i = effects.length; i < _size_i; i++ ) {
+            if ( force ) {
+                effects[ i ].resetHtml();
+            }
             effects[ i ].computeHtml( true );
             SERVICE.DOM.addElementTo( effects[ i ].getDomElement(), this.effects_list );
         }
@@ -615,9 +624,9 @@ CHARACTER.AdjustmentsWindow.prototype = {
             options += "<option value=\"" + field.key + "\">" + field.label + ( field.unit ? " (" + field.unit.trim() + ")" : "" ) + "</option>";
         }
         let row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-mod-row effect-mod-grid" } ), this.effect_mod_rows );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "select", { class: "effect-mod-field effect-form-input" }, options ), row );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { class: "effect-mod-value effect-form-input", type: "text" } ), row );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { class: "effect-mod-note effect-form-input", type: "text" } ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "select", { class: "effect-mod-field adjustments-add-input" }, options ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { class: "effect-mod-value adjustments-add-input", type: "text" } ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { class: "effect-mod-note adjustments-add-input", type: "text" } ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class  : "effect-mod-remove",
             title  : "Retirer ce champ",
@@ -651,7 +660,7 @@ CHARACTER.AdjustmentsWindow.prototype = {
             }
             let value = EFFECT.parseSigned( raw );
             if ( value === null ) {
-                error_box.textContent = "Valeur invalide « " + raw.trim() + " » — ex. +4 ou -3.";
+                error_box.textContent = "Valeur invalide « " + raw.trim() + " » — ex. +4, -3 ou 1,5.";
                 return;
             }
             mods.push( { "field": field, "value": value, "note": note || null } );

@@ -50,6 +50,26 @@
     color: var(--c-gold);
 }
 
+/* Case à cocher de la règle alternative des primes d'attribut (barre de
+   progression) : libellé discret à côté de la case */
+.level-up-window .level-up-boost-rule {
+    align-items : center;
+    color       : var(--c-text-muted);
+    cursor      : pointer;
+    display     : flex;
+    font-size   : 13px;
+    gap         : var(--s-sm);
+}
+
+.level-up-window .level-up-boost-rule:hover {
+    color: var(--c-gold);
+}
+
+.level-up-window .level-up-boost-rule-checkbox {
+    accent-color: var(--c-gold);
+    cursor      : pointer;
+}
+
 
 /* ── Tableau complet des jets et compétences (déplacé du Général, qui n'y
       affiche plus que jet + rang) : en-tête Jet | Rang | Mod | Niv | Bonus,

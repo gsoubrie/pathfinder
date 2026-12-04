@@ -53,6 +53,7 @@ CHARACTER.CombatWindow.prototype = {
             case "event__effect__add":
             case "event__effect__remove":
             case "event__effect__toggle":
+            case "event__effect__edit":
                 this._refreshHealthBand( CONTROLLER.Character.current_character );
                 this._refreshCombatZones( CONTROLLER.Character.current_character );
                 break;
@@ -501,12 +502,12 @@ CHARACTER.CombatWindow.prototype = {
         let effects     = character_object.getEffects();
         let speed_base  = race.isSet() && race.speed !== undefined ? race.speed : null;
         let speed_bonus = effects.getActiveBonusByField( "vitesse" );
-        this._setZoneValue( this.dom_element_speed, speed_base !== null ? ( speed_base + speed_bonus.value ) + " mètres" : "—", speed_bonus );
+        this._setZoneValue( this.dom_element_speed, speed_base !== null ? EFFECT.formatNumber( speed_base + speed_bonus.value ) + " mètres" : "—", speed_bonus );
         let masteries        = character_object.getMasteries();
         let initiative_bonus = effects.getActiveBonusByField( "initiative" );
-        this._setZoneValue( this.dom_element_initiative, "" + ( masteries.getRollModifier( character_object, COMBAT.INITIATIVE_ROLL ) + initiative_bonus.value ), initiative_bonus );
+        this._setZoneValue( this.dom_element_initiative, "" + EFFECT.formatNumber( masteries.getRollModifier( character_object, COMBAT.INITIATIVE_ROLL ) + initiative_bonus.value ), initiative_bonus );
         let armor_bonus = effects.getActiveBonusByField( "ca" );
-        this._setZoneValue( this.dom_element_armor_class, "" + character_object.getCombat().getArmorClassData( character_object ).value, armor_bonus );
+        this._setZoneValue( this.dom_element_armor_class, "" + EFFECT.formatNumber( character_object.getCombat().getArmorClassData( character_object ).value ), armor_bonus );
     },
 
     _refreshSavesZone: function ( character_object ) {
@@ -526,7 +527,7 @@ CHARACTER.CombatWindow.prototype = {
                 "slot"         : save.slot,
                 "characteristic": save.characteristic
             } ) + effect_bonus.value;
-            this._setZoneValue( value_element, "" + save_roll, effect_bonus );
+            this._setZoneValue( value_element, "" + EFFECT.formatNumber( save_roll ), effect_bonus );
             // L'astérisque n'apparaît que quand un bonus conditionnel actif
             // vise cette sauvegarde : il ouvre la popup explicative
             let bonus_cell = this.content_dom_element_target.querySelector( ".combat-save-bonus[data-name='" + save.slot + "']" );
@@ -645,7 +646,7 @@ CHARACTER.CombatWindow.prototype = {
         }
         let health = character_object.getHealth();
         let hp_bonus = character_object.getEffects().getActiveBonusByField( "pv_max" );
-        this._setZoneValue( this.dom_element_current_hp, health.getCurrentHP() + " / " + health.getMaxHP(), hp_bonus );
+        this._setZoneValue( this.dom_element_current_hp, EFFECT.formatNumber( health.getCurrentHP() ) + " / " + EFFECT.formatNumber( health.getMaxHP() ), hp_bonus );
         this.dom_element_health_percentage.textContent = health.getHealthPercentage() + "%";
         this.dom_element_temp_hp.textContent           = "" + health.getTempHP();
         // Mode mort : PV < 0, l'état vit dans la data de la bande, le CSS peint
