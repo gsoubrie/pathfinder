@@ -115,6 +115,15 @@ HISTORICS.CHOICES = {
         "skill_picks": [ { "options": [ "Occultisme", "Représentation", "Société" ] } ],
         "fixed_lores": [ "du jeu du Tourment" ]
     },
+    "Disciple martial": {
+        "skill_picks": [
+            {
+                "options": [ "Acrobaties", "Athlétisme" ],
+                "from_scraped": true,
+                "linked_feats": { "Acrobaties": "Chute féline", "Athlétisme": "Saut rapide" }
+            }
+        ]
+    },
     "Dresseur animalier": {
         "skill_picks": [ { "options": [ "Athlétisme", "Nature" ], "linked_feats": { "Athlétisme": "Lutteur contre les titans", "Nature": "Dressage animalier" } } ],
         "lore_picks": [ { "options": null } ]

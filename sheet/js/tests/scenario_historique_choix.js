@@ -440,3 +440,55 @@ TEST.RUNNER.register( "[HISTORIQUE CHOIX] lore au choix : Entrée sur le filtre 
         } );
     } );
 } );
+
+TEST.RUNNER.register( "[HISTORIQUE CHOIX] Disciple martial (from_scraped + dons lies) : UNE ligne au choix parmi Acrobaties/Athlétisme, pas deux lignes fixes, le don suit la compétence choisie", function () {
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge (suite du test 7)" );
+    if ( !_character ) {
+        return;
+    }
+    CONTROLLER.Character.doActionAfter( "event__historic__select", { "param__historic__name": "Disciple martial" } );
+    let _entry = _character.getHistoricHistory().getContentByUUID( "1" );
+    TEST.ASSERT.notNull( _entry, "L'entree 1 devrait exister" );
+    if ( !_entry ) {
+        return;
+    }
+    // 2 lignes seulement : le choix + le don (les 2 competences scrapees sont consommees)
+    TEST.ASSERT.equal( _entry.getSize(), 2, "Disciple martial devrait porter 2 lignes (choix + don), obtenu : " + _entry.getSize() );
+    TEST.ASSERT.isNull( _entry.getContentByUUID( "1__historic_skill_0" ), "La compétence scrapée skills[0] ne devrait pas etre une ligne fixe" );
+    TEST.ASSERT.isNull( _entry.getContentByUUID( "1__historic_skill_1" ), "La compétence scrapée skills[1] ne devrait pas etre une ligne fixe" );
+    let _choice = _entry.getContentByUUID( "1__historic_choice_0" );
+    let _feat   = _entry.getContentByUUID( "1__historic_feat" );
+    TEST.ASSERT.notNull( _choice, "La ligne au choix devrait exister (1__historic_choice_0)" );
+    TEST.ASSERT.notNull( _feat, "La ligne don devrait exister (1__historic_feat)" );
+    if ( !_choice || !_feat ) {
+        return;
+    }
+    TEST.ASSERT.equal( _choice.options.length, 2, "Le choix devrait proposer les 2 compétences, obtenu : " + _choice.options.length );
+    TEST.ASSERT.equal( _choice.isActive(), false, "Le choix devrait etre en attente" );
+    TEST.ASSERT.equal( _feat.isActive(), false, "Le don devrait etre en attente tant que la compétence n'est pas choisie" );
+    // Choisir Acrobaties : rang Q + don "Chute féline" posé automatiquement
+    CONTROLLER.Character.doActionAfter( "event__level_up__select_choice", { "param__level_up_skill__uuid": "1__historic_choice_0", "param__choice_value": "Acrobaties" } );
+    TEST.ASSERT.equal( _choice.isActive(), true, "Le choix Acrobaties devrait valider la ligne" );
+    TEST.ASSERT.equal( _feat.getSelectedValue(), "Chute féline", "Le don lié Acrobaties devrait etre posé automatiquement (Chute féline), obtenu : " + _feat.getSelectedValue() );
+    TEST.ASSERT.equal( _feat.isActive(), true, "Le don lié devrait etre SELECTED automatiquement" );
+    let _masteries = _character.getMasteries().getDataBySlot( _character );
+    let _acro_slot = MASTERY.getSkillSlot( "Acrobaties" );
+    let _athl_slot = MASTERY.getSkillSlot( "Athlétisme" );
+    TEST.ASSERT.ok( _masteries[ _acro_slot ] && _masteries[ _acro_slot ].rank === "Q", "Acrobaties devrait etre qualifiée (Q), obtenu : " + ( _masteries[ _acro_slot ] ? _masteries[ _acro_slot ].rank : "absente" ) );
+    TEST.ASSERT.ok( !_masteries[ _athl_slot ] || _masteries[ _athl_slot ].rank !== "Q", "Athlétisme ne devrait PAS etre qualifiée par le choix d'Acrobaties" );
+    let _save   = _character.getDataToSave();
+    let _skills = _save.historic_history[ 0 ].level_skill;
+    TEST.ASSERT.equal( _skills[ "historic_choice_0" ], "Acrobaties", "Le save devrait porter le choix" );
+    TEST.ASSERT.equal( _skills[ "historic_feat" ], "Chute féline", "Le save devrait porter le don lié" );
+    // Changer pour Athlétisme : le don lié bascule sur "Saut rapide"
+    CONTROLLER.Character.doActionAfter( "event__level_up__select_choice", { "param__level_up_skill__uuid": "1__historic_choice_0", "param__choice_value": "Athlétisme" } );
+    TEST.ASSERT.equal( _feat.getSelectedValue(), "Saut rapide", "Le don lié Athlétisme devrait remplacer le don (Saut rapide), obtenu : " + _feat.getSelectedValue() );
+    let _masteries2 = _character.getMasteries().getDataBySlot( _character );
+    TEST.ASSERT.ok( _masteries2[ _athl_slot ] && _masteries2[ _athl_slot ].rank === "Q", "Athlétisme devrait etre qualifiée (Q) après le changement, obtenu : " + ( _masteries2[ _athl_slot ] ? _masteries2[ _athl_slot ].rank : "absente" ) );
+    // Vider la compétence : le don auto-posé repart
+    CONTROLLER.Character.doActionAfter( "event__level_up__select_choice", { "param__level_up_skill__uuid": "1__historic_choice_0", "param__choice_value": "" } );
+    TEST.ASSERT.equal( _choice.isActive(), false, "Le choix vidé devrait repasser en attente" );
+    TEST.ASSERT.equal( _feat.getSelectedValue(), null, "Le don auto-posé devrait repartir au vidage de la compétence, obtenu : " + _feat.getSelectedValue() );
+    TEST.ASSERT.equal( _feat.isActive(), false, "Le don devrait repasser en attente" );
+} );

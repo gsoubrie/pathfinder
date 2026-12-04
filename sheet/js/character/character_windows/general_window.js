@@ -407,8 +407,8 @@ CHARACTER.GeneralWindow.prototype = {
 
     // Champ Divinité du General : lu par collecte (ligne "divinité" validée
     // de la Progression, écrasée par un ajustement "deity" manuel). Le clic
-    // ouvre la popup d'information de la divinité (uuid compendium lu en
-    // data attribute, jamais inline)
+    // ouvre la Bibliothèque sur le sujet Divinités pour choisir (le nom de
+    // la carte y ouvre la popup d'information)
     computeArea__deity: function ( character_object ) {
         if ( !this.content_dom_element_target ) {
             return;
@@ -432,8 +432,8 @@ CHARACTER.GeneralWindow.prototype = {
                 readOnly   : "",
                 "data-value": deity_choice ? deity_choice.name : "",
                 "data-uuid" : deity_choice && deity_choice.uuid ? deity_choice.uuid : "",
-                title      : deity_choice ? "Informations de la divinité" : "",
-                onclick    : "if ( this.getAttribute('data-uuid') ) { MANAGER.EventManagerV2.doActionAfter(event,'event__show_information',{'param__object__uuid':this.getAttribute('data-uuid'),'param__object__label':this.getAttribute('data-value')}) }"
+                title      : "Choisir une divinité dans la Bibliothèque",
+                onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__deity__goto_library')"
             } ),
             property
         ).value = deity_choice ? deity_choice.name : "";

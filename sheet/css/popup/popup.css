@@ -38,7 +38,9 @@
        tiennent DANS les 100vh, le corps scrolle seul (.gs-window-targets-V2) */
     box-sizing    : border-box;
     height        : 100vh;
+    height        : 100dvh;
     max-height    : 100vh;
+    max-height    : 100dvh;
     background    : var(--g-panel-dark);
     border        : var(--b-thick) solid var(--c-gold-dark);
     border-radius : var(--r-2xl);
@@ -118,6 +120,7 @@
     flex-wrap  : wrap;
     row-gap    : var(--s-xs);
     max-height : 35vh;
+    max-height : 35dvh;
     overflow-y : auto;
 }
 
@@ -449,6 +452,7 @@
     overflow-y    : auto;
     overflow-x    : hidden;
     max-height    : 45vh;
+    max-height    : 45dvh;
 }
 
 .popup .gs-window-group-V2 .legacy-versatile-separator {

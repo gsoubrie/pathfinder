@@ -13,7 +13,11 @@ body {
 .character-content {
     box-sizing: border-box;
     width: min(var(--size-sheet-width), 100%);
-    height: var(--size-sheet-height);
+    /* Le papier ne depasse jamais le viewport : la page ne scrolle jamais,
+       seul l'onglet actif scrolle en interne (un seul scroll vertical).
+       Sur tres grand ecran le papier garde sa hauteur A4 fixe */
+    height: min(var(--size-sheet-height), calc(100vh - 2 * var(--s-2xl)));
+    height: min(var(--size-sheet-height), calc(100dvh - 2 * var(--s-2xl)));
     margin: auto;
     background: var(--g-bg-paper);
     background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
@@ -158,6 +162,16 @@ body {
 
 .characters-sheet-content .gs-window-targets-V2 {
     height: 100%;
+}
+
+/* Chaque onglet occupe la hauteur du papier et scrolle seul en interne :
+   avec le papier borne au viewport, c'est le SEUL scroll vertical actif */
+.characters-sheet-content .gs-window-targets-V2 .gs-tab-pane {
+    box-sizing     : border-box;
+    height         : 100%;
+    overflow-y     : auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-gold-dark) var(--c-bg-dark);
 }
 
 /* BUTTONS */
@@ -311,6 +325,7 @@ body {
     width      : 620px;
     height     : auto;
     max-height : 90vh;
+    max-height : 90dvh;
 }
 
 /* Pas d'overflow ici : la liste déroulante du sélecteur de mode sort du
@@ -518,6 +533,9 @@ body {
     display      : flex;
     flex-direction: column;
     gap          : var(--s-sm);
+    max-height   : calc(100vh - 32px);
+    max-height   : calc(100dvh - 32px);
+    overflow-y   : auto;
     padding      : var(--s-md);
     width        : 320px;
 }
@@ -585,6 +603,27 @@ body {
 
     .characters-sheet-content .gs-window-targets-V2 {
         height: auto;
+    }
+
+    /* Un seul scroll en responsive : la page. Les onglets et leurs fenetres
+       internes ne scrollent plus (hauteur auto, overflow visible) */
+    .characters-sheet-content .gs-window-targets-V2 .gs-tab-pane,
+    .property-tab-pane[data-name="levelup_sheet"] .level-up-window,
+    .property-tab-pane[data-name="stuffs_sheet"] .stuffs-window,
+    .property-tab-pane[data-name="spells_sheet"] .spells-window,
+    .property-tab-pane[data-name="notes_sheet"] .notes-window,
+    .property-tab-pane[data-name="adjustments_sheet"] .adjustments-window,
+    .property-tab-pane[data-name="library_sheet"] .library-window {
+        height     : auto;
+        overflow-y : visible;
+    }
+
+    .library-window .library-list-wrap {
+        flex: none;
+    }
+
+    .library-window .library-list {
+        overflow-y: visible;
     }
 }
 
@@ -706,3 +745,12 @@ body {
     gap     : var(--s-sm);
 }
 
+
+/* Liste deroulante d'un selecteur ouverte vers le HAUT quand elle deborde
+   du bas du viewport : data-open-up est pose par SERVICE.VIEWPORT a
+   l'ouverture (la hauteur max de la liste est cappee en inline par le meme
+   service). body en tete pour battre les regles scopees par fenetre */
+body .single-select-container[data-open-up="1"] .single-select-list {
+    top    : auto;
+    bottom : 100%;
+}

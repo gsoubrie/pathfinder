@@ -595,6 +595,14 @@ CONTROLLER.Character = (function ( self ) {
 
                 break;
 
+            // Same contract for the Divinité field of the Général
+
+            case "event__deity__goto_library":
+
+                CHARACTER.LibraryWindow.goToDeitiesSubject( self.current_character );
+
+                break;
+
         }
 
     };

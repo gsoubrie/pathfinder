@@ -19,6 +19,7 @@
     gap              : var( --s-md, 8px );
     width            : min( 420px, 90vw );
     max-height       : 80vh;
+    max-height       : 80dvh;
     overflow-y       : auto;
     padding          : var( --s-lg, 12px );
     background        : var( --g-bg-paper, linear-gradient(135deg, #D6C6B8 0%, #C4B4A6 100%) );

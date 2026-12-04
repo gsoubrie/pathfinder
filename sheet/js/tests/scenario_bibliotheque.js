@@ -219,6 +219,37 @@ function TEST_libraryEntryMatchesFilter ( name, traits, description_text, type_t
     return false;
 }
 
+// Le texte des stats structurées d'un objet (champs inline du type) : la
+// carte les affiche et elles sont cherchables comme le reste de la carte
+function TEST_stuffStatsSearchText( entry ) {
+    let kind_data = STUFF.getKindData( STUFFS.getKindKeyOfData( entry ) );
+    let fields    = kind_data && kind_data.inline_fields ? kind_data.inline_fields : [];
+    let parts     = [];
+    for ( let f = 0, _size_f = fields.length; f < _size_f; f++ ) {
+        let value = STUFFS.getFieldValue( entry.name, fields[ f ] );
+        if ( value !== null ) {
+            parts.push( fields[ f ] + " " + value );
+        }
+    }
+    return parts.join( " " );
+}
+
+// Le contenu cherché d'une carte objet, répliqué du rendu : premier
+// paragraphe aplati (+ entrée compendium de même nom en fallback) + stats
+function TEST_stuffCardContent( entry ) {
+    let desc = entry.description;
+    let text = Array.isArray( desc ) ? ( desc[ 0 ] || "" ) : ( desc || "" );
+    if ( Array.isArray( text ) ) { text = text.join( " " ); }
+    text = String( text ).replace( /<[^>]*>/g, " " ).replace( /s+/g, " " ).trim();
+    if ( !text && entry.name ) {
+        let comp  = OBJECT.getInformationByName( entry.name );
+        let ctext = comp && comp.description ? ( Array.isArray( comp.description ) ? ( comp.description[ 0 ] || "" ) : comp.description ) : "";
+        if ( Array.isArray( ctext ) ) { ctext = ctext.join( " " ); }
+        text = String( ctext ).replace( /<[^>]*>/g, " " ).replace( /s+/g, " " ).trim();
+    }
+    return text + " " + TEST_stuffStatsSearchText( entry );
+}
+
 // Les descriptions des dons melangent chaines et tableaux : le texte
 // cherchable aplatit tout (la description COMPLETE, pas le premier
 // paragraphe affiche par la carte)
@@ -746,6 +777,79 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Équipement = chips + tags par nom 
         let _size_before = _stuffs_domain.getSize();
         _add_button.click();
         TEST.ASSERT.equal( _stuffs_domain.getSize(), _size_before, "Un objet non consommable possede ne devrait pas se dupliquer, obtenu : " + _stuffs_domain.getSize() + " contre " + _size_before );
+    }
+} );
+
+TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Équipement = stats structurées visibles sur la carte, « ? » → popup item, stats cherchables", function () {
+    let _stuffs_subject = TEST_librarySubjectChip( "Équipement" );
+    TEST.ASSERT.notNull( _stuffs_subject, "Pre-condition : puce sujet Équipement rendue" );
+    if ( !_stuffs_subject ) {
+        return;
+    }
+    _stuffs_subject.click();
+    TEST_libraryCommitFilterByEnter( "épée longue" );
+    let _cards          = TEST_libraryCards();
+    let _card           = null;
+    for ( let c = 0, _size_c = _cards.length; c < _size_c; c++ ) {
+        let _name = _cards[ c ].querySelector( ".library-card-name" );
+        if ( _name && _name.textContent === "Épée longue" ) {
+            _card = _cards[ c ];
+        }
+    }
+    TEST.ASSERT.notNull( _card, "La carte de l'épée longue devrait etre rendue après le filtre" );
+    if ( !_card ) {
+        return;
+    }
+    // Stats structurées toujours visibles, un point par ligne, valeurs du dataset
+    let _sword    = STUFFS.getByName( "Épée longue" );
+    let _kind     = STUFF.getKindData( STUFFS.getKindKeyOfData( _sword ) );
+    let _expected_stats = 0;
+    for ( let f = 0, _size_f = _kind.inline_fields.length; f < _size_f; f++ ) {
+        if ( STUFFS.getFieldValue( _sword.name, _kind.inline_fields[ f ] ) !== null ) {
+            _expected_stats++;
+        }
+    }
+    TEST.ASSERT.ok( _expected_stats > 0, "Pre-condition : l'épée longue devrait porter des stats inline" );
+    let _stats    = _card.querySelectorAll( ".library-card-stat" );
+    TEST.ASSERT.equal( _stats.length, _expected_stats, "La carte devrait porter une ligne par stat inline, attendu : " + _expected_stats + ", obtenu : " + _stats.length );
+    let _stats_text = _card.querySelector( ".library-card-stats" ) ? _card.querySelector( ".library-card-stats" ).textContent : "";
+    for ( let f = 0, _size_f = _kind.inline_fields.length; f < _size_f; f++ ) {
+        let _value = STUFFS.getFieldValue( _sword.name, _kind.inline_fields[ f ] );
+        if ( _value !== null ) {
+            TEST.ASSERT.ok( _stats_text.indexOf( _kind.inline_fields[ f ] ) !== -1 && _stats_text.indexOf( _value ) !== -1, "La carte devrait afficher « " + _kind.inline_fields[ f ] + " : " + _value + " », obtenu : [" + _stats_text + "]" );
+        }
+    }
+    // Le « ? » rouvre la popup item complète
+    let _info = _card.querySelector( ".library-card-info" );
+    TEST.ASSERT.notNull( _info, "La carte équipement devrait porter son « ? »" );
+    if ( _info ) {
+        TEST.ASSERT.equal( _info.getAttribute( "data-value" ), "Épée longue", "Le ? devrait porter le nom de l'objet en data-value" );
+        _info.click();
+        return TEST.wait( 300 ).then( function () {
+            let _overlay = document.querySelector( ".popup-overlay[data-popup-uuid='stuff__Épée longue'][data-current-phase='RUNNING']" );
+            TEST.ASSERT.notNull( _overlay, "Le clic sur « ? » devrait ouvrir la popup de l'objet (RUNNING)" );
+            if ( _overlay ) {
+                let _title = _overlay.querySelector( ".popup-title" );
+                TEST.ASSERT.ok( _title && _title.textContent === "Épée longue", "Le titre de la popup devrait etre l'objet, obtenu : " + ( _title ? _title.textContent : null ) );
+                let _rows  = _overlay.querySelectorAll( ".popup-item-stats .popup-meta-row" );
+                TEST.ASSERT.ok( _rows.length > 0, "La popup devrait porter le bloc de stats" );
+                CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "stuff__Épée longue" } );
+            }
+            // Les stats affichées sont cherchables : filtre = la valeur des dégâts
+            let _damage = STUFFS.getFieldValue( "Épée longue", "Dégâts" );
+            TEST.ASSERT.notNull( _damage, "Pre-condition : l'épée longue porte ses dégâts" );
+            TEST_libraryRemoveTag( "épée longue" );
+            TEST_libraryCommitFilterByEnter( _damage );
+            let _cards2     = TEST_libraryCards();
+            let _expected2  = 0;
+            for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
+                if ( STUFFS[ i ].name && TEST_libraryEntryMatchesFilter( STUFFS[ i ].name, STUFFS[ i ].traits, TEST_stuffCardContent( STUFFS[ i ] ), STUFF.getKindData( STUFFS.getKindKeyOfData( STUFFS[ i ] ) )[ "label" ], STUFFS.getKeyLineText( STUFFS[ i ] ), _damage ) ) {
+                    _expected2++;
+                }
+            }
+            TEST.ASSERT.ok( _expected2 > 0, "Le filtre dégâts devrait trouver au moins l'épée longue (calculé : " + _expected2 + ")" );
+            TEST.ASSERT.equal( _cards2.length, _expected2, "Le filtre sur une stat affichée devrait laisser " + _expected2 + " carte(s), obtenu : " + _cards2.length );
+        } );
     }
 } );
 

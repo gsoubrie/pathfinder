@@ -49,9 +49,11 @@
     margin        : auto;
     position      : relative;
     top           : 5vh;
+    top           : 5dvh;
     width         : var(--popup-width);
     max-width     : 95vw;
     max-height    : 85vh;
+    max-height    : 85dvh;
     overflow-y    : auto;
     background    : var(--pf-bg-panel);
     border        : 2px solid var(--pf-border-gold);

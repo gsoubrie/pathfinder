@@ -21,6 +21,7 @@
 	<link href="./sheet/css/sheet/sheet_spells.css" rel="stylesheet" type="text/css">
 	<link href="./sheet/css/sheet/sheet_characteristic.css" rel="stylesheet" type="text/css">
 	<link href="./sheet/css/sheet/sheet_library.css" rel="stylesheet" type="text/css">
+	<link href="./sheet/css/sheet/sheet_notes.css" rel="stylesheet" type="text/css">
 	<!-- Popup Styles -->
 	<link href="./sheet/css/popup/popup.css" rel="stylesheet" type="text/css">
 	<link href="./sheet/css/popup/popup_class.css" rel="stylesheet" type="text/css">
@@ -30,15 +31,13 @@
 
 	<script src="./sheet/js/libs/gs_lib_common.js"></script>
 	<script src="./sheet/js/libs/gs_lib_common_V02_01.js"></script>
-
 	<script src="./sheet/js/constant.js"></script>
 	<script src="./sheet/js/constant_divers.js"></script>
-
 	<script src="./sheet/js/service/service_string.js"></script>
 	<script src="./sheet/js/service/service_data.js"></script>
 	<script src="./sheet/js/service/service_dom.js"></script>
 	<script src="./sheet/js/service/service_dom_helper.js"></script>
-
+	<script src="./sheet/js/service/service_viewport.js"></script>
 	<script src="./sheet/js/object/constant_objects.js"></script>
 	<script src="./sheet/js/object/constant_objects_srd.js"></script>
 	<script src="./sheet/js/object/constant_skill_actions.js"></script>
@@ -48,13 +47,10 @@
 	<script src="./sheet/js/object/popup.js"></script>
 	<script src="./sheet/js/object/popups.js"></script>
 	<script src="./sheet/js/object/inline_selector.js"></script>
-
-
 	<script src="./sheet/js/component/_component_interface.js"></script>
 	<script src="./sheet/js/component/name_object.js"></script>
 	<script src="./sheet/js/component/player.js"></script>
 	<script src="./sheet/js/component/body_size.js"></script>
-
 	<script src="./sheet/js/class/constant_class.js"></script>
 	<script src="./sheet/js/class/constant_class_choices.js"></script>
 	<script src="./sheet/js/archetype/constant_archetype.js"></script>
@@ -63,26 +59,21 @@
 	<script src="./sheet/js/class/class.js"></script>
 	<script src="./sheet/js/class/classes.js"></script>
 	<script src="./sheet/js/class/class_skills.js"></script>
-
 	<script src="./sheet/js/characteristic/bonuses.js"></script>
 	<script src="./sheet/js/characteristic/characteristic.js"></script>
 	<script src="./sheet/js/characteristic/characteristics.js"></script>
-
-
 	<script src="./sheet/js/historics/constant_historic.js"></script>
+	<script src="./sheet/js/historics/constant_historic_choices.js"></script>
 	<script src="./sheet/js/historics/historics.js"></script>
-
 	<script src="./sheet/js/race/race_constant.js"></script>
 	<script src="./sheet/js/race/race_enum.js"></script>
 	<script src="./sheet/js/race/race.js"></script>
 	<script src="./sheet/js/race/races.js"></script>
 	<script src="./sheet/js/race/windows_group.js"></script>
-
 	<script src="./sheet/js/legacy/legacy_constant.js"></script>
 	<script src="./sheet/js/legacy/legacy_enum.js"></script>
 	<script src="./sheet/js/legacy/legacy.js"></script>
 	<script src="./sheet/js/legacy/legacies.js"></script>
-
 	<script src="./sheet/js/gift/constant_gift_general.js"></script>
 	<script src="./sheet/js/gift/constant_gift_class.js"></script>
 	<script src="./sheet/js/gift/constant_gift_race.js"></script>
@@ -90,15 +81,14 @@
 	<script src="./sheet/js/stuffs/constant_stuffs.js"></script>
 	<script src="./sheet/js/stuffs/constant-stuff.js"></script>
 	<script src="./sheet/js/library/constant-library.js"></script>
+	<script src="./sheet/js/notes/constant-notes.js"></script>
 	<script src="./sheet/js/spell/spells_constant.js"></script>
 	<script src="./sheet/js/spell/constant-spells.js"></script>
 	<script src="./sheet/js/gift/gifts.js"></script>
-
 	<script src="./sheet/js/character/character.js"></script>
 	<script src="./sheet/js/character/health_object.js"></script>
 	<script src="./sheet/js/character/save-popup.js"></script>
 	<script src="./sheet/js/character/load-popup.js"></script>
-
 	<script src="./sheet/js/character/character_windows/character_windows.js"></script>
 	<script src="./sheet/js/character/character_windows/general_window.js"></script>
 	<script src="./sheet/js/character/character_windows/combat_window.js"></script>
@@ -110,10 +100,14 @@
 	<script src="./sheet/js/adjustment/constant-adjustment.js"></script>
 	<script src="./sheet/js/adjustment/adjustment.js"></script>
 	<script src="./sheet/js/adjustment/adjustments.js"></script>
+	<script src="./sheet/js/notes/note.js"></script>
+	<script src="./sheet/js/notes/notes.js"></script>
 	<script src="./sheet/js/stuffs/stuff.js"></script>
 	<script src="./sheet/js/stuffs/stuffs.js"></script>
 	<script src="./sheet/js/stuffs/coins.js"></script>
 	<script src="./sheet/js/stuffs/stuff-edit-popup.js"></script>
+	<script src="./sheet/js/stuffs/coins-operation-popup.js"></script>
+	<script src="./sheet/js/notes/note-edit-popup.js"></script>
 	<script src="./sheet/js/spell/spell.js"></script>
 	<script src="./sheet/js/spell/spells.js"></script>
 	<script src="./sheet/js/spell/spell-slots.js"></script>
@@ -139,10 +133,7 @@
 	<script src="./sheet/js/character/character_windows/library_window.js"></script>
 	<script src="./sheet/js/character/character_windows/levelup_window.js"></script>
 	<script src="./sheet/js/character/character_windows/adjustments_window.js"></script>
-
-	<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-	<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-	<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+	<script src="./sheet/js/character/character_windows/notes_window.js"></script>
 	<script src="./sheet/js/remote/firebase-config.js"></script>
 	<script src="./sheet/js/remote/firebase-remote.js"></script>
 	<script src="./sheet/js/controller/main-controller.js"></script>
@@ -169,6 +160,7 @@
 	<div class="character-sheet-windows"></div>
 	<div class="characters-sheet-content"></div>
 </div>
+	<script src="./sheet/save/torquemada_U1650d0db070a7e7a944611111.js"></script>
 	<script src="./sheet/tools/responsive_audit.js"></script>
 </body>
 

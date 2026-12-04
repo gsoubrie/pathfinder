@@ -944,7 +944,8 @@ CHARACTER.LibraryWindow.prototype = {
             if ( this.filter_type !== LIBRARY.FILTER_ALL_KEY && STUFFS.getKindKeyOfData( entry ) !== this.filter_type ) {
                 continue;
             }
-            if ( !this._matchesSearchFilters( entry.name, entry.traits, entry.description, this._getStuffTypeText( entry ), STUFFS.getKeyLineText( entry ) ) ) {
+            let stats_search = this._getStuffStats( entry ).map( function ( stat ) { return stat.label + " " + stat.value; } ).join( " " );
+            if ( !this._matchesSearchFilters( entry.name, entry.traits, this._cardDescription( entry.name, entry.description ) + " " + stats_search, this._getStuffTypeText( entry ), STUFFS.getKeyLineText( entry ) ) ) {
                 continue;
             }
             filtered.push( entry );
@@ -1196,6 +1197,17 @@ CHARACTER.LibraryWindow.prototype = {
         let content = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-card-content" } ), card );
         let top_line = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-card-top-line" } ), content );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "library-card-name" }, card_data[ "name" ] ), top_line );
+        // A "?" next to the name opens the information popup : the value rides
+        // its data-value, read at the click, never inline (names carry
+        // apostrophes)
+        if ( card_data[ "info" ] ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class       : "library-card-info gs-link-information",
+                title       : "Informations complètes",
+                "data-value": card_data[ "info" ][ "data_value" ],
+                onclick     : "MANAGER.EventManagerV2.doActionAfter(event,'" + card_data[ "info" ][ "event" ] + "',{'" + card_data[ "info" ][ "param_key" ] + "':this.getAttribute('data-value')})"
+            }, "?" ), top_line );
+        }
         let tags_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-card-tags" } ), top_line );
         for ( let t = 0, _size_t = card_data[ "tags" ].length; t < _size_t; t++ ) {
             let tag_attributes = { class: "library-tag " + ( card_data[ "tags" ][ t ][ "css" ] || "" ) };
@@ -1216,6 +1228,17 @@ CHARACTER.LibraryWindow.prototype = {
         }
         if ( card_data[ "key_line" ] ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-card-key-line" }, card_data[ "key_line" ] ), content );
+        }
+        // Structured stats of the card (stuff) : one point per line, always
+        // visible — they decide the choice, and they are searchable like the
+        // rest of the card
+        if ( card_data[ "stats" ] && card_data[ "stats" ].length ) {
+            let stats_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-card-stats" } ), content );
+            for ( let s = 0, _size_s = card_data[ "stats" ].length; s < _size_s; s++ ) {
+                let stat_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-card-stat" } ), stats_dom );
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "library-card-stat-label" }, card_data[ "stats" ][ s ][ "label" ] + " : " ), stat_row );
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "library-card-stat-value" }, card_data[ "stats" ][ s ][ "value" ] ), stat_row );
+            }
         }
         if ( card_data[ "required" ] && card_data[ "required" ].length ) {
             let required_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-card-required" } ), content );
@@ -1311,6 +1334,8 @@ CHARACTER.LibraryWindow.prototype = {
             "name"       : entry.name,
             "tags"       : tags,
             "key_line"  : STUFFS.getKeyLineText( entry ) || null,
+            "stats"      : this._getStuffStats( entry ),
+            "info"       : { "event": "event__show_information__item", "param_key": "param__stuff__value", "data_value": entry.name },
             "description": entry.description,
             "add"        : {
                 class          : "library-card-add",
@@ -1321,6 +1346,22 @@ CHARACTER.LibraryWindow.prototype = {
                 onclick        : "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__add',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__stuff__location':this.getAttribute('data-location'),'param__stuff__comment':null,'param__stuff__place':null});CHARACTER.LibraryWindow.goToSheet('" + CHARACTER.StuffsWindow.NAME + "')"
             }
         } );
+    },
+
+    // The main stats of a stuff entry (the inline fields of its kind that the
+    // scraped entry carries) : displayed one per line on the card and joined
+    // to the searchable text
+    _getStuffStats: function ( entry ) {
+        let stats     = [];
+        let kind_data = STUFF.getKindData( STUFFS.getKindKeyOfData( entry ) );
+        let fields    = kind_data && kind_data.inline_fields ? kind_data.inline_fields : [];
+        for ( let f = 0, _size_f = fields.length; f < _size_f; f++ ) {
+            let value = STUFFS.getFieldValue( entry.name, fields[ f ] );
+            if ( value !== null ) {
+                stats.push( { "label": fields[ f ], "value": value } );
+            }
+        }
+        return stats;
     },
 
     // The scraped descriptions carry HTML : the card owns the plain text
@@ -1410,5 +1451,18 @@ CHARACTER.LibraryWindow.goToHistoricsSubject = function ( character_object ) {
     let historic_name = character_object.getHistoric().getValue();
     CHARACTER.LibraryWindow.pending_subject_key = "historics";
     CHARACTER.LibraryWindow.pending_filters     = historic_name ? [ historic_name ] : [];
+    CHARACTER.LibraryWindow.goToSheet( CHARACTER.LibraryWindow.NAME );
+};
+
+// The Général Divinité field lands the sheet HERE : subject Divinités, the
+// posed filter rides the current value — empty when unset, the name of the
+// deity otherwise (same contract as the historics)
+CHARACTER.LibraryWindow.goToDeitiesSubject = function ( character_object ) {
+    if ( !character_object ) {
+        return;
+    }
+    let deity_choice = character_object.getDeityChoice();
+    CHARACTER.LibraryWindow.pending_subject_key = "deities";
+    CHARACTER.LibraryWindow.pending_filters     = deity_choice ? [ deity_choice.name ] : [];
     CHARACTER.LibraryWindow.goToSheet( CHARACTER.LibraryWindow.NAME );
 };

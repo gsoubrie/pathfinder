@@ -454,6 +454,38 @@
     font-size : 12px;
 }
 
+/* Stats structurées de la carte Équipement (champs du type scrapés) : un
+   point par ligne, toujours visibles — elles décident le choix */
+.library-window .library-card-stats {
+    display        : flex;
+    flex-direction : column;
+    gap            : 2px;
+    margin         : 4px 0;
+}
+
+.library-window .library-card-stat {
+    color     : #c8b090;
+    display   : flex;
+    font-size : 12px;
+    gap       : 6px;
+}
+
+.library-window .library-card-stat-label {
+    color : #9a8a6a;
+}
+
+/* Le « ? » à côté du nom rouvre la popup d'info complète de l'objet */
+.library-window .library-card-info {
+    color       : #c5c5f5;
+    cursor      : pointer;
+    font-size   : 12px;
+    margin-left : 6px;
+}
+
+.library-window .library-card-info:hover {
+    color : #e0e0ff;
+}
+
 .library-window .library-card-feat-link {
     cursor : pointer;
 }

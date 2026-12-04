@@ -62,6 +62,32 @@ var RESPONSIVE_AUDIT = {
     _paperRect: function () {
         return document.querySelector( ".character-content" ).getBoundingClientRect();
     },
+    // Chaîne des niveaux scrollables simultanés (page + containers imbriqués
+    // jusqu'au pane actif) : plus d'un niveau = double scroll ressenti
+    _scrollChain: function ( report ) {
+        let chain = [];
+        let doc   = document.documentElement;
+        if ( doc.scrollHeight > window.innerHeight + 2 ) {
+            chain.push( "PAGE(html " + doc.scrollHeight + ">" + window.innerHeight + ")" );
+        }
+        let pane = document.querySelector( ".property-tab-pane:not(.gs-hidden)" );
+        if ( !pane ) {
+            report.push( "SCROLLCHAIN: pas de pane actif" );
+            return;
+        }
+        let node = pane;
+        while ( node && node !== document.body ) {
+            if ( node.nodeType === 1 ) {
+                let cs = getComputedStyle( node );
+                if ( ( cs.overflowY === "auto" || cs.overflowY === "scroll" ) && node.scrollHeight > node.clientHeight + 2 ) {
+                    let cls = typeof node.className === "string" ? node.className.split( " " ).join( "." ) : "";
+                    chain.push( node.tagName.toLowerCase() + "." + cls + " [" + node.clientHeight + "/" + node.scrollHeight + "]" );
+                }
+            }
+            node = node.parentNode;
+        }
+        report.push( "SCROLLCHAIN(" + chain.length + "): " + ( chain.length ? chain.join( " > " ) : "aucun, tout tient" ) );
+    },
     _viewportRect: function () {
         return { "left": 0, "right": window.innerWidth, "top": 0, "bottom": window.innerHeight };
     },
@@ -73,6 +99,7 @@ var RESPONSIVE_AUDIT = {
         await this._sleep( 400 );
         let ov = this._overflows( document.querySelector( ".character-content" ), this._paperRect(), false );
         report.push( "ONGLET " + name + " : docOverflow=" + ov.doc + ( ov.items.length ? " DEBORDEMENTS: " + ov.items.join( " | " ) : " OK" ) );
+        this._scrollChain( report );
     },
     // Diagnostic Ajustements : chaque sélecteur de ligne d'ajout est rempli
     // avec l'option au libellé le plus long, puis on mesure si le header
@@ -126,10 +153,50 @@ var RESPONSIVE_AUDIT = {
         // Scope = la popup elle-meme (edition : body > .popup ; info :
         // l'overlay RUNNING), reference = le viewport, vertical pris en compte
         let popup = document.querySelector( "body > .popup" ) || document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
-        let ov    = popup ? this._overflows( popup, this._viewportRect(), true ) : { "doc": 0, "items": [ "POPUP NON OUVERTE" ] };
-        report.push( "POPUP " + label + " : docOverflow=" + ov.doc + ( ov.items.length ? " DEBORDEMENTS: " + ov.items.join( " | " ) : " OK" ) );
+        if ( !popup ) {
+            report.push( "POPUP " + label + " : NON OUVERTE" );
+            return;
+        }
+        // La popup elle-meme ET son conteneur interne vs le viewport, 4 cotes
+        let bad   = [];
+        let check = function ( el, tag ) {
+            let r = el.getBoundingClientRect();
+            if ( r.left < -2 ) { bad.push( tag + "-left=" + Math.round( r.left ) ); }
+            if ( r.right > window.innerWidth + 2 ) { bad.push( tag + "-right=" + Math.round( r.right ) + ">" + window.innerWidth ); }
+            if ( r.top < -2 ) { bad.push( tag + "-top=" + Math.round( r.top ) ); }
+            if ( r.bottom > window.innerHeight + 2 ) { bad.push( tag + "-bottom=" + Math.round( r.bottom ) + ">" + window.innerHeight ); }
+        };
+        check( popup, "overlay" );
+        let inner = popup.querySelector( ".edition-property-popup, .popup-container, .modal-content" );
+        if ( inner ) {
+            check( inner, "box" );
+        }
+        let ov = this._overflows( popup, this._viewportRect(), true );
+        report.push( "POPUP " + label + " : docOverflow=" + ov.doc + ( bad.length ? " HORS-VIEWPORT: " + bad.join( "," ) : "" ) + ( ov.items.length ? " DEBORDEMENTS: " + ov.items.join( " | " ) : " OK" ) );
         close_fn();
         await this._sleep( 200 );
+    },
+    // Dernier sélecteur de la dernière ligne d'ajout (le plus bas de la page) :
+    // la liste déroulante ouverte vers le bas est le cas qui sort de l'écran
+    _auditDropdown: async function ( report ) {
+        let sels = document.querySelectorAll( ".adjustments-window .adjustments-add-row .single-select-selector" );
+        if ( !sels.length ) {
+            report.push( "DROPDOWN: aucun sélecteur" );
+            return;
+        }
+        let sel       = sels[ sels.length - 1 ];
+        sel.click();
+        await this._sleep( 250 );
+        let container = sel.closest( ".single-select-container" );
+        let list      = container ? container.querySelector( ".single-select-list" ) : null;
+        if ( !list ) {
+            report.push( "DROPDOWN: pas de liste" );
+            return;
+        }
+        let r = list.getBoundingClientRect();
+        report.push( "DROPDOWN: openUp=" + ( container.getAttribute( "data-open-up" ) || "0" ) + " top=" + Math.round( r.top ) + " bottom=" + Math.round( r.bottom ) + " vh=" + window.innerHeight + ( r.bottom > window.innerHeight + 2 ? " HORS-ECRAN-BAS" : "" ) + ( r.top < -2 ? " HORS-ECRAN-HAUT" : "" ) + ( r.bottom <= window.innerHeight + 2 && r.top >= -2 ? " ok" : "" ) );
+        sel.click();
+        await this._sleep( 150 );
     },
     _render: function ( report ) {
         let pre = document.createElement( "pre" );
@@ -181,6 +248,8 @@ var RESPONSIVE_AUDIT = {
         }
         // Diagnostic Ajustements : sélecteurs assez larges, libellé lu en entier
         await this._auditAdjustmentsSelectors( report );
+        // Dropdown ouvert en bas de page : la liste doit rester dans le viewport
+        await this._auditDropdown( report );
         // Popups : sauvegarde, chargement, edition ascendance, infos PV, item
         await this._auditPopup( "save", function () {
             document.querySelector( ".character-sheet-windows .save-button" ).click();

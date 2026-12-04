@@ -2,6 +2,7 @@
 CONTROLLER.Main = (function ( self ) {
     //********************************************  INIT  **************************************************//
     self.init          = function () {
+        SERVICE.VIEWPORT.init();
         CONTROLLER.Character.init();
         self.popups_object = new OBJECT.PopupRenderers();
     };
