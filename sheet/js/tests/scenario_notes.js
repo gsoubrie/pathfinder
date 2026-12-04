@@ -1,18 +1,22 @@
 "use strict";
 /**
  * [NOTES] parcours indépendant (RESET) : l'onglet Notes, dernier de la
- * navigation, sans pré-condition. Informations libres (rencontres, lieux...)
- * groupées par catégorie saisie librement à l'ajout.
- *  1. Page vide : formulaire d'ajout (catégorie + titre + texte + Valider),
- *     aucune section, ligne « Rien ici pour le moment », onglet actif.
- *  2. Ajout par gestes réels (champs remplis, clic Valider) sur deux
- *     catégories : une section par catégorie dans l'ordre d'apparition,
- *     entrée = titre + texte, domaine et save à jour.
- *  3. Édition par la roue crantée : popup ouverte pré-remplie, texte modifié
- *     au Valider, entrée et domaine à jour, popup refermée.
- *  4. Retrait par la croix (la section vidée disparaît) puis par le bouton
- *     Retirer de la popup.
- *  5. Save → load en mémoire : catégories, entrées et textes restaurés.
+ * navigation, sans pré-condition. Liste triable (Round 120, POC validé) :
+ * en-têtes Catégorie/Titre cliquables, puces de filtre par catégorie,
+ * recherche full-text en tags (Entrée ou « + »), lignes dépliables au clic.
+ *  1. Page vide : formulaire d'ajout, zone de recherche, puce « Toutes (0)",
+ *     état vide, onglet actif.
+ *  2. Ajout par gestes réels sur trois catégories : lignes dans l'ordre
+ *     d'ajout, puces avec comptes, dépliage/repli au clic, domaine et save.
+ *  3. Tri par les en-têtes : titre ▲ puis ▼, catégorie ▲, remise en
+ *     « Ordre d'ajout ».
+ *  4. Filtre par puce de catégorie.
+ *  5. Recherche par tags : commit Entrée et « + », combinaison en ET, croix
+ *     de tag, état « aucun résultat », match sur la catégorie.
+ *  6. Édition par la roue crantée : popup pré-remplie, Valider applique.
+ *  7. Retrait par la croix (la puce de catégorie vidée disparaît) puis par
+ *    le Retirer de la popup, retour à l'état vide.
+ *  8. Save → load en mémoire : catégories, entrées et textes restaurés.
  */
 
 function TEST_notesPane() {
@@ -27,7 +31,45 @@ function TEST_notesFillAddRow( category, title, text ) {
     _row.querySelector( ".notes-add-button" ).click();
 }
 
-TEST.RUNNER.register( "[NOTES] page vide = formulaire d'ajout, aucune section, onglet actif sans pré-condition", function () {
+function TEST_notesRowUUIDs() {
+    let _rows  = TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" );
+    let _uuids = [];
+    for ( let i = 0, _size_i = _rows.length; i < _size_i; i++ ) {
+        _uuids.push( _rows[ i ].getAttribute( "data-uuid" ) );
+    }
+    return _uuids.join( "|" );
+}
+
+function TEST_notesSearchCommit( value, via_button ) {
+    let _input   = TEST_notesPane().querySelector( ".notes-search" );
+    _input.value = value;
+    if ( via_button ) {
+        TEST_notesPane().querySelector( ".notes-search-commit" ).click();
+    }
+    else {
+        _input.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter" } ) );
+    }
+}
+
+function TEST_notesSearchTagValues() {
+    let _tags   = TEST_notesPane().querySelectorAll( ".notes-search-tag-value" );
+    let _values = [];
+    for ( let i = 0, _size_i = _tags.length; i < _size_i; i++ ) {
+        _values.push( _tags[ i ].textContent );
+    }
+    return _values.join( "|" );
+}
+
+function TEST_notesChipLabels() {
+    let _chips   = TEST_notesPane().querySelectorAll( ".notes-category-chip" );
+    let _labels  = [];
+    for ( let i = 0, _size_i = _chips.length; i < _size_i; i++ ) {
+        _labels.push( _chips[ i ].textContent );
+    }
+    return _labels.join( "|" );
+}
+
+TEST.RUNNER.register( "[NOTES] page vide = formulaire, recherche, puces, état vide, onglet actif sans pré-condition", function () {
     TEST.RESET.sheet();
     let _tab                             = document.querySelector( ".character-sheet-windows .gs-window-element-V2[data-name='" + CHARACTER.NotesWindow.NAME + "']" );
     TEST.ASSERT.notNull( _tab, "L'onglet Notes devrait exister dans la barre" );
@@ -48,17 +90,24 @@ TEST.RUNNER.register( "[NOTES] page vide = formulaire d'ajout, aucune section, o
         let _row                         = _window.querySelector( ".notes-add-row" );
         TEST.ASSERT.notNull( _row, "La ligne d'ajout devrait etre rendue" );
         if ( _row ) {
-            TEST.ASSERT.equal( _row.querySelectorAll( ".notes-add-input" ).length, 2, "La ligne d'ajout devrait porter deux champs (catégorie, titre), obtenu : " + _row.querySelectorAll( ".notes-add-input" ).length );
+            TEST.ASSERT.equal( _row.querySelectorAll( ".notes-add-input" ).length, 2, "La ligne d'ajout devrait porter deux champs (catégorie, titre)" );
             TEST.ASSERT.notNull( _row.querySelector( "textarea.notes-add-text" ), "La ligne d'ajout devrait porter un textarea pour le texte" );
             TEST.ASSERT.notNull( _row.querySelector( ".notes-add-button" ), "La ligne d'ajout devrait porter son bouton Valider" );
         }
-        TEST.ASSERT.equal( _window.querySelectorAll( ".notes-section" ).length, 0, "Aucune section ne devrait etre rendue sur page vide, obtenu : " + _window.querySelectorAll( ".notes-section" ).length );
-        TEST.ASSERT.notNull( _window.querySelector( ".notes-empty" ), "La ligne « Rien ici pour le moment » devrait etre rendue" );
+        TEST.ASSERT.notNull( _window.querySelector( ".notes-search" ), "La zone de recherche devrait etre rendue" );
+        TEST.ASSERT.notNull( _window.querySelector( ".notes-search-commit" ), "Le bouton + de la recherche devrait etre rendu" );
+        TEST.ASSERT.equal( TEST_notesChipLabels(), "Toutes (0)", "Une seule puce « Toutes (0) » sur page vide, obtenu : " + TEST_notesChipLabels() );
+        TEST.ASSERT.equal( _window.querySelectorAll( ".notes-entry" ).length, 0, "Aucune ligne ne devrait etre rendue sur page vide" );
+        TEST.ASSERT.notNull( _window.querySelector( ".notes-list-head" ), "L'en-tête de liste devrait etre rendu" );
+        TEST.ASSERT.equal( _window.querySelectorAll( ".notes-sortable" ).length, 2, "Deux en-têtes triables (Catégorie, Titre), obtenu : " + _window.querySelectorAll( ".notes-sortable" ).length );
+        TEST.ASSERT.ok( !_window.querySelector( ".notes-empty" ).classList.contains( "hidden" ), "L'état vide devrait etre visible" );
+        TEST.ASSERT.ok( _window.querySelector( ".notes-no-result" ).classList.contains( "hidden" ), "L'état « aucun résultat » devrait etre masque" );
+        TEST.ASSERT.ok( _window.querySelector( ".notes-list" ).classList.contains( "hidden" ), "La liste devrait etre masquee sur page vide" );
         TEST.ASSERT.equal( _character.getNotes().getSize(), 0, "Le domaine notes devrait etre vide" );
     } );
 } );
 
-TEST.RUNNER.register( "[NOTES] ajout par gestes réels = section par catégorie dans l'ordre, entrée titre + texte, domaine et save", function () {
+TEST.RUNNER.register( "[NOTES] ajout par gestes réels = lignes dans l'ordre d'ajout, puces avec comptes, dépliage au clic, domaine et save", function () {
     return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
         return TEST.wait();
     } ).then( function () {
@@ -68,40 +117,125 @@ TEST.RUNNER.register( "[NOTES] ajout par gestes réels = section par catégorie 
         TEST_notesFillAddRow( "Lieux", "Fondperche", "Village de pêcheurs sur la côte." );
         return TEST.wait();
     } ).then( function () {
+        TEST_notesFillAddRow( "Quêtes", "Retrouver la fiole", "Volée pendant l'enterrement. Le collier de la veuve est dans la chapelle." );
+        return TEST.wait();
+    } ).then( function () {
         let _character                   = CONTROLLER.Character.current_character;
         let _window                      = TEST_notesPane().querySelector( ".notes-window" );
-        let _sections                    = _window.querySelectorAll( ".notes-section" );
-        TEST.ASSERT.equal( _sections.length, 2, "Deux sections devraient etre rendues, obtenu : " + _sections.length );
-        let _category_order              = [];
-        for ( let i = 0, _size_i = _sections.length; i < _size_i; i++ ) {
-            _category_order.push( _sections[ i ].getAttribute( "data-category" ) );
-        }
-        TEST.ASSERT.equal( _category_order.join( "|" ), "Rencontres|Lieux", "Les sections devraient suivre l'ordre d'apparition des catégories, obtenu : " + _category_order.join( "|" ) );
-        TEST.ASSERT.isNull( _window.querySelector( ".notes-empty" ), "La ligne vide ne devrait plus etre rendue quand des notes existent" );
+        TEST.ASSERT.equal( _window.querySelectorAll( ".notes-list-rows .notes-entry" ).length, 3, "Trois lignes devraient etre rendues, obtenu : " + _window.querySelectorAll( ".notes-list-rows .notes-entry" ).length );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Rencontres__Bartolemy le borgne|Lieux__Fondperche|Quêtes__Retrouver la fiole", "Par défaut la liste suit l'ordre d'ajout, obtenu : " + TEST_notesRowUUIDs() );
+        TEST.ASSERT.equal( TEST_notesChipLabels(), "Toutes (3)|Rencontres (1)|Lieux (1)|Quêtes (1)", "Les puces devraient porter les comptes, obtenu : " + TEST_notesChipLabels() );
+        TEST.ASSERT.ok( _window.querySelector( ".notes-list" ).classList.contains( "hidden" ) === false, "La liste devrait etre visible" );
+        TEST.ASSERT.ok( _window.querySelector( ".notes-empty" ).classList.contains( "hidden" ), "L'état vide devrait etre masque quand des notes existent" );
         let _entry                       = _window.querySelector( ".notes-entry[data-uuid='Rencontres__Bartolemy le borgne']" );
-        TEST.ASSERT.notNull( _entry, "L'entrée devrait porter son data-uuid categorie__titre" );
+        TEST.ASSERT.notNull( _entry, "La ligne devrait porter son data-uuid categorie__titre" );
         if ( _entry ) {
-            TEST.ASSERT.equal( _entry.querySelector( ".notes-entry-title" ).textContent, "Bartolemy le borgne", "Le titre de l'entrée" );
-            TEST.ASSERT.equal( _entry.querySelector( ".notes-entry-text" ).textContent, "Aubergiste de Fondperche.\nIl me doit 50 po.", "Le texte de l'entrée devrait garder ses retours à la ligne" );
-            TEST.ASSERT.notNull( _entry.querySelector( ".notes-entry-edit" ), "L'entrée devrait porter sa roue crantée" );
-            TEST.ASSERT.notNull( _entry.querySelector( ".notes-entry-remove" ), "L'entrée devrait porter sa croix de retrait" );
+            TEST.ASSERT.equal( _entry.querySelector( ".notes-entry-category" ).textContent, "Rencontres", "La puce de catégorie de la ligne" );
+            TEST.ASSERT.equal( _entry.querySelector( ".notes-entry-title" ).textContent, "Bartolemy le borgne", "Le titre de la ligne" );
+            TEST.ASSERT.equal( _entry.querySelector( ".notes-entry-preview" ).textContent, "Aubergiste de Fondperche.\nIl me doit 50 po.", "L'aperçu de la ligne" );
+            TEST.ASSERT.notNull( _entry.querySelector( ".notes-entry-edit" ), "La ligne devrait porter sa roue crantée" );
+            TEST.ASSERT.notNull( _entry.querySelector( ".notes-entry-remove" ), "La ligne devrait porter sa croix de retrait" );
         }
         let _notes                       = _character.getNotes();
-        TEST.ASSERT.equal( _notes.getSize(), 2, "Le domaine devrait contenir deux notes, obtenu : " + _notes.getSize() );
+        TEST.ASSERT.equal( _notes.getSize(), 3, "Le domaine devrait contenir trois notes, obtenu : " + _notes.getSize() );
         let _note                        = _notes.getContentByUUID( "Rencontres__Bartolemy le borgne" );
         TEST.ASSERT.notNull( _note, "La note devrait etre retrouvée par son uuid" );
         if ( _note ) {
-            TEST.ASSERT.equal( _note.getCategory(), "Rencontres", "Catégorie de la note" );
             TEST.ASSERT.equal( _note.getText(), "Aubergiste de Fondperche.\nIl me doit 50 po.", "Texte de la note dans le domaine" );
         }
         let _saved_notes                 = _character.getDataToSave().notes;
-        TEST.ASSERT.ok( _saved_notes && _saved_notes.length === 2, "Le save devrait porter les deux notes, obtenu : " + JSON.stringify( _saved_notes ) );
+        TEST.ASSERT.ok( _saved_notes && _saved_notes.length === 3, "Le save devrait porter les trois notes, obtenu : " + JSON.stringify( _saved_notes ) );
+        // Dépliage au clic sur la ligne (pas sur les actions)
+        _entry.click();
+        let _open_entry                  = TEST_notesPane().querySelector( ".notes-entry[data-uuid='Rencontres__Bartolemy le borgne']" );
+        TEST.ASSERT.ok( _open_entry.classList.contains( "open" ), "Le clic sur la ligne devrait la déplier" );
+        let _full                        = _open_entry.querySelector( ".notes-entry-full" );
+        TEST.ASSERT.notNull( _full, "La ligne dépliée devrait porter le texte complet" );
+        if ( _full ) {
+            TEST.ASSERT.equal( _full.textContent, "Aubergiste de Fondperche.\nIl me doit 50 po.", "Le texte complet devrait garder ses retours à la ligne" );
+        }
+        TEST.ASSERT.isNull( _open_entry.querySelector( ".notes-entry-preview" ), "L'aperçu devrait etre remplacé par le texte complet" );
+        _open_entry.click();
+        let _closed_entry                = TEST_notesPane().querySelector( ".notes-entry[data-uuid='Rencontres__Bartolemy le borgne']" );
+        TEST.ASSERT.ok( !_closed_entry.classList.contains( "open" ), "Un second clic devrait replier la ligne" );
+        TEST.ASSERT.notNull( _closed_entry.querySelector( ".notes-entry-preview" ), "L'aperçu devrait revenir" );
     } );
+} );
+
+TEST.RUNNER.register( "[NOTES] tri par les en-têtes = titre ▲ puis ▼, catégorie ▲, remise en ordre d'ajout", function () {
+    let _window                          = TEST_notesPane().querySelector( ".notes-window" );
+    TEST.ASSERT.notNull( _window, "Pre-condition : la fenêtre devrait etre rendue" );
+    if ( !_window ) {
+        return;
+    }
+    let _head_title                      = _window.querySelector( '.notes-sortable[data-sort="title"]' );
+    let _head_category                   = _window.querySelector( '.notes-sortable[data-sort="category"]' );
+    _head_title.click();
+    TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Rencontres__Bartolemy le borgne|Lieux__Fondperche|Quêtes__Retrouver la fiole", "Tri titre croissant (fr), obtenu : " + TEST_notesRowUUIDs() );
+    TEST.ASSERT.equal( _window.querySelector( '.notes-sortable[data-sort="title"] .notes-sort-arrow' ).textContent, "▲", "La flèche du tri titre devrait etre ▲" );
+    _head_title                          = TEST_notesPane().querySelector( '.notes-sortable[data-sort="title"]' );
+    _head_title.click();
+    TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Quêtes__Retrouver la fiole|Lieux__Fondperche|Rencontres__Bartolemy le borgne", "Second clic = tri décroissant, obtenu : " + TEST_notesRowUUIDs() );
+    TEST.ASSERT.equal( TEST_notesPane().querySelector( '.notes-sortable[data-sort="title"] .notes-sort-arrow' ).textContent, "▼", "La flèche du tri titre devrait etre ▼" );
+    _head_category                       = TEST_notesPane().querySelector( '.notes-sortable[data-sort="category"]' );
+    _head_category.click();
+    TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Lieux__Fondperche|Quêtes__Retrouver la fiole|Rencontres__Bartolemy le borgne", "Tri catégorie croissant (fr), obtenu : " + TEST_notesRowUUIDs() );
+    TEST.ASSERT.equal( TEST_notesPane().querySelector( '.notes-sortable[data-sort="category"] .notes-sort-arrow' ).textContent, "▲", "La flèche du tri catégorie devrait etre ▲" );
+    TEST.ASSERT.equal( TEST_notesPane().querySelector( '.notes-sortable[data-sort="title"] .notes-sort-arrow' ).textContent, "", "La flèche titre devrait etre effacée" );
+    TEST_notesPane().querySelector( ".notes-reset-sort" ).click();
+    TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Rencontres__Bartolemy le borgne|Lieux__Fondperche|Quêtes__Retrouver la fiole", "Le bouton « Ordre d'ajout » devrait remettre l'ordre d'ajout, obtenu : " + TEST_notesRowUUIDs() );
+    TEST.ASSERT.equal( TEST_notesPane().querySelector( '.notes-sortable[data-sort="category"] .notes-sort-arrow' ).textContent, "", "Plus aucune flèche après la remise" );
+} );
+
+TEST.RUNNER.register( "[NOTES] filtre par puce de catégorie", function () {
+    let _window                          = TEST_notesPane().querySelector( ".notes-window" );
+    TEST.ASSERT.notNull( _window, "Pre-condition : la fenêtre devrait etre rendue" );
+    if ( !_window ) {
+        return;
+    }
+    TEST_notesPane().querySelector( '.notes-category-chip[data-category="Lieux"]' ).click();
+    TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Lieux__Fondperche", "La puce Lieux ne devrait laisser que sa ligne, obtenu : " + TEST_notesRowUUIDs() );
+    TEST.ASSERT.ok( TEST_notesPane().querySelector( '.notes-category-chip[data-category="Lieux"]' ).classList.contains( "active" ), "La puce active devrait etre marquée" );
+    TEST.ASSERT.ok( !TEST_notesPane().querySelector( '.notes-category-chip[data-category="all"]' ).classList.contains( "active" ), "La puce Toutes ne devrait plus etre active" );
+    TEST_notesPane().querySelector( '.notes-category-chip[data-category="all"]' ).click();
+    TEST.ASSERT.equal( _window.querySelectorAll( ".notes-list-rows .notes-entry" ).length, 3, "La puce Toutes devrait tout réafficher, obtenu : " + _window.querySelectorAll( ".notes-list-rows .notes-entry" ).length );
+} );
+
+TEST.RUNNER.register( "[NOTES] recherche full-text par tags = commit Entrée et « + », ET, croix de tag, aucun résultat, match catégorie", function () {
+    let _window                          = TEST_notesPane().querySelector( ".notes-window" );
+    TEST.ASSERT.notNull( _window, "Pre-condition : la fenêtre devrait etre rendue" );
+    if ( !_window ) {
+        return;
+    }
+    // Commit par Entrée : le tag matche le texte complet d'une seule note
+    TEST_notesSearchCommit( "collier", false );
+    TEST.ASSERT.equal( TEST_notesSearchTagValues(), "collier", "Le tag devrait etre posé, obtenu : " + TEST_notesSearchTagValues() );
+    TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Quêtes__Retrouver la fiole", "« collier » ne matche que la quête, obtenu : " + TEST_notesRowUUIDs() );
+    TEST.ASSERT.equal( TEST_notesPane().querySelector( ".notes-search" ).value, "", "Le champ de recherche devrait etre vidé après le commit" );
+    // Commit par le bouton « + » : les tags se combinent en ET → aucun résultat
+    TEST_notesSearchCommit( "fondperche", true );
+    TEST.ASSERT.equal( TEST_notesSearchTagValues(), "collier|fondperche", "Deux tags posés, obtenu : " + TEST_notesSearchTagValues() );
+    TEST.ASSERT.equal( TEST_notesRowUUIDs(), "", "collier ET fondperche ne matchent aucune note, obtenu : " + TEST_notesRowUUIDs() );
+    TEST.ASSERT.ok( !TEST_notesPane().querySelector( ".notes-no-result" ).classList.contains( "hidden" ), "L'état « aucun résultat » devrait etre visible" );
+    TEST.ASSERT.ok( TEST_notesPane().querySelector( ".notes-list" ).classList.contains( "hidden" ), "La liste devrait etre masquee sans résultat" );
+    // La croix du premier tag le retire seul
+    TEST_notesPane().querySelectorAll( ".notes-search-tag-remove" )[ 0 ].click();
+    TEST.ASSERT.equal( TEST_notesSearchTagValues(), "fondperche", "Il devrait rester le tag fondperche, obtenu : " + TEST_notesSearchTagValues() );
+    TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Rencontres__Bartolemy le borgne|Lieux__Fondperche", "« fondperche » matche le texte de la rencontre et le titre du lieu, obtenu : " + TEST_notesRowUUIDs() );
+    // Retrait du dernier tag
+    TEST_notesPane().querySelector( ".notes-search-tag-remove" ).click();
+    TEST.ASSERT.equal( TEST_notesSearchTagValues(), "", "Plus aucun tag" );
+    TEST.ASSERT.equal( TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" ).length, 3, "Les trois lignes devraient revenir, obtenu : " + TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" ).length );
+    // Un tag matche aussi la catégorie (insensible à la casse)
+    TEST_notesSearchCommit( "quêtes", false );
+    TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Quêtes__Retrouver la fiole", "Le tag « quêtes » matche la catégorie, obtenu : " + TEST_notesRowUUIDs() );
+    TEST_notesPane().querySelector( ".notes-search-tag-remove" ).click();
+    TEST.ASSERT.equal( TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" ).length, 3, "Retrait du tag = les trois lignes reviennent" );
 } );
 
 TEST.RUNNER.register( "[NOTES] édition par la roue = popup pré-remplie, Valider applique et referme", function () {
     let _entry                           = TEST_notesPane().querySelector( ".notes-entry[data-uuid='Rencontres__Bartolemy le borgne']" );
-    TEST.ASSERT.notNull( _entry, "Pre-condition : l'entrée à éditer devrait etre rendue" );
+    TEST.ASSERT.notNull( _entry, "Pre-condition : la ligne à éditer devrait etre rendue" );
     if ( !_entry ) {
         return;
     }
@@ -125,18 +259,18 @@ TEST.RUNNER.register( "[NOTES] édition par la roue = popup pré-remplie, Valide
         if ( _note ) {
             TEST.ASSERT.equal( _note.getText(), "Texte modifié au Valider.", "Le domaine devrait porter le texte modifié, obtenu : [" + _note.getText() + "]" );
         }
-        let _entry                       = TEST_notesPane().querySelector( ".notes-entry[data-uuid='Rencontres__Bartolemy le borgne'] .notes-entry-text" );
-        TEST.ASSERT.notNull( _entry, "L'entrée devrait etre re-rendue" );
-        if ( _entry ) {
-            TEST.ASSERT.equal( _entry.textContent, "Texte modifié au Valider.", "Le DOM devrait afficher le texte modifié" );
+        let _preview                     = TEST_notesPane().querySelector( ".notes-entry[data-uuid='Rencontres__Bartolemy le borgne'] .notes-entry-preview" );
+        TEST.ASSERT.notNull( _preview, "La ligne devrait etre re-rendue avec son aperçu" );
+        if ( _preview ) {
+            TEST.ASSERT.equal( _preview.textContent, "Texte modifié au Valider.", "Le DOM devrait afficher le texte modifié" );
         }
         TEST.ASSERT.isNull( document.querySelector( "body > .popup" ), "La popup devrait etre refermée apres le Valider" );
     } );
 } );
 
-TEST.RUNNER.register( "[NOTES] retrait par la croix (section vidée disparait) puis par le Retirer de la popup", function () {
+TEST.RUNNER.register( "[NOTES] retrait par la croix (la puce vidée disparait) puis par le Retirer de la popup, retour à l'état vide", function () {
     let _entry                           = TEST_notesPane().querySelector( ".notes-entry[data-uuid='Lieux__Fondperche']" );
-    TEST.ASSERT.notNull( _entry, "Pre-condition : l'entrée Lieux devrait etre rendue" );
+    TEST.ASSERT.notNull( _entry, "Pre-condition : la ligne Lieux devrait etre rendue" );
     if ( !_entry ) {
         return;
     }
@@ -144,20 +278,19 @@ TEST.RUNNER.register( "[NOTES] retrait par la croix (section vidée disparait) p
     return TEST.wait().then( function () {
         let _character                   = CONTROLLER.Character.current_character;
         TEST.ASSERT.isNull( _character.getNotes().getContentByUUID( "Lieux__Fondperche" ), "La note devrait etre retiree du domaine" );
-        let _window                      = TEST_notesPane().querySelector( ".notes-window" );
-        TEST.ASSERT.isNull( _window.querySelector( ".notes-section[data-category='Lieux']" ), "La section vidée devrait disparaitre" );
-        TEST.ASSERT.equal( _window.querySelectorAll( ".notes-section" ).length, 1, "Une seule section devrait rester, obtenu : " + _window.querySelectorAll( ".notes-section" ).length );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Rencontres__Bartolemy le borgne|Quêtes__Retrouver la fiole", "La ligne devrait disparaitre, obtenu : " + TEST_notesRowUUIDs() );
+        TEST.ASSERT.equal( TEST_notesChipLabels(), "Toutes (2)|Rencontres (1)|Quêtes (1)", "La puce de la catégorie vidée devrait disparaitre, obtenu : " + TEST_notesChipLabels() );
         // Retrait par le bouton Retirer de la popup d'édition
-        let _last_entry                  = _window.querySelector( ".notes-entry[data-uuid='Rencontres__Bartolemy le borgne']" );
-        TEST.ASSERT.notNull( _last_entry, "La dernière note devrait etre rendue" );
-        if ( !_last_entry ) {
+        let _quest_entry                 = TEST_notesPane().querySelector( ".notes-entry[data-uuid='Quêtes__Retrouver la fiole']" );
+        TEST.ASSERT.notNull( _quest_entry, "La note Quêtes devrait etre rendue" );
+        if ( !_quest_entry ) {
             return;
         }
-        _last_entry.querySelector( ".notes-entry-edit" ).click();
+        _quest_entry.querySelector( ".notes-entry-edit" ).click();
         return TEST.wait();
     } ).then( function () {
         let _popup                       = document.querySelector( "body > .popup .notes-edit-popup" );
-        TEST.ASSERT.notNull( _popup, "La popup devrait s'ouvrir pour la dernière note" );
+        TEST.ASSERT.notNull( _popup, "La popup devrait s'ouvrir pour la note Quêtes" );
         if ( !_popup ) {
             return;
         }
@@ -165,10 +298,18 @@ TEST.RUNNER.register( "[NOTES] retrait par la croix (section vidée disparait) p
         return TEST.wait();
     } ).then( function () {
         let _character                   = CONTROLLER.Character.current_character;
-        TEST.ASSERT.equal( _character.getNotes().getSize(), 0, "Le domaine devrait etre vide apres le Retirer de la popup, obtenu : " + _character.getNotes().getSize() );
+        TEST.ASSERT.equal( _character.getNotes().getSize(), 1, "Une seule note devrait rester, obtenu : " + _character.getNotes().getSize() );
+        // Retrait de la dernière par la croix : retour à l'état vide
+        TEST_notesPane().querySelector( ".notes-entry[data-uuid='Rencontres__Bartolemy le borgne'] .notes-entry-remove" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character                   = CONTROLLER.Character.current_character;
         let _window                      = TEST_notesPane().querySelector( ".notes-window" );
-        TEST.ASSERT.equal( _window.querySelectorAll( ".notes-section" ).length, 0, "Plus aucune section ne devrait etre rendue" );
-        TEST.ASSERT.notNull( _window.querySelector( ".notes-empty" ), "La ligne vide devrait revenir" );
+        TEST.ASSERT.equal( _character.getNotes().getSize(), 0, "Le domaine devrait etre vide, obtenu : " + _character.getNotes().getSize() );
+        TEST.ASSERT.equal( _window.querySelectorAll( ".notes-list-rows .notes-entry" ).length, 0, "Plus aucune ligne ne devrait etre rendue" );
+        TEST.ASSERT.equal( TEST_notesChipLabels(), "Toutes (0)", "Seule la puce Toutes (0) devrait rester, obtenu : " + TEST_notesChipLabels() );
+        TEST.ASSERT.ok( !_window.querySelector( ".notes-empty" ).classList.contains( "hidden" ), "L'état vide devrait revenir" );
+        TEST.ASSERT.ok( _window.querySelector( ".notes-list" ).classList.contains( "hidden" ), "La liste devrait etre masquee" );
         TEST.ASSERT.isNull( document.querySelector( "body > .popup" ), "La popup devrait etre refermée apres le Retirer" );
     } );
 } );

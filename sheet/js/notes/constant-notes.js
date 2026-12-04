@@ -3,11 +3,27 @@
  * Constants of the notes domain: free-form information entries (encounters,
  * places, quests...) grouped by a free category typed at creation. The
  * category is not a fixed list (user decision): the first entry of a
- * category creates its section, in order of appearance.
+ * category creates it, in order of appearance. The window renders a flat
+ * sortable list (Round 120, POC onglet-notes) with category chips and
+ * full-text search tags, same behaviour as the library.
  */
 var NOTES = {};
 
-NOTES.CATEGORY_PLACEHOLDER = "Catégorie (Rencontre, Lieu, Quête…)";
-NOTES.TITLE_PLACEHOLDER    = "Titre";
-NOTES.TEXT_PLACEHOLDER     = "Texte de la note…";
-NOTES.EMPTY_LABEL          = "Rien ici pour le moment.";
+NOTES.CATEGORY_PLACEHOLDER    = "Catégorie (Rencontre, Lieu, Quête…)";
+NOTES.TITLE_PLACEHOLDER       = "Titre";
+NOTES.TEXT_PLACEHOLDER        = "Texte de la note…";
+NOTES.EMPTY_LABEL             = "Rien ici pour le moment.";
+NOTES.NO_RESULT_LABEL         = "Aucune note ne correspond aux filtres posés.";
+NOTES.SEARCH_PLACEHOLDER      = "Rechercher dans toutes les notes…";
+NOTES.SEARCH_COMMIT_TITLE     = "Poser le filtre";
+NOTES.SEARCH_TAG_REMOVE_TITLE = "Retirer le filtre";
+NOTES.ALL_CATEGORIES_LABEL    = "Toutes";
+NOTES.RESET_SORT_LABEL        = "Ordre d'ajout";
+NOTES.SORT_CATEGORY_LABEL     = "Catégorie";
+NOTES.SORT_TITLE_LABEL        = "Titre";
+NOTES.PREVIEW_LABEL           = "Aperçu";
+NOTES.ADD_BUTTON_TITLE        = "Ajouter la note";
+NOTES.EDIT_TITLE              = "Modifier la note";
+NOTES.REMOVE_TITLE            = "Retirer";
+NOTES.FILTER_ALL              = "all";
+NOTES.SORT_KEY                = { ADDED: "added", CATEGORY: "category", TITLE: "title" };

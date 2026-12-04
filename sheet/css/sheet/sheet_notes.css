@@ -12,6 +12,10 @@
     scrollbar-color: var(--c-gold-dark) var(--c-bg-dark);
 }
 
+.notes-window .hidden {
+    display: none;
+}
+
 /* La ligne d'ajout en tête : catégorie + titre + texte + Valider, en carte */
 .notes-add-row {
     background   : var(--g-card);
@@ -74,7 +78,283 @@
     background: var(--c-gold-light);
 }
 
-.notes-empty {
+/* --- RECHERCHE FULL-TEXT (même comportement que la Bibliothèque) --- */
+
+.notes-search-row {
+    align-items: center;
+    display    : flex;
+    gap        : var(--s-md);
+}
+
+.notes-search {
+    background   : var(--c-bg-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    box-sizing   : border-box;
+    color        : var(--c-text);
+    flex         : 1;
+    font-family  : inherit;
+    font-size    : 13px;
+    min-width    : 180px;
+    padding      : 5px 12px;
+    outline      : none;
+}
+
+.notes-search:focus {
+    border-color: var(--c-gold-dark);
+}
+
+.notes-search::placeholder {
+    color: var(--c-text-muted);
+}
+
+.notes-search-commit {
+    background   : var(--c-bg-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text-muted);
+    cursor       : pointer;
+    flex         : 0 0 auto;
+    font-size    : 15px;
+    padding      : 3px 14px;
+}
+
+.notes-search-commit:hover {
+    border-color: var(--c-gold-dark);
+    color       : var(--c-gold-light);
+}
+
+/* --- TAGS DE RECHERCHE POSÉS (cumulatifs, ET) --- */
+
+.notes-search-tags {
+    align-items: center;
+    display    : flex;
+    flex-wrap  : wrap;
+    gap        : var(--s-sm);
+}
+
+.notes-search-tags:empty {
+    display: none;
+}
+
+.notes-search-tag {
+    align-items  : center;
+    background   : var(--c-bg-inset);
+    border       : var(--b-thin) solid var(--c-gold-dark);
+    border-radius: var(--r-full);
+    color        : var(--c-text-gold);
+    display      : inline-flex;
+    font-size    : 12px;
+    gap          : 5px;
+    padding      : 2px 8px;
+}
+
+.notes-search-tag-remove {
+    color  : var(--c-text-muted);
+    cursor : pointer;
+}
+
+.notes-search-tag-remove:hover {
+    color: var(--c-bulk-error);
+}
+
+/* --- BARRE D'OUTILS : puces de catégorie (avec compte) + remise en ordre --- */
+
+.notes-toolbar {
+    align-items: center;
+    display    : flex;
+    flex-wrap  : wrap;
+    gap        : var(--s-sm);
+}
+
+.notes-category-chips {
+    display  : flex;
+    flex-wrap: wrap;
+    gap      : var(--s-sm);
+}
+
+.notes-toolbar-spacer {
+    flex: 1;
+}
+
+.notes-category-chip {
+    background   : var(--c-bg-inset);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-full);
+    color        : var(--c-text-muted);
+    cursor       : pointer;
+    font-size    : 12px;
+    padding      : 3px 10px;
+}
+
+.notes-category-chip:hover {
+    color: var(--c-text);
+}
+
+.notes-category-chip.active {
+    background  : var(--g-gold);
+    border-color: var(--c-gold-dark);
+    color       : var(--c-text-dark);
+}
+
+.notes-reset-sort {
+    background   : var(--c-bg-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text-muted);
+    cursor       : pointer;
+    flex         : 0 0 auto;
+    font-size    : 12px;
+    padding      : 3px 10px;
+}
+
+.notes-reset-sort:hover {
+    border-color: var(--c-gold-dark);
+    color       : var(--c-gold-light);
+}
+
+/* --- LISTE TRIABLE : en-tête cliquable + lignes sur la même grille --- */
+
+.notes-list {
+    display       : flex;
+    flex-direction: column;
+    gap           : var(--s-sm);
+}
+
+.notes-list-head,
+.notes-entry {
+    align-items          : center;
+    border-radius        : var(--r-md);
+    display              : grid;
+    gap                  : var(--s-md);
+    grid-template-columns: 150px 1.2fr 2fr 56px;
+    padding              : var(--s-sm) var(--s-md);
+}
+
+.notes-list-head {
+    color        : var(--c-text-muted);
+    font-size    : 12px;
+    padding-bottom: var(--s-xs);
+}
+
+.notes-list-head .notes-sortable[data-sort="category"] {
+    grid-column: 1;
+}
+
+.notes-list-head .notes-sortable[data-sort="title"] {
+    grid-column: 2;
+}
+
+.notes-head-preview {
+    grid-column: 3;
+}
+
+.notes-head-actions {
+    grid-column: 4;
+}
+
+.notes-sortable {
+    cursor: pointer;
+}
+
+.notes-sortable:hover {
+    color: var(--c-gold-light);
+}
+
+.notes-sort-arrow {
+    color      : var(--c-gold);
+    margin-left: var(--s-xs);
+}
+
+.notes-entry {
+    background: var(--c-bg-inset);
+    cursor    : pointer;
+}
+
+.notes-entry:hover {
+    background: var(--c-bg-card-light);
+}
+
+.notes-entry-category-cell {
+    grid-column: 1;
+}
+
+.notes-entry-category {
+    background   : var(--c-bg-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-full);
+    color        : var(--c-text-gold);
+    display      : inline-block;
+    font-size    : 12px;
+    overflow     : hidden;
+    padding      : 2px 8px;
+    text-overflow: ellipsis;
+    white-space  : nowrap;
+}
+
+.notes-entry-title {
+    color        : var(--c-text);
+    font-size    : 13px;
+    grid-column  : 2;
+    overflow     : hidden;
+    text-overflow: ellipsis;
+    white-space  : nowrap;
+}
+
+.notes-entry-preview {
+    color        : var(--c-text-muted);
+    font-size    : 13px;
+    grid-column  : 3;
+    overflow     : hidden;
+    text-overflow: ellipsis;
+    white-space  : nowrap;
+}
+
+.notes-entry-actions {
+    display        : flex;
+    gap            : var(--s-sm);
+    grid-column    : 4;
+    grid-row       : 1;
+    justify-content: flex-end;
+}
+
+.notes-entry-edit,
+.notes-entry-remove {
+    color      : var(--c-text-muted);
+    cursor     : pointer;
+    flex       : 0 0 auto;
+    font-size  : 13px;
+    line-height: 1;
+    padding    : 2px 4px;
+    border-radius: var(--r-sm);
+}
+
+.notes-entry-edit:hover,
+.notes-entry-remove:hover {
+    background: var(--c-bg-card);
+    color     : var(--c-gold-light);
+}
+
+/* Ligne dépliée : le texte complet se lit sous l'aperçu, sur toute la grille */
+.notes-entry.open {
+    align-items: start;
+}
+
+.notes-entry-full {
+    background   : var(--c-bg-dark);
+    border-radius: var(--r-md);
+    color        : var(--c-text);
+    font-size    : 13px;
+    grid-column  : 1 / -1;
+    grid-row     : 2;
+    padding      : var(--s-md);
+    white-space  : pre-wrap;
+    word-break   : break-word;
+}
+
+/* États vides */
+.notes-empty,
+.notes-no-result {
     border       : var(--b-thin) dashed var(--c-border-dark);
     border-radius: var(--r-md);
     color        : var(--c-text-muted);
@@ -83,60 +363,22 @@
     text-align   : center;
 }
 
-.notes-section {
-    background   : var(--g-card);
-    border       : var(--b-thin) solid var(--c-border-dark);
-    border-radius: var(--r-lg);
-    padding      : var(--s-sm) var(--s-md);
-}
+/* Écran étroit : la colonne aperçu se replie, les actions passent en 3e */
+@media (max-width: 720px) {
+    .notes-list-head,
+    .notes-entry {
+        grid-template-columns: 100px 1fr 44px;
+    }
 
-/* Le titre de section (la catégorie) reste simple : ni gras ni majuscules
-   (règles d'affichage) */
-.notes-section-title {
-    border-bottom: 1px solid var(--c-border-dark);
-    color        : var(--c-text);
-    font-size    : 14px;
-    padding      : 4px 2px 6px;
-}
+    .notes-head-preview,
+    .notes-entry-preview {
+        display: none;
+    }
 
-.notes-entry {
-    border-top: 1px solid var(--c-border-dark);
-    padding   : var(--s-sm) 2px;
-}
-
-.notes-entry-head {
-    align-items: center;
-    display    : flex;
-    gap        : var(--s-sm);
-}
-
-.notes-entry-title {
-    color        : var(--c-text-gold);
-    flex         : 1 1 auto;
-    font-size    : 13px;
-    overflow     : hidden;
-    text-overflow: ellipsis;
-    white-space  : nowrap;
-}
-
-.notes-entry-edit,
-.notes-entry-remove {
-    color : var(--c-text-muted);
-    cursor: pointer;
-    flex  : 0 0 auto;
-}
-
-.notes-entry-edit:hover,
-.notes-entry-remove:hover {
-    color: var(--c-gold-light);
-}
-
-.notes-entry-text {
-    color      : var(--c-text-muted);
-    font-size  : 13px;
-    padding    : 2px 2px 0;
-    white-space: pre-wrap;
-    word-break : break-word;
+    .notes-head-actions,
+    .notes-entry-actions {
+        grid-column: 3;
+    }
 }
 
 /* =============================== NOTES EDIT POPUP ========================= */
