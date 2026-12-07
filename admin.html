@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration — Pathfinder</title>
+<link rel="stylesheet" href="./sheet/css/_variables.css">
+<link rel="stylesheet" href="./sheet/css/admin.css">
+</head>
+<body>
+<div class="admin-window">
+    <header>
+        <h1>Administration des personnages</h1>
+        <div class="field header-search">
+            <input id="search-input" type="text" placeholder=" " oninput="ADMIN.Main.onSearch()">
+            <label for="search-input">Rechercher un personnage</label>
+            <span class="broom" data-clear="search-input" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+        </div>
+        <button id="login-toggle" class="btn btn-ghost" onclick="ADMIN.Main.toggleLogin()" title="Connexion Firebase">&#128273;</button>
+    </header>
+
+    <div id="tabs-bar" class="tabs-bar">
+        <button class="tab active" data-tab="admin" onclick="ADMIN.Main.activateTabByEl(this)">Administration</button>
+        <button id="reopen-all" class="btn btn-ghost tab-reopen" hidden onclick="ADMIN.Main.reopenAll()">Tout réafficher</button>
+    </div>
+
+    <div id="tab-panes">
+        <section id="pane-admin" class="tab-pane active">
+
+            <div id="login-panel" class="login-panel" hidden>
+                <span id="login-status">Non connecté.</span>
+                <div class="field">
+                    <input id="login-email" type="email" placeholder=" " autocomplete="username">
+                    <label for="login-email">E-mail</label>
+                </div>
+                <div class="field">
+                    <input id="login-pass" type="password" placeholder=" " autocomplete="current-password">
+                    <label for="login-pass">Mot de passe</label>
+                </div>
+                <button id="login-btn" class="btn" onclick="ADMIN.Main.login()">Se connecter</button>
+                <button id="load-btn" class="btn" disabled onclick="ADMIN.Main.loadBase()">Charger la base</button>
+                <pre id="rule-hint" class="rule-hint" hidden></pre>
+            </div>
+
+            <div class="event-panel">
+                <h2>Event commun — ajouté en note dans l'onglet Notes des personnages cochés</h2>
+                <div class="event-row">
+                    <div class="field">
+                        <input id="event-category" type="text" placeholder=" ">
+                        <label for="event-category">Catégorie</label>
+                        <span class="broom" data-clear="event-category" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <div class="field">
+                        <input id="event-title" type="text" placeholder=" ">
+                        <label for="event-title">Titre</label>
+                        <span class="broom" data-clear="event-title" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <div class="field">
+                        <textarea id="event-text" placeholder=" " rows="1"></textarea>
+                        <label for="event-text">Texte</label>
+                        <span class="broom" data-clear="event-text" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
+                <div class="event-actions">
+                    <span id="selection-count" class="selection-count">0 / 0 cochés</span>
+                    <button id="send-btn" class="btn" disabled onclick="ADMIN.Main.sendEvent()">Envoyer la note</button>
+                    <span id="feedback" class="feedback"></span>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th><input id="check-all" type="checkbox" onchange="ADMIN.Main.toggleAll()" title="Tout cocher / tout décocher"></th>
+                        <th>Personnage</th>
+                        <th>Niv.</th>
+                        <th>Classe</th>
+                        <th>Ascendance</th>
+                        <th>Propriétaire</th>
+                        <th>Dernière maj</th>
+                    </tr>
+                </thead>
+                <tbody id="characters-body"></tbody>
+            </table>
+
+            <div class="journal">
+                <h2>Journal des envois</h2>
+                <div id="journal-body"><div class="journal-empty">Aucun envoi pour le moment.</div></div>
+            </div>
+
+        </section>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="./sheet/js/remote/firebase-config.js"></script>
+<script src="./sheet/js/remote/firebase-remote.js"></script>
+<script src="./sheet/js/remote/admin.js"></script>
+</body>
+</html>

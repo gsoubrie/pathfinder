@@ -345,6 +345,10 @@ CHARACTER.Current.prototype = {
                 this.coins.doActionAfter( event_name, params );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
+            case "event__coins_journal__remove_entry":
+                this.coins.doActionAfter( event_name, params );
+                this.windows.doActionAfterContentChildren( event_name, params );
+                break;
             case "event__spell__edit_comment":
                 this.spells.doActionAfter( event_name, params );
                 break;

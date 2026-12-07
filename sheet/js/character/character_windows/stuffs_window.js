@@ -118,6 +118,10 @@ CHARACTER.StuffsWindow.prototype = {
                 this._refreshContent();
                 return;
             }
+            case "event__coins_journal__remove_entry": {
+                this._refreshContent();
+                return;
+            }
         }
         WINDOW_V2.Element.prototype.doActionAfter.call( this, event_name, params );
     },
@@ -276,11 +280,18 @@ CHARACTER.StuffsWindow.prototype = {
     },
 
     _buildCoinsJournalEntry: function ( parent, entry ) {
-        let row           = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-entry", "data-location": entry.location } ), parent );
+        let row           = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-entry", "data-location": entry.location, "data-entry-uuid": entry.timestamp } ), parent );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-date" }, this._formatCoinsDate( entry.timestamp ) ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-icon", title: STUFF.getCoinsLocationLabel( entry.location ) }, STUFF.getCoinsLocationIcon( entry.location ) ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-amount" }, STUFF.formatCoinsDelta( entry.coins ) ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-label" }, entry.label ), row );
+        // La croix retire l'entrée du journal : l'uuid (timestamp) se lit du
+        // data-attribute au clic, jamais inline
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+            class  : "stuffs-coins-entry-remove",
+            title  : "Retirer cette entrée du journal (les soldes restent inchangés)",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__coins_journal__remove_entry',{'param__coins_journal_entry__uuid':this.closest('.stuffs-coins-entry').getAttribute('data-entry-uuid')})"
+        }, "×" ), row );
     },
 
     // JJ/MM HH:MM

@@ -190,24 +190,23 @@ CHARACTER.Stuffs.prototype = {
     // The bulk of the asked locations only : the bar counts the carried
     // stuff (STUFF.CARRIED_LOCATIONS), the stored section carries its own
     getBulkTotal: function ( location_keys ) {
-        let bulk_total = 0;
-        let carried    = false;
+        let bulk_equipped = 0;
+        let bulk_rest     = 0;
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
-            let _location = this.getContent( i ).location;
-            if ( location_keys.indexOf( _location ) !== -1 ) {
-                bulk_total += STUFFS.getEntryBulk( this.getContent( i ) );
-                if ( STUFF.CARRIED_LOCATIONS.indexOf( _location ) !== -1 ) {
-                    carried = true;
-                }
+            let _stuff = this.getContent( i );
+            if ( location_keys.indexOf( _stuff.location ) === -1 ) {
+                continue;
+            }
+            if ( _stuff.location === STUFF.EQUIPPED_LOCATION ) {
+                bulk_equipped += STUFFS.getEntryBulk( _stuff );
+            } else {
+                bulk_rest += STUFFS.getEntryBulk( _stuff );
             }
         }
-        bulk_total = Math.round( bulk_total * 10 ) / 10;
-        // Règle maison : la part portée compte pour moitié moins, arrondi
-        // à l'inférieur (l'entreposé garde son poids plein hors de la barre)
-        if ( carried ) {
-            bulk_total = STUFFS.getCarriedBulk( bulk_total );
-        }
-        return bulk_total;
+        // Règle maison : seul l'équipement porté SUR SOI compte pour moitié
+        // moins, arrondi à l'inférieur (le sac à dos garde son poids plein,
+        // l'entreposé aussi et reste hors de la barre)
+        return Math.round( ( bulk_rest + STUFFS.getCarriedBulk( bulk_equipped ) ) * 10 ) / 10;
     },
     // PF2 : the maximum bulk is 10 + the Strength modifier
     getBulkMax: function ( character_object ) {

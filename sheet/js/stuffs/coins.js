@@ -52,6 +52,11 @@ CHARACTER.Coins.prototype = {
                 this.applyOperation( params[ "param__coins__from" ], params[ "param__coins__to" ], coins, params[ "param__coins__label" ] || "" );
                 return;
             }
+            // A journal line is removed : the balances are saved data,
+            // never replayed from the journal — the log is only amputated
+            case "event__coins_journal__remove_entry":
+                this.removeJournalEntry( params[ "param__coins_journal_entry__uuid" ] );
+                return;
         }
     },
 
@@ -85,36 +90,52 @@ CHARACTER.Coins.prototype = {
     getJournalEntries: function () {
         return this.journal;
     },
+    removeJournalEntry: function ( entry_uuid ) {
+        let timestamp = parseInt( entry_uuid, 10 );
+        for ( let i = 0, _size_i = this.journal.length; i < _size_i; i++ ) {
+            if ( this.journal[ i ].timestamp === timestamp ) {
+                this.journal.splice( i, 1 );
+                return;
+            }
+        }
+    },
     getLastOperationMoved: function () {
         return this.last_operation_moved;
     },
 
     //********************************************  DATA   **************************************************//
     // A coin operation : from -> to, either side may be the outside (gain /
-    // expense). The amount is clamped on the leaving location's balance ; the
-    // journal entry rides the character location concerned, signed (negative
-    // when the money leaves, positive on a gain)
+    // expense). When the money LEAVES a character location, the amount is
+    // bounded by the TOTAL VALUE of that location ; the payment breaks only
+    // the coins it needs (change-making) and the untouched coins keep their
+    // denominations : spending 4 po 3 pa 6 pc with 15 po leaves 10 po 6 pa
+    // 4 pc, never re-split into 1 pp. A gain from the outside lands as
+    // entered. The journal entry rides the character location concerned,
+    // signed (negative when the money leaves, positive on a gain)
     applyOperation: function ( from_key, to_key, coins, label ) {
-        let outside  = STUFF.COIN_OPERATION_OUTSIDE.key;
-        let moved    = this._zeroCoins();
+        let outside = STUFF.COIN_OPERATION_OUTSIDE.key;
+        let entered = this._zeroCoins();
         for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
             let coin_key = STUFF.COINS[ c ].key;
-            let amount   = parseInt( coins[ coin_key ], 10 ) || 0;
-            if ( amount <= 0 ) {
-                continue;
+            entered[ coin_key ] = Math.max( 0, parseInt( coins[ coin_key ], 10 ) || 0 );
+        }
+        let moved        = entered;
+        let from_is_zone = from_key !== outside && this.amounts[ from_key ];
+        if ( from_is_zone ) {
+            let available_pc = STUFF.coinsToPc( this.amounts[ from_key ] );
+            let requested_pc = STUFF.coinsToPc( entered );
+            if ( requested_pc <= available_pc ) {
+                this._payFromWallet( from_key, requested_pc );
+            } else {
+                // Clamp on the total value (never below zero) : everything leaves
+                moved = STUFF.pcToCoins( available_pc );
+                this.amounts[ from_key ] = this._zeroCoins();
             }
-            if ( from_key !== outside && this.amounts[ from_key ] ) {
-                amount = Math.min( amount, this.amounts[ from_key ][ coin_key ] );
-            }
-            if ( !amount ) {
-                continue;
-            }
-            moved[ coin_key ] = amount;
-            if ( from_key !== outside && this.amounts[ from_key ] ) {
-                this.amounts[ from_key ][ coin_key ] -= amount;
-            }
-            if ( to_key !== outside && this.amounts[ to_key ] ) {
-                this.amounts[ to_key ][ coin_key ] += amount;
+        }
+        if ( to_key !== outside && this.amounts[ to_key ] ) {
+            for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
+                let coin_key = STUFF.COINS[ c ].key;
+                this.amounts[ to_key ][ coin_key ] += moved[ coin_key ];
             }
         }
         let any_moved = false;
@@ -146,6 +167,39 @@ CHARACTER.Coins.prototype = {
         };
         this.journal.push( journal_entry );
         return true;
+    },
+
+    // Pay pc_value from a location's wallet : the largest coins go first,
+    // then ONE coin is broken (every coin left is worth more than the
+    // remainder) and the change comes back in silver/copper only — the
+    // merchant never renders gold
+    _payFromWallet: function ( location_key, pc_value ) {
+        let wallet = this.amounts[ location_key ];
+        let reste  = parseInt( pc_value, 10 ) || 0;
+        for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
+            let coin_key = STUFF.COINS[ c ].key;
+            let value    = STUFF.COIN_VALUE_IN_PC[ coin_key ];
+            let count    = Math.min( wallet[ coin_key ], Math.floor( reste / value ) );
+            wallet[ coin_key ] -= count;
+            reste -= count * value;
+        }
+        while ( reste > 0 ) {
+            let broken_key = null;
+            for ( let c = STUFF.COINS.length - 1; c >= 0; c-- ) {
+                let coin_key = STUFF.COINS[ c ].key;
+                if ( wallet[ coin_key ] > 0 ) {
+                    broken_key = coin_key;
+                    break;
+                }
+            }
+            wallet[ broken_key ] -= 1;
+            let change = STUFF.pcToChange( STUFF.COIN_VALUE_IN_PC[ broken_key ] - reste );
+            for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
+                let coin_key = STUFF.COINS[ c ].key;
+                wallet[ coin_key ] += change[ coin_key ];
+            }
+            reste = 0;
+        }
     },
 
     //********************************************  SAVE   **************************************************//

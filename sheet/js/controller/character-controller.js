@@ -269,6 +269,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__coins__operation":
 
+            case "event__coins_journal__remove_entry":
+
             case "event__spell__add":
 
             case "event__spell__add_many":

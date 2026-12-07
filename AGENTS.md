@@ -32,6 +32,26 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
 
 ## Règles d'affichage et de nommage (décisions utilisateur, non négociables)
 
+- Page d'administration (demande utilisateur 2026-12-07) : `admin.html` à la
+  racine du repo (URL prod `https://gsoubrie.github.io/pathfinder/admin.html`),
+  NON chargée par `index.html` ni par `tests.html` (elle charge elle-même les 3
+  CDN Firebase 9.23.0 compat + `firebase-config.js` + `firebase-remote.js` +
+  `admin.js`). Rôle : onglet « Administration » (liste de tous les documents
+  Firestore `characters` : nom, niv, classe, ascendance, propriétaire, maj) + un
+  onglet par personnage (iframe lazy `index.html?id=<uuid>`, src posée seulement
+  à l'ouverture de l'onglet). Pas de login/mdp requis côté front : panneau 🔑
+  caché, connexion Firebase email/mdp via `REMOTE.Save.whenAuth()`. Fermeture
+  d'un onglet personnage = UNIQUEMENT interface (sessionStorage
+  `pathfinder_admin_closed_tabs`), rien n'est supprimé en base ; « Tout
+  réafficher » rouvre les onglets fermés. Event commun = note poussée dans
+  `save.notes` des personnages cochés (écriture doc par doc, journal OK/refusé).
+  Fichiers : `sheet/js/remote/admin.js` (namespace `ADMIN`), `sheet/css/admin.css`
+  (variables `--*` de `_variables.css`). Règles Firestore associées :
+  `allow list: if request.auth != null;` sur `characters` (sinon « Charger la
+  base » échoue en permission-denied) ; pour l'event commun cross-owner,
+  `update` doit aussi autoriser l'uid admin. En file:// les iframes sont
+  cross-origin opaques (pas de partage de session Firebase) : testable seulement
+  en prod/localhost.
 - Sujet « Divinités » de la Bibliothèque (puce en dernier, 2026-12-03) :
   liste alphabétique des entrées `deity` du compendium (`OBJECT.getKnownDeities`),
   carte = tag Divinité + key line « Domaines : … — Arme : … — Font : … —
@@ -76,7 +96,7 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   bords du input. Toute refonte de l'onglet Équipement CONSERVE cette jauge
   telle quelle (piste 0 → 2×max, graduations, curseur carré, couleurs
   data-bulk-state) — décision utilisateur (refonte inventaire, 2026-11-22).
-  Règle maison (2026-11-23) : dans le total PORTÉ de la barre, les objets portés (équipé + sac à dos) comptent pour moitié moins, arrondi à l'inférieur (STUFFS.getCarriedBulk, appliqué dans getBulkTotal) ; l'entreposé garde son poids plein, hors de la barre.
+  Règle maison (2026-11-23, révisée le 2026-12-07) : dans le total PORTÉ de la barre, seul l'équipement porté SUR SOI (équipé) compte pour moitié moins, arrondi à l'inférieur (STUFFS.getCarriedBulk sur la seule part equipped, appliqué dans getBulkTotal) ; le sac à dos garde son poids plein, l'entreposé aussi et reste hors de la barre.
   Règle maison (2026-11-23) : un objet ÉQUIPÉ a toujours quantité 1 (clampé dans CHARACTER.Stuff à l'équipement, à l'édition de quantité et à la relecture) — s'il en reste d'autres au sac à dos, seul 1 est équipé.
   Règle maison (2026-11-23) : mode mort dans l'onglet Aventure — les dégâts ne bornent plus les PV à 0 (ils peuvent passer négatif), PV < 0 = état mort (Health.isDead, data-health-state=dead + badge « Mort » sur la bande PV) ; un save négatif se relit tel quel.
 - Un seul scroll vertical, jamais deux (décision utilisateur, 2026-12-04) :

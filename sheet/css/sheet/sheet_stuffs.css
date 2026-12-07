@@ -839,6 +839,18 @@
     flex : 1 1 auto;
 }
 
+/* Croix de suppression d'une entrée du journal (à droite de la ligne) */
+.stuffs-coins-entry-remove {
+    color       : var(--c-text-muted);
+    cursor      : pointer;
+    flex-shrink : 0;
+    margin-left : auto;
+}
+
+.stuffs-coins-entry-remove:hover {
+    color: var(--c-gold-light);
+}
+
 /* Popup d'opération d'argent (ouverte par les 3 boutons du titre) */
 .coins-operation-popup-route {
     align-items: center;

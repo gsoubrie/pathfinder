@@ -23,11 +23,29 @@
  * 5. Filtre : puce « Entreposé » → seul le bloc Entreposé reste (icône 🛢️),
  *    les entrées journal des autres emplacements sont masquées, les 3
  *    boutons restent ; retour « Tous ».
- * 6. Dépense clampée : gagner 2 po puis dépenser 5 po → seuls 2 po partent
- *    (jamais négatif), entrée « −2po », save → load restaure tout. RESET.
+ * 6. Dépense clampée : le pp de la Bourse est d'abord transféré au Sac à dos,
+ *    puis 2 po gagnés et 5 po dépensés → seuls les 2 po partent (clamp sur la
+ *    valeur de l'emplacement, jamais négatif), entrée « −2po », save → load
+ *    restaure tout. RESET.
  * 7. Opérations impossibles : de = vers → message DANS la popup (elle reste
  *    ouverte) ; solde insuffisant → message sous le titre de la zone, aucun
  *    journal ; un gain valide ensuite efface le message. RESET final.
+ * 8. Rendu de monnaie automatique : 15 po en Bourse, dépense 5 po + 5 pa →
+ *    un po est cassé, il reste 9 po 5 pa (journal « −5po −5pa ») ; dépense
+ *    de 7 pa seuls → 8 po 8 pa ; clamp sur la VALEUR TOTALE (100 po
+ *    demandés, seuls 8 po 8 pa partent). save → load restaure. RESET final.
+ * 9. Le rendu casse UNE SEULE coupure, le reste garde ses coupures : 15 po,
+ *    dépense 4 po 3 pa 6 pc → 10 po 6 pa 4 pc restent (aucun 1 pp créé),
+ *    journal = la demande exacte (−4po −3pa −6pc). save → load. RESET final.
+ * 10. La monnaie d'une coupure cassée est rendue en pa max puis pc, jamais
+ *     d'or : 1pp 1po 5pa 4pc, dépense 4po 6pa 1pc → 69pa 3pc restent (le pp
+ *     cassé ne rend pas de po), journal = la demande exacte. save → load.
+ *     RESET final.
+ * 11. 15 po, dépense 1po 1pa 1pc → un po cassé, monnaie en pa/pc :
+ *     13po 8pa 9pc restent (1500 − 111 = 1389 pc), journal −1po −1pa −1pc.
+ *     save → load. RESET final.
+ * 12. La croix × d'une ligne retire l'entrée du journal (log amputé, soldes
+ *     inchangés — jamais de rejeu), save → load. RESET final.
  */
 function TEST_coinsPane() {
     return document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
@@ -261,39 +279,45 @@ TEST.RUNNER.register( "[ARGENT] le filtre par puce s'applique aux blocs d'argent
 } );
 
 TEST.RUNNER.register( "[ARGENT] dépense clampée (depuis la Bourse via popup), save → load restaure soldes et journal", function () {
-    // La Bourse a 0 po : on en gagne 2, puis on tente d'en dépenser 5
-    TEST_coinsOperation( "outside", "equipped", "po", 2, "" );
+    // La Bourse a 1 pp : on le transfère au Sac à dos pour isoler le clamp sur
+    // les po, on gagne 2 po, puis on tente d'en dépenser 5
+    TEST_coinsOperation( "equipped", "backpack", "pp", 1, "" );
     return TEST.wait().then( function () {
+        TEST_coinsOperation( "outside", "equipped", "po", 2, "" );
+        return TEST.wait();
+    } ).then( function () {
         TEST_coinsOperation( "equipped", "outside", "po", 5, "" );
         return TEST.wait();
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
         let _coins     = _character.getCoins();
         TEST.ASSERT.equal( _coins.getAmount( "equipped", "po" ), 0, "Le solde ne devrait jamais passer sous 0 (clamp), obtenu : " + _coins.getAmount( "equipped", "po" ) );
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "pp" ), 0, "Le pp de la Bourse a été transféré au préalable, obtenu : " + _coins.getAmount( "equipped", "pp" ) );
         let _chip = TEST_coinsChip( "equipped", "po" );
         TEST.ASSERT.equal( _chip ? _chip.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "0", "La puce po de la Bourse devrait relire 0 après le clamp" );
-        TEST.ASSERT.equal( _coins.getJournalEntries().length, 6, "Le journal devrait porter 6 entrées, obtenu : " + _coins.getJournalEntries().length );
-        let _entry = _coins.getJournalEntries()[ 5 ];
+        TEST.ASSERT.equal( _coins.getJournalEntries().length, 7, "Le journal devrait porter 7 entrées, obtenu : " + _coins.getJournalEntries().length );
+        let _entry = _coins.getJournalEntries()[ 6 ];
         TEST.ASSERT.equal( _entry.location, "equipped", "L'entrée de dépense devrait porter l'emplacement d'où sort l'argent, obtenu : [" + _entry.location + "]" );
-        TEST.ASSERT.equal( _entry.coins.po, -2, "L'entrée devrait porter le delta signé négatif du montant réellement parti (clampé à 2), obtenu : " + _entry.coins.po );
+        TEST.ASSERT.equal( _entry.coins.po, -2, "L'entrée devrait porter le delta signé négatif du montant réellement parti (clampé à 2 po), obtenu : " + _entry.coins.po );
         TEST.ASSERT.equal( _entry.label, "Opération : Bourse → Extérieur", "Le libellé auto de la dépense devrait s'afficher, obtenu : [" + _entry.label + "]" );
         let _rows = TEST_coinsPane().querySelectorAll( ".stuffs-coins-entry" );
-        TEST.ASSERT.equal( _rows.length, 6, "Les 6 entrées devraient être rendues (plus récent en tête), obtenu : " + _rows.length );
-        if ( _rows.length === 6 ) {
+        TEST.ASSERT.equal( _rows.length, 7, "Les 7 entrées devraient être rendues (plus récent en tête), obtenu : " + _rows.length );
+        if ( _rows.length === 7 ) {
             TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".stuffs-coins-entry-amount" ).textContent, "−2po", "La dépense clampée devrait s'afficher signée en tête, obtenu : [" + _rows[ 0 ].querySelector( ".stuffs-coins-entry-amount" ).textContent + "]" );
         }
-        TEST.ASSERT.equal( TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent, "Argent — total : 2pp 2po", "Le titre devrait refléter le clamp (2pp + les 2po restés au Sac à dos), obtenu : [" + TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent + "]" );
+        TEST.ASSERT.equal( TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent, "Argent — total : 2pp 2po", "Le titre devrait refléter le clamp (2 pp + 2 po restés au Sac à dos), obtenu : [" + TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent + "]" );
         // Relecture mémoire du save
         let _saved    = _character.getDataToSave();
         let _reloaded = new CHARACTER.Current();
         _reloaded.updateData( _saved );
         let _coins_reloaded = _reloaded.getCoins();
-        TEST.ASSERT.equal( _coins_reloaded.getAmount( "equipped", "pp" ), 1, "Après load : pp Bourse = 1 attendu" );
-        TEST.ASSERT.equal( _coins_reloaded.getAmount( "backpack", "pp" ), 1, "Après load : pp Sac à dos = 1 attendu" );
+        TEST.ASSERT.equal( _coins_reloaded.getAmount( "equipped", "pp" ), 0, "Après load : pp Bourse = 0 attendu (transféré au Sac)" );
+        TEST.ASSERT.equal( _coins_reloaded.getAmount( "backpack", "pp" ), 2, "Après load : pp Sac à dos = 2 attendu" );
+        TEST.ASSERT.equal( _coins_reloaded.getAmount( "backpack", "po" ), 2, "Après load : po Sac à dos = 2 attendu" );
         TEST.ASSERT.equal( _coins_reloaded.getAmount( "equipped", "po" ), 0, "Après load : po Bourse = 0 attendu (clamp persisté)" );
-        TEST.ASSERT.equal( _coins_reloaded.getJournalEntries().length, 6, "Après load : le journal devrait porter 6 entrées" );
+        TEST.ASSERT.equal( _coins_reloaded.getJournalEntries().length, 7, "Après load : le journal devrait porter 7 entrées" );
         TEST.ASSERT.equal( _coins_reloaded.getJournalEntries()[ 1 ].label, "Butin du gobelin", "Après load : le libellé de la 2e entrée devrait être restauré" );
-        TEST.ASSERT.equal( _coins_reloaded.getJournalEntries()[ 5 ].coins.po, -2, "Après load : le delta signé de la dépense devrait être restauré" );
+        TEST.ASSERT.equal( _coins_reloaded.getJournalEntries()[ 6 ].coins.po, -2, "Après load : le delta signé de la dépense devrait être restauré" );
         // Laisser la suite propre
         TEST.RESET.sheet();
     } );
@@ -345,6 +369,281 @@ TEST.RUNNER.register( "[ARGENT] opérations impossibles = message dans la popup 
         TEST.ASSERT.equal( _coins.getAmount( "equipped", "pc" ), 3, "Le gain de 3 pc devrait s'appliquer, obtenu : " + _coins.getAmount( "equipped", "pc" ) );
         TEST.ASSERT.equal( _coins.getJournalEntries().length, 1, "Le journal devrait porter 1 entrée" );
         TEST.ASSERT.isNull( TEST_coinsPane().querySelector( ".stuffs-coins-add-error" ), "Le message d'erreur devrait disparaître après une opération valide" );
+        TEST.RESET.sheet();
+    } );
+} );
+
+TEST.RUNNER.register( "[ARGENT] rendu de monnaie automatique : 15 po en Bourse, dépense 5 po + 5 pa → 9 po 5 pa restent (journal −5po −5pa), dépense 7 pa → 8 po 8 pa, clamp sur la valeur totale ; save → load", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "po", 15, "" );
+        return TEST.wait();
+    } ).then( function () {
+        // Dépense Bourse → Extérieur de 5 po + 5 pa : deux champs remplis
+        TEST_coinsPane().querySelector( ".stuffs-coins-op-button[data-op='spend']" ).click();
+        let _popup = TEST_coinsPopup();
+        TEST.ASSERT.notNull( _popup, "Le bouton dépense devrait ouvrir la popup" );
+        if ( !_popup ) {
+            return;
+        }
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='po']" ).value = "5";
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='pa']" ).value = "5";
+        _popup.querySelector( ".popup-up-valid" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _coins = CONTROLLER.Character.current_character.getCoins();
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "po" ), 9, "Le rendu de monnaie devrait laisser 9 po (15 po − 5 po − 5 pa avec un po cassé), obtenu : " + _coins.getAmount( "equipped", "po" ) );
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "pa" ), 5, "…et rendre 5 pa en monnaie, obtenu : " + _coins.getAmount( "equipped", "pa" ) );
+        let _chip_po = TEST_coinsChip( "equipped", "po" );
+        let _chip_pa = TEST_coinsChip( "equipped", "pa" );
+        TEST.ASSERT.equal( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "9", "La puce po de la Bourse devrait afficher 9, obtenu : [" + ( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        TEST.ASSERT.equal( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "5", "La puce pa de la Bourse devrait afficher 5, obtenu : [" + ( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        TEST.ASSERT.equal( TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent, "Argent — total : 9po 5pa", "Le titre devrait afficher le rendu de monnaie, obtenu : [" + TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent + "]" );
+        let _entries = _coins.getJournalEntries();
+        let _last    = _entries[ _entries.length - 1 ];
+        TEST.ASSERT.equal( _last.coins.po, -5, "Le journal devrait porter −5 po, obtenu : " + _last.coins.po );
+        TEST.ASSERT.equal( _last.coins.pa, -5, "…et −5 pa, obtenu : " + _last.coins.pa );
+        // Dépense de 7 pa seuls : 9 po 5 pa = 950 pc − 70 pc = 880 pc = 8 po 8 pa
+        TEST_coinsOperation( "equipped", "outside", "pa", 7, "" );
+        return TEST.wait();
+    } ).then( function () {
+        let _coins = CONTROLLER.Character.current_character.getCoins();
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "po" ), 8, "Après dépense de 7 pa : 8 po devraient rester, obtenu : " + _coins.getAmount( "equipped", "po" ) );
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "pa" ), 8, "…et 8 pa, obtenu : " + _coins.getAmount( "equipped", "pa" ) );
+        // Clamp sur la VALEUR TOTALE : 100 po demandés, seuls 8 po 8 pa (880 pc) partent
+        TEST_coinsOperation( "equipped", "outside", "po", 100, "" );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _coins     = _character.getCoins();
+        TEST.ASSERT.equal( STUFF.coinsToPc( _coins.getAmountsByLocation( "equipped" ) ), 0, "Le clamp devrait vider la Bourse (demande supérieure à la valeur totale), obtenu : " + STUFF.coinsToPc( _coins.getAmountsByLocation( "equipped" ) ) + " pc" );
+        let _entries = _coins.getJournalEntries();
+        TEST.ASSERT.equal( _entries.length, 4, "Le journal devrait porter 4 entrées, obtenu : " + _entries.length );
+        let _last = _entries[ _entries.length - 1 ];
+        TEST.ASSERT.equal( _last.coins.po, -8, "Le journal du clamp devrait porter −8 po, obtenu : " + _last.coins.po );
+        TEST.ASSERT.equal( _last.coins.pa, -8, "…et −8 pa, obtenu : " + _last.coins.pa );
+        TEST.ASSERT.equal( TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent, "Argent — total : 0 pc", "Le titre devrait retomber à 0 pc, obtenu : [" + TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent + "]" );
+        // Relecture mémoire du save
+        let _saved    = _character.getDataToSave();
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        let _coins_reloaded = _reloaded.getCoins();
+        TEST.ASSERT.equal( STUFF.coinsToPc( _coins_reloaded.getAmountsByLocation( "equipped" ) ), 0, "Après load : la Bourse devrait être vide" );
+        TEST.ASSERT.equal( _coins_reloaded.getJournalEntries().length, 4, "Après load : 4 entrées de journal attendues, obtenu : " + _coins_reloaded.getJournalEntries().length );
+        TEST.ASSERT.equal( _coins_reloaded.getJournalEntries()[ 1 ].coins.pa, -5, "Après load : le −5 pa du rendu de monnaie devrait être restauré, obtenu : " + _coins_reloaded.getJournalEntries()[ 1 ].coins.pa );
+        TEST.RESET.sheet();
+    } );
+} );
+
+TEST.RUNNER.register( "[ARGENT] le rendu de monnaie casse une seule coupure et ne re-répartit pas le reste : 15 po, dépense 4 po 3 pa 6 pc → 10 po 6 pa 4 pc restent (aucun pp créé), journal = la demande exacte ; save → load", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "po", 15, "" );
+        return TEST.wait();
+    } ).then( function () {
+        // Dépense Bourse → Extérieur de 4 po + 3 pa + 6 pc : trois champs remplis
+        TEST_coinsPane().querySelector( ".stuffs-coins-op-button[data-op='spend']" ).click();
+        let _popup = TEST_coinsPopup();
+        TEST.ASSERT.notNull( _popup, "Le bouton dépense devrait ouvrir la popup" );
+        if ( !_popup ) {
+            return;
+        }
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='po']" ).value = "4";
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='pa']" ).value = "3";
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='pc']" ).value = "6";
+        _popup.querySelector( ".popup-up-valid" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _coins     = _character.getCoins();
+        let _amounts   = _coins.getAmountsByLocation( "equipped" );
+        TEST.ASSERT.equal( _amounts.pp, 0, "Aucun pp ne devrait apparaître (le reste n'est pas re-réparti), obtenu : " + _amounts.pp );
+        TEST.ASSERT.equal( _amounts.po, 10, "10 po devraient rester (4 po payés + 1 po cassé), obtenu : " + _amounts.po );
+        TEST.ASSERT.equal( _amounts.pa, 6, "6 pa de monnaie rendue, obtenu : " + _amounts.pa );
+        TEST.ASSERT.equal( _amounts.pc, 4, "4 pc de monnaie rendue, obtenu : " + _amounts.pc );
+        TEST.ASSERT.equal( STUFF.coinsToPc( _amounts ), 1064, "La valeur totale devrait être conservée (1500 − 436 = 1064 pc), obtenu : " + STUFF.coinsToPc( _amounts ) );
+        let _chip_po = TEST_coinsChip( "equipped", "po" );
+        let _chip_pa = TEST_coinsChip( "equipped", "pa" );
+        let _chip_pc = TEST_coinsChip( "equipped", "pc" );
+        TEST.ASSERT.equal( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "10", "La puce po devrait afficher 10, obtenu : [" + ( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        TEST.ASSERT.equal( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "6", "La puce pa devrait afficher 6, obtenu : [" + ( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        TEST.ASSERT.equal( _chip_pc ? _chip_pc.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "4", "La puce pc devrait afficher 4, obtenu : [" + ( _chip_pc ? _chip_pc.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        TEST.ASSERT.equal( TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent, "Argent — total : 1pp 6pa 4pc", "Le titre convertit le total en grosses coupures, obtenu : [" + TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent + "]" );
+        let _entries = _coins.getJournalEntries();
+        TEST.ASSERT.equal( _entries.length, 2, "Le journal devrait porter 2 entrées, obtenu : " + _entries.length );
+        let _last = _entries[ 1 ];
+        TEST.ASSERT.equal( _last.coins.po, -4, "Le journal devrait porter la demande exacte −4 po, obtenu : " + _last.coins.po );
+        TEST.ASSERT.equal( _last.coins.pa, -3, "… −3 pa, obtenu : " + _last.coins.pa );
+        TEST.ASSERT.equal( _last.coins.pc, -6, "… −6 pc, obtenu : " + _last.coins.pc );
+        // Relecture mémoire du save
+        let _saved    = _character.getDataToSave();
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        let _amounts_reloaded = _reloaded.getCoins().getAmountsByLocation( "equipped" );
+        TEST.ASSERT.equal( _amounts_reloaded.pp, 0, "Après load : pp = 0 attendu" );
+        TEST.ASSERT.equal( _amounts_reloaded.po, 10, "Après load : po = 10 attendu, obtenu : " + _amounts_reloaded.po );
+        TEST.ASSERT.equal( _amounts_reloaded.pa, 6, "Après load : pa = 6 attendu, obtenu : " + _amounts_reloaded.pa );
+        TEST.ASSERT.equal( _amounts_reloaded.pc, 4, "Après load : pc = 4 attendu, obtenu : " + _amounts_reloaded.pc );
+        TEST.ASSERT.equal( _reloaded.getCoins().getJournalEntries()[ 1 ].coins.pc, -6, "Après load : le −6 pc du journal devrait être restauré, obtenu : " + _reloaded.getCoins().getJournalEntries()[ 1 ].coins.pc );
+        TEST.RESET.sheet();
+    } );
+} );
+
+TEST.RUNNER.register( "[ARGENT] la monnaie d'une coupure cassée est rendue en pa max puis pc (jamais d'or) : 1pp 1po 5pa 4pc, dépense 4po 6pa 1pc → 69pa 3pc restent, journal = la demande exacte ; save → load", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "pp", 1, "" );
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "po", 1, "" );
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "pa", 5, "" );
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "pc", 4, "" );
+        return TEST.wait();
+    } ).then( function () {
+        let _coins   = CONTROLLER.Character.current_character.getCoins();
+        let _amounts = _coins.getAmountsByLocation( "equipped" );
+        TEST.ASSERT.equal( STUFF.coinsToPc( _amounts ), 1154, "Pré-condition : la Bourse devrait contenir 1154 pc, obtenu : " + STUFF.coinsToPc( _amounts ) );
+        // Dépense Bourse → Extérieur : 4 po + 6 pa + 1 pc
+        TEST_coinsPane().querySelector( ".stuffs-coins-op-button[data-op='spend']" ).click();
+        let _popup = TEST_coinsPopup();
+        TEST.ASSERT.notNull( _popup, "Le bouton dépense devrait ouvrir la popup" );
+        if ( !_popup ) {
+            return;
+        }
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='po']" ).value = "4";
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='pa']" ).value = "6";
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='pc']" ).value = "1";
+        _popup.querySelector( ".popup-up-valid" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _coins     = _character.getCoins();
+        let _amounts   = _coins.getAmountsByLocation( "equipped" );
+        TEST.ASSERT.equal( _amounts.pp, 0, "Le pp a été cassé, obtenu : " + _amounts.pp );
+        TEST.ASSERT.equal( _amounts.po, 0, "Aucun po rendu en monnaie (le marchand ne rend pas d'or), obtenu : " + _amounts.po );
+        TEST.ASSERT.equal( _amounts.pa, 69, "Le change devrait être rendu en pa max : 69 pa attendus, obtenu : " + _amounts.pa );
+        TEST.ASSERT.equal( _amounts.pc, 3, "…puis en pc : 3 pc attendus, obtenu : " + _amounts.pc );
+        TEST.ASSERT.equal( STUFF.coinsToPc( _amounts ), 693, "Valeur conservée : 1154 − 461 = 693 pc, obtenu : " + STUFF.coinsToPc( _amounts ) );
+        let _chip_pa = TEST_coinsChip( "equipped", "pa" );
+        let _chip_po = TEST_coinsChip( "equipped", "po" );
+        TEST.ASSERT.equal( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "69", "La puce pa devrait afficher 69, obtenu : [" + ( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        TEST.ASSERT.equal( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "0", "La puce po devrait afficher 0, obtenu : [" + ( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        let _entries = _coins.getJournalEntries();
+        let _last    = _entries[ _entries.length - 1 ];
+        TEST.ASSERT.equal( _last.coins.po, -4, "Journal : −4 po attendu, obtenu : " + _last.coins.po );
+        TEST.ASSERT.equal( _last.coins.pa, -6, "Journal : −6 pa attendu, obtenu : " + _last.coins.pa );
+        TEST.ASSERT.equal( _last.coins.pc, -1, "Journal : −1 pc attendu, obtenu : " + _last.coins.pc );
+        // Relecture mémoire du save
+        let _saved    = _character.getDataToSave();
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        let _amounts_reloaded = _reloaded.getCoins().getAmountsByLocation( "equipped" );
+        TEST.ASSERT.equal( _amounts_reloaded.pa, 69, "Après load : 69 pa attendus, obtenu : " + _amounts_reloaded.pa );
+        TEST.ASSERT.equal( _amounts_reloaded.pc, 3, "Après load : 3 pc attendus, obtenu : " + _amounts_reloaded.pc );
+        TEST.ASSERT.equal( _amounts_reloaded.po, 0, "Après load : 0 po attendu, obtenu : " + _amounts_reloaded.po );
+        TEST.RESET.sheet();
+    } );
+} );
+
+TEST.RUNNER.register( "[ARGENT] 15 po, dépense 1po 1pa 1pc → un po cassé, monnaie en pa max puis pc : 13po 8pa 9pc restent (1389 pc), journal −1po −1pa −1pc ; save → load", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "po", 15, "" );
+        return TEST.wait();
+    } ).then( function () {
+        // Dépense Bourse → Extérieur : 1 po + 1 pa + 1 pc
+        TEST_coinsPane().querySelector( ".stuffs-coins-op-button[data-op='spend']" ).click();
+        let _popup = TEST_coinsPopup();
+        TEST.ASSERT.notNull( _popup, "Le bouton dépense devrait ouvrir la popup" );
+        if ( !_popup ) {
+            return;
+        }
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='po']" ).value = "1";
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='pa']" ).value = "1";
+        _popup.querySelector( ".coins-operation-popup-amount[data-coin='pc']" ).value = "1";
+        _popup.querySelector( ".popup-up-valid" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _coins     = _character.getCoins();
+        let _amounts   = _coins.getAmountsByLocation( "equipped" );
+        TEST.ASSERT.equal( _amounts.po, 13, "13 po attendus (un po cassé), obtenu : " + _amounts.po );
+        TEST.ASSERT.equal( _amounts.pa, 8, "8 pa attendus (monnaie du po cassé en pa max), obtenu : " + _amounts.pa );
+        TEST.ASSERT.equal( _amounts.pc, 9, "9 pc attendus, obtenu : " + _amounts.pc );
+        TEST.ASSERT.equal( STUFF.coinsToPc( _amounts ), 1389, "Valeur conservée : 1500 − 111 = 1389 pc, obtenu : " + STUFF.coinsToPc( _amounts ) );
+        let _chip_po = TEST_coinsChip( "equipped", "po" );
+        let _chip_pa = TEST_coinsChip( "equipped", "pa" );
+        let _chip_pc = TEST_coinsChip( "equipped", "pc" );
+        TEST.ASSERT.equal( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "13", "La puce po devrait afficher 13, obtenu : [" + ( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        TEST.ASSERT.equal( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "8", "La puce pa devrait afficher 8, obtenu : [" + ( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        TEST.ASSERT.equal( _chip_pc ? _chip_pc.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "9", "La puce pc devrait afficher 9, obtenu : [" + ( _chip_pc ? _chip_pc.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        let _entries = _coins.getJournalEntries();
+        let _last    = _entries[ _entries.length - 1 ];
+        TEST.ASSERT.equal( _last.coins.po, -1, "Journal : −1 po attendu, obtenu : " + _last.coins.po );
+        TEST.ASSERT.equal( _last.coins.pa, -1, "Journal : −1 pa attendu, obtenu : " + _last.coins.pa );
+        TEST.ASSERT.equal( _last.coins.pc, -1, "Journal : −1 pc attendu, obtenu : " + _last.coins.pc );
+        // Relecture mémoire du save
+        let _saved    = _character.getDataToSave();
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        let _amounts_reloaded = _reloaded.getCoins().getAmountsByLocation( "equipped" );
+        TEST.ASSERT.equal( _amounts_reloaded.po, 13, "Après load : 13 po attendus, obtenu : " + _amounts_reloaded.po );
+        TEST.ASSERT.equal( _amounts_reloaded.pa, 8, "Après load : 8 pa attendus, obtenu : " + _amounts_reloaded.pa );
+        TEST.ASSERT.equal( _amounts_reloaded.pc, 9, "Après load : 9 pc attendus, obtenu : " + _amounts_reloaded.pc );
+        TEST.RESET.sheet();
+    } );
+} );
+
+TEST.RUNNER.register( "[ARGENT] la croix × retire une entrée du journal (log amputé, soldes inchangés), save → load", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "pp", 2, "" );
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "po", 3, "Butin du gobelin" );
+        return TEST.wait();
+    } ).then( function () {
+        let _coins = CONTROLLER.Character.current_character.getCoins();
+        TEST.ASSERT.equal( _coins.getJournalEntries().length, 2, "Pré-condition : 2 entrées de journal, obtenu : " + _coins.getJournalEntries().length );
+        let _rows = TEST_coinsPane().querySelectorAll( ".stuffs-coins-entry" );
+        TEST.ASSERT.equal( _rows.length, 2, "Pré-condition : 2 lignes rendues, obtenu : " + _rows.length );
+        TEST.ASSERT.notNull( _rows[ 0 ].querySelector( ".stuffs-coins-entry-remove" ), "Chaque entrée devrait porter sa croix ×" );
+        TEST.ASSERT.equal( _rows[ 0 ].getAttribute( "data-entry-uuid" ), "" + _coins.getJournalEntries()[ 1 ].timestamp, "La ligne devrait porter son timestamp en data-entry-uuid" );
+        // La croix de la ligne la plus récente (« Butin du gobelin »)
+        _rows[ 0 ].querySelector( ".stuffs-coins-entry-remove" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _coins     = _character.getCoins();
+        TEST.ASSERT.equal( _coins.getJournalEntries().length, 1, "Le journal devrait ne plus porter qu'une entrée, obtenu : " + _coins.getJournalEntries().length );
+        TEST.ASSERT.equal( _coins.getJournalEntries()[ 0 ].coins.pp, 2, "L'entrée restante devrait être le gain de 2 pp" );
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "pp" ), 2, "Le solde pp devrait être inchangé (pas de rejeu), obtenu : " + _coins.getAmount( "equipped", "pp" ) );
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "po" ), 3, "Le solde po devrait être inchangé (pas de rejeu), obtenu : " + _coins.getAmount( "equipped", "po" ) );
+        let _rows = TEST_coinsPane().querySelectorAll( ".stuffs-coins-entry" );
+        TEST.ASSERT.equal( _rows.length, 1, "Une seule ligne devrait rester au DOM, obtenu : " + _rows.length );
+        if ( _rows.length === 1 ) {
+            TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".stuffs-coins-entry-amount" ).textContent, "+2pp", "La ligne restante devrait être le gain de pp, obtenu : [" + _rows[ 0 ].querySelector( ".stuffs-coins-entry-amount" ).textContent + "]" );
+        }
+        // Relecture mémoire du save
+        let _saved    = _character.getDataToSave();
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        TEST.ASSERT.equal( _reloaded.getCoins().getJournalEntries().length, 1, "Après load : 1 entrée de journal attendue, obtenu : " + _reloaded.getCoins().getJournalEntries().length );
+        TEST.ASSERT.equal( _reloaded.getCoins().getAmount( "equipped", "po" ), 3, "Après load : le solde po de 3 devrait être restauré, obtenu : " + _reloaded.getCoins().getAmount( "equipped", "po" ) );
         TEST.RESET.sheet();
     } );
 } );

@@ -60,7 +60,10 @@
     "LANGUAGE": false,
     "SERVICE": false,
     "TRAIT": false,
-    "VM": false
+    "VM": false,
+    "ADMIN": false,
+    "REMOTE": false,
+    "firebase": false
   }
 }
 

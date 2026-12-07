@@ -115,6 +115,10 @@ STUFF.LOCATIONS = [
 // the stored section carries its own)
 STUFF.CARRIED_LOCATIONS = [ "equipped", "backpack" ];
 
+// The location worn on the character : the ONLY one lightened in the
+// carried bulk (rule maison : equipped counts half, backpack full)
+STUFF.EQUIPPED_LOCATION = "equipped";
+
 // PF2 : the equipped stuff is worn on the character, everything else
 // enters the backpack ; the categories bar shows them ALL at once
 STUFF.DEFAULT_LOCATION = "backpack";
@@ -185,6 +189,49 @@ STUFF.coinsToPc = function ( coins_map ) {
 };
 
 /**
+ * The canonical coin map of a value in copper pieces (the highest
+ * denominations first) : 950 pc -> { "pp": 0, "po": 9, "pa": 5, "pc": 0 }
+ *
+ * @param {number} pc_value  A value in copper pieces
+ * @returns {Object}         The coin map
+ */
+STUFF.pcToCoins = function ( pc_value ) {
+    let to_return = {};
+    let remaining = parseInt( pc_value, 10 ) || 0;
+    for ( let i = 0, _size_i = STUFF.COINS.length; i < _size_i; i++ ) {
+        let coin_key = STUFF.COINS[ i ].key;
+        let value    = STUFF.COIN_VALUE_IN_PC[ coin_key ];
+        let count    = Math.floor( remaining / value );
+        to_return[ coin_key ] = count;
+        remaining -= count * value;
+    }
+    return to_return;
+};
+
+/**
+ * The change of a broken coin : the merchant never renders gold (pp/po),
+ * only the maximum of silver (pa) then copper (pc) — 693 pc -> 69 pa 3 pc
+ *
+ * @param {number} pc_value  The change value in copper pieces
+ * @returns {Object}         The coin map (pp/po always zero)
+ */
+STUFF.pcToChange = function ( pc_value ) {
+    let to_return = {};
+    let remaining = parseInt( pc_value, 10 ) || 0;
+    for ( let i = 0, _size_i = STUFF.COINS.length; i < _size_i; i++ ) {
+        let coin_key = STUFF.COINS[ i ].key;
+        let value    = STUFF.COIN_VALUE_IN_PC[ coin_key ];
+        if ( coin_key === "pp" || coin_key === "po" ) {
+            to_return[ coin_key ] = 0;
+        } else {
+            to_return[ coin_key ] = Math.floor( remaining / value );
+            remaining -= to_return[ coin_key ] * value;
+        }
+    }
+    return to_return;
+};
+
+/**
  * "43po 2pa 10pc" : a coin map converted in pc, rendered back with the
  * remaining coins (the highest denominations first, zero coins skipped,
  * "0 pc" when empty).
@@ -198,13 +245,11 @@ STUFF.formatCoinsTotal = function ( coins_map ) {
         return "0 pc";
     }
     let parts = [];
+    let map   = STUFF.pcToCoins( remaining );
     for ( let i = 0, _size_i = STUFF.COINS.length; i < _size_i; i++ ) {
         let coin_key = STUFF.COINS[ i ].key;
-        let value    = STUFF.COIN_VALUE_IN_PC[ coin_key ];
-        let count    = Math.floor( remaining / value );
-        if ( count ) {
-            parts.push( count + coin_key );
-            remaining -= count * value;
+        if ( map[ coin_key ] ) {
+            parts.push( map[ coin_key ] + coin_key );
         }
     }
     return parts.join( " " );
@@ -399,8 +444,9 @@ STUFFS.getEntryBulk = function ( stuff ) {
     return STUFFS.parseBulk( stuff.value ) * stuff.quantity;
 };
 
-// Règle maison : dans le total porté, un objet porté compte pour moitié
-// moins, arrondi à l'inférieur (l'entreposé garde son poids plein)
+// Règle maison : seul l'équipement porté SUR SOI (equipped) compte pour
+// moitié moins, arrondi à l'inférieur (le sac à dos et l'entreposé gardent
+// leur poids plein)
 STUFFS.getCarriedBulk = function ( bulk_total ) {
     return Math.floor( bulk_total / 2 );
 };

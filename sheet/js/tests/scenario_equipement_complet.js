@@ -135,15 +135,23 @@ TEST.RUNNER.register( "[EQUIPEMENT COMPLET] une dizaine d'objets configurés, la
         TEST.ASSERT.equal( _stored_armor ? _stored_armor.place : null, "Coffre de l'auberge du Pont Brisé", "La deuxieme armure porte son lieu d'entreposage" );
         TEST.ASSERT.ok( _stuffs.getContentByUUID( "other__" + _consumable_name ).isConsumable(), "Le consommable empilé devrait porter sa quantité" );
         TEST.ASSERT.equal( _stuffs.getContentByUUID( "other__" + _consumable_name ).quantity, 3, "Le consommable empilé trois fois porte la quantité 3, obtenu : " + _stuffs.getContentByUUID( "other__" + _consumable_name ).quantity );
-        // L'encombrement porté : équipé + sac à dos, calculé des
-        // entrées, l'entreposé reste hors compte
+        // L'encombrement porté : seul l'équipé compte pour moitié moins,
+        // le sac à dos pèse plein, l'entreposé reste hors compte
         let _bulk_expected = 0;
+        let _bulk_equipped = 0;
         for ( let _i = 0, _size_i = _stuffs.getSize(); _i < _size_i; _i++ ) {
-            if ( STUFF.CARRIED_LOCATIONS.indexOf( _stuffs.getContent( _i ).location ) !== -1 ) {
-                _bulk_expected += STUFFS.getEntryBulk( _stuffs.getContent( _i ) );
+            let _entry = _stuffs.getContent( _i );
+            if ( STUFF.CARRIED_LOCATIONS.indexOf( _entry.location ) === -1 ) {
+                continue;
+            }
+            if ( _entry.location === STUFF.EQUIPPED_LOCATION ) {
+                _bulk_equipped += STUFFS.getEntryBulk( _entry );
+            } else {
+                _bulk_expected += STUFFS.getEntryBulk( _entry );
             }
         }
-        _bulk_expected = STUFFS.getCarriedBulk( Math.round( _bulk_expected * 10 ) / 10 );
+        _bulk_expected += STUFFS.getCarriedBulk( Math.round( _bulk_equipped * 10 ) / 10 );
+        _bulk_expected  = Math.round( _bulk_expected * 10 ) / 10;
         TEST.ASSERT.equal( _stuffs.getBulkTotal( STUFF.CARRIED_LOCATIONS ), _bulk_expected, "Le total porté du domaine vaut le calcul des entrées, obtenu : " + _stuffs.getBulkTotal( STUFF.CARRIED_LOCATIONS ) );
         // La relecture verrouille l'état (la feuille vivante ne se
         // détruit pas — le run se termine posé pour l'utilisateur)

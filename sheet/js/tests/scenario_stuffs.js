@@ -353,7 +353,7 @@ TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== 
         TEST.ASSERT.notNull( _entry_dom.querySelector( ".stuffs-entry-edit" ), "L'entrée devrait porter sa roue crantée d'édition" );
         // L'encombrement porté suit l'ajout : croisé avec le domaine
         let _bulk_total = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-bulk-total" );
-        TEST.ASSERT.equal( _bulk_total.textContent, TEST_stuffsBulkText( STUFFS.getCarriedBulk( Math.round( STUFFS.parseBulk( "Épée longue" ) * 10 ) / 10 ) ), "L'encombrement porté devrait compter l'épée, obtenu : [" + _bulk_total.textContent + "]" );
+        TEST.ASSERT.equal( _bulk_total.textContent, TEST_stuffsBulkText( Math.round( STUFFS.parseBulk( "Épée longue" ) * 10 ) / 10 ), "L'encombrement porté devrait compter l'épée au sac à dos PLEIN (seul l'équipé est allégé), obtenu : [" + _bulk_total.textContent + "]" );
         let _bulk_range2 = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-bulk-range" );
         if ( _bulk_range2 ) {
             let _c2  = CONTROLLER.Character.current_character;
@@ -638,8 +638,8 @@ TEST.ASSERT.ok( _armor_chars && _armor_chars.textContent.indexOf( "CA bonus" ) !
             let _entry_backpack = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-section[data-location='backpack'] .stuffs-entry[data-value=" + JSON.stringify( "Armure d'écailles" ) + "]" );
             TEST.ASSERT.notNull( _entry_backpack, "L'armure devrait vivre dans la section Sac à dos apres l'édition, fenêtre : " + TEST_stuffsDiagnosis() );
             let _bulk_with_armor = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-bulk-total" );
-            let _expected        = STUFFS.getCarriedBulk( Math.round( ( STUFFS.parseBulk( "Épée longue" ) + STUFFS.parseBulk( "Armure d'écailles" ) ) * 10 ) / 10 );
-            TEST.ASSERT.equal( _bulk_with_armor.textContent, TEST_stuffsBulkText( _expected ), "L'encombrement porté devrait compter l'armure revenue au sac, obtenu : [" + _bulk_with_armor.textContent + "]" );
+            let _expected        = STUFFS.getCarriedBulk( Math.round( STUFFS.parseBulk( "Épée longue" ) * 10 ) / 10 ) + Math.round( STUFFS.parseBulk( "Armure d'écailles" ) * 10 ) / 10;
+            TEST.ASSERT.equal( _bulk_with_armor.textContent, TEST_stuffsBulkText( _expected ), "L'encombrement porté devrait compter l'armure revenue au sac à dos PLEIN (l'épée équipée reste allégée), obtenu : [" + _bulk_with_armor.textContent + "]" );
             TEST.ASSERT.equal( _character.getStuffs().getContentByUUID( "armor__Armure d'écailles" ).place, _place_edited, "Le lieu devrait survivre dans le domaine hors entreposage" );
             TEST_stuffsOpenEditPopup( "armor", "Armure d'écailles" );
             return TEST.wait().then( function () {
@@ -715,7 +715,7 @@ TEST.RUNNER.register( "[STUFFS] consommable = empilement + save → load + vieux
             // L'encombrement porté suit en place : les consommables
             // comptent a l'unité, l'armure entreposée reste hors compte
             let _bulk_total = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-bulk-total" );
-            let _expected   = STUFFS.getCarriedBulk( Math.round( ( STUFFS.parseBulk( "Épée longue" ) + STUFFS.parseBulk( _consumable_name ) * 5 ) * 10 ) / 10 );
+            let _expected   = STUFFS.getCarriedBulk( Math.round( STUFFS.parseBulk( "Épée longue" ) * 10 ) / 10 ) + Math.round( STUFFS.parseBulk( _consumable_name ) * 5 * 10 ) / 10;
             TEST.ASSERT.equal( _bulk_total.textContent, TEST_stuffsBulkText( _expected ), "L'encombrement porté devrait suivre la quantité en place (l'armure entreposée ne compte pas), obtenu : [" + _bulk_total.textContent + "]" );
             // Les puces de la barre comptent les entrées par emplacement
             let _filters = document.querySelectorAll( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-add-bar .stuffs-location-filter" );
