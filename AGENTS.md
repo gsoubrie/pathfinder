@@ -71,6 +71,14 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `CHARACTER.Note` / `CHARACTER.Notes`, save clé `notes`), fenêtre
   `notes_window.js` (NAME `notes_sheet`), popup `note-edit-popup.js`, CSS
   `sheet_notes.css`.
+  Bouton 🔄 dans la barre d'outils (rendu seulement si `REMOTE.Save.isConfigured()`) :
+  event `event__notes__reload_remote` → `CHARACTER._reloadRemoteNotes()` relit
+  `save.notes` du doc Firestore et remplace les notes locales (les notes non
+  sauvegardées sont écrasées, le reste de la feuille est conservé) ; retour
+  `event__notes__reloaded` (statut ok/offline/notfound/error + count) affiché en
+  feedback. `NOTES.reloadFromData` vide via `removeAllContentFromIndex(0)` (PAS
+  `resetContents` : `Note` n'a pas de `remove()`). Tests : 3 scénarios dans
+  `scenario_notes.js` (stub `TEST_stubRemoteSave`).
 - Pas de gras ni de majuscules à tout va dans l'interface : `font-weight: bold`
   et `text-transform: uppercase` ne se posent QUE sur l'élément qui le mérite
   (la valeur clé d'une ligne, l'onglet actif), jamais par défaut sur les

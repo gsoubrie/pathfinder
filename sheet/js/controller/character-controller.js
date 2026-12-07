@@ -258,6 +258,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__note__edit":
 
+            case "event__notes__reload_remote":
+
             case "event__health_history__remove_entry":
 
             case "event__stuff__add":

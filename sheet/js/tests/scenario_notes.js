@@ -17,6 +17,9 @@
  *  7. Retrait par la croix (la puce de catégorie vidée disparaît) puis par
  *    le Retirer de la popup, retour à l'état vide.
  *  8. Save → load en mémoire : catégories, entrées et textes restaurés.
+ *  9. Bouton 🔄 (toolbar, rendu seulement si Firestore est configuré) :
+ *     recharge save.notes depuis le document distant et remplace les notes
+ *     locales ; feedback ok / pas de document distant ; save cohérent après.
  */
 
 function TEST_notesPane() {
@@ -341,4 +344,59 @@ TEST.RUNNER.register( "[NOTES] save → load en mémoire restaure catégories, e
     if ( _quest ) {
         TEST.ASSERT.equal( _quest.getCategory(), "Quêtes", "Catégorie relue" );
     }
+} );
+
+TEST.RUNNER.register( "[NOTES] bouton 🔄 absent sans SDK Firebase (feuille 100 % locale)", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+        TEST.ASSERT.isNull( TEST_notesPane().querySelector( ".notes-reload-remote" ), "Sans SDK Firebase le bouton 🔄 ne devrait pas etre rendu" );
+    } );
+} );
+
+TEST.RUNNER.register( "[NOTES] bouton 🔄 recharge les notes depuis Firestore et remplace les notes locales", function () {
+    let _store   = {};
+    let _restore = TEST_stubRemoteSave( _store, { "uid": "test-uid" } );
+    TEST.RESET.sheet();
+    let _uuid    = CONTROLLER.Character.current_character.getUUID();
+    // Document distant avec 2 notes (dont l'event commun poussé par l'admin)
+    _store[ _uuid ] = { "save": { "notes": [
+        { "category": "Event", "title": "Session du samedi", "text": "RDV 20h à la taverne." },
+        { "category": "Quêtes", "title": "Le pont de Corb", "text": "Apporter 10 po au péage." }
+    ] }, "name": _uuid, "owner": "test-uid" };
+    let _promise = TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+        TEST.ASSERT.notNull( TEST_notesPane().querySelector( ".notes-reload-remote" ), "Le bouton 🔄 devrait etre rendu quand Firestore est configuré (stub)" );
+        // Une note locale non sauvegardée, écrasée par le rechargement
+        TEST_notesFillAddRow( "Local", "Note locale", "va disparaitre" );
+        TEST.ASSERT.equal( CONTROLLER.Character.current_character.getNotes().getSize(), 1, "1 note locale avant rechargement, obtenu : " + CONTROLLER.Character.current_character.getNotes().getSize() );
+        TEST_notesPane().querySelector( ".notes-reload-remote" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _notes = CONTROLLER.Character.current_character.getNotes();
+        TEST.ASSERT.equal( _notes.getSize(), 2, "2 notes après rechargement (document distant), obtenu : " + _notes.getSize() );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Event__Session du samedi|Quêtes__Le pont de Corb", "Les lignes devraient être celles du document distant dans l'ordre, obtenu : " + TEST_notesRowUUIDs() );
+        let _feedback = TEST_notesPane().querySelector( ".notes-reload-feedback" );
+        TEST.ASSERT.notNull( _feedback, "Le feedback de rechargement devrait être affiché" );
+        TEST.ASSERT.ok( _feedback && _feedback.textContent.indexOf( "(2)" ) !== -1, "Le feedback devrait citer le nombre de notes rechargées, obtenu : " + ( _feedback && _feedback.textContent ) );
+        let _saved = CONTROLLER.Character.current_character.getDataToSave();
+        TEST.ASSERT.equal( _saved.notes.length, 2, "Le save après rechargement devrait porter les 2 notes distantes" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[NOTES] bouton 🔄 sans document distant = feedback « pas de document » et notes inchangées", function () {
+    let _store   = {};
+    let _restore = TEST_stubRemoteSave( _store, { "uid": "test-uid" } );
+    TEST.RESET.sheet();
+    CONTROLLER.Character.current_character.getNotes().addNote( "Local", "Note locale", "reste" );
+    let _promise = TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+        TEST_notesPane().querySelector( ".notes-reload-remote" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        TEST.ASSERT.equal( CONTROLLER.Character.current_character.getNotes().getSize(), 1, "Toujours 1 note (pas de doc distant), obtenu : " + CONTROLLER.Character.current_character.getNotes().getSize() );
+        let _feedback = TEST_notesPane().querySelector( ".notes-reload-feedback" );
+        TEST.ASSERT.notNull( _feedback, "Le feedback devrait être présent" );
+        TEST.ASSERT.equal( _feedback.textContent, NOTES.RELOAD_FEEDBACK_NOTFOUND, "Le feedback devrait signaler l'absence de document distant, obtenu : " + ( _feedback && _feedback.textContent ) );
+        TEST.ASSERT.ok( _feedback.classList.contains( "error" ), "Le feedback devrait porter la classe error" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
 } );

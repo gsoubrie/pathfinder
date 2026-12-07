@@ -25,6 +25,7 @@ CHARACTER.NotesWindow = function ( parent_name ) {
     this.filter_category = NOTES.FILTER_ALL;
     this.search_filters  = [];
     this.open_uuid       = null;
+    this.reload_status   = null;
     this.initSpecific( CHARACTER.NotesWindow.NAME, parent_name, "Notes" );
 };
 CHARACTER.NotesWindow.prototype = {
@@ -36,6 +37,12 @@ CHARACTER.NotesWindow.prototype = {
             case "event__note__add":
             case "event__note__remove":
             case "event__note__edit":
+                this._refreshContent();
+                break;
+            // Résultat du rechargement Firestore (bouton 🔄) : le statut est
+            // gardé sur la fenêtre (il survit aux re-rendus), puis refresh
+            case "event__notes__reloaded":
+                this.reload_status = { "status": params[ "param__notes__status" ], "count": params[ "param__notes__count" ] || 0 };
                 this._refreshContent();
                 break;
             // Le contenu se recalcule à l'activation de l'onglet, toujours
@@ -170,6 +177,29 @@ CHARACTER.NotesWindow.prototype = {
             self.sort_dir = 1;
             self._renderList();
         } );
+        // Bouton 🔄 : relit les notes depuis Firestore (rendu seulement si le
+        // SDK Firebase est chargé — sinon la feuille est 100 % locale)
+        if ( REMOTE.Save.isConfigured() ) {
+            this.reload_feedback_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-reload-feedback" + ( this.reload_status && this.reload_status.status !== "ok" ? " error" : "" ) } ), toolbar );
+            this.reload_feedback_dom_element.textContent = this._reloadFeedbackText();
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+                class  : "notes-reload-remote",
+                title  : NOTES.RELOAD_REMOTE_TITLE,
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__notes__reload_remote')"
+            }, NOTES.RELOAD_REMOTE_LABEL ), toolbar );
+        }
+    },
+
+    _reloadFeedbackText: function () {
+        if ( !this.reload_status ) {
+            return "";
+        }
+        switch ( this.reload_status.status ) {
+            case "ok":       return NOTES.RELOAD_FEEDBACK_OK + " (" + this.reload_status.count + ")";
+            case "offline":  return NOTES.RELOAD_FEEDBACK_OFFLINE;
+            case "notfound": return NOTES.RELOAD_FEEDBACK_NOTFOUND;
+            default:         return NOTES.RELOAD_FEEDBACK_ERROR;
+        }
     },
 
     _renderChips: function () {

@@ -303,6 +303,11 @@ CHARACTER.Current.prototype = {
                 this.notes.doActionAfter( event_name, params );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
+            // Le bouton 🔄 de l'onglet Notes : lecture async, la fenêtre est
+            // prévenue par event__notes__reloaded une fois les notes posées
+            case "event__notes__reload_remote":
+                this._reloadRemoteNotes();
+                break;
             case "event__stuff__add":
             case "event__stuff__remove":
 
@@ -841,6 +846,27 @@ CHARACTER.Current.prototype = {
      */
     getNotes: function () {
         return this.notes;
+    },
+    // Relit save.notes du document Firestore du personnage et remplace les
+    // notes locales (bouton 🔄) : le reste de la feuille non sauvegardée est
+    // conservé. La fenêtre Notes affiche le résultat via event__notes__reloaded.
+    _reloadRemoteNotes: function () {
+        let self = this;
+        if ( !REMOTE.Save.isConfigured() ) {
+            this.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "offline" } );
+            return;
+        }
+        REMOTE.Save.fetchDoc( this.uuid ).then( function ( doc ) {
+            let _remote_notes = doc && doc.save && doc.save[ "notes" ] ? doc.save[ "notes" ] : null;
+            if ( !_remote_notes ) {
+                self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "notfound" } );
+                return;
+            }
+            self.notes.reloadFromData( _remote_notes );
+            self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "ok", "param__notes__count": _remote_notes.length } );
+        } ).catch( function () {
+            self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "error" } );
+        } );
     },
     /**
      * @returns {CHARACTER.Stuffs}

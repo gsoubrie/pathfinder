@@ -94,6 +94,15 @@ CHARACTER.Notes.prototype = {
         for ( let i = 0, _size_i = data.length; i < _size_i; i++ ) {
             this.addNote( data[ i ][ "category" ], data[ i ][ "title" ], data[ i ][ "text" ] );
         }
+    },
+    //********************************************  RECHARGE DISTANTE  **************************************************//
+    // Remplace toutes les notes par celles lues sur Firestore (bouton 🔄 de
+    // la fenêtre) : les notes locales non sauvegardées sont écrasées
+    reloadFromData: function ( data ) {
+        // removeAllContentFromIndex (pas resetContents) : Note n'a pas de
+        // remove(), removeContent est appelé ailleurs avec avoid_revert_content
+        this.removeAllContentFromIndex( 0 );
+        this.updateData( data );
     }
 };
 

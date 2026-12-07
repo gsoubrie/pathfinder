@@ -212,6 +212,35 @@
     border-color: var(--c-gold-dark);
     color       : var(--c-gold-light);
 }
+.notes-reload-remote {
+    background   : var(--c-bg-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text-muted);
+    cursor       : pointer;
+    flex         : 0 0 auto;
+    font-size    : 12px;
+    line-height  : 1;
+    margin-left  : var(--s-sm);
+    padding      : 4px 8px;
+}
+
+.notes-reload-remote:hover {
+    border-color: var(--c-gold-dark);
+    color       : var(--c-gold-light);
+}
+
+.notes-reload-feedback {
+    color      : var(--c-text-muted);
+    font-size  : 11px;
+    font-style : italic;
+    margin-left: var(--s-md);
+}
+
+.notes-reload-feedback.error {
+    color      : var(--c-error, #EC5757);
+    font-style : normal;
+}
 
 /* --- LISTE TRIABLE : en-tête cliquable + lignes sur la même grille --- */
 
