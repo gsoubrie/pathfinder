@@ -115,17 +115,54 @@
     opacity        : 1;
     pointer-events : auto;
 }
-/* RESPONSIVE : sous 700px le tableau des caractéristiques (11 colonnes) ne
-   tient plus — il défile horizontalement en interne, les lignes gardent
-   leur largeur minimale */
-@media ( max-width: 700px ) {
+/* RESPONSIVE : sous 1100px c'est la PAGE qui scrolle (règle du scroll
+   unique) — le tableau ne défile PAS en interne et ne s'enroule PAS en
+   plusieurs lignes : chaque ligne reste sur UNE ligne, les 12 colonnes
+   rétrécissent à parts égales (flex: 1 1 0 + min-width: 0 + overflow:
+   hidden — sans min-width:0 un item flex ne rétrécit pas sous son contenu
+   et la ligne déborde), les en-têtes et le libellé passent en ellipsis
+   (demande utilisateur 2026-12-07 : un libellé long ne doit plus pousser
+   la largeur de sa colonne). En-tête et lignes de données ont le même
+   nombre de cellules et les mêmes flex, donc les colonnes restent alignées
+   et les badges de compteurs d'en-tête restent visibles. */
+@media ( max-width: 1100px ) {
+
+    .property-tab-pane[data-name="levelup_sheet"] .characteristic-container {
+        padding: var(--s-md);
+    }
 
     .property-tab-pane[data-name="levelup_sheet"] .characteristic-table {
-        overflow-x: auto;
+        width     : 100%;
+        max-width : none;
     }
 
     .property-tab-pane[data-name="levelup_sheet"] .characteristic-table .row {
-        min-width: 640px;
+        flex-wrap : nowrap;
     }
 
+    .property-tab-pane[data-name="levelup_sheet"] .characteristic-table .cell {
+        flex      : 1 1 0;
+        min-width : 0;
+        overflow  : hidden;
+        padding   : 6px 2px;
+    }
+
+    .property-tab-pane[data-name="levelup_sheet"] .characteristic-table .cell.characteristic-label {
+        display       : block;
+        font-size     : 13px;
+        overflow      : hidden;
+        text-align    : center;
+        text-overflow : ellipsis;
+        white-space   : nowrap;
+    }
+
+    .property-tab-pane[data-name="levelup_sheet"] .characteristic-table .header {
+        display       : block;
+        font-size     : 11px;
+        overflow      : hidden;
+        padding       : 6px 2px;
+        text-align    : center;
+        text-overflow : ellipsis;
+        white-space   : nowrap;
+    }
 }

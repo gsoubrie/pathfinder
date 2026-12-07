@@ -712,14 +712,25 @@ niveau 5, "expertise en réflexes" validée) :
    (profil dédié), éventuellement outil `sheet/tools/print_check.ps1`.
    Option avancée : fiche compacte 1-2 pages via `print.html?id=` (modèle
    `responsive.html`). Piège : `style.css` en `\r\r\n`, `print.css` neuf en LF.
-1. RESPONSIVE — `characteristic-container` NE SUPPORTE PAS LA DIMINUTION
-   D'ÉCRAN (remontée utilisateur 2026-12-04) : le bloc caractéristiques en
-   tête de l'onglet Progression déborde en largeur quand la fenêtre
-   rétrécit (constaté via `sheet/tools/check_responsive.ps1`). À faire :
-   trouver un moyen de le faire rentrer à l'écran (media query, passage
-   des lignes en colonne/plusieurs colonnes, réduction des pistes), en
-   respectant la règle du scroll unique — sous 1100px c'est la PAGE qui
-   scrolle, aucun sous-bloc ne scrolle en interne.
+1. RESPONSIVE — `characteristic-container` en tête de l'onglet Progression :
+   FAIT le 2026-12-07 (demande utilisateur : le tableau des stats déborde en
+   largeur quand la fenêtre rétrécit). `sheet_characteristic.css`, bloc
+   `@media (max-width: 1100px)` : chaque ligne du tableau reste sur UNE
+   ligne (flex-wrap: nowrap — un wrap empilait les en-têtes, rejeté par
+   l'utilisateur), les 12 colonnes rétrécissent à parts égales
+   (`flex: 1 1 0` + `min-width: 0` + `overflow: hidden` — sans min-width:0
+   un item flex ne rétrécit pas sous son contenu et la ligne déborde),
+   en-têtes et libellé de ligne en ellipsis (display:block + nowrap +
+   overflow:hidden + text-overflow:ellipsis : un libellé long ne pousse plus
+   la largeur de sa colonne). En-tête et lignes ont le même nombre de
+   cellules/mêmes flex donc colonnes alignées, badges de compteurs visibles.
+   L'ancien bloc 700px (overflow-x interne) est SUPPRIMÉ : sous 1100px seule
+   la PAGE scrolle (règle du scroll unique). Audit `check_responsive.ps1`
+   (qui mesure HEADER-GEOM/LINE-GEOM/HEADER-ELLIPSIS) : levelup_sheet
+   docOverflow OK à 1440/1024/768/390, 1 seule ligne d'en-têtes, ellipsis
+   active ("Historique" tronqué à 768/390), SCROLLCHAIN = PAGE seule.
+   PIÈGE : `responsive.html` n'avait plus les scripts `sheet/js/effect/*`
+   ni `sheet_effect.css` (ajoutés 2026-12-07, boot cassé sinon).
 1. PRIME DE CARACTÉRISTIQUE AU-DELÀ DE 18 (remontée utilisateur 2026-12-04)
    : en PF2, à 18 ou plus, chaque prime ne vaut +1 (18 → 19), pas +2.
    Piste : `computeBonusDelta` (`sheet/js/characteristic/characteristic.js:294`)

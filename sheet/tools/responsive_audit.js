@@ -100,6 +100,34 @@ var RESPONSIVE_AUDIT = {
         let ov = this._overflows( document.querySelector( ".character-content" ), this._paperRect(), false );
         report.push( "ONGLET " + name + " : docOverflow=" + ov.doc + ( ov.items.length ? " DEBORDEMENTS: " + ov.items.join( " | " ) : " OK" ) );
         this._scrollChain( report );
+        // Progression : les en-têtes du tableau de caractéristiques doivent
+        // être en ellipsis quand la cellule est trop étroite (scroll > client)
+        if ( name === "levelup_sheet" ) {
+            let _headers = document.querySelectorAll( ".property-tab-pane[data-name='levelup_sheet'] .characteristic-table .row.headers .cell.header" );
+            for ( let i = 0, _size_i = _headers.length; i < _size_i; i++ ) {
+                let _h = _headers[ i ];
+                if ( _h.scrollWidth > _h.clientWidth + 1 ) {
+                    report.push( "HEADER-ELLIPSIS: [" + _h.textContent.trim().slice( 0, 24 ) + "] tronqué " + _h.scrollWidth + ">" + _h.clientWidth );
+                }
+            }
+            // Géométrie : combien de lignes distinctes prennent les en-têtes
+            let _tops = {};
+            for ( let i = 0, _size_i = _headers.length; i < _size_i; i++ ) {
+                let _r = _headers[ i ].getBoundingClientRect();
+                _tops[ Math.round( _r.top ) ] = Math.round( _r.width );
+            }
+            report.push( "HEADER-GEOM: " + Object.keys( _tops ).map( function ( t ) { return t + "px(w" + _tops[ t ] + ")"; } ).join( ", " ) );
+            let _line = document.querySelector( ".property-tab-pane[data-name='levelup_sheet'] .characteristic-table .row.characteristic-line" );
+            if ( _line ) {
+                let _cells = _line.querySelectorAll( ".cell" );
+                let _ltops = {};
+                for ( let i = 0, _size_i = _cells.length; i < _size_i; i++ ) {
+                    let _r = _cells[ i ].getBoundingClientRect();
+                    _ltops[ Math.round( _r.top ) ] = ( _ltops[ Math.round( _r.top ) ] || 0 ) + 1;
+                }
+                report.push( "LINE-GEOM: " + Object.keys( _ltops ).map( function ( t ) { return t + "px x" + _ltops[ t ]; } ).join( ", " ) );
+            }
+        }
     },
     // Diagnostic Ajustements : chaque sélecteur de ligne d'ajout est rempli
     // avec l'option au libellé le plus long, puis on mesure si le header
