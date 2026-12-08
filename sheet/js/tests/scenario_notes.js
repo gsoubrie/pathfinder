@@ -18,8 +18,11 @@
  *    le Retirer de la popup, retour à l'état vide.
  *  8. Save → load en mémoire : catégories, entrées et textes restaurés.
  *  9. Bouton 🔄 (toolbar, rendu seulement si Firestore est configuré) :
- *     recharge save.notes depuis le document distant et remplace les notes
- *     locales ; feedback ok / pas de document distant ; save cohérent après.
+ *     fusionne save.notes du document distant avec les notes locales (note
+ *     orpheline conservée, même uuid = version serveur) ; feedback ok /
+ *     pas de document distant ; save cohérent après.
+ * 10. Catégories prédéfinies : datalist PNJ/Lieux/Info sur le champ
+ *     catégorie (ligne d'ajout + popup d'édition), saisie libre acceptée.
  */
 
 function TEST_notesPane() {
@@ -353,32 +356,47 @@ TEST.RUNNER.register( "[NOTES] bouton 🔄 absent sans SDK Firebase (feuille 100
     } );
 } );
 
-TEST.RUNNER.register( "[NOTES] bouton 🔄 recharge les notes depuis Firestore et remplace les notes locales", function () {
+TEST.RUNNER.register( "[NOTES] bouton 🔄 fusionne les notes Firestore avec les locales (orpheline conservée, conflit = version serveur)", function () {
     let _store   = {};
     let _restore = TEST_stubRemoteSave( _store, { "uid": "test-uid" } );
     TEST.RESET.sheet();
     let _uuid    = CONTROLLER.Character.current_character.getUUID();
-    // Document distant avec 2 notes (dont l'event commun poussé par l'admin)
+    // Document distant avec 2 notes (dont l'event commun poussé par l'admin), la seconde de même uuid qu'une note locale
     _store[ _uuid ] = { "save": { "notes": [
         { "category": "Event", "title": "Session du samedi", "text": "RDV 20h à la taverne." },
-        { "category": "Quêtes", "title": "Le pont de Corb", "text": "Apporter 10 po au péage." }
+        { "category": "Quêtes", "title": "Le pont de Corb", "text": "Apporter 10 po au péage (version admin)." }
     ] }, "name": _uuid, "owner": "test-uid" };
     let _promise = TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
         TEST.ASSERT.notNull( TEST_notesPane().querySelector( ".notes-reload-remote" ), "Le bouton 🔄 devrait etre rendu quand Firestore est configuré (stub)" );
-        // Une note locale non sauvegardée, écrasée par le rechargement
-        TEST_notesFillAddRow( "Local", "Note locale", "va disparaitre" );
-        TEST.ASSERT.equal( CONTROLLER.Character.current_character.getNotes().getSize(), 1, "1 note locale avant rechargement, obtenu : " + CONTROLLER.Character.current_character.getNotes().getSize() );
+        // Deux notes locales non sauvegardées : une orpheline (absente du serveur), une en conflit d'uuid
+        TEST_notesFillAddRow( "Local", "Note locale", "note non poussée" );
+        TEST_notesFillAddRow( "Quêtes", "Le pont de Corb", "version locale" );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( CONTROLLER.Character.current_character.getNotes().getSize(), 2, "2 notes locales avant rechargement, obtenu : " + CONTROLLER.Character.current_character.getNotes().getSize() );
         TEST_notesPane().querySelector( ".notes-reload-remote" ).click();
         return TEST.wait( 150 );
     } ).then( function () {
         let _notes = CONTROLLER.Character.current_character.getNotes();
-        TEST.ASSERT.equal( _notes.getSize(), 2, "2 notes après rechargement (document distant), obtenu : " + _notes.getSize() );
-        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Event__Session du samedi|Quêtes__Le pont de Corb", "Les lignes devraient être celles du document distant dans l'ordre, obtenu : " + TEST_notesRowUUIDs() );
+        TEST.ASSERT.equal( _notes.getSize(), 3, "3 notes après fusion (2 distantes + 1 locale conservée), obtenu : " + _notes.getSize() );
+        let _local = _notes.getContentByUUID( "Local__Note locale" );
+        TEST.ASSERT.notNull( _local, "La note locale absente du serveur devrait etre conservée" );
+        if ( _local ) {
+            TEST.ASSERT.equal( _local.getText(), "note non poussée", "Le texte de la note conservée devrait etre intact, obtenu : " + _local.getText() );
+        }
+        let _conflict = _notes.getContentByUUID( "Quêtes__Le pont de Corb" );
+        TEST.ASSERT.notNull( _conflict, "La note distante devrait etre posée" );
+        if ( _conflict ) {
+            TEST.ASSERT.equal( _conflict.getText(), "Apporter 10 po au péage (version admin).", "Sur un même uuid le serveur gagne, obtenu : " + _conflict.getText() );
+        }
+        TEST.ASSERT.notNull( _notes.getContentByUUID( "Event__Session du samedi" ), "La note event du document distant devrait etre ajoutée" );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Local__Note locale|Event__Session du samedi|Quêtes__Le pont de Corb", "Ordre attendu après fusion (la conservée garde sa place, les distantes suivent), obtenu : " + TEST_notesRowUUIDs() );
         let _feedback = TEST_notesPane().querySelector( ".notes-reload-feedback" );
         TEST.ASSERT.notNull( _feedback, "Le feedback de rechargement devrait être affiché" );
-        TEST.ASSERT.ok( _feedback && _feedback.textContent.indexOf( "(2)" ) !== -1, "Le feedback devrait citer le nombre de notes rechargées, obtenu : " + ( _feedback && _feedback.textContent ) );
+        TEST.ASSERT.ok( _feedback && _feedback.textContent.indexOf( "(2)" ) !== -1, "Le feedback devrait citer le nombre de notes distantes, obtenu : " + ( _feedback && _feedback.textContent ) );
+        TEST.ASSERT.ok( _feedback && _feedback.textContent.indexOf( "+ 1 conservée" ) !== -1, "Le feedback devrait citer la note locale conservée, obtenu : " + ( _feedback && _feedback.textContent ) );
         let _saved = CONTROLLER.Character.current_character.getDataToSave();
-        TEST.ASSERT.equal( _saved.notes.length, 2, "Le save après rechargement devrait porter les 2 notes distantes" );
+        TEST.ASSERT.equal( _saved.notes.length, 3, "Le save après fusion devrait porter les 3 notes" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
 } );
@@ -399,4 +417,50 @@ TEST.RUNNER.register( "[NOTES] bouton 🔄 sans document distant = feedback « p
         TEST.ASSERT.ok( _feedback.classList.contains( "error" ), "Le feedback devrait porter la classe error" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[NOTES] catégories prédéfinies = datalist PNJ/Lieux/Info (ligne d'ajout + popup), saisie libre toujours acceptée", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _input    = TEST_notesPane().querySelector( ".notes-add-row [data-name='note-category']" );
+        TEST.ASSERT.notNull( _input, "Le champ catégorie de la ligne d'ajout devrait etre rendu" );
+        TEST.ASSERT.equal( _input.getAttribute( "list" ), NOTES.CATEGORY_DATALIST_ID, "Le champ catégorie devrait pointer vers le datalist, obtenu : " + _input.getAttribute( "list" ) );
+        let _options  = TEST_notesPane().querySelectorAll( "#" + NOTES.CATEGORY_DATALIST_ID + " option" );
+        let _values   = [];
+        for ( let i = 0, _size_i = _options.length; i < _size_i; i++ ) {
+            _values.push( _options[ i ].getAttribute( "value" ) );
+        }
+        TEST.ASSERT.equal( _values.join( "|" ), "PNJ|Lieux|Info", "Le datalist devrait proposer PNJ, Lieux, Info, obtenu : " + _values.join( "|" ) );
+        TEST_notesFillAddRow( "PNJ", "Bartolemy le borgne", "Aubergiste de Fondperche." );
+        TEST_notesFillAddRow( "Quête", "Retrouver la fiole", "Volée à l'enterrement." );
+        return TEST.wait();
+    } ).then( function () {
+        let _notes = CONTROLLER.Character.current_character.getNotes();
+        TEST.ASSERT.equal( _notes.getSize(), 2, "2 notes posées (PNJ prédéfinie + Quête libre), obtenu : " + _notes.getSize() );
+        TEST.ASSERT.notNull( _notes.getContentByUUID( "PNJ__Bartolemy le borgne" ), "La note PNJ devrait exister" );
+        TEST.ASSERT.notNull( _notes.getContentByUUID( "Quête__Retrouver la fiole" ), "La note en catégorie libre devrait exister" );
+        TEST.ASSERT.equal( TEST_notesChipLabels(), "Toutes (2)|PNJ (1)|Quête (1)", "Les puces devraient suivre les deux catégories, obtenu : " + TEST_notesChipLabels() );
+        TEST_notesPane().querySelector( ".notes-entry[data-uuid='PNJ__Bartolemy le borgne'] .notes-entry-edit" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _popup_input = document.querySelector( "body > .popup .notes-edit-popup [data-name='note-category']" );
+        TEST.ASSERT.notNull( _popup_input, "Le champ catégorie de la popup devrait etre rendu" );
+        if ( _popup_input ) {
+            TEST.ASSERT.equal( _popup_input.getAttribute( "list" ), NOTES.CATEGORY_DATALIST_ID, "Le champ catégorie de la popup devrait pointer vers le même datalist" );
+            TEST.ASSERT.equal( _popup_input.value, "PNJ", "La catégorie de la note devrait pré-remplir la popup" );
+        }
+        let _popup = document.querySelector( "body > .popup .notes-edit-popup" );
+        if ( _popup ) {
+            _popup.querySelector( ".popup-up-cancel" ).click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( document.querySelector( "body > .popup" ), "La popup devrait etre refermée par Quitter" );
+        let _saved = CONTROLLER.Character.current_character.getDataToSave();
+        TEST.ASSERT.equal( _saved.notes.length, 2, "Le save devrait porter les 2 notes" );
+        TEST.ASSERT.equal( _saved.notes[ 0 ][ "category" ], "PNJ", "Catégorie prédéfinie sauvegardée" );
+        TEST.ASSERT.equal( _saved.notes[ 1 ][ "category" ], "Quête", "Catégorie libre sauvegardée" );
+    } );
 } );

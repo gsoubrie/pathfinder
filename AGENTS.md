@@ -52,6 +52,15 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `update` doit aussi autoriser l'uid admin. En file:// les iframes sont
   cross-origin opaques (pas de partage de session Firebase) : testable seulement
   en prod/localhost.
+  Préparations d'envoi (2026-12-08) : onglet « Préparations » d'admin.html,
+  notes prêtes à l'emploi stockées dans la collection Firestore
+  `admin_preparations`, UN document par compte admin (id = uid, champs
+  `owner`, `items` = tableau de `{ category, title, text }`) ; règle :
+  `allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;`
+  + `allow list: if false;`. Catégorie avec datalist PNJ/Lieux/Info + libre.
+  L'event commun envoie les préparations cochées + la note ponctuelle si
+  remplie, avec dédup `category__title` dans `save.notes` du personnage
+  (remplace l'existante, pas de doublon) ; journal = une ligne par note envoyée.
 - Sujet « Divinités » de la Bibliothèque (puce en dernier, 2026-12-03) :
   liste alphabétique des entrées `deity` du compendium (`OBJECT.getKnownDeities`),
   carte = tag Divinité + key line « Domaines : … — Arme : … — Font : … —

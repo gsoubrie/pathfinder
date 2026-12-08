@@ -137,6 +137,16 @@ COMBAT.BASIC_ACTIONS = [
     "Aider"
 ];
 
+// PF2 : a worn shield (not destroyed) unlocks its two own actions in the
+// combat tab. The scraped compendium classes Shield Block as a FEAT (not an
+// action), so this hand-written card carries the uuid — and for it the cost
+// and the section, since no action entry drives them : the line is known and
+// lands in Réactions, and its popup opens by uuid, not by name
+COMBAT.SHIELD_ACTIONS = [
+    { "name": "Lever un bouclier",   "uuid": "xjGwis0uaC2305pm" },
+    { "name": "Blocage au bouclier", "uuid": "jM72TjJ965jocBV8", "cost": "r", "section_key": "reaction" }
+];
+
 /**
  * The section key of a compendium action, derived from its scraped traits :
  * a reaction rides its cost, then Attaque / Déplacement / Manipulation /

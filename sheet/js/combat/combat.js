@@ -379,6 +379,13 @@ CHARACTER.Combat.prototype = {
             }
             this._pushActionLine( sections_by_key, seen_names, action_values[ i ] );
         }
+        // PF2 : a worn, not destroyed shield unlocks its two own actions
+        let shield = this.getWornShield( character_object );
+        if ( shield && shield.getCurrentHp() > 0 ) {
+            for ( let i = 0, _size_i = COMBAT.SHIELD_ACTIONS.length; i < _size_i; i++ ) {
+                this._pushActionLine( sections_by_key, seen_names, COMBAT.SHIELD_ACTIONS[ i ].name, COMBAT.SHIELD_ACTIONS[ i ] );
+            }
+        }
         let to_return = [];
         for ( let i = 0, _size_i = COMBAT.ACTION_SECTIONS.length; i < _size_i; i++ ) {
             let section = sections_by_key[ COMBAT.ACTION_SECTIONS[ i ].key ];
@@ -440,25 +447,32 @@ CHARACTER.Combat.prototype = {
             "bonuses" : this.getSaveBonusMarkers( character_object, save_slot )
         };
     },
-    _buildActionLineData: function ( action_name ) {
+    // extra : hand-written card entry (SHIELD_ACTIONS) for a name the
+    // compendium does not know as a combat action — it carries the uuid and
+    // may carry the cost/section the scraped entry cannot provide
+    _buildActionLineData: function ( action_name, extra ) {
         let action_data = OBJECT.getActionInformation( action_name );
-        let cost_label  = action_data && OBJECT.ACTION_COST_LABELS[ action_data.action_cost ] !== undefined ? OBJECT.ACTION_COST_LABELS[ action_data.action_cost ] : "—";
+        let cost_label  = action_data && OBJECT.ACTION_COST_LABELS[ action_data.action_cost ] !== undefined ? OBJECT.ACTION_COST_LABELS[ action_data.action_cost ]
+            : ( extra && extra.cost !== undefined ? OBJECT.ACTION_COST_LABELS[ extra.cost ] : undefined );
         return {
-            "name"      : action_name,
-            "cost_label": cost_label,
-            "traits"    : action_data && action_data.traits ? action_data.traits : [],
-            "known"     : !!action_data
+            "name"       : action_name,
+            "cost_label" : cost_label || "—",
+            "traits"     : action_data && action_data.traits ? action_data.traits : [],
+            "known"      : !!( action_data || extra ),
+            "by_uuid"    : !!( extra && !action_data ),
+            "uuid"       : extra && extra.uuid ? extra.uuid : ( action_data ? action_data.id : null ),
+            "section_key": extra && extra.section_key ? extra.section_key : null
         };
     },
 
-    _pushActionLine: function ( sections_by_key, seen_names, action_name ) {
+    _pushActionLine: function ( sections_by_key, seen_names, action_name, extra ) {
         let seen_key = action_name.toLowerCase();
         if ( seen_names[ seen_key ] ) {
             return;
         }
         seen_names[ seen_key ] = true;
-        let line         = this._buildActionLineData( action_name );
-        line.section_key = COMBAT.getActionSectionKey( OBJECT.getActionInformation( action_name ) );
+        let line         = this._buildActionLineData( action_name, extra );
+        line.section_key = line.section_key || COMBAT.getActionSectionKey( OBJECT.getActionInformation( action_name ) );
         sections_by_key[ line.section_key ].lines.push( line );
     },
 

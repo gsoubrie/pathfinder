@@ -61,7 +61,8 @@ CHARACTER.NoteEditPopup.prototype = {
         this.category_input = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
             "class"      : "notes-form-popup-input",
             "data-name"  : "note-category",
-            "placeholder": NOTES.CATEGORY_PLACEHOLDER
+            "placeholder": NOTES.CATEGORY_PLACEHOLDER,
+            "list"       : NOTES.CATEGORY_DATALIST_ID
         }, "" ), category_row );
         this.category_input.value = this.pending_category;
 

@@ -21,6 +21,7 @@
 
     <div id="tabs-bar" class="tabs-bar">
         <button class="tab active" data-tab="admin" onclick="ADMIN.Main.activateTabByEl(this)">Administration</button>
+        <button class="tab" data-tab="preparations" onclick="ADMIN.Main.activateTabByEl(this)">Préparations</button>
         <button id="reopen-all" class="btn btn-ghost tab-reopen" hidden onclick="ADMIN.Main.reopenAll()">Tout réafficher</button>
     </div>
 
@@ -44,6 +45,10 @@
 
             <div class="event-panel">
                 <h2>Event commun — ajouté en note dans l'onglet Notes des personnages cochés</h2>
+                <div id="checked-preps-row" class="checked-preps" hidden>
+                    <span class="checked-preps-label">Préparations cochées à envoyer (<span id="checked-preps-count">0</span>) :</span>
+                    <span id="checked-preps-list" class="checked-preps-list"></span>
+                </div>
                 <div class="event-row">
                     <div class="field">
                         <input id="event-category" type="text" placeholder=" ">
@@ -88,6 +93,45 @@
                 <div id="journal-body"><div class="journal-empty">Aucun envoi pour le moment.</div></div>
             </div>
 
+        </section>
+
+        <section id="pane-preparations" class="tab-pane">
+            <div class="event-panel">
+                <h2>Préparer une note — elle sera proposée à l'envoi dans l'onglet Administration</h2>
+                <div class="event-row">
+                    <div class="field">
+                        <input id="prep-category" type="text" placeholder=" " list="prep-category-datalist">
+                        <label for="prep-category">Catégorie</label>
+                        <datalist id="prep-category-datalist">
+                            <option value="PNJ"></option>
+                            <option value="Lieux"></option>
+                            <option value="Info"></option>
+                        </datalist>
+                        <span class="broom" data-clear="prep-category" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <div class="field">
+                        <input id="prep-title" type="text" placeholder=" ">
+                        <label for="prep-title">Titre</label>
+                        <span class="broom" data-clear="prep-title" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <div class="field">
+                        <textarea id="prep-text" placeholder=" " rows="1"></textarea>
+                        <label for="prep-text">Texte</label>
+                        <span class="broom" data-clear="prep-text" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
+                <div class="event-actions">
+                    <button id="prep-save-btn" class="btn" onclick="ADMIN.Main.savePreparation()">Enregistrer la préparation</button>
+                    <button id="prep-cancel-btn" class="btn btn-ghost" hidden onclick="ADMIN.Main.cancelEditPreparation()">Annuler</button>
+                    <span id="preps-feedback" class="feedback"></span>
+                </div>
+            </div>
+
+            <div class="journal">
+                <h2>Préparations enregistrées (<span id="preps-count">0</span>) — cochez celles à envoyer avec le prochain event commun</h2>
+                <div id="preps-list"></div>
+                <div id="preps-empty" class="journal-empty">Aucune préparation pour le moment.</div>
+            </div>
         </section>
     </div>
 </div>

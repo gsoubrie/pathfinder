@@ -42,7 +42,7 @@ CHARACTER.NotesWindow.prototype = {
             // Résultat du rechargement Firestore (bouton 🔄) : le statut est
             // gardé sur la fenêtre (il survit aux re-rendus), puis refresh
             case "event__notes__reloaded":
-                this.reload_status = { "status": params[ "param__notes__status" ], "count": params[ "param__notes__count" ] || 0 };
+                this.reload_status = { "status": params[ "param__notes__status" ], "count": params[ "param__notes__count" ] || 0, "kept": params[ "param__notes__kept" ] || 0 };
                 this._refreshContent();
                 break;
             // Le contenu se recalcule à l'activation de l'onglet, toujours
@@ -89,8 +89,10 @@ CHARACTER.NotesWindow.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
             class      : "notes-add-input",
             placeholder: NOTES.CATEGORY_PLACEHOLDER,
+            list       : NOTES.CATEGORY_DATALIST_ID,
             "data-name": "note-category"
         } ), add_row );
+        this._buildCategoryDatalist( add_row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
             class      : "notes-add-input",
             placeholder: NOTES.TITLE_PLACEHOLDER,
@@ -106,6 +108,16 @@ CHARACTER.NotesWindow.prototype = {
             title  : NOTES.ADD_BUTTON_TITLE,
             onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__commit')"
         }, "Valider" ), add_row );
+    },
+
+    // The predefined categories are suggestions only (native datalist) : any
+    // free text stays accepted in the same input. One datalist for the whole
+    // page : the edition popup points to the same id
+    _buildCategoryDatalist: function ( parent ) {
+        let datalist = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "datalist", { id: NOTES.CATEGORY_DATALIST_ID } ), parent );
+        for ( let i = 0, _size_i = NOTES.DEFAULT_CATEGORIES.length; i < _size_i; i++ ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "option", { value: NOTES.DEFAULT_CATEGORIES[ i ] } ), datalist );
+        }
     },
 
     // ONE search zone matching category, title AND full text : the commit
@@ -195,7 +207,13 @@ CHARACTER.NotesWindow.prototype = {
             return "";
         }
         switch ( this.reload_status.status ) {
-            case "ok":       return NOTES.RELOAD_FEEDBACK_OK + " (" + this.reload_status.count + ")";
+            case "ok": {
+                let _text = NOTES.RELOAD_FEEDBACK_OK + " (" + this.reload_status.count + ")";
+                if ( this.reload_status.kept > 0 ) {
+                    _text += " + " + this.reload_status.kept + ( this.reload_status.kept > 1 ? NOTES.RELOAD_KEPT_MANY : NOTES.RELOAD_KEPT_ONE );
+                }
+                return _text;
+            }
             case "offline":  return NOTES.RELOAD_FEEDBACK_OFFLINE;
             case "notfound": return NOTES.RELOAD_FEEDBACK_NOTFOUND;
             default:         return NOTES.RELOAD_FEEDBACK_ERROR;

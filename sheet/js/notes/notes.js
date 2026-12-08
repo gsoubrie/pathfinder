@@ -96,13 +96,28 @@ CHARACTER.Notes.prototype = {
         }
     },
     //********************************************  RECHARGE DISTANTE  **************************************************//
-    // Remplace toutes les notes par celles lues sur Firestore (bouton 🔄 de
-    // la fenêtre) : les notes locales non sauvegardées sont écrasées
+    // Fusionne les notes lues sur Firestore (bouton 🔄 de la fenêtre) avec les
+    // notes locales : une note locale dont l'uuid existe côté serveur est
+    // remplacée par la version distante (le serveur gagne sur un même uuid),
+    // une note locale absente du serveur est conservée telle quelle (note non
+    // encore poussée). Retourne les compteurs pour le feedback de la fenêtre.
     reloadFromData: function ( data ) {
-        // removeAllContentFromIndex (pas resetContents) : Note n'a pas de
-        // remove(), removeContent est appelé ailleurs avec avoid_revert_content
-        this.removeAllContentFromIndex( 0 );
+        let remote_uuids = {};
+        for ( let i = 0, _size_i = data.length; i < _size_i; i++ ) {
+            remote_uuids[ data[ i ][ "category" ] + "__" + data[ i ][ "title" ] ] = true;
+        }
+        let kept_count = 0;
+        for ( let i = this.getSize() - 1; i >= 0; i-- ) {
+            let note = this.getContent( i );
+            if ( remote_uuids[ note.getUUID() ] ) {
+                this.removeContent( note.getUUID(), null, true );
+            }
+            else {
+                kept_count++;
+            }
+        }
         this.updateData( data );
+        return { "added": data.length, "kept": kept_count };
     }
 };
 

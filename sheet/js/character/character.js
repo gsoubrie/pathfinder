@@ -847,9 +847,11 @@ CHARACTER.Current.prototype = {
     getNotes: function () {
         return this.notes;
     },
-    // Relit save.notes du document Firestore du personnage et remplace les
-    // notes locales (bouton 🔄) : le reste de la feuille non sauvegardée est
-    // conservé. La fenêtre Notes affiche le résultat via event__notes__reloaded.
+    // Relit save.notes du document Firestore et fusionne avec les notes
+    // locales (bouton 🔄) : une note locale de même uuid est remplacée par la
+    // version distante, une note absente du serveur est conservée. Le reste
+    // de la feuille non sauvegardée est conservé. La fenêtre Notes affiche le
+    // résultat via event__notes__reloaded.
     _reloadRemoteNotes: function () {
         let self = this;
         if ( !REMOTE.Save.isConfigured() ) {
@@ -862,8 +864,8 @@ CHARACTER.Current.prototype = {
                 self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "notfound" } );
                 return;
             }
-            self.notes.reloadFromData( _remote_notes );
-            self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "ok", "param__notes__count": _remote_notes.length } );
+            let _merge = self.notes.reloadFromData( _remote_notes );
+            self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "ok", "param__notes__count": _remote_notes.length, "param__notes__kept": _merge.kept } );
         } ).catch( function () {
             self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "error" } );
         } );

@@ -301,3 +301,35 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 .journal-note { color: var(--c-text-gold); }
 .journal-targets { color: var(--c-text); }
 .journal-targets .failed { color: var(--c-error, #EC5757); }
+
+/* ── Préparations cochées (panneau event commun) ── */
+.checked-preps {
+    display       : flex;
+    align-items   : baseline;
+    gap           : var(--s-md);
+    flex-wrap     : wrap;
+    margin-bottom : var(--s-md);
+}
+
+.checked-preps-label { color: var(--c-text-gold); }
+.checked-preps-list { color: var(--c-text-muted); }
+
+/* ── Liste des préparations ── */
+.prep-row {
+    display               : grid;
+    grid-template-columns : auto 110px 220px 1fr auto auto;
+    gap                   : var(--s-md);
+    align-items           : center;
+    padding               : var(--s-sm) 0;
+}
+
+.prep-row + .prep-row { border-top: 1px dotted var(--c-border-dark); }
+.prep-category { color: var(--c-text-gold); }
+.prep-title { color: var(--c-text); }
+.prep-preview {
+    color         : var(--c-text-muted);
+    white-space   : nowrap;
+    overflow      : hidden;
+    text-overflow : ellipsis;
+}
+.prep-edit, .prep-remove { flex-shrink: 0; }

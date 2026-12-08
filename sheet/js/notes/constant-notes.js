@@ -8,8 +8,10 @@
  * full-text search tags, same behaviour as the library.
  */
 var NOTES = {};
+NOTES.DEFAULT_CATEGORIES      = [ "PNJ", "Lieux", "Info" ];
+NOTES.CATEGORY_DATALIST_ID    = "notes-category-datalist";
 
-NOTES.CATEGORY_PLACEHOLDER    = "Catégorie (Rencontre, Lieu, Quête…)";
+NOTES.CATEGORY_PLACEHOLDER    = "Catégorie (PNJ, Lieux, Info…)";
 NOTES.TITLE_PLACEHOLDER       = "Titre";
 NOTES.TEXT_PLACEHOLDER        = "Texte de la note…";
 NOTES.EMPTY_LABEL             = "Rien ici pour le moment.";
@@ -28,8 +30,10 @@ NOTES.REMOVE_TITLE            = "Retirer";
 NOTES.FILTER_ALL              = "all";
 NOTES.SORT_KEY                = { ADDED: "added", CATEGORY: "category", TITLE: "title" };
 NOTES.RELOAD_REMOTE_LABEL      = "🔄";
-NOTES.RELOAD_REMOTE_TITLE      = "Recharger les notes depuis Firestore (écrase les notes locales non sauvegardées)";
+NOTES.RELOAD_REMOTE_TITLE      = "Recharger les notes depuis Firestore (fusion : les notes locales non sauvegardées sont conservées)";
 NOTES.RELOAD_FEEDBACK_OK       = "Notes rechargées depuis Firestore";
 NOTES.RELOAD_FEEDBACK_OFFLINE  = "Firestore non configuré";
 NOTES.RELOAD_FEEDBACK_NOTFOUND = "Pas de document distant pour ce personnage";
+NOTES.RELOAD_KEPT_ONE          = " conservée";
+NOTES.RELOAD_KEPT_MANY         = " conservées";
 NOTES.RELOAD_FEEDBACK_ERROR    = "Lecture Firestore refusée ou réseau coupé";

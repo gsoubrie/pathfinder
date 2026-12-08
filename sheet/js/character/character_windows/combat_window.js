@@ -452,9 +452,17 @@ CHARACTER.CombatWindow.prototype = {
             title : line.traits.join( ", " )
         };
         if ( line.known ) {
-            name_attrs[ "class" ]     += " combat-action-col-name--known";
-            name_attrs[ "data-value" ] = line.name;
-            name_attrs[ "onclick" ]    = "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__action',{'param__action__name':this.getAttribute('data-value')})";
+            name_attrs[ "class" ] += " combat-action-col-name--known";
+            if ( line.by_uuid ) {
+                // The popup opens by compendium uuid : the name is a feat in
+                // the scraped compendium, not a combat action (Shield Block)
+                name_attrs[ "data-uuid" ] = line.uuid;
+                name_attrs[ "onclick" ]   = "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information',{'param__object__uuid':this.getAttribute('data-uuid'),'param__object__label':this.textContent})";
+            }
+            else {
+                name_attrs[ "data-value" ] = line.name;
+                name_attrs[ "onclick" ]    = "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__action',{'param__action__name':this.getAttribute('data-value')})";
+            }
         }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", name_attrs, line.name ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-action-col combat-action-col-cost" }, line.cost_label ), row );
