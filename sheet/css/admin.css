@@ -333,3 +333,82 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     text-overflow : ellipsis;
 }
 .prep-edit, .prep-remove { flex-shrink: 0; }
+
+/* Onglet Loot : formulaire de template, liste des templates, envoi, journal des tirages */
+.loot-line-row {
+    align-items: center;
+    display    : flex;
+    gap        : var(--s-md);
+    margin-bottom: var(--s-sm);
+}
+
+.loot-line-text {
+    background   : var(--c-bg-inset);
+    border       : 1px solid var(--c-border-dark);
+    border-radius: var(--r-md);
+    color        : var(--c-text);
+    flex         : 1 1 auto;
+    font-size    : 12px;
+    font-family  : inherit;
+    padding      : 8px 10px;
+    outline      : none;
+}
+
+.loot-line-text:focus { border-color: var(--c-gold); }
+
+.loot-syntax-hint {
+    color    : var(--c-text-muted);
+    font-size: 11px;
+}
+
+.loot-coins-label {
+    color: var(--c-text-muted);
+}
+
+.loot-coin-field { width: 70px; }
+
+.loot-tpl-row {
+    align-items: center;
+    border-top : 1px dotted var(--c-border-dark);
+    display    : flex;
+    gap        : var(--s-md);
+    padding    : var(--s-sm) 0;
+}
+
+.loot-tpl-count {
+    background   : var(--c-bg-inset);
+    border       : 1px solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text);
+    font-family  : inherit;
+    padding      : 3px 4px;
+    width        : 46px;
+}
+
+.loot-tpl-preview {
+    color     : var(--c-text-muted);
+    flex      : 1 1 auto;
+    overflow  : hidden;
+    text-overflow: ellipsis;
+    white-space  : nowrap;
+}
+
+.loot-tpl-edit, .loot-tpl-remove { flex-shrink: 0; }
+
+.loot-journal-entry {
+    align-items: baseline;
+    flex-wrap  : wrap;
+}
+
+.loot-journal-detail {
+    color     : var(--c-text-muted);
+    flex      : 1 1 100%;
+    font-size : 11px;
+}
+
+.loot-journal-roll { padding-left: var(--s-lg); }
+
+.loot-journal-card {
+    border-top: 1px dotted var(--c-border-dark);
+    padding   : var(--s-sm) 0;
+}

@@ -75,14 +75,13 @@ TEST.RUNNER.register( "[COMBAT MODES] trois puces, Exploration actif par défaut
         TEST.ASSERT.equal( _tabs[ 1 ].getAttribute( "data-selected" ), "false", "La puce Combats ne devrait pas être sélectionnée par défaut" );
         TEST.ASSERT.equal( _tabs[ 2 ].getAttribute( "data-selected" ), "false", "La puce Intermède ne devrait pas être sélectionnée par défaut" );
         TEST.ASSERT.ok( ( _tabs[ 0 ].getAttribute( "onclick" ) || "" ).indexOf( "event__combat__select_mode" ) !== -1, "Chaque puce devrait dispatcher event__combat__select_mode au clic" );
-        // Style calculé : l'actif est peint + gras (règle des onglets), l'inactif non
-        let _active_style = getComputedStyle( _tabs[ 0 ] );
-        TEST.ASSERT.equal( _active_style.fontWeight, "700", "La puce active devrait porter le gras, obtenu : " + _active_style.fontWeight );
-        TEST.ASSERT.equal( _active_style.backgroundColor, "rgb(74, 53, 32)", "La puce active devrait être peinte (--c-bg-card-light #4A3520), obtenu : " + _active_style.backgroundColor );
-        TEST.ASSERT.equal( _active_style.color, "rgb(212, 175, 55)", "La puce active devrait être en doré (--c-gold #D4AF37), obtenu : " + _active_style.color );
-        let _inactive_style = getComputedStyle( _tabs[ 1 ] );
-        TEST.ASSERT.equal( _inactive_style.fontWeight, "400", "La puce inactive ne devrait pas être grasse, obtenu : " + _inactive_style.fontWeight );
-        TEST.ASSERT.equal( _inactive_style.backgroundColor, "rgba(0, 0, 0, 0)", "La puce inactive devrait être transparente, obtenu : " + _inactive_style.backgroundColor );
+        // Style calculé sans la transition (la puce porte transition: all —
+        // lire pendant l'animation perd la course), actif peint + gras
+        TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 0 ], "fontWeight" ), "700", "La puce active devrait porter le gras, obtenu : " + TEST.computedStyleInstant( _tabs[ 0 ], "fontWeight" ) );
+        TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 0 ], "backgroundColor" ), "rgb(74, 53, 32)", "La puce active devrait être peinte (--c-bg-card-light #4A3520), obtenu : " + TEST.computedStyleInstant( _tabs[ 0 ], "backgroundColor" ) );
+        TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 0 ], "color" ), "rgb(212, 175, 55)", "La puce active devrait être en doré (--c-gold #D4AF37), obtenu : " + TEST.computedStyleInstant( _tabs[ 0 ], "color" ) );
+        TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 1 ], "fontWeight" ), "400", "La puce inactive ne devrait pas être grasse, obtenu : " + TEST.computedStyleInstant( _tabs[ 1 ], "fontWeight" ) );
+        TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 1 ], "backgroundColor" ), "rgba(0, 0, 0, 0)", "La puce inactive devrait être transparente, obtenu : " + TEST.computedStyleInstant( _tabs[ 1 ], "backgroundColor" ) );
     } );
 } );
 

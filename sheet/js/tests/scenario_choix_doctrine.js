@@ -58,6 +58,45 @@ TEST.RUNNER.register( "[DOCTRINE] setup : Elfe + Prêtre niveau 1, ligne doctrin
     } );
 } );
 
+
+TEST.RUNNER.register( "[DOCTRINE] case Divinité vide → clic = Bibliothèque sujet Divinités", function () {
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _input   = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "'] .area-deity input.deity-link" );
+        TEST.ASSERT.notNull( _input, "La case Divinité du Général devrait exister" );
+        if ( !_input ) {
+            return;
+        }
+        TEST.ASSERT.equal( _input.value, "", "Champ vide avant tout choix, obtenu : [" + _input.value + "]" );
+        TEST.ASSERT.equal( _input.getAttribute( "data-uuid" ), "", "Pas d'uuid avant tout choix" );
+        let _onclick = _input.getAttribute( "onclick" ) || "";
+        TEST.ASSERT.ok( _onclick.indexOf( "event__deity__goto_library" ) !== -1, "Champ vide : le clic devrait rester câblé sur event__deity__goto_library, obtenu : [" + _onclick + "]" );
+        _input.click();
+        return TEST.wait( 400 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _character.windows.getActiveWindow().getName(), CHARACTER.LibraryWindow.NAME, "Le clic sur la case vide devrait basculer sur la Bibliothèque, obtenu : " + _character.windows.getActiveWindow().getName() );
+        let _window_dom = TEST_libraryWindowDom();
+        TEST.ASSERT.notNull( _window_dom, "La fenêtre Bibliothèque devrait etre rendue" );
+        if ( _window_dom ) {
+            let _active_subject = _window_dom.querySelector( ".library-subject-btn.active" );
+            TEST.ASSERT.notNull( _active_subject, "Un sujet devrait etre actif" );
+            if ( _active_subject ) {
+                TEST.ASSERT.equal( _active_subject.textContent, "Divinités", "Le sujet actif devrait etre Divinités, obtenu : " + _active_subject.textContent );
+            }
+        }
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.LevelUpWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } );
+} );
+
+
 TEST.RUNNER.register( "[DOCTRINE] ? de l'option Prêtre cloîtré → popup class-feature ouverte", function () {
     let _row         = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.LevelUpWindow.NAME + "'] .level-up-row[data-slot-key='doctrine']" );
     TEST.ASSERT.notNull( _row, "Pre-condition : ligne doctrine rendue" );
@@ -166,46 +205,42 @@ TEST.RUNNER.register( "[DOCTRINE] ligne divinité = sélecteur des divinités, c
             TEST.ASSERT.equal( _input.value, _target.name, "La case Divinité devrait afficher la divinité choisie, obtenu : [" + _input.value + "]" );
             TEST.ASSERT.equal( _input.getAttribute( "data-uuid" ), _target.uuid, "La case devrait porter l'uuid de la divinité, obtenu : [" + _input.getAttribute( "data-uuid" ) + "]" );
             let _onclick = _input.getAttribute( "onclick" ) || "";
-            TEST.ASSERT.ok( _onclick.indexOf( "event__deity__goto_library" ) !== -1, "Le champ devrait etre câblé sur event__deity__goto_library, obtenu : [" + _onclick + "]" );
+            TEST.ASSERT.ok( _onclick.indexOf( "event__show_information" ) !== -1, "Champ rempli : le clic devrait ouvrir la popup de la divinité (event__show_information), obtenu : [" + _onclick + "]" );
             _input.click();
             return TEST.wait( 400 ).then( function () {
-                TEST.ASSERT.equal( _character.windows.getActiveWindow().getName(), CHARACTER.LibraryWindow.NAME, "Le clic sur la case Divinité devrait basculer sur la Bibliothèque, obtenu : " + _character.windows.getActiveWindow().getName() );
+                let _overlay = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+                TEST.ASSERT.notNull( _overlay, "Le clic sur la case Divinité remplie devrait ouvrir la popup de la divinité" );
+                if ( _overlay ) {
+                    TEST.ASSERT.equal( _overlay.getAttribute( "data-popup-uuid" ), _target.uuid, "La popup devrait porter l'uuid de la divinité, obtenu : [" + _overlay.getAttribute( "data-popup-uuid" ) + "]" );
+                    let _title = _overlay.querySelector( ".popup-title" );
+                    TEST.ASSERT.ok( _title && _title.textContent === _target.name, "Le titre de la popup devrait etre la divinité choisie, obtenu : " + ( _title ? _title.textContent : null ) );
+                    CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": _target.uuid } );
+                }
+                // Le tag « Ma divinité » se vérifie toujours dans la Bibliothèque
+                return TEST.clickTab( ".character-sheet-windows", CHARACTER.LibraryWindow.NAME );
+            } ).then( function () {
+                return TEST.wait();
+            } ).then( function () {
                 let _window_dom = TEST_libraryWindowDom();
                 TEST.ASSERT.notNull( _window_dom, "La fenêtre Bibliothèque devrait etre rendue" );
                 if ( !_window_dom ) {
                     return;
                 }
-                let _active_subject = _window_dom.querySelector( ".library-subject-btn.active" );
-                TEST.ASSERT.notNull( _active_subject, "Un sujet devrait etre actif" );
-                if ( _active_subject ) {
-                    TEST.ASSERT.equal( _active_subject.textContent, "Divinités", "Le sujet actif devrait etre Divinités (posé par le clic du champ), obtenu : " + _active_subject.textContent );
+                let _subjects = _window_dom.querySelectorAll( ".library-subject-btn" );
+                let _btn      = null;
+                for ( let i = 0, _size_i = _subjects.length; i < _size_i; i++ ) {
+                    if ( _subjects[ i ].textContent === "Divinités" ) {
+                        _btn = _subjects[ i ];
+                    }
                 }
-                let _filters = _window_dom.querySelectorAll( ".library-active-tag" );
-                TEST.ASSERT.equal( _filters.length, 1, "Un filtre devrait etre posé (la divinité courante), obtenu : " + _filters.length );
-                if ( _filters.length ) {
-                    TEST.ASSERT.ok( ( _filters[ 0 ].textContent || "" ).indexOf( _target.name ) !== -1, "Le filtre devrait porter le nom de la divinité choisie, obtenu : [" + _filters[ 0 ].textContent + "]" );
+                TEST.ASSERT.notNull( _btn, "Le bouton de sujet Divinités devrait exister" );
+                if ( _btn ) {
+                    _btn.click();
                 }
+                return TEST.wait();
+            } ).then( function () {
                 TEST_libraryLoadAll();
-                let _cards = _window_dom.querySelectorAll( ".library-card" );
-                // Compte attendu calculé du dataset (matcher + key line reconstruits), jamais figé
-                let _expected = 0;
-                for ( let i = 0, _size_i = _deities.length; i < _size_i; i++ ) {
-                    let _entry   = OBJECT.getDeityInformation( _deities[ i ].name );
-                    let _domains = [];
-                    if ( _entry && _entry.deity_domains ) {
-                        if ( _entry.deity_domains.primary ) { _domains = _domains.concat( _entry.deity_domains.primary ); }
-                        if ( _entry.deity_domains.alternate ) { _domains = _domains.concat( _entry.deity_domains.alternate ); }
-                    }
-                    let _parts = [];
-                    if ( _domains.length ) { _parts.push( "Domaines : " + _domains.join( ", " ) ); }
-                    if ( _entry && _entry.deity_weapons && _entry.deity_weapons.length ) { _parts.push( "Arme : " + _entry.deity_weapons.join( ", " ) ); }
-                    if ( _entry && _entry.deity_font && _entry.deity_font.length ) { _parts.push( "Font : " + _entry.deity_font.join( ", " ) ); }
-                    if ( _entry && _entry.deity_skill && _entry.deity_skill.length ) { _parts.push( "Compétence : " + _entry.deity_skill.join( ", " ) ); }
-                    if ( TEST_libraryEntryMatchesFilter( _deities[ i ].name, [], _entry ? _entry.description : "", "Divinité", _parts.join( " — " ), _target.name ) ) {
-                        _expected++;
-                    }
-                }
-                TEST.ASSERT.equal( _cards.length, _expected, "Le nombre de cartes devrait etre le compte calculé du dataset (" + _expected + "), obtenu : " + _cards.length );
+                let _cards = TEST_libraryWindowDom().querySelectorAll( ".library-card" );
                 let _owned = null;
                 for ( let c = 0, _size_c = _cards.length; c < _size_c; c++ ) {
                     let _name = _cards[ c ].querySelector( ".library-card-name" );
@@ -213,10 +248,13 @@ TEST.RUNNER.register( "[DOCTRINE] ligne divinité = sélecteur des divinités, c
                         _owned = _cards[ c ];
                     }
                 }
-                TEST.ASSERT.notNull( _owned, "La carte de la divinité choisie devrait etre dans la liste filtrée" );
+                TEST.ASSERT.notNull( _owned, "La carte de la divinité choisie devrait etre dans la liste" );
                 if ( _owned ) {
                     TEST.ASSERT.notNull( _owned.querySelector( ".library-tag--owned" ), "La carte de la divinité choisie devrait porter le tag « Ma divinité »" );
                 }
+                return TEST.clickTab( ".character-sheet-windows", CHARACTER.LevelUpWindow.NAME );
+            } ).then( function () {
+                return TEST.wait();
             } );
         } );
     } );

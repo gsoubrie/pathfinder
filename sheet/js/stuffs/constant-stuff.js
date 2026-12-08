@@ -232,27 +232,24 @@ STUFF.pcToChange = function ( pc_value ) {
 };
 
 /**
- * "43po 2pa 10pc" : a coin map converted in pc, rendered back with the
- * remaining coins (the highest denominations first, zero coins skipped,
- * "0 pc" when empty).
+ * "43po 2pa 10pc" : a coin map rendered AS IS (the highest denominations
+ * first, zero coins skipped, "0 pc" when empty) — the total never re-splits
+ * into coins the wallet does not hold (14po 100pc stays "14po 100pc", it
+ * does not become "1pp 5po").
  *
  * @param {Object} coins_map  Ex. { "pp": 0, "po": 43, "pa": 2, "pc": 10 }
  * @returns {string}          The formatted total
  */
 STUFF.formatCoinsTotal = function ( coins_map ) {
-    let remaining = STUFF.coinsToPc( coins_map );
-    if ( !remaining ) {
-        return "0 pc";
-    }
     let parts = [];
-    let map   = STUFF.pcToCoins( remaining );
     for ( let i = 0, _size_i = STUFF.COINS.length; i < _size_i; i++ ) {
         let coin_key = STUFF.COINS[ i ].key;
-        if ( map[ coin_key ] ) {
-            parts.push( map[ coin_key ] + coin_key );
+        let count    = parseInt( coins_map[ coin_key ], 10 ) || 0;
+        if ( count ) {
+            parts.push( count + coin_key );
         }
     }
-    return parts.join( " " );
+    return parts.length ? parts.join( " " ) : "0 pc";
 };
 
 /**

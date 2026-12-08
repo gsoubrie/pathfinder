@@ -40,6 +40,10 @@ CHARACTER.StuffsWindow.prototype = {
         // the display even when the carried total does not move)
         this.initCounter( "bulk" );
         this.initCounter( "bulk_max" );
+
+        // View state of the window : the journal <details> keeps its
+        // open/closed state across the content rebuilds
+        this._coins_journal_open = false;
     },
 
     //********************************************  EVENT LISTENER  **************************************************//
@@ -135,6 +139,13 @@ CHARACTER.StuffsWindow.prototype = {
     },
 
     _refreshContent: function () {
+        // The journal <details> open state is read BEFORE the emptying :
+        // it survives the rebuild (a deletion or an operation must not
+        // fold the journal back)
+        let details = this.content_dom_element_target ? SERVICE.DOM.findChildWithCssSelector( this.content_dom_element_target, ".stuffs-coins-journal-details" ) : null;
+        if ( details ) {
+            this._coins_journal_open = details.hasAttribute( "open" );
+        }
         SERVICE.DOM.empty( this.content_dom_element_target );
         this._buildContent();
     },
@@ -237,7 +248,11 @@ CHARACTER.StuffsWindow.prototype = {
             this._coins_operation_error = null;
         }
 
-        let details = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "details", { class: "stuffs-coins-journal-details" } ), journal );
+        let details_attributes = { class: "stuffs-coins-journal-details" };
+        if ( this._coins_journal_open ) {
+            details_attributes[ "open" ] = "open";
+        }
+        let details = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "details", details_attributes ), journal );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "summary", { class: "stuffs-coins-journal-title" }, "Journal" ), details );
 
         let entries = coins.getJournalEntries();

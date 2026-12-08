@@ -169,14 +169,15 @@ CHARACTER.Coins.prototype = {
         return true;
     },
 
-    // Pay pc_value from a location's wallet : the largest coins go first,
-    // then ONE coin is broken (every coin left is worth more than the
-    // remainder) and the change comes back in silver/copper only — the
-    // merchant never renders gold
+    // Pay pc_value from a location's wallet : the SMALLEST coins go first
+    // (paying 115 pc with 115 pc in stock spends the 115 pc, it does not
+    // break a po) ; when the small coins cannot cover the remainder, ONE
+    // larger coin is broken and the change comes back in silver/copper only
+    // — the merchant never renders gold
     _payFromWallet: function ( location_key, pc_value ) {
         let wallet = this.amounts[ location_key ];
         let reste  = parseInt( pc_value, 10 ) || 0;
-        for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
+        for ( let c = STUFF.COINS.length - 1; c >= 0; c-- ) {
             let coin_key = STUFF.COINS[ c ].key;
             let value    = STUFF.COIN_VALUE_IN_PC[ coin_key ];
             let count    = Math.min( wallet[ coin_key ], Math.floor( reste / value ) );

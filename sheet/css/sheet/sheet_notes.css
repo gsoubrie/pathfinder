@@ -410,6 +410,138 @@
     }
 }
 
+/* =============================== LOOT (section en tête de Notes) ============ */
+
+.notes-loot-section.hidden {
+    display: none;
+}
+
+.notes-loot-title {
+    align-items : baseline;
+    color       : var(--c-text-gold);
+    display     : flex;
+    font-size   : 13px;
+    gap         : var(--s-md);
+}
+
+.notes-loot-feedback {
+    color     : var(--c-text-muted);
+    font-size : 12px;
+}
+
+.notes-loot-feedback.error {
+    color: var(--c-bulk-error);
+}
+
+.notes-loot-empty {
+    border       : var(--b-thin) dashed var(--c-border-dark);
+    border-radius: var(--r-md);
+    color        : var(--c-text-muted);
+    font-size    : 13px;
+    padding      : var(--s-sm) var(--s-md);
+    text-align   : center;
+}
+
+.notes-loot-card {
+    background   : var(--g-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-lg);
+    display      : flex;
+    flex-direction: column;
+    gap          : var(--s-xs);
+    padding      : var(--s-md);
+}
+
+.notes-loot-card.found {
+    opacity: 0.75;
+}
+
+.notes-loot-card-head {
+    align-items: baseline;
+    display    : flex;
+    flex-wrap  : wrap;
+    gap        : var(--s-md);
+}
+
+.notes-loot-card-name {
+    color    : var(--c-text-gold);
+    font-size: 13px;
+}
+
+.notes-loot-card-note {
+    color     : var(--c-text-muted);
+    font-size : 12px;
+    font-style: italic;
+}
+
+.notes-loot-pill {
+    background    : var(--c-bg-inset);
+    border        : var(--b-thin) solid var(--c-gold-dark);
+    border-radius : var(--r-full);
+    color         : var(--c-text-gold);
+    font-size     : 10px;
+    padding       : 1px 8px;
+}
+
+.notes-loot-rolls {
+    color     : var(--c-text-muted);
+    font-size : 11px;
+}
+
+.notes-loot-line {
+    align-items: center;
+    color      : var(--c-text);
+    display    : flex;
+    font-size  : 13px;
+    gap        : var(--s-sm);
+}
+
+.notes-loot-line.taken .notes-loot-line-text {
+    color          : var(--c-text-muted);
+    text-decoration: line-through;
+}
+
+.notes-loot-line-check {
+    align-items: center;
+    cursor     : pointer;
+    display    : flex;
+    gap        : var(--s-sm);
+}
+
+.notes-loot-line-check input {
+    accent-color: var(--c-gold);
+    cursor      : pointer;
+    margin      : 0;
+}
+
+.notes-loot-actions {
+    align-items: center;
+    display    : flex;
+    flex-wrap  : wrap;
+    gap        : var(--s-md);
+    margin-top : var(--s-xs);
+}
+
+.notes-loot-take,
+.notes-loot-finish {
+    border       : var(--b-thin) solid var(--c-border-gold);
+    border-radius: var(--r-md);
+    color        : var(--c-text-gold);
+    cursor       : pointer;
+    font-size    : 12px;
+    padding      : 3px 10px;
+}
+
+.notes-loot-take:hover,
+.notes-loot-finish:hover {
+    background: var(--c-bg-card-light);
+}
+
+.notes-loot-error {
+    color    : var(--c-bulk-error);
+    font-size: 12px;
+}
+
 /* =============================== NOTES EDIT POPUP ========================= */
 
 .popup .edition-property-popup.notes-form-popup {

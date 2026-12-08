@@ -714,3 +714,56 @@ TEST.RUNNER.register( "[COMBAT] journal PV : la croix × retire l'entrée (domai
         TEST.ASSERT.equal( _reloaded.getHealth().getHistoryEntries().getSize(), _before - 1, "Le journal relu devrait rester amputé, obtenu : " + _reloaded.getHealth().getHistoryEntries().getSize() );
     } );
 } );
+
+// PF2 : un bouclier équipé (non détruit) débloque ses deux actions dans la
+// colonne Actions du mode Combats ; à 0 PV ou retiré, elles disparaissent.
+// « Lever un bouclier » est une action du compendium (popup par nom), « Blocage
+// au bouclier » y est classé don : la carte SHIELD_ACTIONS porte son uuid et
+// la popup s'ouvre par uuid (event__show_information)
+TEST.RUNNER.register( "[COMBAT] bouclier équipé = actions Lever un bouclier ◆ / Blocage au bouclier ⟲ auto, popup par uuid, absentes si PV 0 ou retiré", function () {
+    let _character = CONTROLLER.Character.current_character;
+    let _pane      = TEST_combatPane();
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
+    if ( !_pane || !_character ) {
+        return;
+    }
+    CONTROLLER.Main.doActionAfter( "event__stuff__add", { "param__stuff__kind": "armor", "param__stuff__value": "Bouclier en acier", "param__stuff__location": "equipped", "param__stuff__comment": null, "param__stuff__place": null } );
+    CONTROLLER.Main.doActionAfter( "event__combat__select_mode", { "param__combat__mode": "combat" } );
+    return TEST.wait().then( function () {
+        let _raise = _pane.querySelector( ".combat-action-col-name[data-value='Lever un bouclier']" );
+        let _block = _pane.querySelector( ".combat-action-col-name[data-uuid='jM72TjJ965jocBV8']" );
+        TEST.ASSERT.notNull( _raise, "« Lever un bouclier » devrait être listé automatiquement (bouclier équipé)" );
+        TEST.ASSERT.notNull( _block, "« Blocage au bouclier » devrait être listé automatiquement (bouclier équipé)" );
+        if ( _raise ) {
+            let _row = _raise.closest( ".combat-action-row" );
+            TEST.ASSERT.equal( _row.querySelector( ".combat-action-col-cost" ).textContent, "◆", "Coût de Lever un bouclier = 1 action (◆), obtenu : " + _row.querySelector( ".combat-action-col-cost" ).textContent );
+        }
+        if ( _block ) {
+            let _row = _block.closest( ".combat-action-row" );
+            TEST.ASSERT.equal( _row.querySelector( ".combat-action-col-cost" ).textContent, "⟲", "Coût de Blocage au bouclier = réaction (⟲), obtenu : " + _row.querySelector( ".combat-action-col-cost" ).textContent );
+            TEST.ASSERT.equal( _row.getAttribute( "data-section" ), "reaction", "Blocage au bouclier devrait vivre dans la section Réactions, obtenu : " + _row.getAttribute( "data-section" ) );
+            _block.click();
+        }
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _overlay = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _overlay, "Le clic sur « Blocage au bouclier » devrait ouvrir la popup compendium" );
+        if ( _overlay ) {
+            TEST.ASSERT.equal( _overlay.getAttribute( "data-popup-uuid" ), "jM72TjJ965jocBV8", "La popup devrait porter l'uuid du feat, obtenu : " + _overlay.getAttribute( "data-popup-uuid" ) );
+            CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "jM72TjJ965jocBV8" } );
+        }
+        // Bouclier détruit (PV 0) : les deux actions disparaissent
+        CONTROLLER.Main.doActionAfter( "event__stuff__edit_current_hp", { "param__stuff__kind": "armor", "param__stuff__value": "Bouclier en acier", "param__delta": "-20" } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( _pane.querySelector( ".combat-action-col-name[data-uuid='jM72TjJ965jocBV8']" ), "Bouclier à 0 PV : « Blocage au bouclier » ne devrait plus être listé" );
+        TEST.ASSERT.isNull( _pane.querySelector( ".combat-action-col-name[data-value='Lever un bouclier']" ), "Bouclier à 0 PV : « Lever un bouclier » ne devrait plus être listé" );
+        // Retrait du bouclier + retour en mode exploration (règle : laisser la suite propre)
+        CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "armor", "param__stuff__value": "Bouclier en acier" } );
+        CONTROLLER.Main.doActionAfter( "event__combat__select_mode", { "param__combat__mode": "exploration" } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( _pane.querySelector( ".combat-action-col-name[data-uuid='jM72TjJ965jocBV8']" ), "Bouclier retiré : plus de ligne Blocage au bouclier" );
+        TEST.ASSERT.equal( _character.getCombat().getWornShield( _character ), null, "Bouclier retiré du domaine" );
+    } );
+} );

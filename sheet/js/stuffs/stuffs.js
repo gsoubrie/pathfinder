@@ -187,6 +187,23 @@ CHARACTER.Stuffs.prototype = {
             this._resolveEquipConflicts( added_stuff );
         }
     },
+    // The loot pickup adds a whole QUANTITY at once (the plain add stacks
+    // the consumables by one only)
+    addStuffQuantity: function ( kind, value, quantity, location ) {
+        if ( !value ) {
+            return;
+        }
+        let parsed = parseInt( quantity, 10 );
+        if ( isNaN( parsed ) || parsed <= 0 ) {
+            return;
+        }
+        let existing = this.getContentByUUID( kind + "__" + value );
+        if ( existing ) {
+            existing.setData( "quantity", existing.quantity + parsed );
+            return;
+        }
+        this.add( new CHARACTER.Stuff( kind, value, parsed, location || STUFF.DEFAULT_LOCATION ) );
+    },
     // The bulk of the asked locations only : the bar counts the carried
     // stuff (STUFF.CARRIED_LOCATIONS), the stored section carries its own
     getBulkTotal: function ( location_keys ) {

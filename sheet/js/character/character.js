@@ -25,6 +25,7 @@ CHARACTER.Current = function () {
     this.adjustments       = new CHARACTER.Adjustments();
     this.effects           = new CHARACTER.Effects();
     this.notes             = new CHARACTER.Notes();
+    this.loot              = new CHARACTER.Loots();
     this.stuffs            = new CHARACTER.Stuffs();
     this.coins             = new CHARACTER.Coins();
     this.spells            = new CHARACTER.Spells();
@@ -52,6 +53,7 @@ CHARACTER.Current = function () {
     this.children.add( this.adjustments );
     this.children.add( this.effects );
     this.children.add( this.notes );
+    this.children.add( this.loot );
     this.children.add( this.stuffs );
     this.children.add( this.coins );
     this.children.add( this.spells );
@@ -308,6 +310,48 @@ CHARACTER.Current.prototype = {
             case "event__notes__reload_remote":
                 this._reloadRemoteNotes();
                 break;
+            // Le loot reçu (PNJ à fouiller) : la prise est un CHOIX du
+            // joueur, ligne par ligne, avec garde-fou d'encombrement (sinon
+            // il dépasserait sa charge max). Le domaine loot porte l'état de
+            // la fouille, le personnage orchestre l'ajout au sac à dos et à
+            // la bourse, puis les fenêtres suivent sur l'état frais
+            case "event__loot__take_selection": {
+                let entry = this.loot.getContentByUUID( params[ "param__loot__uuid" ] );
+                if ( !entry || entry.isFound() ) {
+                    return;
+                }
+                let selectable   = this.loot.getSelectableLines( entry, params[ "param__loot__lines" ] || [] );
+                let needed_bulk  = this.loot.getSelectionBulk( selectable );
+                let bulk_max     = this.stuffs.getBulkMax( this );
+                let bulk_current = this.stuffs.getBulkTotal( STUFF.CARRIED_LOCATIONS );
+                if ( bulk_current + needed_bulk > bulk_max ) {
+                    params[ "param__loot__error" ] = "Trop lourd : encombrement " + bulk_current + " + " + needed_bulk + " > " + bulk_max + " — laissez quelque chose.";
+                    this.windows.doActionAfterContentChildren( event_name, params );
+                    return;
+                }
+                for ( let i = 0, _size_i = selectable.length; i < _size_i; i++ ) {
+                    entry.takeLine( selectable[ i ].index );
+                    this.stuffs.addStuffQuantity( LOOT.getKindOfName( selectable[ i ].line.item ), selectable[ i ].line.item, selectable[ i ].line.qty, STUFF.DEFAULT_LOCATION );
+                }
+                if ( params[ "param__loot__coins" ] && entry.hasCoins() ) {
+                    entry.takeCoins();
+                    this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, STUFF.EQUIPPED_LOCATION, entry.getCoins(), "Fouille : " + entry.getName() );
+                }
+                this.stuffs.pushBulkCounters( this );
+                this.windows.doActionAfterContentChildren( event_name, params );
+                return;
+            }
+            case "event__loot__finish": {
+                let entry = this.loot.getContentByUUID( params[ "param__loot__uuid" ] );
+                if ( entry ) {
+                    entry.finish();
+                }
+                this.windows.doActionAfterContentChildren( event_name, params );
+                return;
+            }
+            case "event__loot__reloaded":
+                this.windows.doActionAfterContentChildren( event_name, params );
+                return;
             case "event__stuff__add":
             case "event__stuff__remove":
 
@@ -692,6 +736,9 @@ CHARACTER.Current.prototype = {
             case "notes":
                 this.notes.updateData( value );
                 break;
+            case "loot":
+                this.loot.updateData( value );
+                break;
             case "stuffs":
                 this.stuffs.updateData( value );
                 this.stuffs.pushBulkCounters( this );
@@ -847,27 +894,50 @@ CHARACTER.Current.prototype = {
     getNotes: function () {
         return this.notes;
     },
-    // Relit save.notes du document Firestore et fusionne avec les notes
-    // locales (bouton 🔄) : une note locale de même uuid est remplacée par la
-    // version distante, une note absente du serveur est conservée. Le reste
-    // de la feuille non sauvegardée est conservé. La fenêtre Notes affiche le
-    // résultat via event__notes__reloaded.
+    /**
+     * @returns {CHARACTER.Loots}
+     */
+    getLoot: function () {
+        return this.loot;
+    },
+    // Relit save.notes ET save.loot du document Firestore et les fusionne
+    // avec les locaux (bouton 🔄) : une entrée locale de même uuid est
+    // remplacée par la version distante, une entrée absente du serveur est
+    // conservée. Le reste de la feuille non sauvegardée est conservé. La
+    // fenêtre Notes affiche le résultat via event__notes__reloaded et
+    // event__loot__reloaded.
     _reloadRemoteNotes: function () {
         let self = this;
         if ( !REMOTE.Save.isConfigured() ) {
             this.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "offline" } );
+            this.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "offline" } );
             return;
         }
         REMOTE.Save.fetchDoc( this.uuid ).then( function ( doc ) {
             let _remote_notes = doc && doc.save && doc.save[ "notes" ] ? doc.save[ "notes" ] : null;
-            if ( !_remote_notes ) {
+            let _remote_loot  = doc && doc.save && doc.save[ "loot" ] ? doc.save[ "loot" ] : null;
+            if ( !_remote_notes && !_remote_loot ) {
                 self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "notfound" } );
+                self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "notfound" } );
                 return;
             }
-            let _merge = self.notes.reloadFromData( _remote_notes );
-            self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "ok", "param__notes__count": _remote_notes.length, "param__notes__kept": _merge.kept } );
+            if ( _remote_notes ) {
+                let _merge = self.notes.reloadFromData( _remote_notes );
+                self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "ok", "param__notes__count": _remote_notes.length, "param__notes__kept": _merge.kept } );
+            }
+            else {
+                self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "notfound" } );
+            }
+            if ( _remote_loot ) {
+                let _merge_loot = self.loot.reloadFromData( _remote_loot );
+                self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "ok", "param__loot__count": _remote_loot.length, "param__loot__kept": _merge_loot.kept } );
+            }
+            else {
+                self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "notfound" } );
+            }
         } ).catch( function () {
             self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "error" } );
+            self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "error" } );
         } );
     },
     /**

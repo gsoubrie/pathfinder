@@ -19,6 +19,11 @@ ADMIN.Main = (function () {
     let preparations  = [];
     let checked_preps = {};
     let editing_index = null;
+    let loot_templates   = [];
+    let checked_loot     = {};
+    let loot_counts      = {};
+    let editing_loot     = null;
+    let last_loot_rolls  = [];
     let dom           = {};
 
     //********************************************  INIT  **************************************************//
@@ -54,6 +59,23 @@ ADMIN.Main = (function () {
         dom.checked_preps_row   = document.getElementById( "checked-preps-row" );
         dom.checked_preps_count = document.getElementById( "checked-preps-count" );
         dom.checked_preps_list  = document.getElementById( "checked-preps-list" );
+        dom.loot_name           = document.getElementById( "loot-tpl-name" );
+        dom.loot_lines          = document.getElementById( "loot-tpl-lines" );
+        dom.loot_pp             = document.getElementById( "loot-tpl-pp" );
+        dom.loot_po             = document.getElementById( "loot-tpl-po" );
+        dom.loot_pa             = document.getElementById( "loot-tpl-pa" );
+        dom.loot_pc             = document.getElementById( "loot-tpl-pc" );
+        dom.loot_note           = document.getElementById( "loot-tpl-note" );
+        dom.loot_save_btn       = document.getElementById( "loot-tpl-save-btn" );
+        dom.loot_cancel_btn     = document.getElementById( "loot-tpl-cancel-btn" );
+        dom.loot_feedback       = document.getElementById( "loot-tpl-feedback" );
+        dom.loot_count          = document.getElementById( "loot-tpl-count" );
+        dom.loot_list           = document.getElementById( "loot-tpl-list" );
+        dom.loot_empty          = document.getElementById( "loot-tpl-empty" );
+        dom.loot_sel_count      = document.getElementById( "loot-sel-count" );
+        dom.loot_send_btn       = document.getElementById( "loot-send-btn" );
+        dom.loot_send_feedback  = document.getElementById( "loot-feedback" );
+        dom.loot_journal        = document.getElementById( "loot-journal-body" );
         try {
             closed_tabs = JSON.parse( sessionStorage.getItem( "pathfinder_admin_closed_tabs" ) || "{}" ) || {};
         } catch ( e ) {
@@ -62,6 +84,10 @@ ADMIN.Main = (function () {
         _renderTable();
         _renderCount();
         _refreshReopen();
+        addLootLine();
+        addLootLine();
+        _renderLootTemplates();
+        renderLootJournal();
         // Initialise l'app Firebase dès le chargement (les CDN compat sont
         // chargés avant ce script) : sinon le premier firebase.auth() de
         // login() plante en « No Firebase App '[DEFAULT]' » (no-app), car
@@ -73,6 +99,7 @@ ADMIN.Main = (function () {
                     _setStatus( "Connecté : " + user.email + " (" + user.uid + ")", "ok" );
                     dom.load_btn.disabled = false;
                     loadPreparations();
+                    loadLootTemplates();
                 }
             } );
         } else {
@@ -232,6 +259,13 @@ ADMIN.Main = (function () {
         dom.count.textContent = nb + " / " + total + " cochés";
         dom.send_btn.disabled = nb === 0;
         dom.send_btn.textContent = "Envoyer la note à " + nb + " personnage" + ( nb > 1 ? "s" : "" ) + " sélectionné" + ( nb > 1 ? "s" : "" );
+        // L'onglet Loot réutilise la sélection de personnages de l'onglet Administration
+        if ( dom.loot_sel_count ) {
+            dom.loot_sel_count.textContent = nb + " / " + total + " cochés";
+        }
+        if ( dom.loot_send_btn ) {
+            dom.loot_send_btn.disabled = nb === 0;
+        }
     }
 
     //********************************************  PREPARATIONS  **************************************************//
@@ -389,6 +423,364 @@ ADMIN.Main = (function () {
         dom.checked_preps_row.hidden       = names.length === 0;
         dom.checked_preps_count.textContent = names.length;
         dom.checked_preps_list.textContent  = names.join( " · " );
+    }
+
+    //********************************************  TEMPLATES DE LOOT  **************************************************//
+    // Templates de loot (ce que porte un PNJ mort / un coffre), stockés dans
+    // admin_loot_templates/{uid} (un document par compte admin, champ items) :
+    // préparés hors partie, cochés (×N) puis envoyés aux personnages cochés.
+    // L'aléa est fait À L'ENVOI : chaque utilisation d'un template est tirée
+    // indépendamment (LOOT.rollTemplate), le résultat d'un tirage est poussé
+    // tel quel dans save.loot de CHAQUE personnage coché.
+    function _lootTplRef() {
+        return REMOTE.Save.db.collection( "admin_loot_templates" ).doc( REMOTE.Save.user.uid );
+    }
+
+    function _lootFeedback( text, cls ) {
+        dom.loot_feedback.className   = "feedback " + ( cls || "" );
+        dom.loot_feedback.textContent = text;
+    }
+
+    function loadLootTemplates() {
+        if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
+            loot_templates = [];
+            checked_loot   = {};
+            loot_counts    = {};
+            _renderLootTemplates();
+            return;
+        }
+        _lootTplRef().get().then( function ( snap ) {
+            let data      = snap.exists ? snap.data() : null;
+            loot_templates = data && data.items ? data.items : [];
+            checked_loot   = {};
+            loot_counts    = {};
+            _renderLootTemplates();
+        } ).catch( function ( err ) {
+            _lootFeedback( "Lecture des templates refusée : " + ( err && err.code ? err.code : err ), "error" );
+        } );
+    }
+
+    function _pushLootTemplates() {
+        return _lootTplRef().set( {
+            "owner"    : REMOTE.Save.user.uid,
+            "items"    : loot_templates,
+            "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
+        } );
+    }
+
+    function addLootLine( text ) {
+        let row   = document.createElement( "div" );
+        row.className = "loot-line-row";
+        let input = document.createElement( "input" );
+        input.type        = "text";
+        input.className   = "loot-line-text";
+        input.placeholder = LOOT.LINE_PLACEHOLDER;
+        input.setAttribute( "list", "loot-line-datalist" );   // suggestions seulement, saisie libre
+        if ( text ) {
+            input.value = text;
+        }
+        let rm         = document.createElement( "button" );
+        rm.className   = "btn btn-ghost";
+        rm.textContent = "×";
+        rm.title       = "Retirer la ligne";
+        rm.onclick     = function () { row.remove(); };
+        row.appendChild( input );
+        row.appendChild( rm );
+        dom.loot_lines.appendChild( row );
+        input.focus();
+    }
+
+    function _readLootForm() {
+        let name = dom.loot_name.value.trim();
+        if ( !name ) {
+            _lootFeedback( LOOT.ERROR_NAME_REQUIRED, "error" );
+            return null;
+        }
+        let lines = [];
+        dom.loot_lines.querySelectorAll( ".loot-line-text" ).forEach( function ( input ) {
+            let text = input.value.trim();
+            if ( text ) {
+                lines.push( { "text": text } );
+            }
+        } );
+        let coins = {};
+        coins.pp  = parseInt( dom.loot_pp.value, 10 ) || 0;
+        coins.po  = parseInt( dom.loot_po.value, 10 ) || 0;
+        coins.pa  = parseInt( dom.loot_pa.value, 10 ) || 0;
+        coins.pc  = parseInt( dom.loot_pc.value, 10 ) || 0;
+        return {
+            "name" : name,
+            "lines": lines,
+            "coins": coins,
+            "note" : dom.loot_note.value.trim()
+        };
+    }
+
+    function _resetLootForm() {
+        editing_loot                  = null;
+        dom.loot_name.value           = "";
+        dom.loot_note.value           = "";
+        dom.loot_pp.value             = "";
+        dom.loot_po.value             = "";
+        dom.loot_pa.value             = "";
+        dom.loot_pc.value             = "";
+        dom.loot_lines.innerHTML      = "";
+        dom.loot_save_btn.textContent = LOOT.SAVE_TEMPLATE_LABEL;
+        dom.loot_cancel_btn.hidden    = true;
+    }
+
+    function saveLootTemplate() {
+        if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
+            _lootFeedback( "Non connecté — connectez-vous d'abord (panneau 🔑).", "error" );
+            return;
+        }
+        let tpl = _readLootForm();
+        if ( !tpl ) {
+            return;
+        }
+        if ( editing_loot !== null && loot_templates[ editing_loot ] ) {
+            loot_templates[ editing_loot ] = tpl;
+        }
+        else {
+            loot_templates.push( tpl );
+        }
+        _pushLootTemplates().then( function () {
+            _lootFeedback( editing_loot !== null ? LOOT.FEEDBACK_EDITED : LOOT.FEEDBACK_SAVED, "ok" );
+            _resetLootForm();
+            _renderLootTemplates();
+        } ).catch( function ( err ) {
+            _lootFeedback( "Écriture refusée : " + ( err && err.code ? err.code : err ), "error" );
+        } );
+    }
+
+    function editLootTemplate( index ) {
+        let tpl = loot_templates[ index ];
+        if ( !tpl ) {
+            return;
+        }
+        editing_loot              = index;
+        dom.loot_name.value       = tpl.name;
+        dom.loot_note.value       = tpl.note || "";
+        dom.loot_pp.value         = tpl.coins.pp || "";
+        dom.loot_po.value         = tpl.coins.po || "";
+        dom.loot_pa.value         = tpl.coins.pa || "";
+        dom.loot_pc.value         = tpl.coins.pc || "";
+        dom.loot_lines.innerHTML  = "";
+        ( tpl.lines || [] ).forEach( function ( line ) { addLootLine( line.text ); } );
+        dom.loot_save_btn.textContent = LOOT.EDIT_TEMPLATE_LABEL;
+        dom.loot_cancel_btn.hidden    = false;
+        dom.loot_feedback.textContent = "";
+    }
+
+    function cancelLootTemplateEdit() {
+        _resetLootForm();
+        _lootFeedback( "", "" );
+    }
+
+    function removeLootTemplate( index ) {
+        if ( !loot_templates[ index ] ) {
+            return;
+        }
+        loot_templates.splice( index, 1 );
+        // Les cases cochées et les compteurs ×N suivent le décalage des index
+        let shifted  = {};
+        let shiftedC = {};
+        for ( let k in checked_loot ) {
+            let i = parseInt( k, 10 );
+            shifted[ i > index ? i - 1 : i ] = checked_loot[ k ];
+        }
+        for ( let k2 in loot_counts ) {
+            let n = parseInt( k2, 10 );
+            shiftedC[ n > index ? n - 1 : n ] = loot_counts[ k2 ];
+        }
+        checked_loot = shifted;
+        loot_counts  = shiftedC;
+        if ( editing_loot === index ) {
+            _resetLootForm();
+        }
+        else if ( editing_loot !== null && editing_loot > index ) {
+            editing_loot--;
+        }
+        _pushLootTemplates().then( function () {
+            _renderLootTemplates();
+        } ).catch( function ( err ) {
+            _lootFeedback( "Écriture refusée : " + ( err && err.code ? err.code : err ), "error" );
+        } );
+    }
+
+    function onLootTplCheck( el ) {
+        let index = parseInt( el.getAttribute( "data-loot-index" ), 10 );
+        if ( el.checked ) {
+            checked_loot[ index ] = true;
+        }
+        else {
+            delete checked_loot[ index ];
+            delete loot_counts[ index ];
+        }
+    }
+
+    function onLootTplCount( el ) {
+        let index = parseInt( el.getAttribute( "data-loot-index" ), 10 );
+        let n     = parseInt( el.value, 10 );
+        if ( isNaN( n ) || n < 1 ) {
+            n = 1;
+            el.value = 1;
+        }
+        loot_counts[ index ] = n;
+    }
+
+    function _renderLootTemplates() {
+        dom.loot_count.textContent = loot_templates.length;
+        dom.loot_empty.hidden      = loot_templates.length > 0;
+        let rows = "";
+        loot_templates.forEach( function ( tpl, i ) {
+            let loot  = ( tpl.lines || [] ).map( function ( l ) { return _esc( l.text ); } ).join( " · " ) || "rien";
+            let coins = LOOT.formatCoinsMap( tpl.coins );
+            rows += "<div class=\"loot-tpl-row\">"
+                + "<input type=\"checkbox\" class=\"loot-tpl-check\" data-loot-index=\"" + i + "\" title=\"Envoyer ce template\"" + ( checked_loot[ i ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onLootTplCheck(this)\">"
+                + "<input type=\"number\" class=\"loot-tpl-count\" data-loot-index=\"" + i + "\" min=\"1\" max=\"20\" value=\"" + ( loot_counts[ i ] || 1 ) + "\" title=\"" + _esc( LOOT.COUNT_TITLE ) + "\" onchange=\"ADMIN.Main.onLootTplCount(this)\">"
+                + "<b>" + _esc( tpl.name ) + "</b>"
+                + "<span class=\"loot-tpl-preview\">" + loot + " — " + _esc( coins ) + ( tpl.note ? " — " + _esc( tpl.note ) : "" ) + "</span>"
+                + "<button class=\"btn btn-ghost loot-tpl-edit\" onclick=\"ADMIN.Main.editLootTemplate(" + i + ")\">Éditer</button>"
+                + "<button class=\"btn btn-ghost loot-tpl-remove\" title=\"Supprimer le template\" onclick=\"ADMIN.Main.removeLootTemplate(" + i + ")\">×</button>"
+                + "</div>";
+        } );
+        dom.loot_list.innerHTML = rows;
+    }
+
+    //********************************************  ENVOI DU LOOT  **************************************************//
+    function _lootJournal( result, ok_count, failed_list ) {
+        let entry       = document.createElement( "div" );
+        entry.className = "journal-entry loot-journal-entry";
+        let targets     = ok_count + " OK";
+        if ( failed_list.length ) {
+            targets += ' — <span class="failed">' + failed_list.length + " refusé" + ( failed_list.length > 1 ? "s" : "" ) + " : " + _esc( failed_list.join( ", " ) ) + "</span>";
+        }
+        let rolls_html  = "";
+        result.rolls.forEach( function ( r ) {
+            rolls_html += "<div class=\"loot-journal-roll\">" + _esc( r ) + "</div>";
+        } );
+        if ( !result.rolls.length ) {
+            rolls_html = "<div class=\"loot-journal-roll\">rien à tirer</div>";
+        }
+        entry.innerHTML = "<span class=\"journal-date\">" + _fmtDate( new Date() ) + "</span>"
+            + "<span class=\"journal-note\">🎒 " + _esc( result.name ) + "</span>"
+            + "<span class=\"loot-journal-detail\">" + rolls_html + "</span>"
+            + "<span class=\"journal-targets\">→ " + targets + " — loot ajouté dans l’onglet Notes</span>";
+        let empty = dom.loot_journal.querySelector( ".journal-empty" );
+        if ( empty ) {
+            empty.remove();
+        }
+        dom.loot_journal.appendChild( entry );
+    }
+
+    function renderLootJournal( rolls ) {
+        if ( rolls ) {
+            last_loot_rolls = rolls;
+        }
+        if ( !last_loot_rolls.length ) {
+            dom.loot_journal.innerHTML = '<div class="journal-empty">' + _esc( LOOT.JOURNAL_EMPTY ) + "</div>";
+            return;
+        }
+        let html = "";
+        last_loot_rolls.forEach( function ( r ) {
+            html += "<div class=\"loot-journal-card\"><div class=\"journal-note\">🎒 " + _esc( r.name ) + "</div>";
+            r.rolls.forEach( function ( s ) {
+                html += "<div class=\"loot-journal-roll\">" + _esc( s ) + "</div>";
+            } );
+            if ( !r.rolls.length ) {
+                html += "<div class=\"loot-journal-roll\">rien à tirer</div>";
+            }
+            html += "</div>";
+        } );
+        dom.loot_journal.innerHTML = html;
+    }
+
+    function sendLoot() {
+        let jobs = [];
+        for ( let k in checked_loot ) {
+            let i = parseInt( k, 10 );
+            if ( checked_loot[ k ] && loot_templates[ i ] ) {
+                jobs.push( { "tpl": loot_templates[ i ], "n": Math.max( 1, parseInt( loot_counts[ k ], 10 ) || 1 ) } );
+            }
+        }
+        if ( !jobs.length ) {
+            dom.loot_send_feedback.className   = "feedback error";
+            dom.loot_send_feedback.textContent = LOOT.ERROR_NO_TEMPLATE;
+            return;
+        }
+        let ids = [];
+        for ( let id in selected ) {
+            if ( selected[ id ] ) {
+                ids.push( id );
+            }
+        }
+        if ( !ids.length ) {
+            dom.loot_send_feedback.className   = "feedback error";
+            dom.loot_send_feedback.textContent = LOOT.ERROR_NO_CHAR;
+            return;
+        }
+        if ( !REMOTE.Save.ready ) {
+            dom.loot_send_feedback.className   = "feedback error";
+            dom.loot_send_feedback.textContent = LOOT.ERROR_NO_FIREBASE;
+            return;
+        }
+        dom.loot_send_btn.disabled = true;
+        // L'aléa est fait ICI, à l'envoi : chaque UTILISATION d'un template
+        // est tirée indépendamment, UNE entrée de loot par tirage
+        let rolls = [];
+        jobs.forEach( function ( j ) {
+            for ( let u = 0; u < j.n; u++ ) {
+                rolls.push( LOOT.rollTemplate( j.tpl ) );
+            }
+        } );
+        // Chaque tirage est poussé tel quel dans save.loot de CHAQUE perso coché
+        let chain = Promise.resolve();
+        rolls.forEach( function ( result ) {
+            chain = chain.then( function () {
+                let entry    = LOOT.buildLootEntry( result );
+                let ok_count = 0;
+                let failed   = [];
+                let inner    = Promise.resolve();
+                ids.forEach( function ( id ) {
+                    inner = inner.then( function () {
+                        let ref = REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( id );
+                        return ref.get().then( function ( snap ) {
+                            if ( !snap.exists ) {
+                                throw { "code": "not-found" };
+                            }
+                            let data  = snap.data();
+                            let save  = data.save || {};
+                            save.loot = save.loot || [];
+                            save.loot.push( entry );
+                            return ref.update( { "save": save, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } );
+                        } ).then( function () {
+                            ok_count++;
+                            let c = characters.filter( function ( x ) { return x.id === id; } )[ 0 ];
+                            if ( c ) {
+                                c.note = true;
+                            }
+                        } ).catch( function ( err ) {
+                            failed.push( id + ( err && err.code ? " (" + err.code + ")" : "" ) );
+                        } );
+                    } );
+                } );
+                return inner.then( function () {
+                    _lootJournal( result, ok_count, failed );
+                } );
+            } );
+        } );
+        chain.then( function () {
+            let n                          = rolls.length * ids.length;
+            dom.loot_send_feedback.className   = "feedback ok";
+            dom.loot_send_feedback.textContent = n + LOOT.SEND_FEEDBACK + ( n > 1 ? "s" : "" ) + " (" + rolls.length + LOOT.SEND_FEEDBACK_SUFFIX + ids.length + LOOT.PERSON_SUFFIX + ( ids.length > 1 ? "s" : "" ) + ").";
+            checked_loot = {};
+            loot_counts  = {};
+            _renderLootTemplates();
+            renderLootJournal( rolls );
+            _renderTable();
+            dom.loot_send_btn.disabled = false;
+        } );
     }
 
     //********************************************  EVENT COMMUN  **************************************************//
@@ -585,6 +977,7 @@ ADMIN.Main = (function () {
             _setStatus( "Connecté : " + cred.user.email + " (" + cred.user.uid + ")", "ok" );
             dom.load_btn.disabled = false;
             loadPreparations();
+            loadLootTemplates();
         } ).catch( function ( err ) {
             _setStatus( "Connexion refusée : " + ( err && err.code ? err.code : err ), "error" );
         } );
@@ -669,7 +1062,16 @@ ADMIN.Main = (function () {
         "editPreparation": editPreparation,
         "cancelEditPreparation": cancelEditPreparation,
         "removePreparation": removePreparation,
-        "onPrepCheck": onPrepCheck
+        "onPrepCheck": onPrepCheck,
+        "loadLootTemplates": loadLootTemplates,
+        "addLootLine": addLootLine,
+        "saveLootTemplate": saveLootTemplate,
+        "editLootTemplate": editLootTemplate,
+        "cancelLootTemplateEdit": cancelLootTemplateEdit,
+        "removeLootTemplate": removeLootTemplate,
+        "onLootTplCheck": onLootTplCheck,
+        "onLootTplCount": onLootTplCount,
+        "sendLoot": sendLoot
     };
 })();
 

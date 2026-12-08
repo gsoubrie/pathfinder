@@ -45,7 +45,9 @@
  *     13po 8pa 9pc restent (1500 − 111 = 1389 pc), journal −1po −1pa −1pc.
  *     save → load. RESET final.
  * 12. La croix × d'une ligne retire l'entrée du journal (log amputé, soldes
- *     inchangés — jamais de rejeu), save → load. RESET final.
+ *     inchangés — jamais de rejeu) ; le journal OUVERT reste ouvert après la
+ *     suppression et après une opération, un repli manuel persiste ; save → load.
+ *     RESET final.
  */
 function TEST_coinsPane() {
     return document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
@@ -472,7 +474,7 @@ TEST.RUNNER.register( "[ARGENT] le rendu de monnaie casse une seule coupure et n
         TEST.ASSERT.equal( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "10", "La puce po devrait afficher 10, obtenu : [" + ( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
         TEST.ASSERT.equal( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "6", "La puce pa devrait afficher 6, obtenu : [" + ( _chip_pa ? _chip_pa.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
         TEST.ASSERT.equal( _chip_pc ? _chip_pc.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "4", "La puce pc devrait afficher 4, obtenu : [" + ( _chip_pc ? _chip_pc.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
-        TEST.ASSERT.equal( TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent, "Argent — total : 1pp 6pa 4pc", "Le titre convertit le total en grosses coupures, obtenu : [" + TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent + "]" );
+        TEST.ASSERT.equal( TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent, "Argent — total : 10po 6pa 4pc", "Le titre affiche les coupures réelles du solde (pas de re-split), obtenu : [" + TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent + "]" );
         let _entries = _coins.getJournalEntries();
         TEST.ASSERT.equal( _entries.length, 2, "Le journal devrait porter 2 entrées, obtenu : " + _entries.length );
         let _last = _entries[ 1 ];
@@ -606,7 +608,7 @@ TEST.RUNNER.register( "[ARGENT] 15 po, dépense 1po 1pa 1pc → un po cassé, mo
     } );
 } );
 
-TEST.RUNNER.register( "[ARGENT] la croix × retire une entrée du journal (log amputé, soldes inchangés), save → load", function () {
+TEST.RUNNER.register( "[ARGENT] la croix × retire une entrée du journal (log amputé, soldes inchangés) : le journal ouvert reste ouvert, save → load", function () {
     TEST.RESET.sheet();
     return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
         return TEST.wait();
@@ -623,27 +625,113 @@ TEST.RUNNER.register( "[ARGENT] la croix × retire une entrée du journal (log a
         TEST.ASSERT.equal( _rows.length, 2, "Pré-condition : 2 lignes rendues, obtenu : " + _rows.length );
         TEST.ASSERT.notNull( _rows[ 0 ].querySelector( ".stuffs-coins-entry-remove" ), "Chaque entrée devrait porter sa croix ×" );
         TEST.ASSERT.equal( _rows[ 0 ].getAttribute( "data-entry-uuid" ), "" + _coins.getJournalEntries()[ 1 ].timestamp, "La ligne devrait porter son timestamp en data-entry-uuid" );
+        // Le journal s'ouvre au clic sur son titre (geste natif du <details>)
+        let _details = TEST_coinsPane().querySelector( ".stuffs-coins-journal-details" );
+        TEST.ASSERT.notNull( _details, "Pré-condition : le <details> du journal devrait être rendu" );
+        if ( _details ) {
+            _details.querySelector( ".stuffs-coins-journal-title" ).click();
+            TEST.ASSERT.ok( _details.hasAttribute( "open" ), "Le clic sur le titre du journal devrait l'ouvrir, obtenu : replié" );
+        }
+
         // La croix de la ligne la plus récente (« Butin du gobelin »)
         _rows[ 0 ].querySelector( ".stuffs-coins-entry-remove" ).click();
         return TEST.wait();
     } ).then( function () {
+
         let _character = CONTROLLER.Character.current_character;
         let _coins     = _character.getCoins();
         TEST.ASSERT.equal( _coins.getJournalEntries().length, 1, "Le journal devrait ne plus porter qu'une entrée, obtenu : " + _coins.getJournalEntries().length );
+
         TEST.ASSERT.equal( _coins.getJournalEntries()[ 0 ].coins.pp, 2, "L'entrée restante devrait être le gain de 2 pp" );
+
         TEST.ASSERT.equal( _coins.getAmount( "equipped", "pp" ), 2, "Le solde pp devrait être inchangé (pas de rejeu), obtenu : " + _coins.getAmount( "equipped", "pp" ) );
+
         TEST.ASSERT.equal( _coins.getAmount( "equipped", "po" ), 3, "Le solde po devrait être inchangé (pas de rejeu), obtenu : " + _coins.getAmount( "equipped", "po" ) );
+
         let _rows = TEST_coinsPane().querySelectorAll( ".stuffs-coins-entry" );
         TEST.ASSERT.equal( _rows.length, 1, "Une seule ligne devrait rester au DOM, obtenu : " + _rows.length );
         if ( _rows.length === 1 ) {
             TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".stuffs-coins-entry-amount" ).textContent, "+2pp", "La ligne restante devrait être le gain de pp, obtenu : [" + _rows[ 0 ].querySelector( ".stuffs-coins-entry-amount" ).textContent + "]" );
         }
+
+        // Le journal OUVERT reste ouvert après la suppression (re-render complet)
+        let _details_after = TEST_coinsPane().querySelector( ".stuffs-coins-journal-details" );
+        TEST.ASSERT.notNull( _details_after, "Le <details> du journal devrait être re-rendu après la suppression" );
+        if ( _details_after ) {
+            TEST.ASSERT.ok( _details_after.hasAttribute( "open" ), "Le journal devrait RESTER OUVERT après une suppression, obtenu : replié" );
+        }
+
+        // …et après une opération valide
+        TEST_coinsOperation( "outside", "equipped", "pc", 1, "" );
+        return TEST.wait();
+    } ).then( function () {
+
+        let _details_op = TEST_coinsPane().querySelector( ".stuffs-coins-journal-details" );
+        if ( _details_op ) {
+            TEST.ASSERT.ok( _details_op.hasAttribute( "open" ), "Le journal devrait rester ouvert après une opération, obtenu : replié" );
+        }
+        TEST.ASSERT.equal( CONTROLLER.Character.current_character.getCoins().getJournalEntries().length, 2, "Le journal devrait porter 2 entrées après le gain de 1 pc, obtenu : " + CONTROLLER.Character.current_character.getCoins().getJournalEntries().length );
+
+        // Un repli manuel persiste lui aussi au re-render suivant
+        if ( _details_op ) {
+            _details_op.querySelector( ".stuffs-coins-journal-title" ).click();
+        }
+        TEST_coinsOperation( "outside", "equipped", "pc", 2, "" );
+        return TEST.wait();
+    } ).then( function () {
+
+        let _details_closed = TEST_coinsPane().querySelector( ".stuffs-coins-journal-details" );
+        if ( _details_closed ) {
+            TEST.ASSERT.ok( !_details_closed.hasAttribute( "open" ), "Un journal replié à la main devrait rester replié après une opération, obtenu : ouvert" );
+        }
+
         // Relecture mémoire du save
+        let _character = CONTROLLER.Character.current_character;
+        let _saved     = _character.getDataToSave();
+        let _reloaded  = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+
+        TEST.ASSERT.equal( _reloaded.getCoins().getJournalEntries().length, 3, "Après load : 3 entrées de journal attendues (gain pp + 2 gains pc, le gain po supprimé), obtenu : " + _reloaded.getCoins().getJournalEntries().length );
+
+        TEST.ASSERT.equal( _reloaded.getCoins().getAmount( "equipped", "po" ), 3, "Après load : le solde po de 3 devrait être restauré (pas de rejeu de la suppression), obtenu : " + _reloaded.getCoins().getAmount( "equipped", "po" ) );
+
+        TEST.RESET.sheet();
+    } );
+} );
+
+TEST.RUNNER.register( "[ARGENT] dépense de 115 pc avec 15 po + 115 pc en Bourse → les 115 pc partent tels quels (reste 15 po 0 pc, aucun po cassé), journal −115 pc ; save → load", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_coinsOperation( "outside", "equipped", "po", 15, "" );
+        TEST_coinsOperation( "outside", "equipped", "pc", 115, "" );
+        return TEST.wait();
+    } ).then( function () {
+        let _coins = CONTROLLER.Character.current_character.getCoins();
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "po" ), 15, "Pre-condition : 15 po en Bourse, obtenu : " + _coins.getAmount( "equipped", "po" ) );
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "pc" ), 115, "Pre-condition : 115 pc en Bourse, obtenu : " + _coins.getAmount( "equipped", "pc" ) );
+        TEST_coinsOperation( "equipped", "outside", "pc", 115, "" );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _coins     = _character.getCoins();
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "po" ), 15, "Après dépense de 115 pc : les 15 po devraient rester (aucun po cassé, les petites coupures paient d'abord), obtenu : " + _coins.getAmount( "equipped", "po" ) );
+        TEST.ASSERT.equal( _coins.getAmount( "equipped", "pc" ), 0, "…et 0 pc (les 115 pc en stock ont payé), obtenu : " + _coins.getAmount( "equipped", "pc" ) );
+        let _chip_po = TEST_coinsChip( "equipped", "po" );
+        let _chip_pc = TEST_coinsChip( "equipped", "pc" );
+        TEST.ASSERT.equal( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "15", "La puce po devrait afficher 15, obtenu : [" + ( _chip_po ? _chip_po.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        TEST.ASSERT.equal( _chip_pc ? _chip_pc.querySelector( ".stuffs-coins-coin-value" ).textContent : null, "0", "La puce pc devrait afficher 0, obtenu : [" + ( _chip_pc ? _chip_pc.querySelector( ".stuffs-coins-coin-value" ).textContent : "" ) + "]" );
+        let _entries = _coins.getJournalEntries();
+        let _last    = _entries[ _entries.length - 1 ];
+        TEST.ASSERT.equal( _last.coins.pc, -115, "Le journal devrait porter −115 pc (la demande exacte), obtenu : " + _last.coins.pc );
+        TEST.ASSERT.equal( _last.coins.po, 0, "…et 0 po dans le journal, obtenu : " + _last.coins.po );
+        TEST.ASSERT.equal( TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent, "Argent — total : 15po", "Le titre affiche les coupures réelles (15po, pas de re-split), obtenu : [" + TEST_coinsPane().querySelector( ".stuffs-coins-title-total" ).textContent + "]" );
         let _saved    = _character.getDataToSave();
         let _reloaded = new CHARACTER.Current();
         _reloaded.updateData( _saved );
-        TEST.ASSERT.equal( _reloaded.getCoins().getJournalEntries().length, 1, "Après load : 1 entrée de journal attendue, obtenu : " + _reloaded.getCoins().getJournalEntries().length );
-        TEST.ASSERT.equal( _reloaded.getCoins().getAmount( "equipped", "po" ), 3, "Après load : le solde po de 3 devrait être restauré, obtenu : " + _reloaded.getCoins().getAmount( "equipped", "po" ) );
+        TEST.ASSERT.equal( _reloaded.getCoins().getAmount( "equipped", "po" ), 15, "Après load : 15 po" );
+        TEST.ASSERT.equal( _reloaded.getCoins().getAmount( "equipped", "pc" ), 0, "Après load : 0 pc" );
         TEST.RESET.sheet();
     } );
 } );

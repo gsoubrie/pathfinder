@@ -61,6 +61,32 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   L'event commun envoie les préparations cochées + la note ponctuelle si
   remplie, avec dédup `category__title` dans `save.notes` du personnage
   (remplace l'existante, pas de doublon) ; journal = une ligne par note envoyée.
+  Loot de PNJ (2026-12-08, POC `C:\dev\poc\loot-pnj` validé) : onglet « Loot »
+  d'admin.html, templates de loot stockés dans la collection Firestore
+  `admin_loot_templates`, UN document par compte admin (id = uid, champs
+  `owner`, `items` = tableau de `{ name, lines: [{ text }], coins, note }`),
+  même règle que `admin_preparations` (`allow get, create, update, delete:
+  if request.auth != null && request.auth.uid == uid; allow list: if false;`).
+  Ligne de template en texte libre, syntaxe « 3% épée +1 » (chance) /
+  « 2d6 potion » (qty en dés) / « 3d6 pa » (argent en dés) / « 3 arbalète »
+  (qty fixe) / « épée +1 » (toujours). Case ×N = N utilisations. **L'aléa est
+  fait à l'envoi** (`LOOT.rollTemplate`, une fois par utilisation), le
+  résultat d'un tirage est poussé tel quel dans `save.loot` de CHAQUE
+  personnage coché (une entrée `LOOT.buildLootEntry` par tirage, uuid unique,
+  pas de dédup) ; journal = une ligne par tirage avec le détail des jets.
+  Domaine `sheet/js/loot/` (namespace `LOOT` dans `constant-loot.js`, chargé
+  aussi par admin.html — pur, sans dépendance dataset ; `CHARACTER.Loot` /
+  `CHARACTER.Loots`, save clé `loot`), rendu en tête de l'onglet Notes
+  (`notes_window.js` section `.notes-loot-section`). Fouille AU CHOIX du
+  joueur : une case par ligne + une case argent, « Prendre la sélection »
+  (`event__loot__take_selection`, garde-fou d'encombrement côté personnage :
+  `stuffs.getBulkTotal(STUFF.CARRIED_LOCATIONS) + sélection > getBulkMax` =
+  refus avec message, rien ne bouge) ajoute au sac à dos
+  (`stuffs.addStuffQuantity`) et à la bourse (`coins.applyOperation` depuis
+  Extérieur), « Terminer la fouille » (`event__loot__finish`) pose la pilule
+  « fouillé ». Le bouton 🔄 fusionne aussi `save.loot` (même règle que les
+  notes : même uuid = version serveur, orphelin local conservé, retour
+  `event__loot__reloaded`). Tests : `scenario_loot.js`.
 - Sujet « Divinités » de la Bibliothèque (puce en dernier, 2026-12-03) :
   liste alphabétique des entrées `deity` du compendium (`OBJECT.getKnownDeities`),
   carte = tag Divinité + key line « Domaines : … — Arme : … — Font : … —

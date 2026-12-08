@@ -412,9 +412,9 @@ CHARACTER.GeneralWindow.prototype = {
     },
 
     // Champ Divinité du General : lu par collecte (ligne "divinité" validée
-    // de la Progression, écrasée par un ajustement "deity" manuel). Le clic
-    // ouvre la Bibliothèque sur le sujet Divinités pour choisir (le nom de
-    // la carte y ouvre la popup d'information)
+    // de la Progression, écrasée par un ajustement "deity" manuel). Champ
+    // rempli : le clic ouvre la popup de la divinité (uuid lu au clic) ;
+    // champ vide : le clic ouvre la Bibliothèque sur le sujet Divinités
     computeArea__deity: function ( character_object ) {
         if ( !this.content_dom_element_target ) {
             return;
@@ -432,14 +432,17 @@ CHARACTER.GeneralWindow.prototype = {
         );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "label" }, "Divinité" ), property );
         let deity_choice = character_object.getDeityChoice();
+        let has_deity    = !!( deity_choice && deity_choice.uuid );
         SERVICE.DOM.addElementTo(
             SERVICE.DOM.createElement( "input", {
                 class      : "value deity-link",
                 readOnly   : "",
                 "data-value": deity_choice ? deity_choice.name : "",
-                "data-uuid" : deity_choice && deity_choice.uuid ? deity_choice.uuid : "",
-                title      : "Choisir une divinité dans la Bibliothèque",
-                onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__deity__goto_library')"
+                "data-uuid" : has_deity ? deity_choice.uuid : "",
+                title      : has_deity ? "Voir la divinité" : "Choisir une divinité dans la Bibliothèque",
+                onclick    : has_deity
+                    ? "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information',{'param__object__uuid':this.getAttribute('data-uuid'),'param__object__label':this.getAttribute('data-value')})"
+                    : "MANAGER.EventManagerV2.doActionAfter(event,'event__deity__goto_library')"
             } ),
             property
         ).value = deity_choice ? deity_choice.name : "";

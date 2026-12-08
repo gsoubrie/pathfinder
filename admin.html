@@ -22,6 +22,7 @@
     <div id="tabs-bar" class="tabs-bar">
         <button class="tab active" data-tab="admin" onclick="ADMIN.Main.activateTabByEl(this)">Administration</button>
         <button class="tab" data-tab="preparations" onclick="ADMIN.Main.activateTabByEl(this)">Préparations</button>
+        <button class="tab" data-tab="loot" onclick="ADMIN.Main.activateTabByEl(this)">Loot</button>
         <button id="reopen-all" class="btn btn-ghost tab-reopen" hidden onclick="ADMIN.Main.reopenAll()">Tout réafficher</button>
     </div>
 
@@ -133,6 +134,73 @@
                 <div id="preps-empty" class="journal-empty">Aucune préparation pour le moment.</div>
             </div>
         </section>
+
+        <section id="pane-loot" class="tab-pane">
+            <div class="event-panel">
+                <h2>Nouveau template de loot — ce que porte le PNJ / le coffre à fouiller</h2>
+                <div class="event-row">
+                    <div class="field" style="min-width:240px">
+                        <input id="loot-tpl-name" type="text" placeholder=" ">
+                        <label for="loot-tpl-name">Nom du PNJ / du coffre</label>
+                        <span class="broom" data-clear="loot-tpl-name" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
+                <div id="loot-tpl-lines"></div>
+                <datalist id="loot-line-datalist">
+                    <option value="Épée longue"></option>
+                    <option value="Arbalète"></option>
+                    <option value="Dague"></option>
+                    <option value="Bouclier en acier"></option>
+                    <option value="Cotte de mailles"></option>
+                    <option value="Potion de guérison mineure"></option>
+                    <option value="Parchemin de sort de rang 1"></option>
+                    <option value="Clé rouillée"></option>
+                </datalist>
+                <div class="event-row">
+                    <button class="btn btn-ghost" onclick="ADMIN.Main.addLootLine()">+ Ajouter une ligne de loot</button>
+                    <span class="loot-syntax-hint">Syntaxe : « épée +1 » toujours · « 3 arbalète » qty fixe · « 2d6 potion » qty en dés · « 3% épée +1 » chance · « 3d6 pa » argent en dés — saisie libre, n'importe quel texte</span>
+                </div>
+                <div class="event-row">
+                    <span class="loot-coins-label">Argent porté :</span>
+                    <div class="field loot-coin-field"><input id="loot-tpl-pp" type="number" min="0" placeholder="0"><label for="loot-tpl-pp">pp</label></div>
+                    <div class="field loot-coin-field"><input id="loot-tpl-po" type="number" min="0" placeholder="0"><label for="loot-tpl-po">po</label></div>
+                    <div class="field loot-coin-field"><input id="loot-tpl-pa" type="number" min="0" placeholder="0"><label for="loot-tpl-pa">pa</label></div>
+                    <div class="field loot-coin-field"><input id="loot-tpl-pc" type="number" min="0" placeholder="0"><label for="loot-tpl-pc">pc</label></div>
+                </div>
+                <div class="event-row">
+                    <div class="field" style="flex:1">
+                        <input id="loot-tpl-note" type="text" placeholder=" ">
+                        <label for="loot-tpl-note">Note texte (ex. « aussi une clé rouillée »)</label>
+                        <span class="broom" data-clear="loot-tpl-note" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
+                <div class="event-actions">
+                    <button id="loot-tpl-save-btn" class="btn" onclick="ADMIN.Main.saveLootTemplate()">Enregistrer le template</button>
+                    <button id="loot-tpl-cancel-btn" class="btn btn-ghost" hidden onclick="ADMIN.Main.cancelLootTemplateEdit()">Annuler</button>
+                    <span id="loot-tpl-feedback" class="feedback"></span>
+                </div>
+            </div>
+
+            <div class="journal">
+                <h2>Templates enregistrés (<span id="loot-tpl-count">0</span>) — cochez ceux à envoyer (×N = N tirages indépendants à l'envoi)</h2>
+                <div id="loot-tpl-list"></div>
+                <div id="loot-tpl-empty" class="journal-empty">Aucun template pour le moment.</div>
+            </div>
+
+            <div class="event-panel">
+                <h2>Envoyer le loot aux personnages cochés de l'onglet Administration</h2>
+                <div class="event-actions">
+                    <span id="loot-sel-count" class="selection-count">0 / 0 cochés</span>
+                    <button id="loot-send-btn" class="btn" onclick="ADMIN.Main.sendLoot()">Envoyer le loot</button>
+                    <span id="loot-feedback" class="feedback"></span>
+                </div>
+            </div>
+
+            <div class="journal">
+                <h2>Derniers tirages — faits UNE FOIS à l'envoi, partagés par tous les destinataires</h2>
+                <div id="loot-journal-body"><div class="journal-empty">Aucun envoi pour le moment.</div></div>
+            </div>
+        </section>
     </div>
 </div>
 
@@ -141,6 +209,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="./sheet/js/remote/firebase-config.js"></script>
 <script src="./sheet/js/remote/firebase-remote.js"></script>
+<script src="./sheet/js/loot/constant-loot.js"></script>
 <script src="./sheet/js/remote/admin.js"></script>
 </body>
 </html>
