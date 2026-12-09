@@ -923,7 +923,8 @@
         "main      armor     off_hand"
         "gloves    ring      belt"
         "boots     backpack  ."
-        "tattoo    implant   invested";
+        "tattoo    implant   invested"
+        "none      .         .";
     grid-template-columns : repeat(3, minmax(220px, 1fr));
     padding               : var(--s-sm) 2px 2px;
 }
@@ -955,6 +956,7 @@
 .stuffs-slot[data-slot="tattoo"]    { grid-area: tattoo; }
 .stuffs-slot[data-slot="implant"]   { grid-area: implant; }
 .stuffs-slot[data-slot="invested"]  { grid-area: invested; }
+.stuffs-slot[data-slot="none"]      { grid-area: none; }
 
 .stuffs-slot-label {
     color     : var(--c-text-gold);

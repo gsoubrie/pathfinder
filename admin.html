@@ -154,28 +154,27 @@
                         <span class="broom" data-clear="loot-tpl-name" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
                     </div>
                 </div>
+                <h3 class="loot-section-title">Contenu</h3>
                 <div id="loot-tpl-lines"></div>
-                <datalist id="loot-line-datalist">
-                    <option value="Épée longue"></option>
-                    <option value="Arbalète"></option>
-                    <option value="Dague"></option>
-                    <option value="Bouclier en acier"></option>
-                    <option value="Cotte de mailles"></option>
-                    <option value="Potion de guérison mineure"></option>
-                    <option value="Parchemin de sort de rang 1"></option>
-                    <option value="Clé rouillée"></option>
-                </datalist>
                 <div class="event-row">
-                    <button class="btn btn-ghost" onclick="ADMIN.Main.addLootLine()">+ Ajouter une ligne de loot</button>
-                    <span class="loot-syntax-hint">Syntaxe : « épée +1 » toujours · « 3 arbalète » qty fixe · « 2d6 potion » qty en dés · « 3% épée +1 » chance · « 3d6 pa » argent en dés — saisie libre, n'importe quel texte</span>
+                    <button class="btn btn-ghost" onclick="ADMIN.Main.addLootLine()">+ Ajouter une ligne</button>
                 </div>
+
+                <h3 class="loot-section-title">Objets de valeur (bijoux, gemmes, objets d'art…)</h3>
+                <div id="loot-tpl-values"></div>
                 <div class="event-row">
-                    <span class="loot-coins-label">Argent porté :</span>
-                    <div class="field loot-coin-field"><input id="loot-tpl-pp" type="number" min="0" placeholder="0"><label for="loot-tpl-pp">pp</label></div>
-                    <div class="field loot-coin-field"><input id="loot-tpl-po" type="number" min="0" placeholder="0"><label for="loot-tpl-po">po</label></div>
-                    <div class="field loot-coin-field"><input id="loot-tpl-pa" type="number" min="0" placeholder="0"><label for="loot-tpl-pa">pa</label></div>
-                    <div class="field loot-coin-field"><input id="loot-tpl-pc" type="number" min="0" placeholder="0"><label for="loot-tpl-pc">pc</label></div>
+                    <button class="btn btn-ghost" onclick="ADMIN.Main.addLootValue()">+ Ajouter un objet de valeur</button>
                 </div>
+
+                <h3 class="loot-section-title">Argent porté</h3>
+                <div id="loot-tpl-coins"></div>
+                <div class="event-row">
+                    <button class="btn btn-ghost" onclick="ADMIN.Main.addLootCoin()">+ Ajouter une monnaie</button>
+                </div>
+
+                <datalist id="loot-datalist-all"></datalist>
+                <datalist id="loot-datalist-treasure"></datalist>
+                <datalist id="loot-datalist-runes"></datalist>
                 <div class="event-row">
                     <div class="field" style="flex:1">
                         <input id="loot-tpl-note" type="text" placeholder=" ">
@@ -221,6 +220,7 @@
 <script src="./sheet/js/remote/firebase-config.js"></script>
 <script src="./sheet/js/remote/firebase-remote.js"></script>
 <script src="./sheet/js/loot/constant-loot.js"></script>
+<script src="./sheet/js/remote/constant-admin-items.js"></script>
 <script src="./sheet/js/remote/admin.js"></script>
 </body>
 </html>

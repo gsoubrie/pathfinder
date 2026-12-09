@@ -80,13 +80,35 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `owner`, `items` = tableau de `{ name, lines: [{ text }], coins, note }`),
   même règle que `admin_preparations` (`allow get, create, update, delete:
   if request.auth != null && request.auth.uid == uid; allow list: if false;`).
-  Ligne de template en texte libre, syntaxe « 3% épée +1 » (chance) /
-  « 2d6 potion » (qty en dés) / « 3d6 pa » (argent en dés) / « 3 arbalète »
-  (qty fixe) / « épée +1 » (toujours). Case ×N = N utilisations. **L'aléa est
+  Ligne de template en texte libre, préfixes parsés EN SÉQUENCE dans
+  `LOOT.parseLootLine` (ils se combinent : % d'abord, puis NdF, puis qty) :
+  « 3% épée +1 » (chance) / « 2d6 potion » (qty en dés) / « 3d6 pa » (argent
+  en dés) / « 3 arbalète » (qty fixe) / « épée +1 » (toujours) / « 50% 10 po »
+  (chance + montant fixe) / « 50% 3d6 pa » (chance + argent en dés) /
+  « 25% épée +1 / épée longue » (repli « / » : si le jet de % est raté, la
+  partie après « / » est donnée à la place — nom simple, monnaie comprise ;
+  « / » ne peut plus apparaître dans un nom d'objet, 2026-12-09). Templates
+  existants valides tels quels. Case ×N = N utilisations. **L'aléa est
   fait à l'envoi** (`LOOT.rollTemplate`, une fois par utilisation), le
   résultat d'un tirage est poussé tel quel dans `save.loot` de CHAQUE
   personnage coché (une entrée `LOOT.buildLootEntry` par tirage, uuid unique,
   pas de dédup) ; journal = une ligne par tirage avec le détail des jets.
+  **Formulaire guidé (2026-12-09, POC `C:\dev\poc\loot-edition` validé)** :
+  admin.html onglet Loot ne saisit PLUS la syntaxe — 3 sections (Contenu /
+  Objets de valeur / Argent porté), chaque ligne = sélecteur de mode
+  (`LOOT.LINE_MODES` / `LOOT.VALUE_MODES` / `LOOT.COIN_MODES`) + item
+  (input + datalist) + bonus rune (input + datalist des runes, suffixe
+  « (Nom de la rune) » via `LOOT.bonusSuffix`, libre sinon) + champs selon
+  le mode + repli « sinon » (`pct_fallback`) ; la syntaxe est GÉNÉRÉE
+  (`LOOT.buildLineText` / `buildValueText` / `buildCoinText`) et affichée en
+  lecture seule. Monnaie « fixe » → `coins`, le reste → `lines`. Édition :
+  `LOOT.parseLineForForm` re-parse chaque ligne (round-trip stable,
+  `LOOT.splitBonusSuffix` ne découpe que les vraies runes). Liste des templates
+  en badges lisibles (`LOOT.lineBadge`, syntaxe brute en infobulle). Noms du
+  compendium pour les datalists : `sheet/js/remote/constant-admin-items.js`
+  (léger, `ADMIN_ITEMS = { all, treasure, runes }`, généré par
+  `rescrap_pf2e.js admin_items` — trésors = catégories gem/art-object,
+  runes = nom FR en « (rune) »), chargé par admin.html.
   Domaine `sheet/js/loot/` (namespace `LOOT` dans `constant-loot.js`, chargé
   aussi par admin.html — pur, sans dépendance dataset ; `CHARACTER.Loot` /
   `CHARACTER.Loots`, save clé `loot`), rendu en tête de l'onglet Notes

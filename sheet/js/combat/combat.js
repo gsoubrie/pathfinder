@@ -128,7 +128,7 @@ CHARACTER.Combat.prototype = {
         let equipped  = character_object.getStuffs().getStuffsByLocation( "equipped" );
         let by_slot   = {};
         for ( let i = 0, _size_i = equipped.length; i < _size_i; i++ ) {
-            let slot_key = equipped[ i ].getSlot();
+            let slot_key = equipped[ i ].getSlot() || STUFF.NO_SLOT_KEY;
             let host_key = STUFF.getHostBodySlot( slot_key );
             if ( host_key ) {
                 slot_key = host_key;
@@ -143,8 +143,10 @@ CHARACTER.Combat.prototype = {
             } );
         }
         let to_return = [];
-        for ( let s = 0, _size_s = STUFF.SLOTS.length; s < _size_s; s++ ) {
-            let slot_data = STUFF.SLOTS[ s ];
+        // The pieces without body slot get their own "--" row at the end
+        let slots_list = STUFF.SLOTS.concat( [ { "key": STUFF.NO_SLOT_KEY, "label": STUFF.NO_SLOT_LABEL } ] );
+        for ( let s = 0, _size_s = slots_list.length; s < _size_s; s++ ) {
+            let slot_data = slots_list[ s ];
             let items     = by_slot[ slot_data.key ] || [];
             // The hosts ride under their host item, the direct pieces first
             items.sort( function ( item_a, item_b ) {

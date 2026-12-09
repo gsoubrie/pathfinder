@@ -63,7 +63,7 @@ CHARACTER.Stuff.prototype = {
         if ( scraped_slot && STUFF.getSlotData( scraped_slot ) ) {
             return scraped_slot;
         }
-        return STUFF.KIND_DEFAULT_SLOTS[ this.kind ] || "invested";
+        return STUFF.KIND_DEFAULT_SLOTS[ this.kind ] || null;
     },
     setSlot: function ( slot_key ) {
         this.slot = STUFF.getSlotData( slot_key ) ? slot_key : null;

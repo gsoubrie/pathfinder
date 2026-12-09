@@ -333,9 +333,7 @@ TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== 
             TEST.ASSERT.ok( _entry_dom.querySelector( ".stuffs-entry-trait" ) && _entry_dom.querySelector( ".stuffs-entry-traits" ).textContent.indexOf( _sword_traits[ t ] ) !== -1, "La chip du trait « " + _sword_traits[ t ] + " » devrait etre rendue, obtenu : [" + ( _entry_dom.querySelector( ".stuffs-entry-traits" ) ? _entry_dom.querySelector( ".stuffs-entry-traits" ).textContent : "null" ) + "]" );
         }
         let _sword_quantity_input = _entry_dom.querySelector( ".stuffs-entry-quantity" );
-        TEST.ASSERT.notNull( _sword_quantity_input, "Toute entrée AFFICHE sa quantité (l'édition vit dans la popup de la roue crantée, jamais d'input dans la liste)" );
-        TEST.ASSERT.notEqual( _sword_quantity_input ? _sword_quantity_input.tagName : null, "INPUT", "La quantité de la ligne reste en lecture, obtenu : [" + ( _sword_quantity_input ? _sword_quantity_input.tagName : "null" ) + "]" );
-        TEST.ASSERT.equal( _sword_quantity_input ? _sword_quantity_input.textContent : null, "1", "La quantité de l'épée devrait etre 1, obtenu : [" + ( _sword_quantity_input ? _sword_quantity_input.textContent : "null" ) + "]" );
+        TEST.ASSERT.isNull( _sword_quantity_input, "La quantité 1 ne devrait PAS s'afficher (affichage « quantité : X » seulement au-delà de 1, jamais d'input dans la liste)" );
         // Le GLYPHE du type ouvre la ligne (retour utilisateur : le type
         // se lit d'un coup d'oeil), l'infobulle porte son nom
         let _kind_cell = _entry_dom.querySelector( ".stuffs-entry-kind" );
@@ -348,7 +346,7 @@ TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== 
         let _entry_cells = _entry_dom.children;
         TEST.ASSERT.ok( _entry_cells.length >= 5 && _entry_cells[ 0 ].classList.contains( "stuffs-card-top" ), "La vignette devrait commencer par sa rangée du haut, obtenu : [" + _entry_dom.innerHTML.slice( 0, 120 ) + "…]" );
         TEST.ASSERT.notNull( _entry_dom.querySelector( ".stuffs-card-top .stuffs-entry-edit" ), "La roue crantée devrait vivre dans la rangée du haut (haut à droite)" );
-        TEST.ASSERT.ok( _entry_dom.querySelector( ".stuffs-entry-quantity" ) && _entry_dom.querySelector( ".stuffs-entry-bulk" ), "La vignette devrait porter sa quantité et son encombrement en lecture" );
+        TEST.ASSERT.ok( _entry_dom.querySelector( ".stuffs-entry-bulk" ) && ! _entry_dom.querySelector( ".stuffs-entry-quantity" ), "La vignette devrait porter son encombrement en lecture, et PAS sa quantité à 1" );
         TEST.ASSERT.equal( _entry_dom.querySelector( ".stuffs-entry-bulk" ).textContent, STUFFS.getFieldValue( "Épée longue", "bulk" ), "L'entrée devrait porter son encombrement inline, obtenu : [" + _entry_dom.querySelector( ".stuffs-entry-bulk" ).textContent + "]" );
         TEST.ASSERT.notNull( _entry_dom.querySelector( ".stuffs-entry-edit" ), "L'entrée devrait porter sa roue crantée d'édition" );
         // L'encombrement porté suit l'ajout : croisé avec le domaine
@@ -707,7 +705,7 @@ TEST.RUNNER.register( "[STUFFS] consommable = empilement + save → load + vieux
             TEST_stuffsValidateEditPopup();
             TEST.ASSERT.equal( _stuffs.getContentByUUID( "other__" + _consumable_name ).quantity, 5, "La quantité modifiée devrait vivre dans le domaine, obtenu : " + _stuffs.getContentByUUID( "other__" + _consumable_name ).quantity );
             let _consumable_line = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-entry[data-value=" + JSON.stringify( _consumable_name ) + "]" );
-            TEST.ASSERT.equal( _consumable_line ? _consumable_line.querySelector( ".stuffs-entry-quantity" ).textContent : null, "5", "La ligne devrait AFFICHER la quantité éditée en lecture, obtenu : [" + ( _consumable_line ? _consumable_line.querySelector( ".stuffs-entry-quantity" ).textContent : "null" ) + "]" );
+            TEST.ASSERT.equal( _consumable_line ? _consumable_line.querySelector( ".stuffs-entry-quantity" ).textContent : null, "quantité : 5", "La ligne devrait afficher « quantité : 5 » en lecture, obtenu : [" + ( _consumable_line ? _consumable_line.querySelector( ".stuffs-entry-quantity" ).textContent : "null" ) + "]" );
             // Sans caractéristiques (autre type), la roue crantée garde
             // sa zone de carte (classe stuffs-col-actions = grid-area edit)
             let _consumable_gear = _consumable_line ? _consumable_line.querySelector( ".stuffs-entry-edit" ) : null;
@@ -1007,5 +1005,52 @@ TEST.RUNNER.register( "[STUFFS] affichage encombré (over) : jauge past mi-piste
         TEST.ASSERT.equal( _range ? parseFloat( _range.value ) : null, Math.min( _total, 2 * _max ), "Le curseur devrait valoir le total porté, obtenu : [" + ( _range ? _range.value : "null" ) + "]" );
         TEST.ASSERT.equal( _range ? _range.getAttribute( "max" ) : null, "" + ( 2 * _max ), "La piste devrait aller à 2×max, obtenu : [" + ( _range ? _range.getAttribute( "max" ) : "null" ) + "]" );
         TEST.ASSERT.equal( _text ? _text.textContent : null, TEST_stuffsBulkText( _total ), "La barre devrait lire le total encombré, obtenu : [" + ( _text ? _text.textContent : "null" ) + "]" );
+    } );
+} );
+
+// Le défaut « investi » est parti : un modèle au NOM LIBRE (hors dataset,
+// donc sans usage scrapé) n'a aucun emplacement du corps (getSlot() = null),
+// affiché « -- » sur la vignette, dans la case « none » du schéma Équipé
+// et dans le sélecteur de la popup d'édition (l'option vide remet à zéro
+// un slot posé)
+TEST.RUNNER.register( "[STUFFS] slot par défaut « -- » : nom libre hors dataset = aucun slot", function () {
+    // Un modèle AU NOM LIBRE (hors dataset) n'a aucun usage scrapé
+    let _name = "Gros caillou porte-bonheur";
+    TEST.ASSERT.isNull( STUFFS.getByName( _name ), "Le nom devrait etre hors dataset" );
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "other", "param__stuff__value": _name } );
+        return TEST.wait();
+    } ).then( function () {
+        let _entry = CONTROLLER.Character.current_character.getStuffs().getContentByUUID( "other__" + _name );
+        TEST.ASSERT.notNull( _entry, "L'objet « autre » devrait etre posé" );
+        if ( !_entry ) {
+            return;
+        }
+        TEST.ASSERT.equal( _entry.getSlot(), null, "Aucun slot par défaut « invested » : getSlot() devrait valoir null, obtenu : " + _entry.getSlot() );
+        let _card = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-entry[data-kind='other'][data-value=" + JSON.stringify( _name ) + "]" );
+        let _slot_text = _card && _card.querySelector( ".stuffs-card-slot" ) ? _card.querySelector( ".stuffs-card-slot" ).textContent : null;
+        TEST.ASSERT.equal( _slot_text, "--", "La vignette devrait afficher « -- », obtenu : [" + _slot_text + "]" );
+        CONTROLLER.Character.doActionAfter( "event__stuff__equip", { "param__stuff__kind": "other", "param__stuff__value": _name } );
+        return TEST.wait();
+    } ).then( function () {
+        let _slot = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-section[data-location='equipped'] .stuffs-slot[data-slot='none']" );
+        TEST.ASSERT.notNull( _slot, "La case « none » devrait exister dans le schéma Équipé" );
+        let _label = _slot && _slot.querySelector( ".stuffs-slot-label" ) ? _slot.querySelector( ".stuffs-slot-label" ).textContent : null;
+        TEST.ASSERT.equal( _label, "--", "La case devrait etre titrée « -- », obtenu : [" + _label + "]" );
+        TEST_stuffsOpenEditPopup( "other", _name );
+        return TEST.wait();
+    } ).then( function () {
+        let _header = document.querySelector( "body > .popup .stuffs-edit-popup .stuffs-form-popup-slot .single-select-selector-label" );
+        let _header_text = _header ? _header.textContent : null;
+        TEST.ASSERT.equal( _header_text, "--", "Le sélecteur « Emplacement du corps » devrait afficher « -- », obtenu : [" + _header_text + "]" );
+        TEST_stuffsValidateEditPopup();
+        return TEST.wait();
+    } ).then( function () {
+        // Retrait : laisser la suite propre
+        TEST_stuffsOpenEditPopup( "other", _name );
+        return TEST.wait().then( function () {
+            TEST_stuffsRemoveEditPopup();
+            return TEST.wait();
+        } );
     } );
 } );

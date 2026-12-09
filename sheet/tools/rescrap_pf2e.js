@@ -6,7 +6,7 @@
  * this tool only reads it).
  *
  * Usage : node sheet/tools/rescrap_pf2e.js <target> [--dry]
- *   targets : spells | stuffs | feats | compendium | all
+ *   targets : spells | stuffs | feats | compendium | admin_items | all
  *
  * The emitted files keep the project format (aligned " : " separators,
  * French display strings, gs-link-information divs for the @UUID links).
@@ -604,6 +604,42 @@ function generateStuffs() {
         " */\n";
     writeGenerated( "sheet/js/stuffs/constant_stuffs.js", header + emitJs( "var STUFFS", out, 2 ) );
     console.log( "stuffs: " + out.length + " entrées" );
+}
+
+// Name-only equipment lists for admin.html : the full STUFFS with its
+// descriptions is 8+ Mo, far too heavy for the admin page, which only needs
+// the names for its datalists. Treasures = category gem / art-object, runes =
+// French name ending in "(rune)"
+function generateAdminItems() {
+    var all      = [];
+    var treasure = [];
+    var runes    = [];
+    for ( var i = 0; i < EQUIP.length; i++ ) {
+        var fr   = frOf( EQUIP[ i ] );
+        var name = fr.name || EQUIP[ i ].name;
+        if ( !name ) {
+            continue;
+        }
+        all.push( name );
+        var cat = EQUIP[ i ].category;
+        if ( cat === "gem" || cat === "art-object" ) {
+            treasure.push( name );
+        }
+        if ( / \(rune\)$/.test( name ) ) {
+            runes.push( name );
+        }
+    }
+    all.sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+    treasure.sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+    runes.sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+    var header = "\"use strict\";\n" +
+        "/**\n" +
+        " * Name-only equipment lists for admin.html (loot template form datalists), scraped\n" +
+        " * from pathfinder-fr. Generated data : do not edit by hand, the extraction\n" +
+        " * tool emits this wrapper with the next re-scrap.\n" +
+        " */\n";
+    writeGenerated( "sheet/js/remote/constant-admin-items.js", header + emitJs( "var ADMIN_ITEMS", { "all": all, "treasure": treasure, "runes": runes }, 2 ) );
+    console.log( "admin_items: " + all.length + " noms, " + treasure.length + " trésors, " + runes.length + " runes" );
 }
 
 //********************************************  FEATS (DON.*)  **************************************************//
@@ -1376,6 +1412,9 @@ if ( target === "spells" || target === "all" ) {
 }
 if ( target === "stuffs" || target === "all" ) {
     generateStuffs();
+}
+if ( target === "admin_items" || target === "all" ) {
+    generateAdminItems();
 }
 if ( target === "feats" || target === "all" ) {
     generateFeats();

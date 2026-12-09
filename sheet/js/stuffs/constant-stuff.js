@@ -310,11 +310,15 @@ STUFF.HOST_SLOTS = [
     { "key": "host_bag",     "label": "Sur sac",       "host_key": "backpack" }
 ];
 
+// No body slot chosen nor scraped : the case and label of a piece
+// without one read "--" instead of falling back on "invested"
+STUFF.NO_SLOT_KEY   = "none";
+STUFF.NO_SLOT_LABEL = "--";
+
 // The default slot of a kind when the scraped usage says nothing
 STUFF.KIND_DEFAULT_SLOTS = {
     "weapon": "main",
     "armor" : "armor",
-    "other" : "invested"
 };
 
 /**
@@ -327,7 +331,7 @@ STUFF.getSlotCase = function ( slot_key ) {
     if ( slot_key === "shield" ) {
         return "off_hand";
     }
-    return slot_key;
+    return slot_key || STUFF.NO_SLOT_KEY;
 };
 
 // The rows of the equipped body schema (the grid areas of the slots)
@@ -337,7 +341,8 @@ STUFF.SCHEMA_AREAS = [
     [ "main", "armor", "off_hand" ],
     [ "gloves", "ring", "belt" ],
     [ "boots", "backpack" ],
-    [ "tattoo", "implant", "invested" ]
+    [ "tattoo", "implant", "invested" ],
+    [ "none" ]
 ];
 
 STUFF.TWO_HANDS_LABEL = "Deux mains";

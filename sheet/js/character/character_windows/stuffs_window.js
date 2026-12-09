@@ -447,7 +447,7 @@ CHARACTER.StuffsWindow.prototype = {
                 }
                 let slot_box  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-slot", "data-slot": slot_key } ), schema );
                 let slot_data = STUFF.getSlotData( slot_key );
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-slot-label" }, slot_data ? slot_data.label : slot_key ), slot_box );
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-slot-label" }, slot_data ? slot_data.label : ( slot_key === STUFF.NO_SLOT_KEY ? STUFF.NO_SLOT_LABEL : slot_key ) ), slot_box );
                 if ( content.main ) {
                     this._buildCard( slot_box, content.main, "equipped" );
                 }
@@ -512,7 +512,7 @@ CHARACTER.StuffsWindow.prototype = {
         }
         else {
             let slot_data = STUFF.getSlotData( slot_key );
-            let top_label = slot_data ? slot_data.label : slot_key;
+            let top_label = slot_data ? slot_data.label : ( slot_key || STUFF.NO_SLOT_LABEL );
             if ( STUFFS.isTwoHanded( stuff.value ) ) {
                 top_label = STUFF.TWO_HANDS_LABEL;
             }
@@ -587,11 +587,12 @@ CHARACTER.StuffsWindow.prototype = {
         }, stuff.comment || "" ), entry );
     },
 
-    // The quantity stays READ on the card, never displayed on an equipped
-    // piece (the editing lives in the gear popup)
+    // The quantity stays READ on the card and only shows PAST 1, with its
+    // label ("quantité : X") ; never on an equipped piece (the editing lives
+    // in the gear popup)
     _addQuantityCell: function ( entry, stuff ) {
-        if ( stuff.location !== "equipped" ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-quantity stuffs-col-quantity", "title": "Quantité" }, "" + stuff.quantity ), entry );
+        if ( stuff.location !== "equipped" && stuff.quantity > 1 ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-quantity stuffs-col-quantity", "title": "Quantité" }, "quantité : " + stuff.quantity ), entry );
         }
     },
 

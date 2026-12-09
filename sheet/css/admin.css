@@ -340,38 +340,72 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 .prep-edit, .prep-remove { flex-shrink: 0; }
 
-/* Onglet Loot : formulaire de template, liste des templates, envoi, journal des tirages */
-.loot-line-row {
-    align-items: center;
-    display    : flex;
-    gap        : var(--s-md);
-    margin-bottom: var(--s-sm);
+/* Onglet Loot : formulaire guidé (la syntaxe est générée, jamais tapée) */
+.loot-section-title {
+    color     : var(--c-gold);
+    font-size : 12px;
+    margin    : var(--s-lg) 0 var(--s-sm);
 }
 
-.loot-line-text {
+.loot-form-line {
+    align-items  : center;
+    border-top   : 1px dotted var(--c-border-dark);
+    display      : flex;
+    flex-wrap    : wrap;
+    gap          : var(--s-sm);
+    padding      : var(--s-sm) 0;
+}
+
+.loot-form-line input, .loot-form-line select {
     background   : var(--c-bg-inset);
     border       : 1px solid var(--c-border-dark);
     border-radius: var(--r-md);
     color        : var(--c-text);
-    flex         : 1 1 auto;
-    font-size    : 12px;
     font-family  : inherit;
-    padding      : 8px 10px;
+    font-size    : 12px;
     outline      : none;
+    padding      : 5px 8px;
 }
 
-.loot-line-text:focus { border-color: var(--c-gold); }
+.loot-form-line input:focus, .loot-form-line select:focus { border-color: var(--c-gold); }
 
-.loot-syntax-hint {
-    color    : var(--c-text-muted);
-    font-size: 11px;
+.loot-line-mode  { min-width: 150px; }
+.loot-line-item  { flex: 1 1 200px; min-width: 160px; }
+.loot-line-bonus { flex: 0 1 150px; min-width: 110px; }
+.loot-line-num   { width: 56px; }
+.loot-coin-amt   { width: 80px; }
+.loot-line-faces { width: 64px; }
+.loot-coin-key   { width: 56px; }
+.loot-line-sep   { color: var(--c-text-muted); }
+
+.loot-line-syntax {
+    color        : var(--c-text-muted);
+    flex         : 1 1 140px;
+    font-size    : 11px;
+    font-style   : italic;
+    overflow     : hidden;
+    text-overflow: ellipsis;
+    white-space  : nowrap;
 }
 
-.loot-coins-label {
-    color: var(--c-text-muted);
+.loot-line-remove { flex-shrink: 0; padding: 2px 8px; }
+
+.loot-coin-ic {
+    align-items    : center;
+    border-radius: 50%;
+    color        : var(--c-bg-inset);
+    display      : flex;
+    flex-shrink  : 0;
+    font-size    : 9px;
+    height       : 22px;
+    justify-content: center;
+    width        : 22px;
 }
 
-.loot-coin-field { width: 70px; }
+.loot-coin-ic.pp { background: radial-gradient(circle at 35% 30%, #FFFFFF, var(--coin-pp)); }
+.loot-coin-ic.po { background: radial-gradient(circle at 35% 30%, #FFF8DC, var(--coin-po)); }
+.loot-coin-ic.pa { background: radial-gradient(circle at 35% 30%, #E8B07A, var(--coin-pa)); }
+.loot-coin-ic.pc { background: radial-gradient(circle at 35% 30%, #E8A87A, var(--coin-pc)); }
 
 .loot-tpl-row {
     align-items: center;

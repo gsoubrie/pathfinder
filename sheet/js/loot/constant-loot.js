@@ -12,29 +12,44 @@ var LOOT = {};
 LOOT.COIN_KEYS = [ "pp", "po", "pa", "pc" ];
 
 //********************************************  LINE SYNTAX  **************************************************//
-// One template line: "3% épée +1" chance, "2d6 potion" dice quantity,
-// "3d6x10 pa" dice money, "3 arbalète" fixed quantity, "épée +1" always.
-// The name is FREE TEXT (the admin can write anything).
+// One template line, prefixes parsed IN SEQUENCE (they combine):
+//   "3% épée +1"                  chance only
+//   "2d6 potion"                  dice quantity
+//   "3d6x10 pa"                   dice money
+//   "3 arbalète"                  fixed quantity
+//   "épée +1"                     always
+//   "50% 10 po"                   chance, then fixed money
+//   "50% 3d6 pa"                  chance, then dice money
+//   "25% épée +1 / épée longue"   fallback: on a failed roll, the part after
+//                                 " / " is given instead (simple name, coin ok)
+// The name is FREE TEXT (the admin can write anything); " / " inside a line
+// now means "fallback", it can no longer appear in an item name.
 LOOT.parseLootLine = function ( text ) {
-    let to_return = { "pct": 0, "dice": null, "qty": 0, "name": "", "coin": null };
+    let to_return = { "pct": 0, "dice": null, "qty": 0, "name": "", "coin": null, "fallback": null };
     let rest      = String( text || "" ).trim();
     let m         = rest.match( /^(\d+)\s*%\s*(.+)$/ );
     if ( m ) {
         to_return.pct = parseInt( m[ 1 ], 10 );
         rest          = m[ 2 ];
     }
+    m = rest.match( /^(\d+)d(\d+)(?:x(\d+))?\s+(.+)$/ );
+    if ( m ) {
+        to_return.dice = { "n": parseInt( m[ 1 ], 10 ), "faces": parseInt( m[ 2 ], 10 ), "mult": parseInt( m[ 3 ] || "1", 10 ) };
+        rest           = m[ 4 ];
+    }
     else {
-        m = rest.match( /^(\d+)d(\d+)(?:x(\d+))?\s+(.+)$/ );
+        m = rest.match( /^(\d+)\s+(.+)$/ );
         if ( m ) {
-            to_return.dice = { "n": parseInt( m[ 1 ], 10 ), "faces": parseInt( m[ 2 ], 10 ), "mult": parseInt( m[ 3 ] || "1", 10 ) };
-            rest           = m[ 4 ];
+            to_return.qty = parseInt( m[ 1 ], 10 );
+            rest          = m[ 2 ];
         }
-        else {
-            m = rest.match( /^(\d+)\s+(.+)$/ );
-            if ( m ) {
-                to_return.qty = parseInt( m[ 1 ], 10 );
-                rest          = m[ 2 ];
-            }
+    }
+    let sep_index = rest.indexOf( " / " );
+    if ( sep_index !== -1 ) {
+        let fallback_name = rest.slice( sep_index + 3 ).trim();
+        rest              = rest.slice( 0, sep_index ).trim();
+        if ( fallback_name ) {
+            to_return.fallback = { "name": fallback_name, "coin": LOOT.COIN_KEYS.indexOf( fallback_name ) !== -1 ? fallback_name : null };
         }
     }
     to_return.name = rest.trim();
@@ -50,6 +65,165 @@ LOOT.rollDice = function ( n, faces, mult ) {
         total += 1 + Math.floor( Math.random() * faces );
     }
     return total * mult;
+};
+
+//********************************************  GUIDED FORM (admin.html)  **************************************************//
+// The admin form never types the line syntax : it picks modes and items, and the
+// text is GENERATED from the form state (same logic as the loot-edition POC).
+LOOT.FACES = [ 4, 6, 8, 10, 12, 20 ];
+LOOT.LINE_MODES = [
+    { "key": "always",       "label": "Toujours présent" },
+    { "key": "qty",          "label": "Quantité fixe" },
+    { "key": "dice",         "label": "Quantité en dés" },
+    { "key": "pct",          "label": "Chance %" },
+    { "key": "pct_fallback", "label": "Chance % + repli (sinon)" },
+    { "key": "free",         "label": "Texte libre (avancé)" }
+];
+LOOT.VALUE_MODES = [
+    { "key": "always", "label": "Toujours présent" },
+    { "key": "qty",    "label": "Quantité fixe" },
+    { "key": "pct",    "label": "Chance %" },
+    { "key": "dice",   "label": "Nb dé (dés)" }
+];
+LOOT.COIN_MODES = [
+    { "key": "fixed", "label": "Montant fixe (toujours)" },
+    { "key": "pct",   "label": "Chance %" },
+    { "key": "dice",  "label": "Nb dé (dés)" }
+];
+
+// A rune picked in the list ("Puissance d'arme +1 (rune)") becomes the
+// "(Puissance d'arme +1)" suffix of the generated item name ; anything else
+// typed in the free field is used verbatim ("+1", "de feu"...)
+LOOT.bonusSuffix = function ( bonus_text ) {
+    let b = String( bonus_text || "" ).trim();
+    if ( !b ) {
+        return "";
+    }
+    let m = b.match( /^(.+) \(rune\)$/ );
+    if ( m ) {
+        return "(" + m[ 1 ] + ")";
+    }
+    return b;
+};
+
+// Inverse of bonusSuffix, for reloading an existing line into the form : a final
+// "(X)" is a rune suffix only when "X (rune)" is a known rune
+LOOT.splitBonusSuffix = function ( name, known_runes ) {
+    let m = String( name || "" ).match( /^(.*) \(([^()]+)\)$/ );
+    if ( m && m[ 1 ].trim() ) {
+        let rune = m[ 2 ].trim() + " (rune)";
+        if ( !known_runes || known_runes.indexOf( rune ) !== -1 ) {
+            return { "item": m[ 1 ].trim(), "bonus": rune };
+        }
+    }
+    return { "item": String( name || "" ), "bonus": "" };
+};
+
+LOOT.buildLineText = function ( line ) {
+    let suffix = LOOT.bonusSuffix( line.bonus );
+    let name   = line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" );
+    switch ( line.mode ) {
+        case "qty":  return ( line.qty || 1 ) + " " + name;
+        case "dice": return ( line.diceN || 1 ) + "d" + ( line.diceF || 6 ) + " " + name;
+        case "pct":  return ( line.pct || 100 ) + "% " + name;
+        case "pct_fallback":
+            if ( line.fallback && line.fallback !== "__none" ) {
+                let fb_suffix = LOOT.bonusSuffix( line.fallback_bonus );
+                return ( line.pct || 100 ) + "% " + name + " / " + line.fallback + ( fb_suffix ? " " + fb_suffix : "" );
+            }
+            return ( line.pct || 100 ) + "% " + name;
+        case "free": return line.free || "";
+        default:     return name;
+    }
+};
+
+LOOT.buildValueText = function ( value_item ) {
+    switch ( value_item.mode ) {
+        case "qty":  return ( value_item.qty || 1 ) + " " + value_item.item;
+        case "dice": return ( value_item.diceN || 1 ) + "d" + ( value_item.diceF || 6 ) + " " + value_item.item;
+        case "pct":  return ( value_item.pct || 100 ) + "% " + ( value_item.qty || 1 ) + " " + value_item.item;
+        default:     return value_item.item;
+    }
+};
+
+LOOT.buildCoinText = function ( coin_line ) {
+    switch ( coin_line.mode ) {
+        case "pct":  return ( coin_line.pct || 100 ) + "% " + ( coin_line.amount || 0 ) + " " + coin_line.key;
+        case "dice": return ( coin_line.diceN || 1 ) + "d" + ( coin_line.diceF || 6 ) + " " + coin_line.key;
+        default:     return ( coin_line.amount || 0 ) + " " + coin_line.key;
+    }
+};
+
+// Reload an existing template line into the guided form : a coin line when the
+// parsed name is a coin key, a content line otherwise (bonus suffix split off)
+LOOT.parseLineForForm = function ( text, known_runes ) {
+    let p = LOOT.parseLootLine( text );
+    if ( p.coin ) {
+        let coin_line = {
+            "key": p.coin, "mode": "fixed", "amount": p.qty || 1,
+            "pct": p.pct || 50, "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6
+        };
+        if ( p.dice ) {
+            coin_line.mode   = "dice";
+            coin_line.amount = 0;
+        }
+        else if ( p.pct ) {
+            coin_line.mode = "pct";
+        }
+        return { "coin_line": coin_line };
+    }
+    let line = {
+        "mode": "always", "item": p.name, "bonus": "", "free": "",
+        "qty": p.qty || 1, "pct": p.pct || 50,
+        "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6,
+        "fallback": "__none", "fallback_bonus": ""
+    };
+    if ( p.dice ) {
+        line.mode = "dice";
+    }
+    else if ( p.qty ) {
+        line.mode = "qty";
+    }
+    else if ( p.pct && p.fallback ) {
+        line.mode = "pct_fallback";
+    }
+    else if ( p.pct ) {
+        line.mode = "pct";
+    }
+    let split = LOOT.splitBonusSuffix( p.name, known_runes );
+    line.item  = split.item;
+    line.bonus = split.bonus;
+    if ( p.fallback ) {
+        let fb_split          = LOOT.splitBonusSuffix( p.fallback.name, known_runes );
+        line.fallback       = fb_split.item;
+        line.fallback_bonus = fb_split.bonus;
+    }
+    return { "line": line };
+};
+
+// Human-readable badge of a line, for the template list ("25% de chance · Épée longue (Puissance d'arme +1)  sinon  Épée longue")
+LOOT.lineBadge = function ( text ) {
+    let p    = LOOT.parseLootLine( text );
+    let core = "";
+    if ( p.dice ) {
+        core = p.dice.n + "d" + p.dice.faces + ( p.dice.mult > 1 ? "x" + p.dice.mult : "" ) + " " + p.name;
+    }
+    else if ( p.qty ) {
+        core = "×" + p.qty + " " + p.name;
+    }
+    else {
+        core = p.name;
+    }
+    if ( p.pct ) {
+        core = p.pct + "% de chance · " + core;
+    }
+    else if ( !p.dice && !p.qty ) {
+        core = "toujours · " + core;
+    }
+    if ( p.fallback ) {
+        core += "  sinon  " + p.fallback.name;
+    }
+    return core;
 };
 
 //********************************************  ROLL  **************************************************//
@@ -78,26 +252,34 @@ LOOT.rollTemplate = function ( template ) {
         if ( !p.name ) {
             continue;
         }
+        let active = p;
         if ( p.pct ) {
             let jet = 1 + Math.floor( Math.random() * 100 );
-            result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + ( jet <= p.pct ? " ✓ OBTENU" : " ✗ raté" ) );
-            if ( jet > p.pct ) {
+            if ( jet <= p.pct ) {
+                result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✓ OBTENU" );
+            }
+            else if ( p.fallback ) {
+                result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté → repli « " + p.fallback.name + " »" );
+                active = { "pct": 0, "dice": null, "qty": 1, "name": p.fallback.name, "coin": p.fallback.coin, "fallback": null };
+            }
+            else {
+                result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté" );
                 continue;
             }
         }
         let qty = 1;
-        if ( p.dice ) {
-            qty = LOOT.rollDice( p.dice.n, p.dice.faces, p.dice.mult );
-            result.rolls.push( p.dice.n + "d" + p.dice.faces + ( p.dice.mult > 1 ? "x" + p.dice.mult : "" ) + " « " + p.name + " » → " + qty );
+        if ( active.dice ) {
+            qty = LOOT.rollDice( active.dice.n, active.dice.faces, active.dice.mult );
+            result.rolls.push( active.dice.n + "d" + active.dice.faces + ( active.dice.mult > 1 ? "x" + active.dice.mult : "" ) + " « " + active.name + " » → " + qty );
         }
-        else if ( p.qty ) {
-            qty = p.qty;
+        else if ( active.qty ) {
+            qty = active.qty;
         }
-        if ( p.coin ) {
-            result.coins[ p.coin ] += qty;
+        if ( active.coin ) {
+            result.coins[ active.coin ] += qty;
         }
         else if ( qty > 0 ) {
-            result.lines.push( { "item": p.name, "qty": qty } );
+            result.lines.push( { "item": active.name, "qty": qty } );
         }
     }
     return result;
@@ -139,7 +321,7 @@ LOOT.formatCoinsMap = function ( coins_map ) {
 //********************************************  ADMIN UI LABELS  **************************************************//
 LOOT.TEMPLATE_NAME_PLACEHOLDER  = "Nom du PNJ / du coffre…";
 LOOT.LINE_PLACEHOLDER            = "ex. 3% épée longue — 2d6 pa — 3 arbalète — potion de guérison";
-LOOT.LINE_SYNTAX_HINT            = "Syntaxe : « épée +1 » toujours · « 3 arbalète » qty fixe · « 2d6 potion » qty en dés · « 3% épée +1 » chance · « 3d6 pa » argent en dés — saisie libre, n'importe quel texte";
+LOOT.LINE_SYNTAX_HINT            = "Syntaxe : « épée +1 » toujours · « 3 arbalète » qty fixe · « 2d6 potion » qty en dés · « 3% épée +1 » chance · « 3d6 pa » argent en dés · « 50% 10 po » chance + montant fixe · « 50% 3d6 pa » chance + argent en dés · « 25% épée +1 / épée longue » repli si le jet est raté — saisie libre, n'importe quel texte";
 LOOT.ADD_LINE_LABEL              = "+ Ajouter une ligne de loot";
 LOOT.NOTE_PLACEHOLDER            = "Note texte (ex. « aussi une clé rouillée »)";
 LOOT.SAVE_TEMPLATE_LABEL         = "Enregistrer le template";

@@ -258,3 +258,115 @@ TEST.RUNNER.register( "[LOOT] bouton 🔄 fusionne save.loot avec le local (mêm
     } );
     return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
 } );
+
+// admin.html n'est pas chargé par tests.html : le moteur de tirage (aléa fait
+// à l'envoi) est verrouillé ici directement, en amont de la fouille joueur.
+TEST.RUNNER.register( "[LOOT] moteur de tirage : % + dés combinés, repli « / » (Math.random stubbé)", function () {
+    let _real_random = Math.random;
+    let _values      = [];
+    let _cursor      = 0;
+    Math.random      = function () {
+        let v = _values[ _cursor % _values.length ];
+        _cursor++;
+        return v;
+    };
+    let _promise     = Promise.resolve().then( function () {
+        let _template = {
+            "name" : "Test moteur",
+            "lines": [
+                { "text": "50% 3d6 pa" },
+                { "text": "25% Épée longue +1 / Épée longue" },
+                { "text": "50% 10 po" }
+            ],
+            "coins": {},
+            "note" : ""
+        };
+        // jets : 11 (ok) + 3d6 = 4+4+4, puis 91 (raté → repli), puis 11 (ok)
+        _values  = [ 0.10, 0.5, 0.5, 0.5, 0.90, 0.10 ];
+        let _res = LOOT.rollTemplate( _template );
+        TEST.ASSERT.equal( _res.coins.pa, 12, "« 50% 3d6 pa » réussi → 3d6 = 12 pa, obtenu : " + _res.coins.pa );
+        TEST.ASSERT.equal( _res.coins.po, 10, "« 50% 10 po » réussi → 10 po, obtenu : " + _res.coins.po );
+        TEST.ASSERT.equal( _res.lines.length, 1, "Une seule ligne objet, obtenue : " + _res.lines.length );
+        if ( _res.lines.length ) {
+            TEST.ASSERT.equal( _res.lines[ 0 ].item, "Épée longue", "Le repli donne l'objet de base, obtenu : " + _res.lines[ 0 ].item );
+            TEST.ASSERT.equal( _res.lines[ 0 ].qty, 1, "Le repli porte qty 1, obtenu : " + _res.lines[ 0 ].qty );
+        }
+        TEST.ASSERT.equal( _res.rolls.length, 4, "4 lignes de détail de jet, obtenu : " + _res.rolls.length );
+        TEST.ASSERT.ok( _res.rolls[ 2 ].indexOf( "repli" ) !== -1, "Le détail du jet raté cite le repli, obtenu : " + _res.rolls[ 2 ] );
+        // second tirage : le % de la ligne repli réussit, la ligne po est ratée
+        _cursor  = 0;
+        _values  = [ 0.10, 0.5, 0.5, 0.5, 0.10, 0.99 ];
+        let _res2 = LOOT.rollTemplate( _template );
+        TEST.ASSERT.equal( _res2.lines.length, 1, "Toujours une seule ligne objet, obtenue : " + _res2.lines.length );
+        if ( _res2.lines.length ) {
+            TEST.ASSERT.equal( _res2.lines[ 0 ].item, "Épée longue +1", "Jet réussi → l'objet +1, obtenu : " + _res2.lines[ 0 ].item );
+        }
+        TEST.ASSERT.equal( _res2.coins.po, 0, "« 50% 10 po » raté (jet 100) → aucun po, obtenu : " + _res2.coins.po );
+        // régression : la syntaxe historique « 3d6 pa » seule, inchangée
+        _cursor  = 0;
+        _values  = [ 0.5, 0.5, 0.5 ];
+        let _res3 = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "3d6 pa" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res3.coins.pa, 12, "« 3d6 pa » seul → 12 pa, obtenu : " + _res3.coins.pa );
+        TEST.ASSERT.equal( _res3.rolls[ 0 ], "3d6 « pa » → 12", "Le détail de jet historique est inchangé, obtenu : " + _res3.rolls[ 0 ] );
+        // régression : « 25% épée +1 » sans repli, raté → rien
+        _cursor  = 0;
+        _values  = [ 0.99 ];
+        let _res4 = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "25% épée +1" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res4.lines.length, 0, "Sans repli, jet raté → aucune ligne, obtenu : " + _res4.lines.length );
+        TEST.ASSERT.ok( _res4.rolls[ 0 ].indexOf( "✗ raté" ) !== -1, "Le détail affiche « raté » sans repli, obtenu : " + _res4.rolls[ 0 ] );
+    } );
+    return TEST.withCleanup( _promise, function () { Math.random = _real_random; } );
+} );
+
+// Le formulaire guidé d'admin.html ne tape jamais la syntaxe : LOOT.build*Text
+// la génère depuis l'état du formulaire, LOOT.parseLineForForm relit un template
+// existant pour l'édition. admin.html n'étant pas chargée par tests.html, ces
+// fonctions pures (constant-loot.js) sont verrouillées ici.
+TEST.RUNNER.register( "[LOOT] formulaire guidé : génération de syntaxe, runes, repli, monnaies", function () {
+    let _runes = [ "Puissance d'arme +1 (rune)", "Puissance d'arme +2 (rune)", "Enflammée (rune)" ];
+    // suffixe de rune : « Puissance d'arme +1 (rune) » -> « (Puissance d'arme +1) », libre sinon
+    TEST.ASSERT.equal( LOOT.bonusSuffix( "Puissance d'arme +1 (rune)" ), "(Puissance d'arme +1)", "bonusSuffix rune" );
+    TEST.ASSERT.equal( LOOT.bonusSuffix( "+1" ), "+1", "bonusSuffix libre" );
+    TEST.ASSERT.equal( LOOT.bonusSuffix( "" ), "", "bonusSuffix vide" );
+    // split inverse (édition) : parenthèse reconnue seulement si c'est une vraie rune
+    let _sp = LOOT.splitBonusSuffix( "Épée longue (Puissance d'arme +1)", _runes );
+    TEST.ASSERT.equal( _sp.item, "Épée longue", "split item, obtenu : " + _sp.item );
+    TEST.ASSERT.equal( _sp.bonus, "Puissance d'arme +1 (rune)", "split bonus, obtenu : " + _sp.bonus );
+    _sp = LOOT.splitBonusSuffix( "Corde en chanvre (10 m)", _runes );
+    TEST.ASSERT.equal( _sp.item, "Corde en chanvre (10 m)", "parenthèse non-rune conservée dans le nom, obtenu : " + _sp.item );
+    TEST.ASSERT.equal( _sp.bonus, "", "pas de bonus, obtenu : " + _sp.bonus );
+    // génération de lignes de contenu
+    TEST.ASSERT.equal( LOOT.buildLineText( { "mode": "always", "item": "Épée longue", "bonus": "Puissance d'arme +1 (rune)" } ), "Épée longue (Puissance d'arme +1)", "buildLineText always+rune" );
+    TEST.ASSERT.equal( LOOT.buildLineText( { "mode": "pct_fallback", "item": "Épée longue", "bonus": "Puissance d'arme +2 (rune)", "pct": 25, "fallback": "Épée longue", "fallback_bonus": "Puissance d'arme +1 (rune)" } ), "25% Épée longue (Puissance d'arme +2) / Épée longue (Puissance d'arme +1)", "buildLineText repli avec runes" );
+    TEST.ASSERT.equal( LOOT.buildLineText( { "mode": "dice", "item": "Potion de soins", "diceN": 2, "diceF": 6 } ), "2d6 Potion de soins", "buildLineText dés" );
+    TEST.ASSERT.equal( LOOT.buildLineText( { "mode": "free", "free": "3d6x10 pa" } ), "3d6x10 pa", "buildLineText libre" );
+    // objets de valeur et monnaies
+    TEST.ASSERT.equal( LOOT.buildValueText( { "mode": "dice", "item": "Gemme (rubis)", "diceN": 2, "diceF": 6 } ), "2d6 Gemme (rubis)", "buildValueText dés" );
+    TEST.ASSERT.equal( LOOT.buildValueText( { "mode": "pct", "item": "Collier de perles", "pct": 30, "qty": 1 } ), "30% 1 Collier de perles", "buildValueText %" );
+    TEST.ASSERT.equal( LOOT.buildCoinText( { "key": "pa", "mode": "fixed", "amount": 5 } ), "5 pa", "buildCoinText fixe" );
+    TEST.ASSERT.equal( LOOT.buildCoinText( { "key": "po", "mode": "pct", "pct": 50, "amount": 10 } ), "50% 10 po", "buildCoinText %" );
+    TEST.ASSERT.equal( LOOT.buildCoinText( { "key": "pa", "mode": "dice", "diceN": 3, "diceF": 6 } ), "3d6 pa", "buildCoinText dés" );
+    // relecture d'un template existant pour l'édition
+    let _pl = LOOT.parseLineForForm( "3d6 pa", _runes );
+    TEST.ASSERT.ok( _pl.coin_line && _pl.coin_line.mode === "dice" && _pl.coin_line.key === "pa" && _pl.coin_line.diceN === 3, "parseLineForForm monnaie en dés, obtenu : " + JSON.stringify( _pl ) );
+    _pl = LOOT.parseLineForForm( "50% 10 po", _runes );
+    TEST.ASSERT.ok( _pl.coin_line && _pl.coin_line.mode === "pct" && _pl.coin_line.pct === 50 && _pl.coin_line.amount === 10, "parseLineForForm monnaie en %, obtenu : " + JSON.stringify( _pl ) );
+    _pl = LOOT.parseLineForForm( "25% Épée longue (Puissance d'arme +2) / Épée longue (Puissance d'arme +1)", _runes );
+    TEST.ASSERT.ok( _pl.line, "parseLineForForm contenu" );
+    if ( _pl.line ) {
+        TEST.ASSERT.equal( _pl.line.mode, "pct_fallback", "mode repli, obtenu : " + _pl.line.mode );
+        TEST.ASSERT.equal( _pl.line.item, "Épée longue", "item sans suffixe rune, obtenu : " + _pl.line.item );
+        TEST.ASSERT.equal( _pl.line.bonus, "Puissance d'arme +2 (rune)", "bonus rune, obtenu : " + _pl.line.bonus );
+        TEST.ASSERT.equal( _pl.line.fallback, "Épée longue", "fallback, obtenu : " + _pl.line.fallback );
+        TEST.ASSERT.equal( _pl.line.fallback_bonus, "Puissance d'arme +1 (rune)", "fallback bonus, obtenu : " + _pl.line.fallback_bonus );
+    }
+    // round-trip édition : re-générer depuis le formulaire redonne la syntaxe d'origine
+    if ( _pl.line ) {
+        TEST.ASSERT.equal( LOOT.buildLineText( _pl.line ), "25% Épée longue (Puissance d'arme +2) / Épée longue (Puissance d'arme +1)", "round-trip édition stable" );
+    }
+    // badge lisible de la liste des templates
+    TEST.ASSERT.equal( LOOT.lineBadge( "25% Épée longue / Dague" ), "25% de chance · Épée longue  sinon  Dague", "lineBadge repli, obtenu : " + LOOT.lineBadge( "25% Épée longue / Dague" ) );
+    TEST.ASSERT.equal( LOOT.lineBadge( "3d6 pa" ), "3d6 pa", "lineBadge dés monnaie, obtenu : " + LOOT.lineBadge( "3d6 pa" ) );
+    TEST.ASSERT.equal( LOOT.lineBadge( "2 Ration de voyage" ), "×2 Ration de voyage", "lineBadge qty, obtenu : " + LOOT.lineBadge( "2 Ration de voyage" ) );
+    return Promise.resolve();
+} );

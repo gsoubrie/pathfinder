@@ -25,6 +25,10 @@ ADMIN.Main = (function () {
     let editing_loot     = null;
     let last_loot_rolls  = [];
     let dom           = {};
+    // name-only equipment lists (constant-admin-items.js) for the form datalists
+    let item_lists    = ( typeof ADMIN_ITEMS !== "undefined" ) ? ADMIN_ITEMS : { "all": [], "treasure": [], "runes": [] };
+    // état du formulaire guidé (la syntaxe n'est jamais tapée, elle est générée)
+    let loot_form     = { "lines": [], "values": [], "coins": [] };
 
     //********************************************  INIT  **************************************************//
     function init() {
@@ -64,10 +68,8 @@ ADMIN.Main = (function () {
         dom.checked_preps_list  = document.getElementById( "checked-preps-list" );
         dom.loot_name           = document.getElementById( "loot-tpl-name" );
         dom.loot_lines          = document.getElementById( "loot-tpl-lines" );
-        dom.loot_pp             = document.getElementById( "loot-tpl-pp" );
-        dom.loot_po             = document.getElementById( "loot-tpl-po" );
-        dom.loot_pa             = document.getElementById( "loot-tpl-pa" );
-        dom.loot_pc             = document.getElementById( "loot-tpl-pc" );
+        dom.loot_values         = document.getElementById( "loot-tpl-values" );
+        dom.loot_coins          = document.getElementById( "loot-tpl-coins" );
         dom.loot_note           = document.getElementById( "loot-tpl-note" );
         dom.loot_save_btn       = document.getElementById( "loot-tpl-save-btn" );
         dom.loot_cancel_btn     = document.getElementById( "loot-tpl-cancel-btn" );
@@ -87,8 +89,11 @@ ADMIN.Main = (function () {
         _renderTable();
         _renderCount();
         _refreshReopen();
-        addLootLine();
-        addLootLine();
+        // datalists du formulaire guidé remplies depuis la liste de noms (léger)
+        _fillDatalist( "loot-datalist-all", item_lists.all );
+        _fillDatalist( "loot-datalist-treasure", item_lists.treasure );
+        _fillDatalist( "loot-datalist-runes", item_lists.runes );
+        _resetLootForm();
         _renderLootTemplates();
         renderLootJournal();
         // Initialise l'app Firebase dès le chargement (les CDN compat sont
@@ -522,26 +527,258 @@ ADMIN.Main = (function () {
         } );
     }
 
-    function addLootLine( text ) {
-        let row   = document.createElement( "div" );
-        row.className = "loot-line-row";
-        let input = document.createElement( "input" );
-        input.type        = "text";
-        input.className   = "loot-line-text";
-        input.placeholder = LOOT.LINE_PLACEHOLDER;
-        input.setAttribute( "list", "loot-line-datalist" );   // suggestions seulement, saisie libre
-        if ( text ) {
-            input.value = text;
+    //********************************************  FORMULAIRE GUIDÉ DU LOOT  **************************************************//
+    // Chaque ligne = sélecteurs de mode + champs ; la syntaxe est GÉNÉRÉE
+    // (LOOT.build*Text) et affichée en lecture seule — jamais tapée à la main
+    function _newLootLine() {
+        return { "mode": "always", "item": "", "bonus": "", "free": "", "qty": 1, "pct": 50, "diceN": 1, "diceF": 6, "fallback": "__none", "fallback_bonus": "" };
+    }
+    function _newLootValue() {
+        return { "mode": "always", "item": "", "qty": 1, "pct": 50, "diceN": 1, "diceF": 6 };
+    }
+    function _newLootCoin() {
+        return { "key": "pa", "mode": "fixed", "amount": 0, "pct": 50, "diceN": 1, "diceF": 6 };
+    }
+
+    function _fillDatalist( id, names ) {
+        let dl = document.getElementById( id );
+        if ( !dl ) {
+            return;
         }
-        let rm         = document.createElement( "button" );
-        rm.className   = "btn btn-ghost";
-        rm.textContent = "×";
-        rm.title       = "Retirer la ligne";
-        rm.onclick     = function () { row.remove(); };
-        row.appendChild( input );
-        row.appendChild( rm );
-        dom.loot_lines.appendChild( row );
-        input.focus();
+        let html = "";
+        names.forEach( function ( n ) {
+            html += "<option value=\"" + _esc( n ) + "\"></option>";
+        } );
+        dl.innerHTML = html;
+    }
+
+    function _lootEl( tag, cls, parent, text ) {
+        let e = document.createElement( tag );
+        if ( cls ) {
+            e.className = cls;
+        }
+        if ( text !== undefined ) {
+            e.textContent = text;
+        }
+        if ( parent ) {
+            parent.appendChild( e );
+        }
+        return e;
+    }
+    function _lootSelect( parent, cls, modes, current, on_change ) {
+        let sel = _lootEl( "select", cls, parent );
+        modes.forEach( function ( m ) {
+            let o   = _lootEl( "option", "", sel, m.label );
+            o.value = m.key;
+        } );
+        sel.value = current;
+        sel.addEventListener( "change", function () { on_change( sel.value ); } );
+        return sel;
+    }
+    function _lootNumInput( parent, cls, placeholder, value, on_input ) {
+        let input = _lootEl( "input", cls, parent );
+        input.type = "text";
+        input.setAttribute( "inputmode", "numeric" );
+        input.placeholder = placeholder;
+        input.value       = value;
+        input.addEventListener( "input", function () {
+            input.value = input.value.replace( /[^\d]/g, "" );
+            on_input( parseInt( input.value, 10 ) || 0 );
+        } );
+        return input;
+    }
+    function _lootTextInput( parent, cls, placeholder, datalist_id, value, on_input ) {
+        let input = _lootEl( "input", cls, parent );
+        input.type = "text";
+        if ( datalist_id ) {
+            input.setAttribute( "list", datalist_id );   // suggestions seulement, saisie libre
+        }
+        input.placeholder = placeholder;
+        input.value       = value;
+        input.addEventListener( "input", function () { on_input( input.value ); } );
+        return input;
+    }
+    function _updateLineSyntax( row, text ) {
+        let s = row.querySelector( ".loot-line-syntax" );
+        if ( s ) {
+            s.textContent = text;
+        }
+    }
+
+    function addLootLine() {
+        loot_form.lines.push( _newLootLine() );
+        _renderLootLines();
+    }
+    function addLootValue() {
+        loot_form.values.push( _newLootValue() );
+        _renderLootValues();
+    }
+    function addLootCoin() {
+        loot_form.coins.push( _newLootCoin() );
+        _renderLootCoins();
+    }
+
+    function _renderLootLines() {
+        dom.loot_lines.innerHTML = "";
+        loot_form.lines.forEach( function ( line, i ) { _renderLootLine( line, i ); } );
+    }
+    function _renderLootLine( line, i ) {
+        let row = _lootEl( "div", "loot-form-line", dom.loot_lines );
+        _lootSelect( row, "loot-line-mode", LOOT.LINE_MODES, line.mode, function ( v ) {
+            line.mode = v;
+            _renderLootLines();
+        } );
+        if ( line.mode === "free" ) {
+            let free_input = _lootTextInput( row, "loot-line-item loot-line-free", LOOT.LINE_PLACEHOLDER, null, line.free, function ( v ) {
+                line.free = v;
+                _updateLineSyntax( row, LOOT.buildLineText( line ) );
+            } );
+            free_input.title = LOOT.LINE_SYNTAX_HINT;
+        }
+        else {
+            _lootTextInput( row, "loot-line-item", "Objet…", "loot-datalist-all", line.item, function ( v ) {
+                line.item = v;
+                _updateLineSyntax( row, LOOT.buildLineText( line ) );
+            } );
+            _lootTextInput( row, "loot-line-bonus", "Bonus (rune)…", "loot-datalist-runes", line.bonus, function ( v ) {
+                line.bonus = v;
+                _updateLineSyntax( row, LOOT.buildLineText( line ) );
+            } ).title = "Rune du compendium, ou suffixe libre (« +1 », « de feu »…)";
+        }
+        if ( line.mode === "qty" ) {
+            _lootNumInput( row, "loot-line-num", "Qté", line.qty, function ( v ) {
+                line.qty = v || 1;
+                _updateLineSyntax( row, LOOT.buildLineText( line ) );
+            } );
+        }
+        if ( line.mode === "dice" ) {
+            _lootNumInput( row, "loot-line-num", "Nb dés", line.diceN, function ( v ) {
+                line.diceN = v || 1;
+                _updateLineSyntax( row, LOOT.buildLineText( line ) );
+            } );
+            _lootEl( "span", "loot-line-sep", row, "d" );
+            _lootSelect( row, "loot-line-faces", LOOT.FACES.map( function ( f ) { return { "key": "d" + f, "label": "d" + f }; } ), "d" + line.diceF, function ( v ) {
+                line.diceF = parseInt( v.slice( 1 ), 10 );
+                _updateLineSyntax( row, LOOT.buildLineText( line ) );
+            } );
+        }
+        if ( line.mode === "pct" || line.mode === "pct_fallback" ) {
+            _lootNumInput( row, "loot-line-num", "%", line.pct, function ( v ) {
+                line.pct = v || 100;
+                _updateLineSyntax( row, LOOT.buildLineText( line ) );
+            } );
+            _lootEl( "span", "loot-line-sep", row, "%" );
+        }
+        if ( line.mode === "pct_fallback" ) {
+            _lootTextInput( row, "loot-line-item loot-line-fallback", "Objet sinon (vide = rien)", "loot-datalist-all", line.fallback === "__none" ? "" : line.fallback, function ( v ) {
+                line.fallback = v.trim() === "" ? "__none" : v.trim();
+                _updateLineSyntax( row, LOOT.buildLineText( line ) );
+            } );
+            _lootTextInput( row, "loot-line-bonus", "Bonus du repli…", "loot-datalist-runes", line.fallback_bonus, function ( v ) {
+                line.fallback_bonus = v;
+                _updateLineSyntax( row, LOOT.buildLineText( line ) );
+            } );
+        }
+        _lootEl( "span", "loot-line-syntax", row, LOOT.buildLineText( line ) );
+        let rm = _lootEl( "button", "btn btn-ghost loot-line-remove", row, "×" );
+        rm.title   = "Retirer la ligne";
+        rm.onclick = function () {
+            loot_form.lines.splice( i, 1 );
+            _renderLootLines();
+        };
+    }
+
+    function _renderLootValues() {
+        dom.loot_values.innerHTML = "";
+        loot_form.values.forEach( function ( v, i ) {
+            let row = _lootEl( "div", "loot-form-line", dom.loot_values );
+            _lootTextInput( row, "loot-line-item", "Objet de valeur…", "loot-datalist-treasure", v.item, function ( x ) {
+                v.item = x;
+                _updateLineSyntax( row, LOOT.buildValueText( v ) );
+            } );
+            _lootSelect( row, "loot-line-mode", LOOT.VALUE_MODES, v.mode, function ( x ) {
+                v.mode = x;
+                _renderLootValues();
+            } );
+            if ( v.mode === "qty" || v.mode === "pct" ) {
+                if ( v.mode === "pct" ) {
+                    _lootNumInput( row, "loot-line-num", "%", v.pct, function ( x ) {
+                        v.pct = x || 100;
+                        _updateLineSyntax( row, LOOT.buildValueText( v ) );
+                    } );
+                    _lootEl( "span", "loot-line-sep", row, "%" );
+                }
+                _lootNumInput( row, "loot-line-num", "Qté", v.qty, function ( x ) {
+                    v.qty = x || 1;
+                    _updateLineSyntax( row, LOOT.buildValueText( v ) );
+                } );
+            }
+            if ( v.mode === "dice" ) {
+                _lootNumInput( row, "loot-line-num", "Nb dés", v.diceN, function ( x ) {
+                    v.diceN = x || 1;
+                    _updateLineSyntax( row, LOOT.buildValueText( v ) );
+                } );
+                _lootEl( "span", "loot-line-sep", row, "d" );
+                _lootSelect( row, "loot-line-faces", LOOT.FACES.map( function ( f ) { return { "key": "d" + f, "label": "d" + f }; } ), "d" + v.diceF, function ( x ) {
+                    v.diceF = parseInt( x.slice( 1 ), 10 );
+                    _updateLineSyntax( row, LOOT.buildValueText( v ) );
+                } );
+            }
+            _lootEl( "span", "loot-line-syntax", row, LOOT.buildValueText( v ) );
+            let rm = _lootEl( "button", "btn btn-ghost loot-line-remove", row, "×" );
+            rm.title   = "Retirer la ligne";
+            rm.onclick = function () {
+                loot_form.values.splice( i, 1 );
+                _renderLootValues();
+            };
+        } );
+    }
+
+    function _renderLootCoins() {
+        dom.loot_coins.innerHTML = "";
+        loot_form.coins.forEach( function ( c, i ) {
+            let row = _lootEl( "div", "loot-form-line loot-coin-line", dom.loot_coins );
+            _lootEl( "span", "loot-coin-ic " + c.key, row, c.key ).title = c.key;
+            _lootSelect( row, "loot-coin-key", LOOT.COIN_KEYS.map( function ( k ) { return { "key": k, "label": k }; } ), c.key, function ( x ) {
+                c.key = x;
+                _renderLootCoins();
+            } );
+            _lootSelect( row, "loot-line-mode", LOOT.COIN_MODES, c.mode, function ( x ) {
+                c.mode = x;
+                _renderLootCoins();
+            } );
+            if ( c.mode === "dice" ) {
+                _lootNumInput( row, "loot-line-num", "Nb dés", c.diceN, function ( x ) {
+                    c.diceN = x || 1;
+                    _updateLineSyntax( row, LOOT.buildCoinText( c ) );
+                } );
+                _lootEl( "span", "loot-line-sep", row, "d" );
+                _lootSelect( row, "loot-line-faces", LOOT.FACES.map( function ( f ) { return { "key": "d" + f, "label": "d" + f }; } ), "d" + c.diceF, function ( x ) {
+                    c.diceF = parseInt( x.slice( 1 ), 10 );
+                    _updateLineSyntax( row, LOOT.buildCoinText( c ) );
+                } );
+            }
+            else {
+                if ( c.mode === "pct" ) {
+                    _lootNumInput( row, "loot-line-num", "%", c.pct, function ( x ) {
+                        c.pct = x || 100;
+                        _updateLineSyntax( row, LOOT.buildCoinText( c ) );
+                    } );
+                    _lootEl( "span", "loot-line-sep", row, "%" );
+                }
+                _lootNumInput( row, "loot-coin-amt", "Montant", c.amount, function ( x ) {
+                    c.amount = x;
+                    _updateLineSyntax( row, LOOT.buildCoinText( c ) );
+                } );
+            }
+            _lootEl( "span", "loot-line-syntax", row, LOOT.buildCoinText( c ) );
+            let rm = _lootEl( "button", "btn btn-ghost loot-line-remove", row, "×" );
+            rm.title   = "Retirer la ligne";
+            rm.onclick = function () {
+                loot_form.coins.splice( i, 1 );
+                _renderLootCoins();
+            };
+        } );
     }
 
     function _readLootForm() {
@@ -551,17 +788,32 @@ ADMIN.Main = (function () {
             return null;
         }
         let lines = [];
-        dom.loot_lines.querySelectorAll( ".loot-line-text" ).forEach( function ( input ) {
-            let text = input.value.trim();
-            if ( text ) {
-                lines.push( { "text": text } );
+        loot_form.lines.forEach( function ( l ) {
+            let t = LOOT.buildLineText( l ).trim();
+            if ( t ) {
+                lines.push( { "text": t } );
+            }
+        } );
+        // les objets de valeur partent toujours dans lines (comme le contenu)
+        loot_form.values.forEach( function ( v ) {
+            let t = LOOT.buildValueText( v ).trim();
+            if ( t ) {
+                lines.push( { "text": t } );
             }
         } );
         let coins = {};
-        coins.pp  = parseInt( dom.loot_pp.value, 10 ) || 0;
-        coins.po  = parseInt( dom.loot_po.value, 10 ) || 0;
-        coins.pa  = parseInt( dom.loot_pa.value, 10 ) || 0;
-        coins.pc  = parseInt( dom.loot_pc.value, 10 ) || 0;
+        loot_form.coins.forEach( function ( c ) {
+            if ( c.mode === "fixed" ) {
+                coins[ c.key ] = ( coins[ c.key ] || 0 ) + ( c.amount || 0 );
+            }
+            else {
+                lines.push( { "text": LOOT.buildCoinText( c ) } );
+            }
+        } );
+        if ( !lines.length && !Object.keys( coins ).length ) {
+            _lootFeedback( "Ajoutez au moins une ligne de contenu, un objet de valeur ou de l'argent.", "error" );
+            return null;
+        }
         return {
             "name" : name,
             "lines": lines,
@@ -574,13 +826,12 @@ ADMIN.Main = (function () {
         editing_loot                  = null;
         dom.loot_name.value           = "";
         dom.loot_note.value           = "";
-        dom.loot_pp.value             = "";
-        dom.loot_po.value             = "";
-        dom.loot_pa.value             = "";
-        dom.loot_pc.value             = "";
-        dom.loot_lines.innerHTML      = "";
-        dom.loot_save_btn.textContent = LOOT.SAVE_TEMPLATE_LABEL;
-        dom.loot_cancel_btn.hidden    = true;
+        loot_form                     = { "lines": [ _newLootLine() ], "values": [], "coins": [] };
+        dom.loot_save_btn.textContent   = LOOT.SAVE_TEMPLATE_LABEL;
+        dom.loot_cancel_btn.hidden      = true;
+        _renderLootLines();
+        _renderLootValues();
+        _renderLootCoins();
     }
 
     function saveLootTemplate() {
@@ -615,15 +866,31 @@ ADMIN.Main = (function () {
         editing_loot              = index;
         dom.loot_name.value       = tpl.name;
         dom.loot_note.value       = tpl.note || "";
-        dom.loot_pp.value         = tpl.coins.pp || "";
-        dom.loot_po.value         = tpl.coins.po || "";
-        dom.loot_pa.value         = tpl.coins.pa || "";
-        dom.loot_pc.value         = tpl.coins.pc || "";
-        dom.loot_lines.innerHTML  = "";
-        ( tpl.lines || [] ).forEach( function ( line ) { addLootLine( line.text ); } );
+        loot_form                 = { "lines": [], "values": [], "coins": [] };
+        // les monnaies fixes redeviennent des lignes « montant fixe »
+        LOOT.COIN_KEYS.forEach( function ( ck ) {
+            let v = parseInt( tpl.coins && tpl.coins[ ck ], 10 ) || 0;
+            if ( v > 0 ) {
+                loot_form.coins.push( { "key": ck, "mode": "fixed", "amount": v, "pct": 50, "diceN": 1, "diceF": 6 } );
+            }
+        } );
+        // chaque ligne existante est re-parsunée pour pré-remplir le formulaire guidé
+        ( tpl.lines || [] ).forEach( function ( line ) {
+            let text   = line !== null && typeof line === "object" ? line.text : line;
+            let parsed = LOOT.parseLineForForm( text, item_lists.runes );
+            if ( parsed.coin_line ) {
+                loot_form.coins.push( parsed.coin_line );
+            }
+            else if ( parsed.line ) {
+                loot_form.lines.push( parsed.line );
+            }
+        } );
         dom.loot_save_btn.textContent = LOOT.EDIT_TEMPLATE_LABEL;
         dom.loot_cancel_btn.hidden    = false;
         dom.loot_feedback.textContent = "";
+        _renderLootLines();
+        _renderLootValues();
+        _renderLootCoins();
     }
 
     function cancelLootTemplateEdit() {
@@ -688,13 +955,14 @@ ADMIN.Main = (function () {
         dom.loot_empty.hidden      = loot_templates.length > 0;
         let rows = "";
         loot_templates.forEach( function ( tpl, i ) {
-            let loot  = ( tpl.lines || [] ).map( function ( l ) { return _esc( l.text ); } ).join( " · " ) || "rien";
-            let coins = LOOT.formatCoinsMap( tpl.coins );
+            let syntax = ( tpl.lines || [] ).map( function ( l ) { return l !== null && typeof l === "object" ? l.text : l; } ).join( "  ·  " );
+            let badges = ( tpl.lines || [] ).map( function ( l ) { return _esc( LOOT.lineBadge( l !== null && typeof l === "object" ? l.text : l ) ); } ).join( " · " ) || "rien";
+            let coins  = LOOT.formatCoinsMap( tpl.coins );
             rows += "<div class=\"loot-tpl-row\">"
                 + "<input type=\"checkbox\" class=\"loot-tpl-check\" data-loot-index=\"" + i + "\" title=\"Envoyer ce template\"" + ( checked_loot[ i ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onLootTplCheck(this)\">"
                 + "<input type=\"number\" class=\"loot-tpl-count\" data-loot-index=\"" + i + "\" min=\"1\" max=\"20\" value=\"" + ( loot_counts[ i ] || 1 ) + "\" title=\"" + _esc( LOOT.COUNT_TITLE ) + "\" onchange=\"ADMIN.Main.onLootTplCount(this)\">"
                 + "<b>" + _esc( tpl.name ) + "</b>"
-                + "<span class=\"loot-tpl-preview\">" + loot + " — " + _esc( coins ) + ( tpl.note ? " — " + _esc( tpl.note ) : "" ) + "</span>"
+                + "<span class=\"loot-tpl-preview\" title=\"" + _esc( syntax ) + "\">" + badges + " — " + _esc( coins ) + ( tpl.note ? " — " + _esc( tpl.note ) : "" ) + "</span>"
                 + "<button class=\"btn btn-ghost loot-tpl-edit\" onclick=\"ADMIN.Main.editLootTemplate(" + i + ")\">Éditer</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-remove\" title=\"Supprimer le template\" onclick=\"ADMIN.Main.removeLootTemplate(" + i + ")\">×</button>"
                 + "</div>";
@@ -1121,6 +1389,8 @@ ADMIN.Main = (function () {
         "onPrepCheck": onPrepCheck,
         "loadLootTemplates": loadLootTemplates,
         "addLootLine": addLootLine,
+        "addLootValue": addLootValue,
+        "addLootCoin": addLootCoin,
         "saveLootTemplate": saveLootTemplate,
         "editLootTemplate": editLootTemplate,
         "cancelLootTemplateEdit": cancelLootTemplateEdit,

@@ -126,7 +126,9 @@ CHARACTER.Stuffs.prototype = {
         if ( case_key === "main" || case_key === "off_hand" ) {
             this._unequipTwoHanded( entry.getUUID() );
         }
-        this._unequipCases( [ case_key ], entry.getUUID() );
+        if ( case_key !== STUFF.NO_SLOT_KEY ) {
+            this._unequipCases( [ case_key ], entry.getUUID() );
+        }
     },
     _unequipCases: function ( case_keys, except_uuid ) {
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
@@ -160,6 +162,9 @@ CHARACTER.Stuffs.prototype = {
                 continue;
             }
             let case_key = STUFF.getSlotCase( entry.getSlot() );
+            if ( case_key === STUFF.NO_SLOT_KEY ) {
+                continue;
+            }
             if ( seen_case[ case_key ] ) {
                 entry.setData( "location", STUFF.DEFAULT_LOCATION );
                 continue;

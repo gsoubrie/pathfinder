@@ -236,10 +236,11 @@ CHARACTER.StuffEditPopup.prototype = {
     },
 
     _pickSlot: function ( slot_key ) {
-        if ( !STUFF.getSlotData( slot_key ) ) {
+        // The empty option clears the slot : the piece falls back on "--"
+        if ( slot_key !== "" && !STUFF.getSlotData( slot_key ) ) {
             return;
         }
-        this.pending_slot = slot_key;
+        this.pending_slot = slot_key || null;
         this.selector_components[ "slot" ].setSelectedName( slot_key );
         this.selector_components[ "slot" ].hidePopup();
     },
@@ -271,9 +272,8 @@ CHARACTER.StuffEditPopup.prototype = {
         }
         CONTROLLER.Character.doActionAfter( "event__stuff__edit_characteristics", Object.assign( {}, stuffs_params, { "param__stuff__characteristics": characteristics_to_commit } ) );
         CONTROLLER.Character.doActionAfter( "event__stuff__set_location", Object.assign( {}, stuffs_params, { "param__stuff__location": this.pending_location } ) );
-        if ( this.pending_slot ) {
-            CONTROLLER.Character.doActionAfter( "event__stuff__set_slot", Object.assign( {}, stuffs_params, { "param__stuff__slot": this.pending_slot } ) );
-        }
+        // The slot is always committed : the empty pick clears a saved slot
+        CONTROLLER.Character.doActionAfter( "event__stuff__set_slot", Object.assign( {}, stuffs_params, { "param__stuff__slot": this.pending_slot || "" } ) );
         if ( this.current_hp_input ) {
             CONTROLLER.Character.doActionAfter( "event__stuff__edit_current_hp", Object.assign( {}, stuffs_params, { "param__stuff__current_hp": this.current_hp_input.value } ) );
         }
