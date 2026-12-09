@@ -18,7 +18,7 @@
     grid-template-areas   :
         "photo name     ancestry class  level "
         "photo player   legacy   archetype size"
-        "photo .        historic deity   pv    "
+        "photo alignment historic deity   pv    "
         "FOR   jets     informations actions-skills combat"
         "DEX   jets     informations actions-skills combat"
         "CON   jets     informations actions-skills combat"
@@ -38,6 +38,8 @@
 .property-tab-pane[data-name="general_sheet"] .area-ancestry-info { grid-area : informations; }
 .property-tab-pane[data-name="general_sheet"] .area-actions { grid-area : actions-skills; }
 .property-tab-pane[data-name="general_sheet"] .area-deity { grid-area : deity; }
+.property-tab-pane[data-name="general_sheet"] .area-alignment { grid-area : alignment; }
+.property-tab-pane[data-name="general_sheet"] .area-alignment .value { width: 100%; }
 .property-tab-pane[data-name="general_sheet"] .area-legacy { grid-area : legacy; }
 .property-tab-pane[data-name="general_sheet"] .area-class { grid-area : class; }
 .property-tab-pane[data-name="general_sheet"] .area-body_size { grid-area : size; }
@@ -482,7 +484,8 @@
         grid-template-areas :
             "photo photo name name player player"
             "photo photo ancestry ancestry archetype size"
-            "class legacy deity pv level historic"
+            "class legacy alignment deity pv level"
+            "historic historic . . . ."
             "FOR FOR DEX DEX CON CON"
             "INT INT SAG SAG CHA CHA"
             "jets jets jets informations informations informations"
@@ -507,7 +510,7 @@
             "level historic"
             "class class"
             "archetype archetype"
-            "deity deity"
+            "deity alignment"
             "FOR DEX"
             "CON INT"
             "SAG CHA"

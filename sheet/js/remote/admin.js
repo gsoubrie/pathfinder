@@ -43,6 +43,8 @@ ADMIN.Main = (function () {
         dom.login_pass          = document.getElementById( "login-pass" );
         dom.load_btn            = document.getElementById( "load-btn" );
         dom.rule_hint           = document.getElementById( "rule-hint" );
+        dom.preps_rule_hint     = document.getElementById( "preps-rule-hint" );
+        dom.loot_rule_hint      = document.getElementById( "loot-rule-hint" );
         dom.event_category      = document.getElementById( "event-category" );
         dom.event_title         = document.getElementById( "event-title" );
         dom.event_text          = document.getElementById( "event-text" );
@@ -281,6 +283,43 @@ ADMIN.Main = (function () {
         dom.preps_feedback.textContent = text;
     }
 
+    // En cas de permission-denied sur admin_preparations / admin_loot_templates :
+    // la règle porte sur l'uid DU CHEMIN (jamais resource.data.owner, null sur
+    // un document inexistant → get refusé). L'extrait à coller est affiché
+    // sous le formulaire de l'onglet, avec l'uid connecté pré-rempli.
+    function _adminCollectionRuleHint( collection_name ) {
+        let uid = REMOTE.Save.user ? REMOTE.Save.user.uid : "__TON_UID__";
+        return "match /" + collection_name + "/{uid} {\n"
+            + "  allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;\n"
+            + "  allow list: if false;\n"
+            + "}\n"
+            + "// Console Firebase → Firestore → Règles (ou déployer firestore.rules) — uid = " + uid;
+    }
+
+    function _showCollectionRuleHint( pre_el, collection_name ) {
+        if ( !pre_el ) {
+            return;
+        }
+        pre_el.hidden      = false;
+        pre_el.textContent = _adminCollectionRuleHint( collection_name );
+    }
+
+    function _prepsError( err, action ) {
+        let code = err && err.code ? err.code : String( err );
+        _prepsFeedback( action + " : " + code + ( code === "permission-denied" ? " — extrait de règle à coller ci-dessous" : "" ), "error" );
+        if ( code === "permission-denied" ) {
+            _showCollectionRuleHint( dom.preps_rule_hint, "admin_preparations" );
+        }
+    }
+
+    function _lootError( err, action ) {
+        let code = err && err.code ? err.code : String( err );
+        _lootFeedback( action + " : " + code + ( code === "permission-denied" ? " — extrait de règle à coller ci-dessous" : "" ), "error" );
+        if ( code === "permission-denied" ) {
+            _showCollectionRuleHint( dom.loot_rule_hint, "admin_loot_templates" );
+        }
+    }
+
     function loadPreparations() {
         if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
             preparations  = [];
@@ -292,9 +331,12 @@ ADMIN.Main = (function () {
             let data = snap.exists ? snap.data() : null;
             preparations  = data && data.items ? data.items : [];
             checked_preps = {};
+            if ( dom.preps_rule_hint ) {
+                dom.preps_rule_hint.hidden = true;
+            }
             _renderPreps();
         } ).catch( function ( err ) {
-            _prepsFeedback( "Lecture des préparations refusée : " + ( err && err.code ? err.code : err ), "error" );
+            _prepsError( err, "Lecture des préparations refusée" );
         } );
     }
 
@@ -337,7 +379,7 @@ ADMIN.Main = (function () {
             _resetPrepForm();
             _renderPreps();
         } ).catch( function ( err ) {
-            _prepsFeedback( "Écriture refusée : " + ( err && err.code ? err.code : err ), "error" );
+            _prepsError( err, "Écriture refusée" );
         } );
     }
 
@@ -380,7 +422,7 @@ ADMIN.Main = (function () {
         _pushPreparations().then( function () {
             _renderPreps();
         } ).catch( function ( err ) {
-            _prepsFeedback( "Écriture refusée : " + ( err && err.code ? err.code : err ), "error" );
+            _prepsError( err, "Écriture refusée" );
         } );
     }
 
@@ -454,9 +496,12 @@ ADMIN.Main = (function () {
             loot_templates = data && data.items ? data.items : [];
             checked_loot   = {};
             loot_counts    = {};
+            if ( dom.loot_rule_hint ) {
+                dom.loot_rule_hint.hidden = true;
+            }
             _renderLootTemplates();
         } ).catch( function ( err ) {
-            _lootFeedback( "Lecture des templates refusée : " + ( err && err.code ? err.code : err ), "error" );
+            _lootError( err, "Lecture des templates refusée" );
         } );
     }
 
@@ -549,7 +594,7 @@ ADMIN.Main = (function () {
             _resetLootForm();
             _renderLootTemplates();
         } ).catch( function ( err ) {
-            _lootFeedback( "Écriture refusée : " + ( err && err.code ? err.code : err ), "error" );
+            _lootError( err, "Écriture refusée" );
         } );
     }
 
@@ -604,7 +649,7 @@ ADMIN.Main = (function () {
         _pushLootTemplates().then( function () {
             _renderLootTemplates();
         } ).catch( function ( err ) {
-            _lootFeedback( "Écriture refusée : " + ( err && err.code ? err.code : err ), "error" );
+            _lootError( err, "Écriture refusée" );
         } );
     }
 

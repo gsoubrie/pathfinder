@@ -88,7 +88,6 @@ TEST.RUNNER.register( "[PAGE VIDE] champs visibles = Nom, Joueur, Ascendance, H�
 TEST.RUNNER.register( "[PAGE VIDE] zones cachees : jamais implementees", function () {
     let _hidden_areas                    = [
         "area-heritage",
-        "area-alignment",
         "area-divinity",
         "area-heroism",
         "area-ca",
@@ -178,7 +177,7 @@ TEST.RUNNER.register( "[PAGE VIDE] tout s'affiche : classe, caracteristiques, je
 // Archétype, PV sous Taille, Taille sur une seule ligne de grille, l'ancien
 // emplacement de Divinité reste vide. Vérifié par style calculé (lignes et
 // colonnes de grille résolues), valable en desktop comme en responsive
-TEST.RUNNER.register( "[PAGE VIDE] grille = Divinité sous Archétype, PV sous Taille (1 ligne)", function () {
+TEST.RUNNER.register( "[PAGE VIDE] grille = Alignement dans la ligne Divinité, Divinité sous Archétype, PV sous Taille", function () {
     let _pane                            = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
     TEST.ASSERT.notNull( _pane, "Pre-condition : le panneau Général devrait etre rendu" );
     if ( !_pane ) {
@@ -236,7 +235,12 @@ TEST.RUNNER.register( "[PAGE VIDE] grille = Divinité sous Archétype, PV sous T
         return row_text.trim().split( /\s+/ ).indexOf( "size" ) !== -1;
     } );
     TEST.ASSERT.equal( _size_rows.length, 1, "Taille sur une seule ligne de grille, obtenu : " + _size_rows.length + " ligne(s)" );
-    TEST.ASSERT.ok( _rows[ _deity_pos.row ].trim().split( /\s+/ ).indexOf( "." ) !== -1, "L'ancien emplacement de Divinité devrait rester vide (cellule « . » dans la ligne de Divinité), ligne obtenue : " + _rows[ _deity_pos.row ] );
+    let _alignment_pos                   = _position_of( "alignment" );
+    TEST.ASSERT.notNull( _alignment_pos, "L'aire alignment devrait etre placée dans la grille, template obtenu : " + _template );
+    if ( _alignment_pos ) {
+        TEST.ASSERT.equal( _alignment_pos.row, _deity_pos.row, "Alignement dans la même ligne que Divinité (ligne attendue " + ( _deity_pos.row + 1 ) + ", obtenue " + ( _alignment_pos.row + 1 ) + ")" );
+        TEST.ASSERT.ok( _alignment_pos.col < _deity_pos.col, "Alignement avant Divinité dans la ligne (colonne attendue < " + ( _deity_pos.col + 1 ) + ", obtenue " + ( _alignment_pos.col + 1 ) + ")" );
+    }
     // La zone jets ne couvre plus qu UNE colonne de la grille (décision
     // utilisateur) : dans chaque ligne qui la contient, une seule cellule
     // "jets", et la colonne suivante porte informations (template

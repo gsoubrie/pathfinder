@@ -1,0 +1,60 @@
+// Règles Firestore du projet pathfinder-gsou (feuille Pathfinder).
+// Déploiement : console Firebase → Firestore Database → onglet « Règles »
+// (coller ce fichier), OU firebase deploy --only firestore:rules avec ce
+// fichier à la racine du projet.
+//
+// __UID_ADMIN__ à remplacer par l'uid du compte MJ (visible dans admin.html
+// après connexion : « Connecté : e-mail (uid) ») : autorise l'event commun
+// cross-owner (écriture de notes / loot dans les personnages des joueurs).
+//
+// Piège : sur admin_preparations / admin_loot_templates, la règle porte sur
+// l'uid DU CHEMIN (request.auth.uid == uid), jamais sur resource.data.owner —
+// sur un document inexistant resource est null et le get serait refusé
+// (permission-denied au premier chargement du compte).
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Personnages : un document par personnage (id = uuid)
+    match /characters/{id} {
+      allow get:    if request.auth != null;   // invité connecté = lecture seule
+      allow list:   if request.auth != null;   // « Charger la base » d'admin.html
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      allow update: if request.auth != null
+        && request.resource.data.owner == resource.data.owner  // owner inchangé
+        && (request.auth.uid == resource.data.owner
+            || request.auth.uid in resource.data.get('members', [])
+            || request.auth.uid == "__UID_ADMIN__");            // event commun admin
+      allow delete: if request.auth != null && request.auth.uid == resource.data.owner;
+    }
+
+    // Profils publics users/{uid} = { email } : résolution e-mail → uid (partage)
+    match /users/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Demandes d'accès access_requests/{uuid__uid}
+    match /access_requests/{req} {
+      allow get:    if request.auth != null;
+      allow list:   if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if request.auth != null
+        && (request.auth.uid == resource.data.uid
+            || request.auth.uid == get(/databases/$(database)/documents/characters/$(resource.data.character)).data.owner);
+    }
+
+    // Préparations admin : UN document par compte (id = uid, champs owner/items)
+    match /admin_preparations/{uid} {
+      allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      allow list: if false;
+    }
+
+    // Templates de loot admin : idem (id = uid, champs owner/items)
+    match /admin_loot_templates/{uid} {
+      allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      allow list: if false;
+    }
+  }
+}

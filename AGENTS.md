@@ -46,18 +46,26 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   réafficher » rouvre les onglets fermés. Event commun = note poussée dans
   `save.notes` des personnages cochés (écriture doc par doc, journal OK/refusé).
   Fichiers : `sheet/js/remote/admin.js` (namespace `ADMIN`), `sheet/css/admin.css`
-  (variables `--*` de `_variables.css`). Règles Firestore associées :
+  (variables `--*` de `_variables.css`). Règles Firestore centralisées dans
+  `firestore.rules` à la racine du repo (à coller dans console Firebase →
+  Firestore → Règles, ou `firebase deploy --only firestore:rules`) :
   `allow list: if request.auth != null;` sur `characters` (sinon « Charger la
   base » échoue en permission-denied) ; pour l'event commun cross-owner,
-  `update` doit aussi autoriser l'uid admin. En file:// les iframes sont
-  cross-origin opaques (pas de partage de session Firebase) : testable seulement
-  en prod/localhost.
+  `update` autorise aussi le placeholder `__UID_ADMIN__` (à remplacer par
+  l'uid du compte MJ, visible dans admin.html après connexion). En cas de
+  permission-denied, admin.html affiche l'extrait de règle à coller dans
+  l'onglet concerné (Administration / Préparations / Loot), uid pré-rempli.
+  En file:// les iframes sont cross-origin opaques (pas de partage de session
+  Firebase) : testable seulement en prod/localhost.
   Préparations d'envoi (2026-12-08) : onglet « Préparations » d'admin.html,
   notes prêtes à l'emploi stockées dans la collection Firestore
   `admin_preparations`, UN document par compte admin (id = uid, champs
   `owner`, `items` = tableau de `{ category, title, text }`) ; règle :
   `allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;`
-  + `allow list: if false;`. Catégorie avec datalist PNJ/Lieux/Info + libre.
+  + `allow list: if false;` — l'`uid` est celui DU CHEMIN, jamais
+  `resource.data.owner` (null sur un document inexistant : le premier `get`
+  du compte serait refusé en permission-denied). Catégorie avec datalist
+  PNJ/Lieux/Info + libre.
   L'event commun envoie les préparations cochées + la note ponctuelle si
   remplie, avec dédup `category__title` dans `save.notes` du personnage
   (remplace l'existante, pas de doublon) ; journal = une ligne par note envoyée.

@@ -601,6 +601,8 @@ CHARACTER.Current.prototype = {
         to_return = Object.assign( to_return, this.health.getDataToSave() );
         // La photo (dataURL) ne vit pas dans les children : sa cle rejoint le save explicitement, comme health
         to_return[ "photo" ] = this.photo || null;
+        // L'alignement aussi est un champ simple du personnage (zone dediee du General)
+        to_return[ "alignment" ] = this.alignment || null;
         // La règle des primes de paliers (standard / alternative)
         to_return[ "boost_rule" ] = this.boost_rule;
         return to_return;

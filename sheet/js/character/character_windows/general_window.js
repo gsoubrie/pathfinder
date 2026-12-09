@@ -55,6 +55,7 @@ CHARACTER.GeneralWindow.prototype = {
                     this.computeArea__ancestryInfo( CONTROLLER.Character.current_character );
                     this.computeArea__actionsFeats( CONTROLLER.Character.current_character );
                     this.computeArea__deity( CONTROLLER.Character.current_character );
+                    this.computeArea__alignment( CONTROLLER.Character.current_character );
                     this.computeArea__combat( CONTROLLER.Character.current_character );
                     this.computeArea__healthPoints( CONTROLLER.Character.current_character );
                     this.computeArea__level( CONTROLLER.Character.current_character );
@@ -84,6 +85,8 @@ CHARACTER.GeneralWindow.prototype = {
         this.computeArea__ancestryInfo( character_object );
         this.computeArea__actionsFeats( character_object );
         this.computeArea__deity( character_object );
+
+        this.computeArea__alignment( character_object );
 
         this.computeArea__combat( character_object );
         this.computeComponent(character_object.getCharacteristics());
@@ -446,6 +449,44 @@ CHARACTER.GeneralWindow.prototype = {
             } ),
             property
         ).value = deity_choice ? deity_choice.name : "";
+    },
+
+    // Champ Alignement du Général : select des 9 alignements (ALIGNEMENT.LIST)
+    // + option vide « — », champ simple du personnage (save clé "alignment",
+    // porte par getDataToSave du personnage comme la photo)
+    computeArea__alignment: function ( character_object ) {
+        if ( !this.content_dom_element_target ) {
+            return;
+        }
+        if ( !this.area_alignment ) {
+            this.area_alignment = SERVICE.DOM.addElementTo(
+                SERVICE.DOM.createElement( "div", { class: "grid-area area-alignment" } ),
+                this.content_dom_element_target
+            );
+        }
+        SERVICE.DOM.empty( this.area_alignment );
+        let property = SERVICE.DOM.addElementTo(
+            SERVICE.DOM.createElement( "div", { class: "property vertical", "data-name": "alignment" } ),
+            this.area_alignment
+        );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "label" }, ALIGNEMENT.label_element ), property );
+        let select = SERVICE.DOM.addElementTo(
+            SERVICE.DOM.createElement( "select", {
+                class   : "value alignment-select",
+                onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__has_change__input',{'property_name':'alignment'})"
+            } ),
+            property
+        );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "option", { value: "" }, "—" ), select );
+        let _keys = Object.keys( ALIGNEMENT.LIST );
+        for ( let i = 0, _size_i = _keys.length; i < _size_i; i++ ) {
+            let align_data = ALIGNEMENT.LIST[ _keys[ i ] ];
+            SERVICE.DOM.addElementTo(
+                SERVICE.DOM.createElement( "option", { value: align_data.name }, align_data.name + " — " + align_data.label ),
+                select
+            );
+        }
+        select.value = character_object.getAlignment() || "";
     },
 
 
