@@ -23,6 +23,7 @@ CONTROLLER.Main = (function ( self ) {
             case "event__show_information__health":
             case "event__show_information__armor_class":
             case "event__show_information__save_bonus":
+            case "event__show_information__trait":
             case "event__popup__close":
                 self.popups_object.doActionAfter( event_name, params );
                 return;

@@ -285,6 +285,7 @@
 }
 
 .adjustments-attack-trait {
+    cursor        : pointer;
     display       : inline-flex;
     align-items   : center;
     gap           : 4px;
@@ -294,6 +295,11 @@
     border-radius : var(--r-sm);
     font-size     : 12px;
     padding       : 1px 8px;
+}
+
+.adjustments-attack-trait:hover {
+    border-color : var(--c-gold);
+    color        : var(--c-gold-light);
 }
 
 .adjustments-attack-trait-remove {

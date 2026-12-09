@@ -37,6 +37,7 @@
     "STUFF": false,
     "STUFFS": false,
     "LIBRARY": false,
+    "LIBRARY_TRAITS": false,
     "NOTES": false,
     "LOOT": false,
     "MASTERY": false,

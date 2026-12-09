@@ -6,7 +6,7 @@
  * this tool only reads it).
  *
  * Usage : node sheet/tools/rescrap_pf2e.js <target> [--dry]
- *   targets : spells | stuffs | feats | compendium | admin_items | all
+ *   targets : spells | stuffs | feats | compendium | admin_items | library_traits | all
  *
  * The emitted files keep the project format (aligned " : " separators,
  * French display strings, gs-link-information divs for the @UUID links).
@@ -640,6 +640,34 @@ function generateAdminItems() {
         " */\n";
     writeGenerated( "sheet/js/remote/constant-admin-items.js", header + emitJs( "var ADMIN_ITEMS", { "all": all, "treasure": treasure, "runes": runes }, 2 ) );
     console.log( "admin_items: " + all.length + " noms, " + treasure.length + " trésors, " + runes.length + " runes" );
+}
+
+// The 890 game traits with their French description, for the "Traits" subject
+// of the sheet Bibliothèque (the compendium packs have no "trait" category)
+function generateLibraryTraits() {
+    var out = [];
+    Object.keys( TRAITS ).forEach( function ( key ) {
+        var fr   = frOf( TRAITS[ key ] );
+        var name = fr.name || TRAITS[ key ].name;
+        if ( !name ) {
+            return;
+        }
+        out.push( {
+            "key"        : key,
+            "name"       : name,
+            "description": flattenHtml( fr.description || TRAITS[ key ].description || "" )
+        } );
+    } );
+    out.sort( function ( a, b ) { return a.name.localeCompare( b.name, "fr" ); } );
+    var header = "\"use strict\";\n" +
+        "/**\n" +
+        " * Game traits with their French description, scraped from pathfinder-fr\n" +
+        " * (traits.json — the compendium packs have no \"trait\" category). Used by the\n" +
+        " * \"Traits\" subject of the sheet Bibliothèque. Generated data : do not edit by\n" +
+        " * hand, the extraction tool emits this wrapper with the next re-scrap.\n" +
+        " */\n";
+    writeGenerated( "sheet/js/library/constant-library-traits.js", header + emitJs( "var LIBRARY_TRAITS", out, 2 ) );
+    console.log( "library_traits: " + out.length + " traits" );
 }
 
 //********************************************  FEATS (DON.*)  **************************************************//
@@ -1415,6 +1443,9 @@ if ( target === "stuffs" || target === "all" ) {
 }
 if ( target === "admin_items" || target === "all" ) {
     generateAdminItems();
+}
+if ( target === "library_traits" || target === "all" ) {
+    generateLibraryTraits();
 }
 if ( target === "feats" || target === "all" ) {
     generateFeats();

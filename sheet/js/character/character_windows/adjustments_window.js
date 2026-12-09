@@ -366,12 +366,12 @@ CHARACTER.AdjustmentsWindow.prototype = {
         SERVICE.DOM.empty( box );
         let traits = this.pending_values[ "attack__traits" ] || [];
         for ( let i = 0, _size_i = traits.length; i < _size_i; i++ ) {
-            let chip = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "adjustments-attack-trait" }, traits[ i ] ), box );
+            let chip = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "adjustments-attack-trait", "data-value": traits[ i ], "title": "Informations sur ce trait", "onclick": "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__trait',{'param__trait__name':this.getAttribute('data-value')})" }, traits[ i ] ), box );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
                 class  : "adjustments-attack-trait-remove",
                 title  : "Retirer ce trait",
                 "data-trait": traits[ i ],
-                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__adjustment__remove_trait',{'param__adjustment__kind':'attack__traits','param__adjustment__trait':this.getAttribute('data-trait')})"
+                onclick: "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__adjustment__remove_trait',{'param__adjustment__kind':'attack__traits','param__adjustment__trait':this.getAttribute('data-trait')})"
             }, "×" ), chip );
         }
     },

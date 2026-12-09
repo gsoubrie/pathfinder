@@ -483,6 +483,29 @@ SERVICE.CLASS.addPrototype( OBJECT.MasteriesPopupRenderer, OBJECT.BasePopupRende
 
 
 /**
+ * @class OBJECT.TraitPopupRenderer
+ * @extends OBJECT.BasePopupRenderer
+ * A game trait (LIBRARY_TRAITS — the compendium packs have no trait category)
+ * clicked from a trait chip : name + full description.
+ */
+OBJECT.TraitPopupRenderer = function ( object_data ) {
+    this.init( object_data );
+};
+OBJECT.TraitPopupRenderer.prototype = {
+    computeHtml: function () {
+        const object_data = this.object_data;
+        const text        = object_data.text ? object_data.text : "";
+        this.dom_element  = SERVICE.DOM.createElement( "div", {}, `
+          <div class="popup-header popup-header--trait">
+            <h2 class="popup-title">${text}</h2>
+          </div>
+          ${this._description()}` );
+    }
+};
+SERVICE.CLASS.addPrototype( OBJECT.TraitPopupRenderer, OBJECT.BasePopupRenderer );
+
+
+/**
  * @class OBJECT.DefaultPopupRenderer
  * @extends OBJECT.BasePopupRenderer
  */

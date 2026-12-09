@@ -55,6 +55,8 @@ OBJECT.PopupRenderer.prototype = {
                 return new OBJECT.ArmorClassPopupRenderer( object_data );
             case "save_bonus":
                 return new OBJECT.SaveBonusPopupRenderer( object_data );
+            case "trait":
+                return new OBJECT.TraitPopupRenderer( object_data );
             default:
                 return new OBJECT.DefaultPopupRenderer( object_data );
         }

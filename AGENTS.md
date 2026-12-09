@@ -130,6 +130,35 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   id compendium), le « + » pose la divinité comme choix du personnage
   (ajustement `deity` + bascule Ajustements) et la carte choisie porte le
   tag « Ma divinité » (`library-tag--owned`).
+- Sujet « Traits » de la Bibliothèque (puce en dernier, 2026-12-09, pas dans
+  le compendium — les packs n'ont pas de catégorie « trait ») : les 890
+  traits de `traits.json` avec description FR, fichier généré léger
+  `sheet/js/library/constant-library-traits.js` (`LIBRARY_TRAITS`, cible
+  `library_traits` du rescrap), liste alphabétique sectionless façon Actions,
+  recherche par nom/contenu. **Tout tag trait affiché sur une carte est
+  cliquable** : `event__library__filter_trait` (case fenêtre dans
+  character-controller.js + LibraryWindow) pose le trait comme filtre de
+  recherche (`data-value` lu au clic, jamais inline) — le filtre matche
+  déjà les traits (Round 71). CSS : `.library-tag--trait` cursor pointer +
+  hover doré. Tests : 2 groupes dans scenario_bibliotheque.js.
+  **Popup trait (2026-12-09)** : hors Bibliothèque, un clic sur une chip de
+  trait fait comme le « ? » — popup d'information du trait, PAS de filtre :
+  `event__show_information__trait` (`param__trait__name`, déclaration liste
+  POPUPS de Main) → données `LIBRARY_TRAITS` (résolution par nom FR), popup
+  reconstruite à chaque ouverture, uuid `trait__<key>`, catégorie `trait` →
+  `OBJECT.TraitPopupRenderer` (header `--pf-trait-accent`). Chips cliquables
+  (`data-value` + onclick inline) : `.combat-attack-trait` (2 rendu dans
+  combat_window.js) et `.adjustments-attack-trait`. Dans la Bibliothèque le
+  clic sur un tag trait garde son comportement filtre (demande initiale).
+  Test : `[COMBAT] clic sur une chip de trait = popup d'information du trait`.
+  **Règle de propagation (2026-12-09)** : toute chip cliquable posée DANS un
+  conteneur lui-même cliquable (ex. vignette de sac à dos `.stuffs-card--clickable`
+  → `event__stuff__equip`) doit commencer son onclick par `event.stopPropagation();`
+  sinon le clic remonte et équipe la carte au lieu d'ouvrir la popup du trait.
+  Chips concernées : `.combat-attack-trait` (2), `.adjustments-attack-trait` (+
+  son bouton ×), `.stuffs-entry-trait` (rendu cliquable, data-value + popup trait).
+  CSS : cursor pointer + hover doré sur chaque classe de chip. Test :
+  `[COMBAT] chip de trait sur une vignette Stuffs cliquable = popup trait, la carte n'est PAS equipped`.
 - Onglet « Notes » (dernier de la navigation, actif sans pré-condition,
   2026-12-03) : informations libres du personnage (rencontres, lieux,
   quêtes...) groupées par catégorie saisie librement à l'ajout — la

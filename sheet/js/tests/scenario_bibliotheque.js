@@ -1630,7 +1630,7 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Divinités = liste alphabétique, c
     } ).then( function () {
         let _chips                       = TEST_libraryWindowDom().querySelectorAll( ".library-subject-btn" );
         TEST.ASSERT.ok( _chips.length > 0, "Pre-condition : puces de sujets rendues" );
-        TEST.ASSERT.equal( _chips[ _chips.length - 1 ].textContent, "Divinités", "La puce Divinités devrait etre en dernier, obtenu : " + _chips[ _chips.length - 1 ].textContent );
+        TEST.ASSERT.equal( _chips[ _chips.length - 1 ].textContent, "Traits", "La puce Traits devrait etre en dernier, obtenu : " + _chips[ _chips.length - 1 ].textContent );
         let _chip                        = TEST_librarySubjectChip( "Divinités" );
         TEST.ASSERT.notNull( _chip, "Le sujet Divinités devrait exister dans la rangée de sujets" );
         if ( !_chip ) {
@@ -1737,5 +1737,68 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Divinités = liste alphabétique, c
         } ).then( function () {
             TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "deity" ).length, 0, "Nettoyage : l'ajustement deity devrait etre retiré, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "deity" ) ) );
         } );
+    } );
+} );
+
+TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Traits = liste des traits du dataset, recherche par nom/contenu", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.LibraryWindow.NAME ).then( function () {
+        let _chip = TEST_librarySubjectChip( "Traits" );
+        TEST.ASSERT.notNull( _chip, "La puce « Traits » devrait exister" );
+        if ( !_chip ) { return; }
+        _chip.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _window_dom = TEST_libraryWindowDom();
+        TEST.ASSERT.equal( _window_dom.querySelector( ".library-subject-btn.active" ).textContent, "Traits", "Le sujet Traits devrait etre actif" );
+        TEST.ASSERT.equal( _window_dom.querySelector( ".library-search" ).getAttribute( "placeholder" ), "Rechercher un trait...", "Le placeholder du sujet Traits, obtenu : " + _window_dom.querySelector( ".library-search" ).getAttribute( "placeholder" ) );
+        TEST.ASSERT.equal( TEST_libraryCards().length, LIBRARY_TRAITS.length, "Toutes les cartes de traits devraient etre rendues (" + LIBRARY_TRAITS.length + "), obtenu : " + TEST_libraryCards().length );
+        let _expected = 0;
+        for ( let i = 0, _size_i = LIBRARY_TRAITS.length; i < _size_i; i++ ) {
+            let _e = LIBRARY_TRAITS[ i ];
+            if ( TEST_libraryEntryMatchesFilter( _e.name, [], _e.description, "Trait", "", "agile" ) ) { _expected++; }
+        }
+        TEST.ASSERT.ok( _expected > 0, "Pré-condition : « agile » doit trouver au moins un trait" );
+        TEST_libraryCommitFilterByEnter( "agile" );
+        return TEST.wait();
+    } ).then( function () {
+        let _expected2 = 0;
+        for ( let i = 0, _size_i = LIBRARY_TRAITS.length; i < _size_i; i++ ) {
+            let _e = LIBRARY_TRAITS[ i ];
+            if ( TEST_libraryEntryMatchesFilter( _e.name, [], _e.description, "Trait", "", "agile" ) ) { _expected2++; }
+        }
+        TEST.ASSERT.equal( TEST_libraryCards().length, _expected2, "Le filtre « agile » ne garde que les traits correspondants (" + _expected2 + "), obtenu : " + TEST_libraryCards().length );
+        TEST.ASSERT.ok( TEST_libraryTagPresent( "agile" ), "Le tag « agile » devrait etre posé" );
+        TEST_libraryRemoveTag( "agile" );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( TEST_libraryCards().length, LIBRARY_TRAITS.length, "Retrait du tag = liste complète, obtenu : " + TEST_libraryCards().length );
+    } );
+} );
+
+TEST.RUNNER.register( "[BIBLIOTHÈQUE] clic sur un tag trait d'une carte = le filtre se pose tout seul", function () {
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.LibraryWindow.NAME ).then( function () {
+        let _chip = TEST_librarySubjectChip( "Dons" );
+        if ( _chip ) { _chip.click(); }
+        return TEST.wait();
+    } ).then( function () {
+        TEST_libraryLoadAll();
+        let _window_dom = TEST_libraryWindowDom();
+        let _trait_tag  = _window_dom.querySelector( ".library-card .library-tag--trait[data-value]" );
+        TEST.ASSERT.notNull( _trait_tag, "Une carte de don devrait porter un tag trait cliquable (data-value)" );
+        if ( !_trait_tag ) { return; }
+        let _trait = _trait_tag.getAttribute( "data-value" );
+        _trait_tag.click();
+        return TEST.wait().then( function () { return _trait; } );
+    } ).then( function ( _trait ) {
+        if ( !_trait ) { return; }
+        TEST.ASSERT.ok( TEST_libraryTagPresent( _trait ), "Le tag du trait cliqué devrait etre posé (" + _trait + ")" );
+        let _expected = TEST_libraryCountFeatsMatching( [ _trait ] );
+        TEST.ASSERT.equal( TEST_libraryCards().length, _expected, "Le clic sur le tag ne garde que les dons portant ce trait (" + _expected + "), obtenu : " + TEST_libraryCards().length );
+        TEST_libraryRemoveTag( _trait );
+        return TEST.wait();
+    } ).then( function () {
+        let _all = TEST_libraryCountFeatsMatching( [] );
+        TEST.ASSERT.equal( TEST_libraryCards().length, _all, "Retrait du tag = tous les dons (" + _all + "), obtenu : " + TEST_libraryCards().length );
     } );
 } );

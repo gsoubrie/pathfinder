@@ -752,12 +752,18 @@
 }
 
 .combat-attack-trait {
+    cursor        : pointer;
     background    : var(--c-trait-bg);
     border        : var(--b-thin) solid var(--c-trait-border);
     color         : var(--c-trait-text);
     border-radius : var(--r-sm);
     font-size     : 11px;
     padding       : 0 6px;
+}
+
+.combat-attack-trait:hover {
+    border-color : var(--c-gold);
+    color        : var(--c-gold-light);
 }
 
 /* RESPONSIVE : un seul scroll (la page). Le journal des PV n'a plus de

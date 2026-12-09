@@ -25,6 +25,7 @@
     --pf-action-accent     : #3A2060;
     --pf-class-accent      : #1A3A5C;
     --pf-deity-accent      : #6B4FA1;
+    --pf-trait-accent      : #8B2020;
     --pf-red               : #8B2020;
     --popup-width          : 640px;
 }
@@ -190,6 +191,7 @@
 .popup-header--action { border-left : 4px solid var(--pf-action-accent); }
 .popup-header--class-feature { border-left : 4px solid var(--pf-class-accent); }
 .popup-header--deity { border-left : 4px solid var(--pf-deity-accent); }
+.popup-header--trait { border-left : 4px solid var(--pf-trait-accent); }
 .popup-header--default { border-left : 4px solid var(--pf-border-gold); }
 
 /* Badge niveau (DON 1, OBJET 0…) */

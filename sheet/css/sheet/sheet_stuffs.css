@@ -1076,10 +1076,16 @@
 }
 
 .stuffs-entry-trait {
+    cursor        : pointer;
     background    : var(--c-trait-bg);
     border        : var(--b-thin) solid var(--c-trait-border);
     color         : var(--c-trait-text);
     border-radius : var(--r-sm);
     font-size     : 11px;
     padding       : 0 6px;
+}
+
+.stuffs-entry-trait:hover {
+    border-color : var(--c-gold);
+    color        : var(--c-gold-light);
 }

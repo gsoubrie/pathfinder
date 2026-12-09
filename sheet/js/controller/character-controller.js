@@ -349,6 +349,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__adjustment__filter_enter":
 
+            case "event__library__filter_trait":
+
             case "event__note__commit":
 
             case "event__effect__add_mod_row":

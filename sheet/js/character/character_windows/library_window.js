@@ -24,8 +24,13 @@ CHARACTER.LibraryWindow.prototype = {
                     this.computeContent( params[ "param__current_character__object" ] );
                 }
                 return;
+            // A trait tag of any card poses itself as a search filter
+            case "event__library__filter_trait":
+                this._addSearchFilter( params[ "param__library__trait" ], null );
+                return;
         }
         WINDOW_V2.Element.prototype.doActionAfter.call( this, event_name, params );
+
     },
 
     //********************************************  HTML   **************************************************//
@@ -137,7 +142,9 @@ CHARACTER.LibraryWindow.prototype = {
         if ( this.search_filters.indexOf( filter_value ) === -1 ) {
             this.search_filters.push( filter_value );
         }
-        input_dom.value = "";
+        if ( input_dom ) {
+            input_dom.value = "";
+        }
         this._renderActiveFilters();
         this._renderList( this.list_dom_element, CONTROLLER.Character.current_character );
     },
@@ -489,6 +496,9 @@ CHARACTER.LibraryWindow.prototype = {
         }
         else if ( this.current_subject === "deities" ) {
             this._renderDeityList( list_dom, character_object );
+        }
+        else if ( this.current_subject === "traits" ) {
+            this._renderTraitList( list_dom, character_object );
         }
         else {
             this._renderStuffList( list_dom, character_object );
@@ -853,6 +863,32 @@ CHARACTER.LibraryWindow.prototype = {
         } );
     },
 
+    // The traits subject : one sectionless alphabetical list of LIBRARY_TRAITS
+    // (generated from traits.json — the compendium packs have no "trait" category)
+    _renderTraitList: function ( list_dom, character_object ) {
+        let self     = this;
+        let filtered = [];
+        for ( let i = 0, _size_i = LIBRARY_TRAITS.length; i < _size_i; i++ ) {
+            let entry = LIBRARY_TRAITS[ i ];
+            if ( !this._matchesSearchFilters( entry.name, [], entry.description, "Trait", "" ) ) {
+                continue;
+            }
+            filtered.push( entry );
+        }
+        this._renderInBatches( list_dom, filtered, function ( parent, entry ) {
+            self._buildTraitCard( parent, entry );
+        } );
+    },
+
+    _buildTraitCard: function ( parent, entry ) {
+        this._buildCard( parent, {
+            "name"       : entry.name,
+            "tags"       : [ { "label": "Trait", "css": "library-tag--trait" } ],
+            "key_line"   : null,
+            "description": entry.description
+        } );
+    },
+
     // The deities subject : one sectionless alphabetical list of the
     // compendium deity entries. The key line carries what the card displays
     // (domains, favored weapon, font, skill) — and is searchable like the
@@ -1211,6 +1247,13 @@ CHARACTER.LibraryWindow.prototype = {
         let tags_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-card-tags" } ), top_line );
         for ( let t = 0, _size_t = card_data[ "tags" ].length; t < _size_t; t++ ) {
             let tag_attributes = { class: "library-tag " + ( card_data[ "tags" ][ t ][ "css" ] || "" ) };
+            // A trait tag is clickable : it poses itself as a search filter
+            // (the label rides data-value, read at the click — apostrophes safe)
+            if ( card_data[ "tags" ][ t ][ "css" ] === "library-tag--trait" ) {
+                tag_attributes[ "data-value" ] = card_data[ "tags" ][ t ][ "label" ];
+                tag_attributes[ "title" ]      = "Filtrer la bibliothèque sur ce trait";
+                tag_attributes[ "onclick" ]    = "MANAGER.EventManagerV2.doActionAfter(event,'event__library__filter_trait',{'param__library__trait':this.getAttribute('data-value')})";
+            }
             if ( card_data[ "tags" ][ t ][ "data-value" ] ) {
                 tag_attributes[ "data-value" ] = card_data[ "tags" ][ t ][ "data-value" ];
             }

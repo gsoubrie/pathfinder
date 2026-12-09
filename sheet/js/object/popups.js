@@ -117,6 +117,32 @@ OBJECT.PopupRenderers.prototype = {
             // The action data is static : the popup caches by its compendium
             // uuid, resolved by the NAME of the entry (the values carry
             // apostrophes, they never travel inline)
+            case "event__show_information__trait": {
+                let trait_name  = params[ "param__trait__name" ] || "";
+                let trait_entry = null;
+                for ( let t = 0, _size_t = LIBRARY_TRAITS.length; t < _size_t; t++ ) {
+                    if ( LIBRARY_TRAITS[ t ].name === trait_name ) {
+                        trait_entry = LIBRARY_TRAITS[ t ];
+                        break;
+                    }
+                }
+                let popup_data = {
+                    "id"         : "trait__" + ( trait_entry ? trait_entry.key : trait_name ),
+                    "category"   : "trait",
+                    "text"       : trait_name,
+                    "description": trait_entry ? trait_entry.description : "",
+                    "traits"     : []
+                };
+                // état dynamique : reconstruite à chaque ouverture, jamais servie du cache
+                if ( this.getContentByUUID( popup_data[ "id" ] ) ) {
+                    this.removeContent( popup_data[ "id" ], null, true );
+                }
+                let trait_popup = this._openPopup( popup_data );
+                if ( trait_popup ) {
+                    trait_popup.doActionAfter( "event__show_information", params );
+                }
+                return;
+            }
             case "event__show_information__action": {
                 let action_data = params[ "param__action__name" ] ? OBJECT.getActionInformation( params[ "param__action__name" ] ) : null;
                 let action_popup = action_data ? this._openPopup( action_data ) : null;

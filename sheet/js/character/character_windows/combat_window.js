@@ -326,7 +326,7 @@ CHARACTER.CombatWindow.prototype = {
             item_dom.setAttribute( "title", "Traits : " + traits.join( ", " ) );
             let traits_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-item-traits" } ), item_dom );
             for ( let t = 0, _size_t = traits.length; t < _size_t; t++ ) {
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-trait" }, traits[ t ] ), traits_box );
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-trait", "data-value": traits[ t ], "title": "Informations sur ce trait", "onclick": "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__trait',{'param__trait__name':this.getAttribute('data-value')})" }, traits[ t ] ), traits_box );
             }
         }
         // The durability of the piece : Solidité · PV −/+ · SR — the −/+
@@ -594,7 +594,7 @@ CHARACTER.CombatWindow.prototype = {
         if ( attack_line.traits && attack_line.traits.length ) {
             let traits_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-traits" } ), name_cell );
             for ( let t = 0, _size_t = attack_line.traits.length; t < _size_t; t++ ) {
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-trait" }, attack_line.traits[ t ] ), traits_box );
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-trait", "data-value": attack_line.traits[ t ], "title": "Informations sur ce trait", "onclick": "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__trait',{'param__trait__name':this.getAttribute('data-value')})" }, attack_line.traits[ t ] ), traits_box );
             }
         }
         if ( attack_line.is_stuff ) {
