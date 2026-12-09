@@ -290,12 +290,19 @@ CHARACTERISTICS.Characteristic.prototype = {
         this.modifier_value.setValue( computed_value );
     },
     computeBonusDelta: function ( params ) {
-        this.computeFinalValue();
-        let to_return = this.final_value.value > 18 ? 1 : 2;
+        // Une pénalité vaut toujours −2 : la règle du +1 ne concerne que
+        // les PRIMES au-delà de 18
         if ( params[ "param__is_malus" ] ) {
-            to_return = to_return * (-1);
+            return -2;
         }
-        return to_return;
+        this.computeFinalValue();
+        // La règle PF2 se teste sur la valeur AVANT pose de cette prime :
+        // on retire la contribution de la cellule courante (cas forced, où
+        // elle est déjà posée au moment du calcul). À 18 ou plus, chaque
+        // prime ne vaut plus que +1 (18 → 19, pas 20)
+        let cell         = this.getObjectForDoActionAfter( params );
+        let value_before = this.final_value.value - ( cell.isSet() ? cell.getValue() : 0 );
+        return value_before >= 18 ? 1 : 2;
     },
     // Chaque cellule EDITED consomme son jeton dans le pool de sa source
     // (une penalite libre rechargee rend au pool du MALUS, le signe la

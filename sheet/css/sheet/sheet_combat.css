@@ -148,6 +148,44 @@
     border-top   : var( --b-thin, 1px ) solid var( --c-border-dark, #6B4E2A );
 }
 
+/* Points d'héroïsme dans la bande : − / valeur / +, sur toute la largeur
+   sous les boutons d'actions ; boutons grisés aux bornes 0 et max */
+.combat-heroism {
+    grid-column  : 1 / -1;
+    display      : flex;
+    align-items  : center;
+    gap          : var( --s-sm, 4px );
+    padding-top  : var( --s-xs, 2px );
+    border-top   : var( --b-thin, 1px ) solid var( --c-border-dark, #6B4E2A );
+}
+
+.combat-heroism-value {
+    color       : var( --c-gold, #D4AF37 );
+    font-size   : 16px;
+    font-weight : bold;
+    min-width   : 44px;
+    text-align  : center;
+}
+
+.combat-heroism-button {
+    padding       : 2px 10px;
+    border        : var( --b-thin, 1px ) solid var( --c-gold-dark, #8B6914 );
+    border-radius : var( --r-sm, 4px );
+    background    : var( --g-panel, linear-gradient(135deg, #3D2817 0%, #2A1B10 100%) );
+    color         : var( --c-gold, #D4AF37 );
+    cursor        : pointer;
+    font-size     : 14px;
+}
+
+.combat-heroism-button:hover:not(:disabled) {
+    border-color : var( --c-gold, #D4AF37 );
+}
+
+.combat-heroism-button:disabled {
+    opacity : 0.4;
+    cursor  : not-allowed;
+}
+
 .combat-health-button {
     padding            : 6px 12px;
     border             : var( --b-normal, 2px ) solid var( --c-gold-dark, #8B6914 );

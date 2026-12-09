@@ -484,6 +484,15 @@ var ALIGNEMENT = {
         }
     }
 };
+// Points d'héroïsme (PF2) : 1 à la création, maximum 3. Champ simple du
+// personnage (save clé "point_heroism"), édité par −/+ dans l'onglet
+// Aventure, lecture seule dans le Général
+var HEROISM = {
+    key_element  : "point_heroism",
+    label_element: "Points d'héroïsme",
+    start        : 1,
+    max          : 3
+};
 
 COMBAT.DAMAGE_TYPES = [
     "Contondant",

@@ -581,6 +581,10 @@ CONTROLLER.Character = (function ( self ) {
 
                 break;
 
+            case "event__heroism__more":
+
+            case "event__heroism__less":
+
             case "event__level__toggle":
 
             case "event__more_button":

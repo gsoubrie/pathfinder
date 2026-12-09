@@ -89,7 +89,6 @@ TEST.RUNNER.register( "[PAGE VIDE] zones cachees : jamais implementees", functio
     let _hidden_areas                    = [
         "area-heritage",
         "area-divinity",
-        "area-heroism",
         "area-ca",
         "area-surprise"
     ];

@@ -49,6 +49,7 @@ ADMIN.Main = (function () {
         dom.event_title         = document.getElementById( "event-title" );
         dom.event_text          = document.getElementById( "event-text" );
         dom.search              = document.getElementById( "search-input" );
+        dom.prep_name           = document.getElementById( "prep-name" );
         dom.prep_category       = document.getElementById( "prep-category" );
         dom.prep_title          = document.getElementById( "prep-title" );
         dom.prep_text           = document.getElementById( "prep-text" );
@@ -350,6 +351,7 @@ ADMIN.Main = (function () {
 
     function _resetPrepForm() {
         editing_index                 = null;
+        dom.prep_name.value           = "";
         dom.prep_category.value       = "";
         dom.prep_title.value          = "";
         dom.prep_text.value           = "";
@@ -362,6 +364,10 @@ ADMIN.Main = (function () {
             _prepsFeedback( "Non connecté — connectez-vous d'abord (panneau 🔑).", "error" );
             return;
         }
+        // Le nom interne (name) sert à ranger côté admin : il est stocké dans
+        // admin_preparations mais JAMAIS transmis (sendEvent ne pousse que
+        // category/title/text dans save.notes)
+        let name     = dom.prep_name.value.trim();
         let category = dom.prep_category.value.trim();
         let title    = dom.prep_title.value.trim();
         let text     = dom.prep_text.value.trim();
@@ -370,9 +376,9 @@ ADMIN.Main = (function () {
             return;
         }
         if ( editing_index !== null && preparations[ editing_index ] ) {
-            preparations[ editing_index ] = { "category": category, "title": title, "text": text };
+            preparations[ editing_index ] = { "name": name, "category": category, "title": title, "text": text };
         } else {
-            preparations.push( { "category": category, "title": title, "text": text } );
+            preparations.push( { "name": name, "category": category, "title": title, "text": text } );
         }
         _pushPreparations().then( function () {
             _prepsFeedback( editing_index !== null ? "Préparation modifiée." : "Préparation enregistrée.", "ok" );
@@ -389,6 +395,7 @@ ADMIN.Main = (function () {
             return;
         }
         editing_index                 = index;
+        dom.prep_name.value           = prep.name || "";
         dom.prep_category.value       = prep.category;
         dom.prep_title.value          = prep.title;
         dom.prep_text.value           = prep.text;
@@ -443,6 +450,7 @@ ADMIN.Main = (function () {
         preparations.forEach( function ( prep, i ) {
             rows += "<div class=\"prep-row\">"
                 + "<input type=\"checkbox\" class=\"prep-check\" data-prep-index=\"" + i + "\" title=\"Envoyer avec le prochain event commun\"" + ( checked_preps[ i ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onPrepCheck(this)\">"
+                + "<span class=\"prep-name\" title=\"" + _esc( prep.name || "" ) + "\">" + _esc( prep.name || "" ) + ( prep.name ? " · " : "" ) + "</span>"
                 + "<span class=\"prep-category\">" + _esc( prep.category ) + "</span>"
                 + "<span class=\"prep-title\">" + _esc( prep.title ) + "</span>"
                 + "<span class=\"prep-preview\" title=\"" + _esc( prep.text ) + "\">" + _esc( prep.text ) + "</span>"
@@ -459,7 +467,8 @@ ADMIN.Main = (function () {
         for ( let k in checked_preps ) {
             let i = parseInt( k, 10 );
             if ( checked_preps[ k ] && preparations[ i ] ) {
-                names.push( preparations[ i ].category + " / " + preparations[ i ].title );
+                let prep = preparations[ i ];
+                names.push( prep.name ? prep.name : prep.category + " / " + prep.title );
             }
         }
         dom.checked_preps_row.hidden       = names.length === 0;
@@ -852,7 +861,9 @@ ADMIN.Main = (function () {
         for ( let k in checked_preps ) {
             let i = parseInt( k, 10 );
             if ( checked_preps[ k ] && preparations[ i ] ) {
-                notes_to_send.push( preparations[ i ] );
+                let prep = preparations[ i ];
+                // Objet frais : le nom interne (name) ne part JAMAIS dans save.notes
+                notes_to_send.push( { "category": prep.category, "title": prep.title, "text": prep.text } );
             }
         }
         let category = dom.event_category.value.trim();

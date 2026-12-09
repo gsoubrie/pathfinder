@@ -11,7 +11,7 @@ CHARACTER.Current = function () {
     this.alignment         = null;
     this.photo             = null;
     this.level             = null;
-    this.point_heroism     = null;
+    this.point_heroism     = HEROISM.start;
     this.race              = new RACES.Race();
     this.archetype         = new ARCHETYPES.Archetype();
     this.historic          = new HISTORICS.Historic();
@@ -456,6 +456,12 @@ CHARACTER.Current.prototype = {
                 this.class.doActionAfterContentChildren( event_name, params );
                 this.levels_history.doActionAfterContentChildren( event_name, params );
                 break;
+            case "event__heroism__more":
+            case "event__heroism__less":
+                // setData clampe 0..HEROISM.max ; les fenetres suivent sur l'etat frais
+                this.setData( "point_heroism", event_name === "event__heroism__more" ? this.point_heroism + 1 : this.point_heroism - 1 );
+                this.windows.doActionAfterContentChildren( "event__heroism__changed", { "param__current_character__object": this } );
+                break;
             case "event__more_button":
             case "event__less_button":
                 if ( params[ "param__characteristics__is" ] ) {
@@ -603,6 +609,8 @@ CHARACTER.Current.prototype = {
         to_return[ "photo" ] = this.photo || null;
         // L'alignement aussi est un champ simple du personnage (zone dediee du General)
         to_return[ "alignment" ] = this.alignment || null;
+        // Points d'héroïsme (champ simple, édité par −/+ dans l'onglet Aventure)
+        to_return[ "point_heroism" ] = this.point_heroism;
         // La règle des primes de paliers (standard / alternative)
         to_return[ "boost_rule" ] = this.boost_rule;
         return to_return;
@@ -764,9 +772,12 @@ CHARACTER.Current.prototype = {
             case "body_size":
             case "alignment":
             case "divinity":
-            case "point_heroism":
                 this[ key ] = value;
                 this.updateHtmlData( key, value );
+                break;
+            case "point_heroism":
+                // clampé 0..max (règle PF2 : maximum 3 points d'héroïsme)
+                this.point_heroism = Math.max( 0, Math.min( HEROISM.max, parseInt( value ) || 0 ) );
                 break;
             case "level":
                 this[ key ] = parseInt( value );
@@ -808,6 +819,12 @@ CHARACTER.Current.prototype = {
      */
     getAlignment: function () {
         return this.alignment;
+    },
+    /**
+     * @returns {number}
+     */
+    getPointHeroism: function () {
+        return this.point_heroism;
     },
     /**
      * @returns {Legacy}

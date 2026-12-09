@@ -213,7 +213,6 @@ TEST.RUNNER.register( "[ASCENDANCE] zones jamais implementees : niveau, etc", fu
     // liste, seules les zones jamais implementees restent absentes
     let _hidden_areas                   = [
         "area-divinity",
-        "area-heroism",
         "area-ca",
         "area-surprise"
     ];

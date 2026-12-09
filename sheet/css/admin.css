@@ -317,13 +317,19 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 /* ── Liste des préparations ── */
 .prep-row {
     display               : grid;
-    grid-template-columns : auto 110px 220px 1fr auto auto;
+    grid-template-columns : auto minmax( 0, 220px ) 110px 220px 1fr auto auto;
     gap                   : var(--s-md);
     align-items           : center;
     padding               : var(--s-sm) 0;
 }
 
 .prep-row + .prep-row { border-top: 1px dotted var(--c-border-dark); }
+.prep-name {
+    color         : var(--c-text-muted);
+    white-space   : nowrap;
+    overflow      : hidden;
+    text-overflow : ellipsis;
+}
 .prep-category { color: var(--c-text-gold); }
 .prep-title { color: var(--c-text); }
 .prep-preview {

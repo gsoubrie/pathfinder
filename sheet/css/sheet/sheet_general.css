@@ -19,6 +19,7 @@
         "photo name     ancestry class  level "
         "photo player   legacy   archetype size"
         "photo alignment historic deity   pv    "
+        ".     .        .        .        heroism"
         "FOR   jets     informations actions-skills combat"
         "DEX   jets     informations actions-skills combat"
         "CON   jets     informations actions-skills combat"
@@ -44,6 +45,7 @@
 .property-tab-pane[data-name="general_sheet"] .area-class { grid-area : class; }
 .property-tab-pane[data-name="general_sheet"] .area-body_size { grid-area : size; }
 .property-tab-pane[data-name="general_sheet"] .area-pv { grid-area : pv; }
+.property-tab-pane[data-name="general_sheet"] .area-heroism { grid-area : heroism; }
 .property-tab-pane[data-name="general_sheet"] .area-level { grid-area : level; }
 .property-tab-pane[data-name="general_sheet"] .area-historic { grid-area : historic; }
 .property-tab-pane[data-name="general_sheet"] .area-archetype { grid-area : archetype; }
@@ -128,6 +130,12 @@
     cursor : pointer;
 }
 
+/* Le champ Points d'héroïsme est une ligne de lecture : le clic bascule
+   sur l'onglet Aventure, la ou vivent les boutons −/+ */
+.property-tab-pane[data-name="general_sheet"] .area-heroism .heroism-link {
+    cursor : pointer;
+}
+
 .property-tab-pane[data-name="general_sheet"] .area-level .level-link {
     cursor : pointer;
 }
@@ -197,6 +205,7 @@
 .property-tab-pane[data-name="general_sheet"] .area-legacy .property,
 .property-tab-pane[data-name="general_sheet"] .area-class .property,
 .property-tab-pane[data-name="general_sheet"] .area-pv .property,
+.property-tab-pane[data-name="general_sheet"] .area-heroism .property,
 .property-tab-pane[data-name="general_sheet"] .area-level .property {
     background : transparent;
     border     : none;
@@ -485,7 +494,7 @@
             "photo photo name name player player"
             "photo photo ancestry ancestry archetype size"
             "class legacy alignment deity pv level"
-            "historic historic . . . ."
+            "historic historic heroism . . ."
             "FOR FOR DEX DEX CON CON"
             "INT INT SAG SAG CHA CHA"
             "jets jets jets informations informations informations"
@@ -506,7 +515,7 @@
             "ancestry ancestry"
             "legacy legacy"
             "size size"
-            "pv pv"
+            "pv heroism"
             "level historic"
             "class class"
             "archetype archetype"

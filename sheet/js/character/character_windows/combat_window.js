@@ -62,6 +62,10 @@ CHARACTER.CombatWindow.prototype = {
             case "event__health__max_changed":
                 this._refreshHealthBand( CONTROLLER.Character.current_character );
                 break;
+            // Les points d'héroïsme ont bougé (−/+ dans la bande) : la bande suit
+            case "event__heroism__changed":
+                this._refreshHealthBand( CONTROLLER.Character.current_character );
+                break;
             // Changement de race/héritage/classe : la vitesse, la CA et les
             // astérisques de bonus conditionnel suivent (l'héritage peut
             // porter ou retirer un bonus)
@@ -155,6 +159,21 @@ CHARACTER.CombatWindow.prototype = {
             class  : "combat-health-button combat-health-button--damage",
             onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__open_modal__hp_damage')"
         }, "Dégâts" ), actions );
+        // Points d'héroïsme : édition −/+ en jeu (max 3), la valeur vit sur
+        // le personnage (save "point_heroism") ; le champ du Général suit
+        let heroism = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-heroism" } ), this.band_element );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-health-label" }, HEROISM.label_element ), heroism );
+        this.dom_element_heroism_less = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
+            class  : "combat-heroism-button combat-heroism-button--less",
+            title  : "Dépenser un point d'héroïsme",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__heroism__less')"
+        }, "−" ), heroism );
+        this.dom_element_heroism_value = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-heroism-value" } ), heroism );
+        this.dom_element_heroism_more = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
+            class  : "combat-heroism-button combat-heroism-button--more",
+            title  : "Gagner un point d'héroïsme",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__heroism__more')"
+        }, "+" ), heroism );
     },
 
     //********************************************  EFFECTS ZONE   **************************************************//
@@ -661,6 +680,10 @@ CHARACTER.CombatWindow.prototype = {
         SERVICE.DOM.setDataSet( this.band_element, "healthState", health.isDead() ? "dead" : "ok" );
         // La cellule ne se montre qu'avec des PV temporaires (0 = masquée)
         this.dom_element_temp_cell.classList.toggle( "combat-health-temp--hidden", health.getTempHP() <= 0 );
+        let heroism_value = character_object.getPointHeroism();
+        this.dom_element_heroism_value.textContent = heroism_value + " / " + HEROISM.max;
+        this.dom_element_heroism_less.disabled = heroism_value <= 0;
+        this.dom_element_heroism_more.disabled = heroism_value >= HEROISM.max;
     }
 };
 

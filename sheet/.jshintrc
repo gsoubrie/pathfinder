@@ -28,6 +28,7 @@
     "ARCHETYPES": false,
     "SCRAPPER": true,
     "ALIGNEMENT": false,
+    "HEROISM": false,
     "COMBAT": false,
     "HISTORICS": false,
     "LEVELUP": false,

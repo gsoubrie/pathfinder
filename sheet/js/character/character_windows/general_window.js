@@ -40,6 +40,11 @@ CHARACTER.GeneralWindow.prototype = {
             case "event__health__max_changed":
                 this._updateHealthPointsField( CONTROLLER.Character.current_character );
                 break;
+            // Les points d'héroïsme ont bougé (−/+ dans l'onglet Aventure) :
+            // le champ suit en place
+            case "event__heroism__changed":
+                this._updateHeroismField( CONTROLLER.Character.current_character );
+                break;
             case "event__photo__set":
             case "event__photo__remove":
                 this.computeArea__photo( CONTROLLER.Character.current_character );
@@ -59,6 +64,7 @@ CHARACTER.GeneralWindow.prototype = {
                     this.computeArea__combat( CONTROLLER.Character.current_character );
                     this.computeArea__healthPoints( CONTROLLER.Character.current_character );
                     this.computeArea__level( CONTROLLER.Character.current_character );
+                    this.computeArea__heroism( CONTROLLER.Character.current_character );
                 }
                 break;
         }
@@ -92,6 +98,7 @@ CHARACTER.GeneralWindow.prototype = {
         this.computeComponent(character_object.getCharacteristics());
         this.computeComponent(character_object.getClasses());
         this.computeArea__level( character_object );
+        this.computeArea__heroism( character_object );
         // Le champ Archétype vit sur le PERSONNAGE (decision utilisateur :
         // un seul archétype, affiche des le debut)
         this.computeComponent( character_object.getArchetype() );
@@ -520,6 +527,36 @@ CHARACTER.GeneralWindow.prototype = {
         }
         let health = character_object.getHealth();
         this.dom_element_health_points.value = health.getCurrentHP() + " / " + health.getMaxHP();
+    },
+
+    // Champ Points d'héroïsme du Général : lecture seule (édition −/+ dans
+    // l'onglet Aventure), le clic bascule sur l'onglet Aventure comme le PV
+    computeArea__heroism: function ( character_object ) {
+        if ( !this.area_heroism ) {
+            this.area_heroism = SERVICE.DOM.addElementTo(
+                SERVICE.DOM.createElement( "div", { class: "grid-area area-heroism" } ),
+                this.content_dom_element_target
+            );
+            let property = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "property vertical", "data-name": "point_heroism" } ), this.area_heroism );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "label" }, HEROISM.label_element ), property );
+            this.dom_element_heroism = SERVICE.DOM.addElementTo(
+                SERVICE.DOM.createElement( "input", {
+                    class   : "value heroism-link",
+                    readOnly: "",
+                    title   : "Ouvrir l'onglet Aventure",
+                    onclick : "CHARACTER.LibraryWindow.goToSheet('" + CHARACTER.CombatWindow.NAME + "')"
+                } ),
+                property
+            );
+        }
+        this._updateHeroismField( character_object );
+    },
+
+    _updateHeroismField: function ( character_object ) {
+        if ( !this.dom_element_heroism || !character_object ) {
+            return;
+        }
+        this.dom_element_heroism.value = character_object.getPointHeroism() + " / " + HEROISM.max;
     }
 };
 

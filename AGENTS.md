@@ -69,6 +69,11 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   L'event commun envoie les préparations cochées + la note ponctuelle si
   remplie, avec dédup `category__title` dans `save.notes` du personnage
   (remplace l'existante, pas de doublon) ; journal = une ligne par note envoyée.
+  Chaque préparation porte un champ optionnel `name` (nom interne de rangement,
+  affiché en tête de ligne dans la liste admin, libellé des cochées) : il est
+  stocké dans `admin_preparations` mais JAMAIS transmis — `sendEvent` pousse un
+  objet frais `{ category, title, text }` dans `save.notes`, pas l'entrée entière
+  (2026-12-09).
   Loot de PNJ (2026-12-08, POC `C:\dev\poc\loot-pnj` validé) : onglet « Loot »
   d'admin.html, templates de loot stockés dans la collection Firestore
   `admin_loot_templates`, UN document par compte admin (id = uid, champs
@@ -150,6 +155,7 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   Règle maison (2026-11-23, révisée le 2026-12-07) : dans le total PORTÉ de la barre, seul l'équipement porté SUR SOI (équipé) compte pour moitié moins, arrondi à l'inférieur (STUFFS.getCarriedBulk sur la seule part equipped, appliqué dans getBulkTotal) ; le sac à dos garde son poids plein, l'entreposé aussi et reste hors de la barre.
   Règle maison (2026-11-23) : un objet ÉQUIPÉ a toujours quantité 1 (clampé dans CHARACTER.Stuff à l'équipement, à l'édition de quantité et à la relecture) — s'il en reste d'autres au sac à dos, seul 1 est équipé.
   Règle maison (2026-11-23) : mode mort dans l'onglet Aventure — les dégâts ne bornent plus les PV à 0 (ils peuvent passer négatif), PV < 0 = état mort (Health.isDead, data-health-state=dead + badge « Mort » sur la bande PV) ; un save négatif se relit tel quel.
+- Points d'héroïsme (2026-12-09) : champ simple du personnage `point_heroism` (constante `HEROISM` dans `constant_divers.js` : 1 à la création, max 3, save clé `point_heroism`, clampé 0..max dans `setData`). Affichage dans le Général (cellule de grille `heroism` aux 3 breakpoints, champ lecture seule dont le clic bascule sur l'onglet Aventure, comme PV) et édition par boutons −/+ dans la bande PV de l'onglet Aventure (`event__heroism__more/less` → personnage → broadcast `event__heroism__changed`, les deux onglets suivent en place ; boutons grisés aux bornes). Tests : `scenario_heroisme.js`.
 - Un seul scroll vertical, jamais deux (décision utilisateur, 2026-12-04) :
   sur écran large le papier `.character-content` est borné à la hauteur du
   viewport (`height: min(--size-sheet-height, 100dvh - 2*--s-2xl)`, fallback
@@ -774,14 +780,15 @@ niveau 5, "expertise en réflexes" validée) :
    active ("Historique" tronqué à 768/390), SCROLLCHAIN = PAGE seule.
    PIÈGE : `responsive.html` n'avait plus les scripts `sheet/js/effect/*`
    ni `sheet_effect.css` (ajoutés 2026-12-07, boot cassé sinon).
-1. PRIME DE CARACTÉRISTIQUE AU-DELÀ DE 18 (remontée utilisateur 2026-12-04)
-   : en PF2, à 18 ou plus, chaque prime ne vaut +1 (18 → 19), pas +2.
-   Piste : `computeBonusDelta` (`sheet/js/characteristic/characteristic.js:294`)
-   teste `final_value.value > 18 ? 1 : 2` — à 18 le boost passe encore à +2
-   (18 → 20) ; la condition devrait être `>= 18`. Vérifier aussi que la
-   valeur testée est la valeur AVANT pose du boost (sinon la prime déjà
-   posée fausse le calcul), et répercuter dans l'affichage des cellules
-   (Niv1/Niv5…/Race/Classe/Historique) + scénarios.
+1. ~~PRIME DE CARACTÉRISTIQUE AU-DELÀ DE 18~~ — fait le 2026-12-09 :
+   `computeBonusDelta` (`sheet/js/characteristic/characteristic.js`) teste
+   désormais la valeur AVANT pose de la prime (la contribution de la cellule
+   courante est retirée du total — cas forced où elle est déjà posée au calcul)
+   avec `>= 18` → +1 (18 → 19) ; une pénalité (`param__is_malus`) vaut toujours
+   −2, la règle du +1 ne concernant que les primes. L'affichage des cellules
+   suit (la valeur posée est rendue telle quelle). Scénario `scenario_boost_18.js`
+   (prime à 18 = +1, prime à 10 = +2, malus à 19+ = −2, save/load) ; contrôle
+   négatif : sans le fix, les 2 tests passent au rouge.
 2. EN ATTENTE DE DÉCISION UTILISATEUR (maquettes proposées, non validées) :
    - **Bonus optionnel sur les actions** : champ bonus (+ type, ex.
      « +1 » « Circonstance ») sur les entrées `action` des Ajustements,
