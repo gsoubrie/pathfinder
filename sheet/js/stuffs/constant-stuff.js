@@ -89,6 +89,13 @@ STUFF.DATA_KEYS = {
 // The consumables stack (a potion counts, a sword does not) : the trait
 // drives the quantity, data-based, it survives a re-scrap
 STUFF.CONSUMABLE_TRAIT = "Consommable";
+// Trait « À identifier » : un objet magique marqué ainsi cache sa magie
+// (nom de base affiché, trait « Magique » masqué) tant qu'il n'est pas identifié
+STUFF.UNIDENTIFIED_TRAIT = "À identifier";
+STUFF.MAGIC_TRAIT        = "Magique";
+// Le sort d'identification PF2e (« Identification ») : toute orthographe
+// contenant « identif » est acceptée
+STUFF.IDENTIFY_SPELL_RE  = /identif/i;
 
 // The storage locations of the inventory (PF2 : the character wears
 // the equipped stuff, carries the backpack, leaves the rest somewhere
@@ -453,10 +460,28 @@ STUFFS.getCarriedBulk = function ( bulk_total ) {
     return Math.floor( bulk_total / 2 );
 };
 
+// The base model name of a (possibly rune-composed) name, resolved through
+// the common dataset : "Dague (Puissance d'arme +1)" -> "Dague", a free name
+// or a real parenthesized entry ("Huile (1/2 l)") stays as-is
+STUFFS.baseNameOf = function ( name ) {
+    let entry = STUFFS.getByName( name );
+    return entry ? entry.name : String( name || "" );
+};
+
 STUFFS.getByName = function ( name ) {
-    for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
-        if ( STUFFS[ i ].name === name ) {
-            return STUFFS[ i ];
+    // Exact name first, then the base name without a trailing " (…)" : the
+    // loot/admin names compose a rune suffix ("Dague (Puissance d'arme +1)")
+    // and the common base recognizes the item through its base model
+    let candidates = [ name ];
+    let m          = String( name || "" ).match( /^(.+) \([^()]+\)$/ );
+    if ( m ) {
+        candidates.push( m[ 1 ] );
+    }
+    for ( let c = 0, _size_c = candidates.length; c < _size_c; c++ ) {
+        for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
+            if ( STUFFS[ i ].name === candidates[ c ] ) {
+                return STUFFS[ i ];
+            }
         }
     }
     return null;

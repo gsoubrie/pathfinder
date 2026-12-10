@@ -1089,3 +1089,24 @@
     border-color : var(--c-gold);
     color        : var(--c-gold-light);
 }
+
+/* Puce « À identifier » : cliquable quand le personnage a le sort
+   d'identification (ou le MJ depuis la page du joueur), inerte sinon */
+.stuffs-entry-trait--unidentified {
+    border-color : var(--c-gold);
+    color        : var(--c-gold-light);
+    cursor       : pointer;
+    font-style   : italic;
+}
+
+.stuffs-entry-trait--unidentified.disabled {
+    cursor      : not-allowed;
+    opacity     : 0.55;
+}
+
+.stuffs-identify-feedback {
+    color     : var(--c-text-muted);
+    font-size : 12px;
+    font-style: italic;
+    margin    : var(--s-xs) 0;
+}

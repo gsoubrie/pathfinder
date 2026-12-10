@@ -11,17 +11,23 @@
  */
 
 // Stub en mémoire de REMOTE.Save (auth + écriture) ; retourne la restauration
-function TEST_stubRemoteSave( store, user ) {
+function TEST_stubRemoteSave( store, user, claims_store ) {
+    claims_store = claims_store || {};
     let _orig = {
-        "isConfigured": REMOTE.Save.isConfigured,
-        "whenAuth"    : REMOTE.Save.whenAuth,
-        "push"        : REMOTE.Save.push,
-        "_pushAs"     : REMOTE.Save._pushAs,
-        "fetch"       : REMOTE.Save.fetch,
-        "fetchDoc"    : REMOTE.Save.fetchDoc,
-        "askLogin"    : REMOTE.Save.askLogin,
-        "askAccess"   : REMOTE.Save.askAccess
+        "isConfigured"   : REMOTE.Save.isConfigured,
+        "whenAuth"       : REMOTE.Save.whenAuth,
+        "push"           : REMOTE.Save.push,
+        "_pushAs"        : REMOTE.Save._pushAs,
+        "fetch"          : REMOTE.Save.fetch,
+        "fetchDoc"       : REMOTE.Save.fetchDoc,
+        "askLogin"       : REMOTE.Save.askLogin,
+        "askAccess"      : REMOTE.Save.askAccess,
+        "claimLootLine"  : REMOTE.Save.claimLootLine,
+        "fetchLootClaims": REMOTE.Save.fetchLootClaims,
+        "createIdentifyRequest": REMOTE.Save.createIdentifyRequest
     };
+    let _orig_user = REMOTE.Save.user;
+    REMOTE.Save.user = user;
     REMOTE.Save.isConfigured = function () { return true; };
     REMOTE.Save.whenAuth     = function () { return Promise.resolve( user ); };
     REMOTE.Save._pushAs      = function ( u, uuid, data, name ) {
@@ -45,15 +51,66 @@ function TEST_stubRemoteSave( store, user ) {
     };
     REMOTE.Save.askLogin     = function ( on_done ) { on_done( user ); };
     REMOTE.Save.askAccess    = function ( uuid, doc, on_done ) { if ( on_done ) { on_done( "local" ); } };
+    // Stub de la transaction de claim loot : même logique sur claims_store
+    // (un doc par loot uuid), un seul gagnant comme runTransaction
+    REMOTE.Save.claimLootLine = function ( loot_uuid, line_key, qty, coins_amount, totals, name ) {
+        REMOTE.Save.__claim_calls.push( { "loot": loot_uuid, "line": line_key, "qty": qty } );
+        let doc = claims_store[ loot_uuid ];
+        if ( !doc ) {
+            doc = { "totals": totals, "claims": {} };
+            claims_store[ loot_uuid ] = doc;
+        }
+        let claims = doc.claims[ line_key ] || [];
+        if ( line_key === "coins" ) {
+            for ( let c = 0, _size_c = REMOTE.Save.COIN_KEYS.length; c < _size_c; c++ ) {
+                let ck = REMOTE.Save.COIN_KEYS[ c ];
+                let taken = 0;
+                for ( let i = 0, _size_i = claims.length; i < _size_i; i++ ) { taken += ( claims[ i ].coins && claims[ i ].coins[ ck ] ) || 0; }
+                let remaining = ( ( doc.totals.coins || {} )[ ck ] || 0 ) - taken;
+                if ( ( coins_amount[ ck ] || 0 ) > remaining ) {
+                    return Promise.resolve( { "ok": false, "by": claims.map( function ( x ) { return x.name; } ), "remaining_coins": remaining, "coin": ck, "claims_doc": doc } );
+                }
+            }
+            claims.push( { "uid": user.uid, "name": name, "coins": coins_amount } );
+            doc.claims[ line_key ] = claims;
+            return Promise.resolve( { "ok": true, "claims_doc": doc } );
+        }
+        let total = doc.totals[ line_key ] || 0;
+        let taken_qty = 0;
+        for ( let i = 0, _size_i = claims.length; i < _size_i; i++ ) { taken_qty += claims[ i ].qty || 0; }
+        let remaining_qty = total - taken_qty;
+        if ( qty > remaining_qty ) {
+            return Promise.resolve( { "ok": false, "by": claims.map( function ( x ) { return x.name; } ), "remaining": remaining_qty, "claims_doc": doc } );
+        }
+        claims.push( { "uid": user.uid, "name": name, "qty": qty } );
+        doc.claims[ line_key ] = claims;
+        return Promise.resolve( { "ok": true, "claims_doc": doc });
+    };
+    REMOTE.Save.__claim_calls    = [];
+    REMOTE.Save.fetchLootClaims  = function ( loot_uuid ) {
+        return Promise.resolve( claims_store[ loot_uuid ] || null );
+    };
+    // Stub des demandes d'identification : enregistrées en mémoire
+    REMOTE.Save.__identify_calls = [];
+    REMOTE.Save.createIdentifyRequest = function ( character_uuid, character_name, stuff_uuid, item_label, user ) {
+        REMOTE.Save.__identify_calls.push( { "character": character_uuid, "character_name": character_name, "stuff_uuid": stuff_uuid, "item": item_label, "uid": user ? user.uid : null } );
+        return Promise.resolve( true );
+    };
     return function () {
-        REMOTE.Save.isConfigured = _orig.isConfigured;
-        REMOTE.Save.whenAuth     = _orig.whenAuth;
-        REMOTE.Save.push         = _orig.push;
-        REMOTE.Save._pushAs      = _orig._pushAs;
-        REMOTE.Save.fetch        = _orig.fetch;
-        REMOTE.Save.fetchDoc     = _orig.fetchDoc;
-        REMOTE.Save.askLogin     = _orig.askLogin;
-        REMOTE.Save.askAccess    = _orig.askAccess;
+        REMOTE.Save.isConfigured    = _orig.isConfigured;
+        REMOTE.Save.whenAuth        = _orig.whenAuth;
+        REMOTE.Save.push            = _orig.push;
+        REMOTE.Save._pushAs         = _orig._pushAs;
+        REMOTE.Save.fetch           = _orig.fetch;
+        REMOTE.Save.fetchDoc        = _orig.fetchDoc;
+        REMOTE.Save.askLogin        = _orig.askLogin;
+        REMOTE.Save.askAccess       = _orig.askAccess;
+        REMOTE.Save.claimLootLine   = _orig.claimLootLine;
+        REMOTE.Save.fetchLootClaims = _orig.fetchLootClaims;
+        REMOTE.Save.createIdentifyRequest = _orig.createIdentifyRequest;
+        REMOTE.Save.user            = _orig_user;
+        delete REMOTE.Save.__claim_calls;
+        delete REMOTE.Save.__identify_calls;
     };
 }
 

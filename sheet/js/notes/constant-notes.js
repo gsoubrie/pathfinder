@@ -37,3 +37,8 @@ NOTES.RELOAD_FEEDBACK_NOTFOUND = "Pas de document distant pour ce personnage";
 NOTES.RELOAD_KEPT_ONE          = " conservée";
 NOTES.RELOAD_KEPT_MANY         = " conservées";
 NOTES.RELOAD_FEEDBACK_ERROR    = "Lecture Firestore refusée ou réseau coupé";
+
+// Onglet Notifications : les infos poussées par le serveur (notes from_server)
+NOTES.INFOS_SECTION_TITLE      = "Infos";
+NOTES.INFOS_EMPTY              = "Aucune info reçue du serveur pour le moment.";
+NOTES.NOTIFICATIONS_EMPTY      = "Aucune notification pour le moment.";

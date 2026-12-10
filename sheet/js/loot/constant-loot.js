@@ -25,9 +25,16 @@ LOOT.COIN_KEYS = [ "pp", "po", "pa", "pc" ];
 // The name is FREE TEXT (the admin can write anything); " / " inside a line
 // now means "fallback", it can no longer appear in an item name.
 LOOT.parseLootLine = function ( text ) {
-    let to_return = { "pct": 0, "dice": null, "qty": 0, "name": "", "coin": null, "fallback": null };
+    let to_return = { "pct": 0, "dice": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false };
     let rest      = String( text || "" ).trim();
-    let m         = rest.match( /^(\d+)\s*%\s*(.+)$/ );
+    // "!" prefix: the item is sent UNIDENTIFIED (« À identifier » on the player
+    // side — the magic stays hidden until the MJ reveals the real object)
+    let m         = rest.match( /^!\s*(.+)$/ );
+    if ( m ) {
+        to_return.unidentified = true;
+        rest                  = m[ 1 ];
+    }
+    m             = rest.match( /^(\d+)\s*%\s*(.+)$/ );
     if ( m ) {
         to_return.pct = parseInt( m[ 1 ], 10 );
         rest          = m[ 2 ];
@@ -122,19 +129,25 @@ LOOT.splitBonusSuffix = function ( name, known_runes ) {
 LOOT.buildLineText = function ( line ) {
     let suffix = LOOT.bonusSuffix( line.bonus );
     let name   = line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" );
+    let text;
     switch ( line.mode ) {
-        case "qty":  return ( line.qty || 1 ) + " " + name;
-        case "dice": return ( line.diceN || 1 ) + "d" + ( line.diceF || 6 ) + " " + name;
-        case "pct":  return ( line.pct || 100 ) + "% " + name;
+        case "qty":  text = ( line.qty || 1 ) + " " + name; break;
+        case "dice": text = ( line.diceN || 1 ) + "d" + ( line.diceF || 6 ) + " " + name; break;
+        case "pct":  text = ( line.pct || 100 ) + "% " + name; break;
         case "pct_fallback":
             if ( line.fallback && line.fallback !== "__none" ) {
                 let fb_suffix = LOOT.bonusSuffix( line.fallback_bonus );
-                return ( line.pct || 100 ) + "% " + name + " / " + line.fallback + ( fb_suffix ? " " + fb_suffix : "" );
+                text = ( line.pct || 100 ) + "% " + name + " / " + line.fallback + ( fb_suffix ? " " + fb_suffix : "" );
             }
-            return ( line.pct || 100 ) + "% " + name;
-        case "free": return line.free || "";
-        default:     return name;
+            else {
+                text = ( line.pct || 100 ) + "% " + name;
+            }
+            break;
+        case "free": text = line.free || ""; break;
+        default:     text = name;
     }
+    // "!" = objet envoyé non identifié (« À identifier » côté joueur)
+    return ( line.unidentified ? "! " : "" ) + text;
 };
 
 LOOT.buildValueText = function ( value_item ) {
@@ -173,7 +186,7 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
         return { "coin_line": coin_line };
     }
     let line = {
-        "mode": "always", "item": p.name, "bonus": "", "free": "",
+        "mode": "always", "item": p.name, "bonus": "", "free": "", "unidentified": !!p.unidentified,
         "qty": p.qty || 1, "pct": p.pct || 50,
         "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6,
         "fallback": "__none", "fallback_bonus": ""
@@ -201,6 +214,41 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
     return { "line": line };
 };
 
+//********************************************  ADMIN FORM DATALISTS (common base)  **************************************************//
+// The equipment NAME lists of the admin loot form datalists, derived from the
+// SAME dataset the sheet loads (STUFFS — the common base, admin.html loads it
+// too) : every suggested name is a name the player side recognizes
+// (STUFFS.getByName). Runes = the " (rune)" entries ; the treasure list is
+// intersected with the given treasure names (gem/art-object scrape) so a
+// suggested treasure is a dataset name too.
+LOOT.adminItemLists = function ( dataset, treasure_names ) {
+    let to_return    = { "all": [], "treasure": [], "runes": [] };
+    let treasure_set = {};
+    if ( treasure_names ) {
+        for ( let i = 0, _size_i = treasure_names.length; i < _size_i; i++ ) {
+            treasure_set[ treasure_names[ i ] ] = true;
+        }
+    }
+    for ( let i = 0, _size_i = dataset.length; i < _size_i; i++ ) {
+        let name = dataset[ i ] && dataset[ i ].name;
+        if ( !name ) {
+            continue;
+        }
+        to_return.all.push( name );
+        if ( / \(rune\)$/.test( name ) ) {
+            to_return.runes.push( name );
+        }
+        else if ( treasure_set[ name ] ) {
+            to_return.treasure.push( name );
+        }
+    }
+    let sort_fr = function ( a, b ) { return a.localeCompare( b, "fr" ); };
+    to_return.all.sort( sort_fr );
+    to_return.treasure.sort( sort_fr );
+    to_return.runes.sort( sort_fr );
+    return to_return;
+};
+
 // Human-readable badge of a line, for the template list ("25% de chance · Épée longue (Puissance d'arme +1)  sinon  Épée longue")
 LOOT.lineBadge = function ( text ) {
     let p    = LOOT.parseLootLine( text );
@@ -222,6 +270,9 @@ LOOT.lineBadge = function ( text ) {
     }
     if ( p.fallback ) {
         core += "  sinon  " + p.fallback.name;
+    }
+    if ( p.unidentified ) {
+        core = "à identifier · " + core;
     }
     return core;
 };
@@ -279,25 +330,31 @@ LOOT.rollTemplate = function ( template ) {
             result.coins[ active.coin ] += qty;
         }
         else if ( qty > 0 ) {
-            result.lines.push( { "item": active.name, "qty": qty } );
+            result.lines.push( { "item": active.name, "qty": qty, "unidentified": !!p.unidentified } );
         }
     }
     return result;
 };
 
 // The entry pushed into save.loot of each checked character: one entry per
-// roll, the uuid makes it unique (no dedup — each send is a new corpse)
+// roll, the uuid makes it unique (no dedup — each send is a new corpse).
+// qty = remaining (pickable), qty_total = rolled total; same for the coins.
 LOOT.buildLootEntry = function ( result ) {
     let lines = [];
     for ( let i = 0, _size_i = result.lines.length; i < _size_i; i++ ) {
-        lines.push( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "taken": false } );
+        lines.push( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": !!result.lines[ i ].unidentified } );
+    }
+    let coins = {}, coins_total = {};
+    for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+        coins[ LOOT.COIN_KEYS[ c ] ]       = result.coins[ LOOT.COIN_KEYS[ c ] ] || 0;
+        coins_total[ LOOT.COIN_KEYS[ c ] ] = result.coins[ LOOT.COIN_KEYS[ c ] ] || 0;
     }
     return {
         "uuid"        : "loot__" + Date.now() + "__" + Math.floor( Math.random() * 1000000000 ).toString( 36 ),
         "name"        : result.name,
         "lines"       : lines,
-        "coins"       : result.coins,
-        "coins_taken" : false,
+        "coins"       : coins,
+        "coins_total" : coins_total,
         "note"        : result.note || "",
         "rolls"       : result.rolls,
         "found"       : false
@@ -316,6 +373,147 @@ LOOT.formatCoinsMap = function ( coins_map ) {
         }
     }
     return parts.length ? parts.join( " " ) : "rien";
+};
+
+//********************************************  SHARED CLAIMS (group loot)  **************************************************//
+// In a group every member receives the SAME loot entry (pushed into save.loot
+// of each checked character), so "taken" must be shared: one Firestore
+// document per loot entry in the "loot_claims" collection (id = entry uuid),
+// created by the admin AT SEND TIME (reliable totals + recipients), recreated
+// by the first claim when absent (old sends). A "Tout" click runs a
+// TRANSACTION on this doc: first come, first served, the others get
+// "déjà pris par <name>".
+//   { totals: { "0": 2, "1": 1, "coins": { pp, po, pa, pc } },
+//     claims: { "0": [ { uid, name, qty } ], "coins": [ { uid, name, coins } ] },
+//     recipients: 5 }
+// recipients = number of checked characters at send time (set by the admin) ;
+// the players use it for the single "1/N" share shortcut.
+LOOT.buildClaimsDoc = function ( entry, recipients ) {
+    let totals = {};
+    for ( let i = 0, _size_i = entry.lines.length; i < _size_i; i++ ) {
+        totals[ String( i ) ] = entry.lines[ i ].qty_total || entry.lines[ i ].qty;
+    }
+    totals.coins = entry.coins_total || entry.coins;
+    return { "totals": totals, "claims": {}, "recipients": Math.max( 1, parseInt( recipients, 10 ) || 1 ) };
+};
+
+// Remaining quantity of a line given a claims doc (null = no doc read yet)
+LOOT.claimsRemaining = function ( claims_doc, line_key ) {
+    if ( !claims_doc ) {
+        return null;
+    }
+    let claims = claims_doc.claims[ line_key ] || [];
+    if ( line_key === "coins" ) {
+        let remaining = {};
+        for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+            let coin_key = LOOT.COIN_KEYS[ c ];
+            let taken    = 0;
+            for ( let i = 0, _size_i = claims.length; i < _size_i; i++ ) {
+                taken += ( claims[ i ].coins && claims[ i ].coins[ coin_key ] ) || 0;
+            }
+            remaining[ coin_key ] = ( ( claims_doc.totals.coins || {} )[ coin_key ] || 0 ) - taken;
+        }
+        return remaining;
+    }
+    let total = claims_doc.totals[ line_key ] || 0;
+    let taken = 0;
+    for ( let i = 0, _size_i = claims.length; i < _size_i; i++ ) {
+        taken += claims[ i ].qty || 0;
+    }
+    return total - taken;
+};
+
+// Distinct names of the claimants of a line ("pris par Ragnar, Milo")
+LOOT.claimNames = function ( claims_doc, line_key ) {
+    let to_return = [];
+    if ( !claims_doc ) {
+        return to_return;
+    }
+    let claims = claims_doc.claims[ line_key ] || [];
+    for ( let i = 0, _size_i = claims.length; i < _size_i; i++ ) {
+        if ( claims[ i ].name && to_return.indexOf( claims[ i ].name ) === -1 ) {
+            to_return.push( claims[ i ].name );
+        }
+    }
+    return to_return;
+};
+
+// Quantity shortcuts of a loot line: the fixed picks (1, 2), then the
+// fractions OF THE TOTAL clamped to the remaining (a "½ of 4 po" is 2 po
+// EVERY time, so a second ½ takes the 2 po left, not 1), then 1/N when the
+// loot was sent to N players (recipients of the claims doc, one single
+// shortcut), then "Tout" (all the remaining). A partial is shown when its
+// qty is between 1 and the remaining ; ½/⅓ deduplicated by qty, 1/N always
+// shown (its label carries the share).
+LOOT.qtyShortcuts = function ( remaining, total, recipients ) {
+    total = total || remaining;
+    if ( remaining <= 1 ) {
+        return [ { "label": LOOT.TAKE_LABEL, "qty": remaining, "all": true } ];
+    }
+    let to_return = [ { "label": "1", "qty": 1 } ];
+    if ( remaining > 2 ) {
+        to_return.push( { "label": "2", "qty": 2 } );
+    }
+    let shown = to_return.map( function ( shortcut ) { return shortcut.qty; } );
+    let half = Math.min( Math.floor( total / 2 ), remaining );
+    if ( half >= 1 && shown.indexOf( half ) === -1 ) {
+        to_return.push( { "label": "½", "qty": half } );
+        shown.push( half );
+    }
+    let third = Math.min( Math.floor( total / 3 ), remaining );
+    if ( third >= 1 && shown.indexOf( third ) === -1 ) {
+        to_return.push( { "label": "⅓", "qty": third } );
+        shown.push( third );
+    }
+    if ( recipients >= 2 ) {
+        let nth = Math.min( Math.max( 1, Math.floor( total / recipients ) ), remaining );
+        if ( nth >= 1 && nth < remaining ) {
+            to_return.push( { "label": "1/" + recipients, "qty": nth } );
+        }
+    }
+    to_return.push( { "label": LOOT.TAKE_LABEL, "qty": remaining, "all": true } );
+    return to_return;
+};
+
+// Coin shortcuts: same fractions of the TOTAL clamped per coin to the
+// remaining (a second ½ of 4 po takes the 2 po left, not 1), then 1/N (share,
+// hidden when it would take everything — "Tout" covers it), then "Tout"
+LOOT.coinShortcuts = function ( coins_remaining, coins_total, recipients ) {
+    coins_total = coins_total || coins_remaining;
+    let to_return = [];
+    let fractions = [ { "label": "½", "div": 2 }, { "label": "⅓", "div": 3 } ];
+    if ( recipients >= 2 ) {
+        fractions.push( { "label": "1/" + recipients, "div": recipients, "share": true } );
+    }
+    let seen_keys = [];
+    for ( let f = 0, _size_f = fractions.length; f < _size_f; f++ ) {
+        let amount = {};
+        let any    = false;
+        let is_all = true;
+        for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+            let coin_key = LOOT.COIN_KEYS[ c ];
+            let total    = coins_total[ coin_key ] || 0;
+            // fraction OF THE TOTAL, clamped to the remaining ; the 1/N share
+            // is worth at least 1 coin
+            let part = fractions[ f ].share ? Math.max( 1, Math.floor( total / fractions[ f ].div ) ) : Math.floor( total / fractions[ f ].div );
+            amount[ coin_key ] = Math.min( part, coins_remaining[ coin_key ] || 0 );
+            if ( amount[ coin_key ] > 0 ) {
+                any = true;
+            }
+            if ( amount[ coin_key ] !== ( coins_remaining[ coin_key ] || 0 ) ) {
+                is_all = false;
+            }
+        }
+        let key = JSON.stringify( amount );
+        if ( any && ( fractions[ f ].share ? !is_all : seen_keys.indexOf( key ) === -1 ) ) {
+            if ( !fractions[ f ].share ) {
+                seen_keys.push( key );
+            }
+            to_return.push( { "label": fractions[ f ].label, "amount": amount } );
+        }
+    }
+    to_return.push( { "label": LOOT.TAKE_LABEL, "amount": coins_remaining, "all": true } );
+    return to_return;
 };
 
 //********************************************  ADMIN UI LABELS  **************************************************//
@@ -349,11 +547,19 @@ LOOT.PERSON_SUFFIX               = " perso";
 LOOT.SECTION_TITLE               = "Loot à fouiller";
 LOOT.EMPTY_LABEL                 = "Aucun loot reçu pour le moment.";
 LOOT.CARD_PREFIX                 = "Loot — ";
-LOOT.FOUND_PILL                  = "fouillé";
 LOOT.TAKEN_LABEL                 = "pris";
 LOOT.COINS_LABEL                 = "Argent : ";
-LOOT.TAKE_LABEL                  = "Prendre la sélection";
-LOOT.FINISH_LABEL                = "Terminer la fouille";
+LOOT.TAKE_LABEL                  = "Tout";
+LOOT.TAKE_TITLE                  = "Tout prendre (part direct au sac à dos / à la bourse)";
+LOOT.CLEAN_TITLE                 = "Tout nettoyer (les loots reçus sont retirés, ils ne reviendront pas au prochain rechargement)";
+LOOT.RELOAD_TITLE                = "Recharger le loot depuis le serveur";
+LOOT.ALREADY_TAKEN               = "Déjà pris";
+LOOT.REMAINING_SUFFIX            = " — plus que ";
+LOOT.RESTANT                     = " restant";
+LOOT.CLAIM_ERROR                 = "Claim indisponible (réseau ou règles Firestore) — rien n'a été pris";
+LOOT.TO_BACKPACK                 = " → sac à dos";
+LOOT.TO_PURSE                    = " → bourse";
+LOOT.CLEANED_FEEDBACK            = "Loot nettoyé.";
 LOOT.RELOAD_FEEDBACK_OK          = "Loot rechargé depuis Firestore";
 LOOT.RELOAD_FEEDBACK_OFFLINE     = "Firestore non configuré";
 LOOT.RELOAD_FEEDBACK_NOTFOUND    = "Pas de document distant pour ce personnage";

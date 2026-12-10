@@ -87,7 +87,13 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   (chance + montant fixe) / « 50% 3d6 pa » (chance + argent en dés) /
   « 25% épée +1 / épée longue » (repli « / » : si le jet de % est raté, la
   partie après « / » est donnée à la place — nom simple, monnaie comprise ;
-  « / » ne peut plus apparaître dans un nom d'objet, 2026-12-09). Templates
+  « / » ne peut plus apparaître dans un nom d'objet, 2026-12-09). Préfixe
+  « ! » en tête de ligne = objet envoyé NON identifié (2026-12-10, voir
+  « À identifier » ci-dessous) : case à cocher « À identifier » dans le
+  formulaire guidé, le flag traverse `LOOT.parseLootLine` / `buildLineText`
+  / `parseLineForForm` / `lineBadge` (« à identifier · »), le tirage
+  (`rollTemplate` / `buildLootEntry`) et la prise
+  (`addStuffQuantity(..., unidentified)`). Templates
   existants valides tels quels. Case ×N = N utilisations. **L'aléa est
   fait à l'envoi** (`LOOT.rollTemplate`, une fois par utilisation), le
   résultat d'un tirage est poussé tel quel dans `save.loot` de CHAQUE
@@ -163,6 +169,27 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   (champ `found` conservé en relecture des vieux saves, sans UI). Le 🔄 de
   la barre Notes fusionne aussi `save.loot` (même règle que les notes) +
   relit les claims. Tests : `scenario_loot.js`.
+- **Objets « À identifier »** (2026-12-10) : champ `unidentified` sur
+  `Stuff` (save `stuffs`), posé par l'admin (préfixe « ! » d'une ligne de
+  loot, case du formulaire guidé) ou par le MJ. Tant que le flag est posé,
+  l'entrée affiche son NOM DE BASE (`STUFFS.baseNameOf`, sans le suffixe
+  « (…) » — ex. « Dague » pour « Dague (Puissance d'arme +1) »), la puce
+  « Magique » et la popup « ? » sont masquées, et une puce cliquable
+  « À identifier » apparaît (`stuffs_window.js`, classe
+  `stuffs-entry-trait--unidentified`). Clic = `event__stuff__identify`
+  (routé dans `character-controller.js`) : si le personnage connaît un sort
+  matchant `/identif/i` (`STUFF.IDENTIFY_SPELL_RE`, `character.hasIdentifySpell()`),
+  une demande est poussée dans la collection Firestore `identify_requests`
+  (`REMOTE.Save.createIdentifyRequest`, règle `allow read, write: if
+  request.auth != null;`) et l'onglet admin « Identification » liste les
+  demandes en attente avec bouton « Révéler » (pose `unidentified=false`
+  dans le save du personnage + supprime la demande) ; si l'utilisateur
+  courant EST le propriétaire du doc (`doc.owner === user.uid`, admin
+  depuis la page du joueur), l'objet est révélé direct (save + push) ;
+  sinon la puce est désactivée (pas d'onclick) et le statut est notifié
+  (`event__stuff__identified` : revealed / sent / denied / error, feedback
+  `.stuffs-identify-feedback`). `STUFFS.getByName` retombe sur le nom de
+  base pour reconnaître l'objet. Tests : `scenario_identification.js`.
 - Sujet « Divinités » de la Bibliothèque (puce en dernier, 2026-12-03) :
   liste alphabétique des entrées `deity` du compendium (`OBJECT.getKnownDeities`),
   carte = tag Divinité + key line « Domaines : … — Arme : … — Font : … —
@@ -3605,6 +3632,12 @@ Run : 265 OK / 0 ECHEC ×2.
 - Jamais de commit ni de push par l'agent : la gestion des commits et des
   pushes (`git commit`, `git push`, remotes) appartient à l'utilisateur —
   l'agent livre du code modifié dans la copie de travail, rien d'autre.
+- Format de message de commit exigé par l'utilisateur (2026-12-10) : quand
+  l'utilisateur demande « message commit », l'agent fournit UNIQUEMENT une
+  liste de bullets courtes (style `• sujet : ce qui change`), copiable telle
+  quelle dans PyCharm — PAS de paragraphe introductif, PAS de bloc de code
+  markdown, PAS de phrase de conclusion. Un bullet par feature, pas par
+  fichier.
 - Le test de la partie la plus avancée appartient à l'UTILISATEUR : les
   scénarios verrouillent le comportement déjà vérifié, l'utilisateur explore
   la frontière lui-même dans la vraie feuille (ses retours manuels — fond du
@@ -3635,4 +3668,4 @@ Run : 265 OK / 0 ECHEC ×2.
 
 Round 120 = ONGLET NOTES EN LISTE TRIABLE AVEC RECHERCHE (port du POC C:\dev\poc\onglet-notes validé par l’utilisateur : « fais ce que tu m’as montré dans le poc »). La vue par sections disparaît : liste plate en grille partagée en-tête/lignes (Catégorie 150px / Titre / Aperçu / actions), en-têtes Catégorie et Titre cliquables (▲▼, tri localeCompare « fr », catégorie triée au secondaire par titre), bouton « Ordre d’ajout » pour revenir à l’ordre du conteneur. Puces de filtre par catégorie avec compte (« Toutes (N) » + une puce par catégorie, dans l’ordre d’apparition). Recherche full-text façon Bibliothèque : un champ + « + », commit par Entrée OU le bouton (claviers virtuels), chaque filtre posé devient un tag retirable par sa ×, un tag matche catégorie OU titre OU texte complet (toLowerCase + indexOf), les tags se combinent en ET ; états « Rien ici pour le moment » (vide) et « Aucune note ne correspond aux filtres posés » (filtré à zéro). Clic sur une ligne = dépliage du texte complet en pleine largeur (la roue ⚙ et la croix × gardent leurs handlers inline sur data-uuid, le bus stoppe la propagation). L’état de vue (tri, filtre, tags, ligne dépliée) vit sur l’instance de la fenêtre et survit aux re-rendus (ajout/retrait/édition, activation de l’onglet), comme la Bibliothèque. La popup d’édition (note-edit-popup.js) est inchangée. UI de la fenêtre en addEventListener direct sur son propre DOM (pattern Bibliothèque), seuls ajout/retrait/édition passent par le bus. Media query < 720px : la colonne aperçu se replie, les actions passent en 3e colonne. Fichiers : constant-notes.js (nouvelles constantes), notes_window.js (réécrit), sheet_notes.css (bloc sections remplacé), scenario_notes.js (8 tests : page vide, ajout+dépliage, tri, filtre, recherche tags, édition, retrait, save/load). Run headless : 310 OK / 0 ECHEC ×3 (300 avant, +10 assertions notes).
 
-Round 121 = SUPPRESSION DU PARTAGE EN ÉCRITURE (décision utilisateur 2026-12-10 : « je vois pas l'intérêt du label Partagé — à supprimer »). Le mécanisme Round 111 part : plus de champ `members` sur le doc, plus de collections `users` / `access_requests`, plus de demandes d'accès (`askAccess`), plus de badge « Partagé », plus de section Partage dans la popup 💾, plus de méthodes REMOTE.Save de partage (isMember, ensureUserProfile, findUidByEmail, getMemberInfos, addMember, removeMember, createAccessRequest, listAccessRequests, hasPendingRequest, acceptRequest) ni des événements `event__share__*`. `remote_access` ne vaut plus que `owner` / `readonly` / `local` : un compte connecté non propriétaire voit la feuille EN LECTURE SEULE depuis le doc (boot depuis `doc.save`), bouton 💾 désactivé + badge « Lecture seule » (conservés). `fetchDoc` reste (boot + reload notes/loot). firestore.rules : `update` = owner inchangé && (uid == owner || `__UID_ADMIN__`), blocs users/access_requests supprimés (à redéployer dans la console Firebase). Tests : `scenario_partage.js` supprimé, remplacé par `scenario_lecture_seule.js` (boot invité readonly + badge + 💾 désactivé + toast ; popup 💾 owner sans section Partage), stub `TEST_stubRemoteSave` allégé (plus d'askAccess/members). Run headless : voir rapport.
+Round 121 = SUPPRESSION DU SEUL LABEL « PARTAGÉ » (décision utilisateur 2026-12-10, précisée après un premier passage trop large finalement annulé : la fonctionnalité de partage en écriture RESTE — membres, demandes d'accès, section Partage de la popup 💾, collections users/access_requests et règles Firestore inchangées). Seul le badge « Partagé » à côté du 💾 disparaît : `remote_access` vaut toujours owner/member/readonly/local et un membre garde le 💾 actif, mais aucun badge n'est posé en member (character-controller.js) ; le badge « Lecture seule » est conservé en readonly. Test : scenario_partage.js, boot membre = remote_access member + 💾 actif + AUCUN badge.

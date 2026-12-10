@@ -110,7 +110,8 @@ CONTROLLER.Character = (function ( self ) {
         self.current_character.computeHTML();
 
         // Niveau d'accès distant posé sur le body : le bouton 💾 se désactive
-        // en lecture seule et un badge qualifie la feuille (partagée / lecture seule)
+        // en lecture seule et un badge « Lecture seule » qualifie la feuille (pas de
+        // badge « Partagé » pour un membre, décision utilisateur 2026-12-10)
         document.body.dataset.remoteAccess = self.remote_access || "local";
         let _save_button = document.querySelector( ".character-sheet-windows .save-button" );
         if ( _save_button && _save_button.parentNode ) {
@@ -119,14 +120,14 @@ CONTROLLER.Character = (function ( self ) {
                 _save_button.setAttribute( "title", "Lecture seule — demandez l'accès au propriétaire" );
             }
             let _badge = _save_button.parentNode.querySelector( ".remote-access-badge" );
-            if ( !_badge && ( self.remote_access === "readonly" || self.remote_access === "member" ) ) {
+            if ( !_badge && self.remote_access === "readonly" ) {
                 _badge = SERVICE.DOM.createElement( "div", { class: "remote-access-badge" } );
                 _save_button.parentNode.insertBefore( _badge, _save_button.nextSibling );
             }
             if ( _badge ) {
-                if ( self.remote_access === "readonly" || self.remote_access === "member" ) {
-                    _badge.textContent = self.remote_access === "readonly" ? "Lecture seule" : "Partagé";
-                    _badge.setAttribute( "data-mode", self.remote_access );
+                if ( self.remote_access === "readonly" ) {
+                    _badge.textContent = "Lecture seule";
+                    _badge.setAttribute( "data-mode", "readonly" );
                 }
                 else {
                     _badge.parentNode.removeChild( _badge );

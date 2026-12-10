@@ -25,8 +25,13 @@ ADMIN.Main = (function () {
     let editing_loot     = null;
     let last_loot_rolls  = [];
     let dom           = {};
-    // name-only equipment lists (constant-admin-items.js) for the form datalists
-    let item_lists    = ( typeof ADMIN_ITEMS !== "undefined" ) ? ADMIN_ITEMS : { "all": [], "treasure": [], "runes": [] };
+    // Equipment name lists for the form datalists, derived from the COMMON
+    // base (STUFFS — the same dataset index.html loads) : every suggested name
+    // is recognized on the player side. The treasure names (gem/art-object
+    // scrape, constant-admin-items.js) are intersected with the dataset.
+    let item_lists    = ( typeof STUFFS !== "undefined" )
+        ? LOOT.adminItemLists( STUFFS, ( typeof ADMIN_ITEMS !== "undefined" ) ? ADMIN_ITEMS.treasure : null )
+        : ( ( typeof ADMIN_ITEMS !== "undefined" ) ? ADMIN_ITEMS : { "all": [], "treasure": [], "runes": [] } );
     // état du formulaire guidé (la syntaxe n'est jamais tapée, elle est générée)
     let loot_form     = { "lines": [], "values": [], "coins": [] };
 
@@ -81,6 +86,8 @@ ADMIN.Main = (function () {
         dom.loot_send_btn       = document.getElementById( "loot-send-btn" );
         dom.loot_send_feedback  = document.getElementById( "loot-feedback" );
         dom.loot_journal        = document.getElementById( "loot-journal-body" );
+        dom.identify_list       = document.getElementById( "identify-list" );
+        dom.identify_feedback   = document.getElementById( "identify-feedback" );
         try {
             closed_tabs = JSON.parse( sessionStorage.getItem( "pathfinder_admin_closed_tabs" ) || "{}" ) || {};
         } catch ( e ) {
@@ -161,6 +168,9 @@ ADMIN.Main = (function () {
 
     //********************************************  ONGLETS  **************************************************//
     function _activateTab( tab_id ) {
+        if ( tab_id === "identify" ) {
+            renderIdentifyRequests();
+        }
         dom.tabs_bar.querySelectorAll( ".tab" ).forEach( function ( t ) {
             t.classList.toggle( "active", t.getAttribute( "data-tab" ) === tab_id );
         } );
@@ -531,7 +541,7 @@ ADMIN.Main = (function () {
     // Chaque ligne = sélecteurs de mode + champs ; la syntaxe est GÉNÉRÉE
     // (LOOT.build*Text) et affichée en lecture seule — jamais tapée à la main
     function _newLootLine() {
-        return { "mode": "always", "item": "", "bonus": "", "free": "", "qty": 1, "pct": 50, "diceN": 1, "diceF": 6, "fallback": "__none", "fallback_bonus": "" };
+        return { "mode": "always", "item": "", "bonus": "", "free": "", "unidentified": false, "qty": 1, "pct": 50, "diceN": 1, "diceF": 6, "fallback": "__none", "fallback_bonus": "" };
     }
     function _newLootValue() {
         return { "mode": "always", "item": "", "qty": 1, "pct": 50, "diceN": 1, "diceF": 6 };
@@ -679,6 +689,18 @@ ADMIN.Main = (function () {
                 _updateLineSyntax( row, LOOT.buildLineText( line ) );
             } );
         }
+        // « ! » : l'objet part non identifié (« À identifier » côté joueur, la
+        // magie révélée par le MJ via l'onglet Identification)
+        let unid = _lootEl( "label", "loot-line-unidentified", row );
+        let unid_input = _lootEl( "input", null, unid );
+        unid_input.type     = "checkbox";
+        unid_input.checked  = !!line.unidentified;
+        unid_input.onchange = function () {
+            line.unidentified = unid_input.checked;
+            _updateLineSyntax( row, LOOT.buildLineText( line ) );
+        };
+        _lootEl( "span", null, unid, "À identifier" );
+        unid.title = "Envoyer l'objet non identifié : côté joueur il porte la puce « À identifier » et sa magie est masquée jusqu'à révélation par le MJ";
         _lootEl( "span", "loot-line-syntax", row, LOOT.buildLineText( line ) );
         let rm = _lootEl( "button", "btn btn-ghost loot-line-remove", row, "×" );
         rm.title   = "Retirer la ligne";
@@ -996,6 +1018,95 @@ ADMIN.Main = (function () {
         dom.loot_journal.appendChild( entry );
     }
 
+    //********************************************  IDENTIFICATION (« À identifier »)  **************************************************//
+    // Pending identify requests (collection identify_requests, status pending) :
+    // « Révéler » clears the unidentified marker in the character save (the real
+    // object reappears on the player side at the next reload) and drops the request.
+    function renderIdentifyRequests() {
+        if ( !dom.identify_list ) {
+            return;
+        }
+        if ( !REMOTE.Save.ready ) {
+            dom.identify_list.innerHTML = "<div class=\"journal-empty\">Connectez-vous pour voir les demandes.</div>";
+            return;
+        }
+        REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).get().then( function ( snap ) {
+            let rows = [];
+            snap.forEach( function ( d ) {
+                let data = d.data();
+                if ( data.status === "pending" ) {
+                    rows.push( { "id": d.id, "data": data } );
+                }
+            } );
+            rows.sort( function ( a, b ) {
+                return ( b.data.createdAt && b.data.createdAt.toMillis ? b.data.createdAt.toMillis() : 0 )
+                     - ( a.data.createdAt && a.data.createdAt.toMillis ? a.data.createdAt.toMillis() : 0 );
+            } );
+            dom.identify_list.innerHTML = "";
+            if ( !rows.length ) {
+                dom.identify_list.innerHTML = "<div class=\"journal-empty\">Aucune demande en attente.</div>";
+                return;
+            }
+            rows.forEach( function ( row ) {
+                let line  = document.createElement( "div" );
+                line.className = "identify-row";
+                let label = document.createElement( "span" );
+                label.className   = "identify-row-label";
+                label.textContent = ( row.data.character_name || row.data.character ) + " — " + row.data.item + " (demandé par " + ( row.data.name || row.data.uid ) + ")";
+                let btn   = document.createElement( "button" );
+                btn.className   = "btn";
+                btn.textContent = "Révéler";
+                btn.title       = "Retirer « À identifier » dans la sauvegarde du personnage et révéler l'objet réel";
+                btn.onclick     = function () {
+                    revealIdentify( row.id );
+                };
+                line.appendChild( label );
+                line.appendChild( btn );
+                dom.identify_list.appendChild( line );
+            } );
+        } ).catch( function () {
+            dom.identify_list.innerHTML = "<div class=\"journal-empty\">Lecture refusée (règles Firestore ?).</div>";
+        } );
+    }
+
+    function revealIdentify( req_id ) {
+        REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).get().then( function ( req_snap ) {
+            if ( !req_snap.exists ) {
+                renderIdentifyRequests();
+                return;
+            }
+            let req   = req_snap.data();
+            let ref   = REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( req.character );
+            return ref.get().then( function ( snap ) {
+                if ( !snap.exists ) {
+                    throw { "code": "not-found" };
+                }
+                let data = snap.data();
+                let save = data.save || {};
+                let found = false;
+                ( save.stuffs || [] ).forEach( function ( st ) {
+                    if ( ( st.kind + "__" + st.value ) === req.stuff_uuid ) {
+                        st.unidentified = false;
+                        found = true;
+                    }
+                } );
+                if ( !found ) {
+                    throw { "code": "stuff-not-found" };
+                }
+                return ref.update( { "save": save, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } ).then( function () {
+                    return REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).delete();
+                } ).then( function () {
+                    dom.identify_feedback.className = "feedback";
+                    dom.identify_feedback.textContent = "Révélé : « " + req.item + " » pour " + ( req.character_name || req.character ) + ".";
+                    renderIdentifyRequests();
+                } );
+            } );
+        } ).catch( function ( err ) {
+            dom.identify_feedback.className = "feedback error";
+            dom.identify_feedback.textContent = "Révélation impossible (" + ( err && err.code ? err.code : "erreur" ) + ").";
+        } );
+    }
+
     function renderLootJournal( rolls ) {
         if ( rolls ) {
             last_loot_rolls = rolls;
@@ -1061,6 +1172,11 @@ ADMIN.Main = (function () {
         rolls.forEach( function ( result ) {
             chain = chain.then( function () {
                 let entry    = LOOT.buildLootEntry( result );
+                // Doc de claims partagé du groupe (un par tirage) : créé ici à
+                // l'envoi avec les totaux du tirage + recipients (nb de persos
+                // cochés, pour le raccourci « 1/N » côté joueur) — c'est la
+                // source fiable du « déjà pris par … » quand on ramasse
+                REMOTE.Save.db.collection( "loot_claims" ).doc( entry.uuid ).set( LOOT.buildClaimsDoc( entry, ids.length ) ).catch( function () {} );
                 let ok_count = 0;
                 let failed   = [];
                 let inner    = Promise.resolve();
@@ -1130,15 +1246,17 @@ ADMIN.Main = (function () {
             let i = parseInt( k, 10 );
             if ( checked_preps[ k ] && preparations[ i ] ) {
                 let prep = preparations[ i ];
-                // Objet frais : le nom interne (name) ne part JAMAIS dans save.notes
-                notes_to_send.push( { "category": prep.category, "title": prep.title, "text": prep.text } );
+                // Objet frais : le nom interne (name) ne part JAMAIS dans save.notes.
+                // from_server marque la note poussée par le MJ : elle s'affiche dans
+                // l'onglet Notifications du joueur, pas dans sa liste Notes perso
+                notes_to_send.push( { "category": prep.category, "title": prep.title, "text": prep.text, "from_server": true } );
             }
         }
         let category = dom.event_category.value.trim();
         let title    = dom.event_title.value.trim();
         let text     = dom.event_text.value.trim();
         if ( category && title && text ) {
-            notes_to_send.push( { "category": category, "title": title, "text": text } );
+            notes_to_send.push( { "category": category, "title": title, "text": text, "from_server": true } );
         }
         if ( !notes_to_send.length ) {
             dom.feedback.className    = "feedback error";
@@ -1254,6 +1372,7 @@ ADMIN.Main = (function () {
                 _renderCount();
                 _refreshReopen();
                 _setStatus( characters.length + " personnages chargés — " + ( characters.length - Object.keys( closed_tabs ).filter( function ( k ) { return closed_tabs[ k ]; } ).length ) + " onglets ouverts. Connecté : " + user.email, "ok" );
+            renderIdentifyRequests();
             } );
         } ).catch( function ( err ) {
             let code = err && err.code ? err.code : String( err );
@@ -1279,7 +1398,7 @@ ADMIN.Main = (function () {
             "  allow create: if request.auth != null;\n" +
             "  allow update: if request.auth != null\n" +
             "    && (request.auth.uid == resource.data.owner\n" +
-            "        || request.auth.uid in resource.data.get('members', [])\n" +
+            "        || request.auth.uid in resource.data.get('members', [])\\n" +
             "        || request.auth.uid == \"" + uid + "\"); // event commun admin\n" +
             "}";
     }
@@ -1378,6 +1497,8 @@ ADMIN.Main = (function () {
         "onRowCheck": onRowCheck,
         "openCharByEl": openCharByEl,
         "activateTabByEl": activateTabByEl,
+        "renderIdentifyRequests": renderIdentifyRequests,
+        "revealIdentify": revealIdentify,
         "closeTabByEl": closeTabByEl,
         "reopenAll": reopenAll,
         "sendEvent": sendEvent,

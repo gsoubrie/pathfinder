@@ -3,11 +3,11 @@
  * @class CHARACTER.Stuff
  * @extends OBJECT.InterfaceHtml
  */
-CHARACTER.Stuff = function ( kind, value, quantity, location, comment, place, characteristics, slot, current_hp ) {
-    this.init( kind, value, quantity, location, comment, place, characteristics, slot, current_hp );
+CHARACTER.Stuff = function ( kind, value, quantity, location, comment, place, characteristics, slot, current_hp, unidentified ) {
+    this.init( kind, value, quantity, location, comment, place, characteristics, slot, current_hp, unidentified );
 };
 CHARACTER.Stuff.prototype = {
-    init: function ( kind, value, quantity, location, comment, place, characteristics, slot, current_hp ) {
+    init: function ( kind, value, quantity, location, comment, place, characteristics, slot, current_hp, unidentified ) {
         this.kind            = STUFF.OBSOLETE_KINDS[ kind ] || kind;
         this.value           = value;
         let parsed_quantity  = parseInt( quantity, 10 );
@@ -23,6 +23,9 @@ CHARACTER.Stuff.prototype = {
         this.place           = place || null;
         this.comment         = comment || null;
         this.slot            = STUFF.getSlotData( slot ) ? slot : null;
+        // Objet magique « À identifier » : la magie est masquée à l'affichage
+        // tant que le MJ ne l'a pas révélé (voir event__stuff__identify)
+        this.unidentified    = !!unidentified;
         this.current_hp      = current_hp !== null && current_hp !== undefined && !isNaN( parseInt( current_hp, 10 ) ) ? parseInt( current_hp, 10 ) : null;
         this.characteristics = {};
         let characteristics_to_read = characteristics || {};
@@ -39,6 +42,17 @@ CHARACTER.Stuff.prototype = {
     },
     getKind: function () {
         return this.kind;
+    },
+    isUnidentified: function () {
+        return !!this.unidentified;
+    },
+    // The name as DISPLAYED : an unidentified magic item shows its base model
+    // (the rune suffix and the magic stay hidden until revealed)
+    getDisplayName: function () {
+        if ( !this.unidentified ) {
+            return this.value;
+        }
+        return STUFFS.baseNameOf( this.value );
     },
     isConsumable: function () {
         return STUFFS.isConsumable( this.value );
@@ -111,7 +125,8 @@ CHARACTER.Stuff.prototype = {
             "comment"        : this.comment,
             "characteristics": this.characteristics,
             "slot"           : this.slot,
-            "current_hp"     : this.current_hp
+            "current_hp"     : this.current_hp,
+            "unidentified"    : this.unidentified
         };
     },
     //********************************************  UPDATE DATA   **************************************************//
@@ -139,6 +154,9 @@ CHARACTER.Stuff.prototype = {
                 break;
             case "slot":
                 this.slot = STUFF.getSlotData( value ) ? value : null;
+                break;
+            case "unidentified":
+                this.unidentified = !!value;
                 break;
             case "current_hp": {
                 let parsed_hp = parseInt( value, 10 );

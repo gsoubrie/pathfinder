@@ -13,10 +13,9 @@
 // ligne porte sa roue crantée (popup d'édition, comme l'Équipement) + sa
 // croix de retrait, et se déplie au clic pour lire le texte complet.
 // L'état de vue (tri, filtre, tags posés, ligne dépliée) vit sur la fenêtre
-// et survit aux re-rendus. En tête de l'onglet, la section LOOT (envois admin
-// de PNJ/coffres à fouiller) : fouille AU CHOIX, une case par ligne + une
-// case pour l'argent, « Prendre la sélection » / « Terminer la fouille »,
-// garde-fou d'encombrement appliqué côté personnage.
+// et survit aux re-rendus. Cet onglet n'affiche que les notes PERSONNELLES :
+// les notes poussées par le serveur (from_server) et le loot vivent dans
+// l'onglet Notifications.
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * @class CHARACTER.NotesWindow
@@ -29,8 +28,6 @@ CHARACTER.NotesWindow = function ( parent_name ) {
     this.search_filters  = [];
     this.open_uuid       = null;
     this.reload_status   = null;
-    this.loot_status     = null;
-    this.loot_error      = {};
     this.initSpecific( CHARACTER.NotesWindow.NAME, parent_name, "Notes" );
 };
 CHARACTER.NotesWindow.prototype = {
@@ -48,19 +45,6 @@ CHARACTER.NotesWindow.prototype = {
             // gardé sur la fenêtre (il survit aux re-rendus), puis refresh
             case "event__notes__reloaded":
                 this.reload_status = { "status": params[ "param__notes__status" ], "count": params[ "param__notes__count" ] || 0, "kept": params[ "param__notes__kept" ] || 0 };
-                this._refreshContent();
-                break;
-            // Le loot reçu de l'admin se fouille AU CHOIX dans la section en
-            // tête de l'onglet : la prise et la fin reçoivent aussi l'erreur
-            // d'encombrement éventuelle (elle vit sur la fenêtre, elle survit
-            // aux re-rendus)
-            case "event__loot__take_selection":
-            case "event__loot__finish":
-                this.loot_error[ params[ "param__loot__uuid" ] ] = params[ "param__loot__error" ] || "";
-                this._refreshContent();
-                break;
-            case "event__loot__reloaded":
-                this.loot_status = { "status": params[ "param__loot__status" ], "count": params[ "param__loot__count" ] || 0, "kept": params[ "param__loot__kept" ] || 0 };
                 this._refreshContent();
                 break;
             // Le contenu se recalcule à l'activation de l'onglet, toujours
@@ -93,7 +77,6 @@ CHARACTER.NotesWindow.prototype = {
     },
 
     _buildContent: function () {
-        this._buildLootSection( this.content_dom_element_target );
         this._buildAddRow( this.content_dom_element_target );
         this._buildSearchRow( this.content_dom_element_target );
         this._buildToolbar( this.content_dom_element_target );
@@ -101,156 +84,6 @@ CHARACTER.NotesWindow.prototype = {
         this._renderChips();
         this._renderSearchTags();
         this._renderList();
-    },
-
-    //********************************************  LOOT   **************************************************//
-    // La section loot en tête de l'onglet Notes : les PNJ/coffres envoyés
-    // par l'admin, à fouiller AU CHOIX (une case par ligne + une case pour
-    // l'argent) — le garde-fou d'encombrement est appliqué côté personnage
-    _buildLootSection: function ( parent ) {
-        let self = this;
-        this.loot_section_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-section" } ), parent );
-        // Un clic délégué sur la section : les boutons lisent leur data-uuid
-        // et les cases cochées de leur carte au clic, aucune valeur inline
-        this.loot_section_dom_element.addEventListener( "click", function ( event ) {
-            let take_button   = event.target.closest( ".notes-loot-take" );
-            let finish_button = event.target.closest( ".notes-loot-finish" );
-            if ( take_button ) {
-                self._commitLootTake( take_button.closest( ".notes-loot-card" ) );
-                return;
-            }
-            if ( finish_button ) {
-                let card = finish_button.closest( ".notes-loot-card" );
-                CONTROLLER.Character.current_character.doActionAfter( "event__loot__finish", { "param__loot__uuid": card.getAttribute( "data-uuid" ) } );
-            }
-        } );
-        this._renderLootSection();
-    },
-
-    _renderLootSection: function () {
-        let loot     = CONTROLLER.Character.current_character.getLoot();
-        let has_loot = loot.getSize() > 0;
-        SERVICE.DOM.empty( this.loot_section_dom_element );
-        // La section n'apparaît que s'il y a du loot ou un feedback de 🔄
-        this.loot_section_dom_element.classList.toggle( "hidden", !has_loot && !this.loot_status );
-        let title = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-title" }, LOOT.SECTION_TITLE + ( has_loot ? " (" + loot.getSize() + ")" : "" ) ), this.loot_section_dom_element );
-        if ( this.loot_status ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-feedback" + ( this.loot_status.status !== "ok" ? " error" : "" ) }, this._lootFeedbackText() ), title );
-        }
-        if ( !has_loot ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-empty" }, LOOT.EMPTY_LABEL ), this.loot_section_dom_element );
-            return;
-        }
-        for ( let i = 0, _size_i = loot.getSize(); i < _size_i; i++ ) {
-            this._buildLootCard( this.loot_section_dom_element, loot.getContent( i ) );
-        }
-    },
-
-    _lootFeedbackText: function () {
-        if ( !this.loot_status ) {
-            return "";
-        }
-        switch ( this.loot_status.status ) {
-            case "ok": {
-                let text = LOOT.RELOAD_FEEDBACK_OK + " (" + this.loot_status.count + ")";
-                if ( this.loot_status.kept > 0 ) {
-                    text += " + " + this.loot_status.kept + ( this.loot_status.kept > 1 ? LOOT.RELOAD_KEPT_MANY : LOOT.RELOAD_KEPT_ONE );
-                }
-                return text;
-            }
-            case "offline":  return LOOT.RELOAD_FEEDBACK_OFFLINE;
-            case "notfound": return LOOT.RELOAD_FEEDBACK_NOTFOUND;
-            default:         return LOOT.RELOAD_FEEDBACK_ERROR;
-        }
-    },
-
-    _buildLootCard: function ( parent, entry ) {
-        let card = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-card" + ( entry.isFound() ? " found" : "" ), "data-uuid": entry.getUUID() } ), parent );
-        let head = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-card-head" } ), card );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-card-name" }, LOOT.CARD_PREFIX + entry.getName() ), head );
-        if ( entry.isFound() ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-pill" }, LOOT.FOUND_PILL ), head );
-        }
-        if ( entry.getNote() ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-card-note" }, entry.getNote() ), head );
-        }
-        let rolls = entry.getRolls();
-        if ( rolls.length ) {
-            let rolls_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-rolls" } ), card );
-            for ( let r = 0, _size_r = rolls.length; r < _size_r; r++ ) {
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-roll" }, rolls[ r ] ), rolls_dom );
-            }
-        }
-        let lines = entry.getLines();
-        for ( let i = 0, _size_i = lines.length; i < _size_i; i++ ) {
-            this._buildLootLine( card, entry, i, lines[ i ] );
-        }
-        if ( entry.hasCoins() ) {
-            this._buildLootCoinsLine( card, entry );
-        }
-        if ( !entry.isFound() ) {
-            let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-actions" } ), card );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-take", title: LOOT.TAKE_LABEL }, LOOT.TAKE_LABEL ), actions );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-finish", title: LOOT.FINISH_LABEL }, LOOT.FINISH_LABEL ), actions );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-error" }, this.loot_error[ entry.getUUID() ] || "" ), actions );
-        }
-    },
-
-    // Une ligne de loot : case à cocher tant qu'elle n'est pas prise (le
-    // texte barré « pris » ensuite), rien à cocher une fois la fouille finie
-    _buildLootLine: function ( card, entry, index, line ) {
-        let taken    = entry.isLineTaken( index );
-        let line_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-line" + ( taken ? " taken" : "" ) } ), card );
-        let text     = line.qty + "× " + line.item + ( taken ? " — " + LOOT.TAKEN_LABEL : "" );
-        if ( taken || entry.isFound() ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-line-text" }, text ), line_dom );
-            return;
-        }
-        let label = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "label", { class: "notes-loot-line-check" } ), line_dom );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { type: "checkbox", "data-line": String( index ) } ), label );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-line-text" }, text ), label );
-    },
-
-    _buildLootCoinsLine: function ( card, entry ) {
-        let taken     = entry.isCoinsTaken();
-        let coins_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-line notes-loot-coins" + ( taken ? " taken" : "" ) } ), card );
-        let text      = LOOT.COINS_LABEL + LOOT.formatCoinsMap( entry.getCoins() ) + ( taken ? " — " + LOOT.TAKEN_LABEL : "" );
-        if ( taken || entry.isFound() ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-line-text" }, text ), coins_dom );
-            return;
-        }
-        let label = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "label", { class: "notes-loot-line-check" } ), coins_dom );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { type: "checkbox", "data-line": "coins" } ), label );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-line-text" }, text ), label );
-    },
-
-    // Le bouton « Prendre la sélection » lit les cases cochées de sa carte
-    // au clic, puis passe le plat au personnage : aucune valeur inline
-    _commitLootTake: function ( card ) {
-        if ( !card ) {
-            return;
-        }
-        let uuid  = card.getAttribute( "data-uuid" );
-        let lines = [];
-        let coins = false;
-        let boxes = card.querySelectorAll( "input[type='checkbox']:checked" );
-        for ( let i = 0, _size_i = boxes.length; i < _size_i; i++ ) {
-            let data_line = boxes[ i ].getAttribute( "data-line" );
-            if ( data_line === "coins" ) {
-                coins = true;
-            }
-            else {
-                lines.push( parseInt( data_line, 10 ) );
-            }
-        }
-        if ( !lines.length && !coins ) {
-            return;
-        }
-        CONTROLLER.Character.current_character.doActionAfter( "event__loot__take_selection", {
-            "param__loot__uuid"  : uuid,
-            "param__loot__lines" : lines,
-            "param__loot__coins" : coins
-        } );
     },
 
     _buildAddRow: function ( parent ) {
@@ -390,12 +223,13 @@ CHARACTER.NotesWindow.prototype = {
     },
 
     _renderChips: function () {
-        let notes = CONTROLLER.Character.current_character.getNotes();
+        // Personal notes only : the server-pushed ones live in Notifications
+        let notes = CONTROLLER.Character.current_character.getNotes().getLocalNotes();
         SERVICE.DOM.empty( this.chips_dom_element );
-        this._buildChip( NOTES.FILTER_ALL, NOTES.ALL_CATEGORIES_LABEL + " (" + notes.getSize() + ")" );
-        let categories = notes.getCategories();
+        this._buildChip( NOTES.FILTER_ALL, NOTES.ALL_CATEGORIES_LABEL + " (" + notes.length + ")" );
+        let categories = CONTROLLER.Character.current_character.getNotes().getCategories();
         for ( let c = 0, _size_c = categories.length; c < _size_c; c++ ) {
-            let count = notes.getEntriesByCategory( categories[ c ] ).length;
+            let count = CONTROLLER.Character.current_character.getNotes().getEntriesByCategory( categories[ c ] ).length;
             this._buildChip( categories[ c ], categories[ c ] + " (" + count + ")" );
         }
     },
@@ -465,15 +299,16 @@ CHARACTER.NotesWindow.prototype = {
 
     _renderList: function () {
         let self  = this;
-        let notes = CONTROLLER.Character.current_character.getNotes();
+        // Personal notes only : the server-pushed ones live in Notifications
+        let notes = CONTROLLER.Character.current_character.getNotes().getLocalNotes();
         // Arrows of the active head only
         this.sort_arrow_category.textContent = this.sort_key === NOTES.SORT_KEY.CATEGORY ? ( this.sort_dir === 1 ? "▲" : "▼" ) : "";
         this.sort_arrow_title.textContent    = this.sort_key === NOTES.SORT_KEY.TITLE ? ( this.sort_dir === 1 ? "▲" : "▼" ) : "";
         // Filter (chip) then search (tags), the container order IS the
         // addition order (default sort)
         let visible_notes = [];
-        for ( let i = 0, _size_i = notes.getSize(); i < _size_i; i++ ) {
-            let note = notes.getContent( i );
+        for ( let i = 0, _size_i = notes.length; i < _size_i; i++ ) {
+            let note = notes[ i ];
             if ( this.filter_category !== NOTES.FILTER_ALL && note.getCategory() !== this.filter_category ) {
                 continue;
             }
@@ -496,7 +331,7 @@ CHARACTER.NotesWindow.prototype = {
         for ( let i = 0, _size_i = visible_notes.length; i < _size_i; i++ ) {
             this._buildEntry( this.notes_rows_dom_element, visible_notes[ i ] );
         }
-        let has_notes = notes.getSize() > 0;
+        let has_notes = notes.length > 0;
         this.notes_list_dom_element.classList.toggle( "hidden", !has_notes || visible_notes.length === 0 );
         this.notes_empty_dom_element.classList.toggle( "hidden", has_notes );
         this.notes_no_result_dom_element.classList.toggle( "hidden", !has_notes || visible_notes.length > 0 );

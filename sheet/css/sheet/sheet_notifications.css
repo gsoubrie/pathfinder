@@ -1,0 +1,218 @@
+/* =============================== NOTIFICATIONS (onglet) ==================== */
+
+/* =============================== LOOT (section en tête de Notes) ============ */
+
+.notes-loot-section.hidden {
+    display: none;
+}
+
+.notes-loot-title {
+    align-items : center;
+    color       : var(--c-text-gold);
+    display     : flex;
+    font-size   : 13px;
+    gap         : var(--s-md);
+}
+
+.notes-loot-title-spacer {
+    flex: 1;
+}
+
+.notes-loot-icon-btn {
+    background   : transparent;
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text-muted);
+    cursor       : pointer;
+    font-size    : 12px;
+    padding      : 2px 8px;
+}
+
+.notes-loot-icon-btn:hover {
+    border-color: var(--c-gold-dark);
+    color       : var(--c-gold-light);
+}
+
+.notes-loot-feedback {
+    color    : var(--c-text-muted);
+    font-size: 12px;
+}
+
+.notes-loot-feedback.error {
+    color: var(--c-bulk-error);
+}
+
+.notes-loot-empty {
+    border       : var(--b-thin) dashed var(--c-border-dark);
+    border-radius: var(--r-md);
+    color        : var(--c-text-muted);
+    font-size    : 13px;
+    padding      : var(--s-sm) var(--s-md);
+    text-align   : center;
+}
+
+.notes-loot-card {
+    background   : var(--g-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-lg);
+    display      : flex;
+    flex-direction: column;
+    gap          : var(--s-xs);
+    padding      : var(--s-md);
+}
+
+.notes-loot-card-head {
+    align-items: baseline;
+    display    : flex;
+    flex-wrap  : wrap;
+    gap        : var(--s-md);
+}
+
+.notes-loot-card-name {
+    color    : var(--c-text-gold);
+    font-size: 13px;
+}
+
+.notes-loot-card-note {
+    color     : var(--c-text-muted);
+    font-size : 12px;
+    font-style: italic;
+}
+
+.notes-loot-line {
+    align-items: center;
+    color      : var(--c-text);
+    display    : flex;
+    flex-wrap  : wrap;
+    font-size  : 13px;
+    gap        : var(--s-sm);
+}
+
+/* ligne prise : estompée mais PAS barrée, le « pris par … » reste lisible */
+.notes-loot-line.taken .notes-loot-line-text {
+    color: var(--c-text-muted);
+}
+
+.notes-loot-line-text {
+    flex: 1 1 160px;
+}
+
+.notes-loot-actions {
+    align-items: center;
+    display    : flex;
+    flex-wrap  : wrap;
+    gap        : 4px;
+}
+
+.notes-loot-take-btn {
+    background   : var(--c-bg-inset);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text-muted);
+    cursor       : pointer;
+    font-size    : 11px;
+    padding      : 2px 8px;
+}
+
+.notes-loot-take-btn:hover {
+    border-color: var(--c-gold-dark);
+    color       : var(--c-gold-light);
+}
+
+.notes-loot-take-btn.all {
+    background: var(--g-gold);
+    border    : var(--b-thin) solid var(--c-gold-light);
+    color     : var(--c-text-dark);
+}
+
+.notes-loot-take-btn.all:hover {
+    background: var(--c-gold-light);
+}
+
+.notes-loot-card-feedback {
+    display   : flex;
+    flex-wrap : wrap;
+    gap       : var(--s-md);
+    min-height: 14px;
+}
+
+.notes-loot-success {
+    color    : var(--c-ok);
+    font-size: 12px;
+}
+
+.notes-loot-error {
+    color    : var(--c-bulk-error);
+    font-size: 12px;
+}
+
+/* =============================== INFOS DU SERVEUR (onglet Notifications) == */
+
+.notifications-window {
+    display       : flex;
+    flex-direction: column;
+    gap           : var(--s-md);
+}
+
+.notif-empty {
+    border       : var(--b-thin) dashed var(--c-border-dark);
+    border-radius: var(--r-md);
+    color        : var(--c-text-muted);
+    font-size    : 13px;
+    padding      : var(--s-sm) var(--s-md);
+    text-align   : center;
+}
+
+.notif-empty.hidden,
+.notif-infos-section.hidden {
+    display: none;
+}
+
+.notif-infos-title {
+    color        : var(--c-text-gold);
+    font-size    : 13px;
+    margin-bottom: var(--s-xs);
+}
+
+.notif-info-entry {
+    align-items  : baseline;
+    background   : var(--g-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-md);
+    cursor       : pointer;
+    display      : flex;
+    flex-wrap    : wrap;
+    gap          : var(--s-sm);
+    margin-bottom: var(--s-xs);
+    padding      : var(--s-sm) var(--s-md);
+}
+
+.notif-info-entry:hover {
+    border-color: var(--c-gold-dark);
+}
+
+.notif-info-category {
+    color    : var(--c-text-muted);
+    font-size: 11px;
+}
+
+.notif-info-title {
+    color    : var(--c-text);
+    font-size: 13px;
+}
+
+.notif-info-preview {
+    color        : var(--c-text-muted);
+    flex         : 1 1 200px;
+    font-size    : 12px;
+    overflow     : hidden;
+    text-overflow: ellipsis;
+    white-space  : nowrap;
+}
+
+.notif-info-full {
+    color     : var(--c-text);
+    flex-basis: 100%;
+    font-size : 13px;
+    white-space: pre-wrap;
+}

@@ -1,23 +1,33 @@
 "use strict";
 /**
- * [LOOT] parcours indépendant (RESET) : le loot reçu de l'admin (PNJ/coffre
- * à fouiller) apparaît en tête de l'onglet Notes et se fouille AU CHOIX,
- * avec garde-fou d'encombrement.
+ * [LOOT] parcours indépendant (RESET) : le loot reçu de l'admin (PNJ/coffre)
+ * apparaît dans l'onglet Notifications et se ramasse LIGNE PAR LIGNE (bouton
+ * « Tout » + raccourcis 1/2/½/⅓/1/N), en groupe via le claim serveur
+ * (collection loot_claims, transaction) : « déjà pris par xxx » si un autre
+ * membre est passé avant.
  *  1. Page vide : aucune section loot, domaine vide.
- *  2. Réception (save.loot) : carte rendue — lignes cochables, case argent,
- *     détail des jets, boutons « Prendre la sélection » / « Terminer la fouille ».
- *  3. Prise au choix par gestes réels : objet au sac à dos (qty), argent à la
- *     bourse (journal « Fouille : … »), ligne marquée « pris », save.
- *  4. Garde-fou d'encombrement : sac presque plein, la prise est refusée
- *     (rien ne bouge, message « Trop lourd » affiché sur la carte).
- *  5. « Terminer la fouille » : pilule « fouillé », plus de boutons ni cases.
- *  6. Save → load en mémoire : loot restauré (taken / coins_taken / found).
- *  7. Bouton 🔄 (stub Firestore) : fusion de save.loot — même uuid = version
- *     serveur, orphelin local conservé, feedback (count + conservés).
+ *  2. Réception : carte avec boutons Tout + raccourcis, croix ✕ en tête,
+ *     plus de cases ni de « Prendre la sélection » / « Terminer la fouille ».
+ *  3. Prise partielle hors ligne (pas de Firestore) : ½ sur 10× Flèche puis
+ *     Tout → sac à dos, restante qui diminue, ligne « pris » à 0, save.
+ *  4. Argent : raccourci ½ → bourse partielle, journal « Fouille : … »,
+ *     restante affichée « (sur total) ».
+ *  5. Garde-fou encombrement : le claim serveur n'est MÊME PAS appelé,
+ *     message « Trop lourd », rien ne bouge.
+ *  6. Claim serveur (stub) : ligne déjà claimée par Milo affichée « pris par
+ *     Milo » ; clic sur une ligne passée entre-temps → « Déjà pris par Milo »,
+ *     rien ne bouge ; une autre ligne → pris, au sac.
+ *  7. 🔄 de la section : fusion save.loot (serveur gagne sur même uuid,
+ *     orphelin conservé) + claims lus → « pris par Milo » (classe taken).
+ *  8. ✕ tout nettoyer : domaine vidé, save poussé (loot vide côté serveur),
+ *     feedback « Loot nettoyé. »
+ *  9. Save → load : qty restante / qty_total / coins restants relus ; vieux
+ *     format (taken / coins_taken) relu à 0 restant.
+ *  10-11. Moteur de tirage + formulaire guidé (fonctions pures, inchangés).
  */
 
 function TEST_lootPane() {
-    return document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.NotesWindow.NAME + "']" );
+    return document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.NotificationsWindow.NAME + "']" );
 }
 
 function TEST_lootEntryGobelin() {
@@ -25,11 +35,12 @@ function TEST_lootEntryGobelin() {
         "uuid"        : "loot__test1",
         "name"        : "Gobelin",
         "lines"       : [
-            { "item": "Potion de guérison mineure", "qty": 2, "taken": false },
-            { "item": "Épée longue", "qty": 1, "taken": false }
+            { "item": "Potion de guérison mineure", "qty": 2, "qty_total": 2 },
+            { "item": "Épée longue", "qty": 1, "qty_total": 1 },
+            { "item": "Flèche", "qty": 10, "qty_total": 10 }
         ],
         "coins"       : { "pp": 0, "po": 0, "pa": 3, "pc": 10 },
-        "coins_taken" : false,
+        "coins_total" : { "pp": 0, "po": 0, "pa": 3, "pc": 10 },
         "note"        : "aussi une clé rouillée",
         "rolls"       : [ "3d6 « pa » → 3" ],
         "found"       : false
@@ -40,9 +51,9 @@ function TEST_lootEntryCoffre() {
     return {
         "uuid"        : "loot__test2",
         "name"        : "Coffre lourd",
-        "lines"       : [ { "item": "Cotte de mailles", "qty": 2, "taken": false } ],
+        "lines"       : [ { "item": "Cotte de mailles", "qty": 2, "qty_total": 2 } ],
         "coins"       : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
-        "coins_taken" : false,
+        "coins_total" : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
         "note"        : "",
         "rolls"       : [],
         "found"       : false
@@ -55,9 +66,24 @@ function TEST_injectLoot( entries ) {
     _character.doActionAfter( "event__loot__reloaded", { "param__loot__status": "ok", "param__loot__count": entries.length, "param__loot__kept": 0 } );
 }
 
+function TEST_findStuff( value ) {
+    let _stuffs = CONTROLLER.Character.current_character.getStuffs();
+    for ( let i = 0, _size_i = _stuffs.getSize(); i < _size_i; i++ ) {
+        let _stuff = _stuffs.getContent( i );
+        if ( _stuff.value === value ) {
+            return _stuff;
+        }
+    }
+    return null;
+}
+
+function TEST_lootLine( card, index ) {
+    return card.querySelectorAll( ".notes-loot-line" )[ index ];
+}
+
 TEST.RUNNER.register( "[LOOT] page vide = aucune section loot, domaine vide", function () {
     TEST.RESET.sheet();
-    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
         return TEST.wait();
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
@@ -68,9 +94,9 @@ TEST.RUNNER.register( "[LOOT] page vide = aucune section loot, domaine vide", fu
     } );
 } );
 
-TEST.RUNNER.register( "[LOOT] réception = carte rendue (lignes cochables, argent, jets, boutons)", function () {
+TEST.RUNNER.register( "[LOOT] réception = boutons Tout + raccourcis, croix ✕ en tête, plus de cases", function () {
     TEST.RESET.sheet();
-    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
         return TEST.wait();
     } ).then( function () {
         TEST_injectLoot( [ TEST_lootEntryGobelin() ] );
@@ -81,6 +107,8 @@ TEST.RUNNER.register( "[LOOT] réception = carte rendue (lignes cochables, argen
         let _section   = TEST_lootPane().querySelector( ".notes-loot-section" );
         TEST.ASSERT.ok( !_section.classList.contains( "hidden" ), "La section loot devrait etre visible" );
         TEST.ASSERT.equal( _section.querySelector( ".notes-loot-title" ).textContent.indexOf( "Loot à fouiller (1)" ) !== -1, true, "Le titre devrait porter le compte, obtenu : " + _section.querySelector( ".notes-loot-title" ).textContent );
+        TEST.ASSERT.notNull( _section.querySelector( ".notes-loot-clean" ), "La croix ✕ « tout nettoyer » devrait etre en tête de section" );
+        TEST.ASSERT.isNull( _section.querySelector( ".notes-loot-refresh" ), "Pas de 🔄 sans Firestore configuré" );
         let _card      = _section.querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
         TEST.ASSERT.notNull( _card, "La carte du loot devrait etre rendue avec son data-uuid" );
         if ( !_card ) {
@@ -88,175 +116,431 @@ TEST.RUNNER.register( "[LOOT] réception = carte rendue (lignes cochables, argen
         }
         TEST.ASSERT.equal( _card.querySelector( ".notes-loot-card-name" ).textContent, "Loot — Gobelin", "Le nom de la carte" );
         TEST.ASSERT.equal( _card.querySelector( ".notes-loot-card-note" ).textContent, "aussi une clé rouillée", "La note du template" );
-        TEST.ASSERT.equal( _card.querySelector( ".notes-loot-roll" ).textContent, "3d6 « pa » → 3", "Le détail du jet devrait etre affiché" );
-        TEST.ASSERT.equal( _card.querySelectorAll( ".notes-loot-line input[type='checkbox']" ).length, 3, "3 cases : 2 lignes + l'argent, obtenu : " + _card.querySelectorAll( ".notes-loot-line input[type='checkbox']" ).length );
-        TEST.ASSERT.equal( _card.querySelector( "input[data-line='0']" ).closest( ".notes-loot-line" ).textContent, "2× Potion de guérison mineure", "Le texte de la ligne 0" );
-        TEST.ASSERT.equal( _card.querySelector( "input[data-line='coins']" ).closest( ".notes-loot-line" ).textContent, "Argent : 3 pa 10 pc", "Le texte de la ligne argent, obtenu : " + _card.querySelector( "input[data-line='coins']" ).closest( ".notes-loot-line" ).textContent );
-        TEST.ASSERT.notNull( _card.querySelector( ".notes-loot-take" ), "Le bouton « Prendre la sélection » devrait etre rendu" );
-        TEST.ASSERT.notNull( _card.querySelector( ".notes-loot-finish" ), "Le bouton « Terminer la fouille » devrait etre rendu" );
+        // Le calcul des jets (%/dés) n'est PAS affiché au joueur (journal admin seulement)
+        TEST.ASSERT.isNull( _card.querySelector( ".notes-loot-rolls" ), "Pas de bloc de jets affiché côté joueur" );
+        TEST.ASSERT.isNull( _card.querySelector( ".notes-loot-roll" ), "Aucune ligne de détail de jet côté joueur" );
+        TEST.ASSERT.isNull( _card.querySelector( "input[type='checkbox']" ), "Plus aucune case à cocher" );
+        TEST.ASSERT.isNull( _card.querySelector( ".notes-loot-take" ), "Plus de bouton « Prendre la sélection »" );
+        TEST.ASSERT.isNull( _card.querySelector( ".notes-loot-finish" ), "Plus de bouton « Terminer la fouille »" );
+        // ligne 0 : 2× potion -> raccourcis [1] [Tout]
+        let _line0 = TEST_lootLine( _card, 0 );
+        TEST.ASSERT.equal( _line0.querySelector( ".notes-loot-line-text" ).textContent, "2× Potion de guérison mineure", "Le texte de la ligne 0, obtenu : " + _line0.querySelector( ".notes-loot-line-text" ).textContent );
+        TEST.ASSERT.equal( _line0.querySelectorAll( ".notes-loot-take-btn" ).length, 2, "2 boutons sur 2× (1 + Tout), obtenu : " + _line0.querySelectorAll( ".notes-loot-take-btn" ).length );
+        // ligne 2 : 10× flèche -> [1] [2] [½] [⅓] [Tout] (pas de 1/N sans claims/recipients)
+        let _line2   = TEST_lootLine( _card, 2 );
+        let _labels2 = [];
+        let _btns2   = _line2.querySelectorAll( ".notes-loot-take-btn" );
+        for ( let i = 0; i < _btns2.length; i++ ) {
+            _labels2.push( _btns2[ i ].textContent );
+        }
+        TEST.ASSERT.equal( _labels2.join( "," ), "1,2,½,⅓,Tout", "Les raccourcis de 10×, obtenus : " + _labels2.join( "," ) );
+        // ligne 1 : 1× épée -> seul « Tout »
+        TEST.ASSERT.equal( TEST_lootLine( _card, 1 ).querySelectorAll( ".notes-loot-take-btn" ).length, 1, "Un seul bouton sur 1×" );
+        TEST.ASSERT.equal( TEST_lootLine( _card, 1 ).querySelector( ".notes-loot-take-btn" ).textContent, "Tout", "Le bouton principal s'appelle « Tout », obtenu : " + TEST_lootLine( _card, 1 ).querySelector( ".notes-loot-take-btn" ).textContent );
+        // ligne argent : [½] [⅓] [Tout] avec les montants en data-coins
+        let _coins_line = TEST_lootLine( _card, 3 );
+        TEST.ASSERT.ok( _coins_line.classList.contains( "notes-loot-coins" ), "La 4e ligne est la ligne argent" );
+        TEST.ASSERT.equal( _coins_line.querySelector( ".notes-loot-line-text" ).textContent, "Argent : 3 pa 10 pc (sur 3 pa 10 pc)", "Le texte de la ligne argent, obtenu : " + _coins_line.querySelector( ".notes-loot-line-text" ).textContent );
+        let _coin_btns = _coins_line.querySelectorAll( ".notes-loot-take-btn" );
+        TEST.ASSERT.equal( _coin_btns.length, 3, "3 boutons argent (½, ⅓, Tout), obtenu : " + _coin_btns.length );
+        TEST.ASSERT.equal( JSON.parse( _coin_btns[ 0 ].getAttribute( "data-coins" ) ).pa, 1, "Le ½ de 3 pa = 1 pa" );
+        TEST.ASSERT.equal( JSON.parse( _coin_btns[ 0 ].getAttribute( "data-coins" ) ).pc, 5, "Le ½ de 10 pc = 5 pc" );
     } );
 } );
 
-TEST.RUNNER.register( "[LOOT] prise au choix = objet au sac à dos, argent à la bourse, ligne « pris », save", function () {
-    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+TEST.RUNNER.register( "[LOOT] prise partielle hors ligne = sac à dos, restante diminuée, « pris » à 0, save", function () {
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
         return TEST.wait();
     } ).then( function () {
         let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
-        _card.querySelector( "input[data-line='0']" ).click();
-        _card.querySelector( "input[data-line='coins']" ).click();
-        _card.querySelector( ".notes-loot-take" ).click();
+        // ½ sur 10× Flèche (ligne 2)
+        TEST_lootLine( _card, 2 ).querySelector( ".notes-loot-take-btn[data-qty='5']:not(.all)" ).click();
         return TEST.wait();
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
         let _entry     = _character.getLoot().getContentByUUID( "loot__test1" );
-        let _stuff     = _character.getStuffs().getContentByUUID( "potion__Potion de guérison mineure" );
-        TEST.ASSERT.notNull( _stuff, "La potion devrait etre au sac à dos (kind potion du dataset)" );
-        if ( _stuff ) {
-            TEST.ASSERT.equal( _stuff.quantity, 2, "Quantité 2, obtenue : " + _stuff.quantity );
-            TEST.ASSERT.equal( _stuff.location, "backpack", "La potion part au sac à dos, obtenu : " + _stuff.location );
+        let _fleche    = TEST_findStuff( "Flèche" );
+        TEST.ASSERT.notNull( _fleche, "Les flèches devraient etre au sac à dos" );
+        if ( _fleche ) {
+            TEST.ASSERT.equal( _fleche.quantity, 5, "Quantité 5 au sac, obtenue : " + _fleche.quantity );
+            TEST.ASSERT.equal( _fleche.location, "backpack", "Au sac à dos, obtenu : " + _fleche.location );
         }
-        TEST.ASSERT.equal( _character.getCoins().getAmount( "equipped", "pa" ), 3, "3 pa à la bourse, obtenu : " + _character.getCoins().getAmount( "equipped", "pa" ) );
-        TEST.ASSERT.equal( _character.getCoins().getAmount( "equipped", "pc" ), 10, "10 pc à la bourse, obtenu : " + _character.getCoins().getAmount( "equipped", "pc" ) );
-        TEST.ASSERT.equal( _character.getCoins().getJournalEntries().length, 1, "Une ligne de journal, obtenue : " + _character.getCoins().getJournalEntries().length );
-        TEST.ASSERT.equal( _character.getCoins().getJournalEntries()[ 0 ].label, "Fouille : Gobelin", "Le journal cite la fouille, obtenu : " + _character.getCoins().getJournalEntries()[ 0 ].label );
-        TEST.ASSERT.ok( _entry.isLineTaken( 0 ), "La ligne 0 devrait etre marquée prise" );
-        TEST.ASSERT.ok( _entry.isCoinsTaken(), "L'argent devrait etre marqué pris" );
-        TEST.ASSERT.ok( !_entry.isLineTaken( 1 ), "La ligne 1 (épée) ne devrait PAS etre prise (non cochée)" );
-        TEST.ASSERT.ok( !_entry.isFound(), "La fouille ne devrait pas etre terminée" );
+        TEST.ASSERT.equal( _entry.getLineRemaining( 2 ), 5, "Restante 5 après le ½, obtenue : " + _entry.getLineRemaining( 2 ) );
+        TEST.ASSERT.ok( !_entry.isLineTaken( 2 ), "La ligne n'est pas encore « pris »" );
         let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
-        TEST.ASSERT.ok( _card.querySelector( ".notes-loot-line.taken" ), "La ligne prise devrait porter la classe taken (barrée)" );
-        TEST.ASSERT.equal( _card.querySelector( ".notes-loot-line.taken .notes-loot-line-text" ).textContent, "2× Potion de guérison mineure — pris", "Le texte « pris » de la ligne, obtenu : " + _card.querySelector( ".notes-loot-line.taken .notes-loot-line-text" ).textContent );
-        TEST.ASSERT.notNull( _card.querySelector( "input[data-line='1']" ), "La ligne 1 devrait rester cochable" );
-        TEST.ASSERT.equal( _card.querySelectorAll( ".notes-loot-error" )[ 0 ].textContent, "", "Pas d'erreur d'encombrement, obtenu : " + _card.querySelector( ".notes-loot-error" ).textContent );
+        TEST.ASSERT.equal( TEST_lootLine( _card, 2 ).querySelector( ".notes-loot-line-text" ).textContent, "5× Flèche", "Le texte affiche le restant, obtenu : " + TEST_lootLine( _card, 2 ).querySelector( ".notes-loot-line-text" ).textContent );
+        TEST.ASSERT.equal( TEST_lootLine( _card, 2 ).querySelector( ".notes-loot-line-text" ).title.indexOf( "10 au total" ) !== -1, true, "L'infobulle cite le total" );
+        // L'onglet Équipement suit la prise (event__loot__taken) : la carte Flèche
+        // est re-rendue dans le sac à dos avec sa quantité
+        let _stuffs_pane  = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
+        let _fleche_entry = _stuffs_pane ? _stuffs_pane.querySelector( ".stuffs-entry[data-value='Flèche']" ) : null;
+        TEST.ASSERT.notNull( _fleche_entry, "L'entrée Flèche devrait etre rendue dans l'onglet Équipement après la prise" );
+        if ( _fleche_entry ) {
+            TEST.ASSERT.equal( _fleche_entry.querySelector( ".stuffs-entry-quantity" ).textContent, "quantité : 5", "Quantité 5 affichée sur la carte, obtenue : " + _fleche_entry.querySelector( ".stuffs-entry-quantity" ).textContent );
+        }
+        // puis « Tout » (tout le restant)
+        TEST_lootLine( _card, 2 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _entry     = _character.getLoot().getContentByUUID( "loot__test1" );
+        let _fleche    = TEST_findStuff( "Flèche" );
+        TEST.ASSERT.equal( _fleche.quantity, 10, "Les 10 flèches au sac après Tout, obtenues : " + _fleche.quantity );
+        TEST.ASSERT.equal( _entry.getLineRemaining( 2 ), 0, "Restante 0" );
+        TEST.ASSERT.ok( _entry.isLineTaken( 2 ), "La ligne est « pris » à 0 restant" );
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        let _line = TEST_lootLine( _card, 2 );
+        TEST.ASSERT.ok( _line.classList.contains( "taken" ), "La ligne prise porte la classe taken (estompée, pas barrée)" );
+        TEST.ASSERT.equal( _line.querySelector( ".notes-loot-line-text" ).textContent, "0× Flèche — pris", "Le texte « pris », obtenu : " + _line.querySelector( ".notes-loot-line-text" ).textContent );
+        TEST.ASSERT.isNull( _line.querySelector( ".notes-loot-take-btn" ), "Plus de bouton sur une ligne à 0" );
+        TEST.ASSERT.notNull( TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn" ), "La ligne 0 garde ses boutons" );
         let _saved = _character.getDataToSave();
-        TEST.ASSERT.equal( _saved.loot.length, 1, "Le save devrait porter l'entrée de loot" );
-        TEST.ASSERT.equal( _saved.loot[ 0 ].lines[ 0 ].taken, true, "Le save marque la ligne prise" );
-        TEST.ASSERT.equal( _saved.loot[ 0 ].coins_taken, true, "Le save marque l'argent pris" );
+        TEST.ASSERT.equal( _saved.loot[ 0 ].lines[ 2 ].qty, 0, "Le save porte la restante 0" );
+        TEST.ASSERT.equal( _saved.loot[ 0 ].lines[ 2 ].qty_total, 10, "Le save porte le total 10" );
+        // L'onglet Équipement a suivi le « Tout » : quantité 10 sur la carte
+        let _fleche_entry2 = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" ).querySelector( ".stuffs-entry[data-value='Flèche']" );
+        TEST.ASSERT.notNull( _fleche_entry2, "La carte Flèche est toujours rendue après « Tout »" );
+        if ( _fleche_entry2 ) {
+            TEST.ASSERT.equal( _fleche_entry2.querySelector( ".stuffs-entry-quantity" ).textContent, "quantité : 10", "Quantité 10 affichée après « Tout », obtenue : " + _fleche_entry2.querySelector( ".stuffs-entry-quantity" ).textContent );
+        }
     } );
 } );
 
-TEST.RUNNER.register( "[LOOT] garde-fou encombrement = prise refusée, rien ne bouge, message « Trop lourd »", function () {
-    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+TEST.RUNNER.register( "[LOOT] argent : raccourci ½ = bourse partielle, journal « Fouille », restante « (sur total) »", function () {
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _card  = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        let _coins = TEST_lootLine( _card, 3 );
+        _coins.querySelector( ".notes-loot-take-btn[data-coins]" ).click();   // ½ = 1 pa 5 pc
         return TEST.wait();
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
-        // Sac à dos presque plein : 4 cottes de mailles (encombrement 2 chacune) = 8, max = 10 (FOR 10)
+        let _entry     = _character.getLoot().getContentByUUID( "loot__test1" );
+        TEST.ASSERT.equal( _character.getCoins().getAmount( "equipped", "pa" ), 1, "1 pa à la bourse, obtenu : " + _character.getCoins().getAmount( "equipped", "pa" ) );
+        TEST.ASSERT.equal( _character.getCoins().getAmount( "equipped", "pc" ), 5, "5 pc à la bourse, obtenu : " + _character.getCoins().getAmount( "equipped", "pc" ) );
+        TEST.ASSERT.equal( _character.getCoins().getJournalEntries().length, 1, "Une ligne de journal" );
+        TEST.ASSERT.equal( _character.getCoins().getJournalEntries()[ 0 ].label, "Fouille : Gobelin", "Le journal cite la fouille, obtenu : " + _character.getCoins().getJournalEntries()[ 0 ].label );
+        TEST.ASSERT.equal( _entry.getCoins().pa, 2, "Restante 2 pa, obtenue : " + _entry.getCoins().pa );
+        TEST.ASSERT.equal( _entry.getCoins().pc, 5, "Restante 5 pc, obtenue : " + _entry.getCoins().pc );
+        TEST.ASSERT.ok( !_entry.isCoinsTaken(), "L'argent n'est pas tout pris" );
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        TEST.ASSERT.equal( TEST_lootLine( _card, 3 ).querySelector( ".notes-loot-line-text" ).textContent, "Argent : 2 pa 5 pc (sur 3 pa 10 pc)", "Le texte affiche le restant sur le total, obtenu : " + TEST_lootLine( _card, 3 ).querySelector( ".notes-loot-line-text" ).textContent );
+        let _saved = _character.getDataToSave();
+        TEST.ASSERT.equal( _saved.loot[ 0 ].coins.pa, 2, "Le save porte l'argent restant" );
+        TEST.ASSERT.equal( _saved.loot[ 0 ].coins_total.pa, 3, "Le save porte l'argent total" );
+        // L'onglet Équipement suit la prise d'argent : solde de la bourse +
+        // ligne de journal « Fouille : … » rendus
+        let _stuffs_pane2 = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
+        let _pa_value     = _stuffs_pane2.querySelector( ".stuffs-coins-location[data-location='equipped'] .stuffs-coins-coin[data-coin='pa'] .stuffs-coins-coin-value" );
+        TEST.ASSERT.notNull( _pa_value, "La puce pa de la bourse devrait etre rendue dans l'onglet Équipement" );
+        if ( _pa_value ) {
+            TEST.ASSERT.equal( _pa_value.textContent, "1", "1 pa affiché à la bourse, obtenu : " + _pa_value.textContent );
+        }
+        let _journal_label = _stuffs_pane2.querySelector( ".stuffs-coins-entry .stuffs-coins-entry-label" );
+        TEST.ASSERT.notNull( _journal_label, "La ligne de journal devrait etre rendue dans l'onglet Équipement" );
+        if ( _journal_label ) {
+            TEST.ASSERT.equal( _journal_label.textContent, "Fouille : Gobelin", "Le journal affiche « Fouille : Gobelin », obtenu : " + _journal_label.textContent );
+        }
+    } );
+} );
+
+TEST.RUNNER.register( "[LOOT] objet composé d'une rune = typé via la base commune (kind arme, encombrement du modèle)", function () {
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_injectLoot( [ {
+            "uuid"        : "loot__rune1",
+            "name"        : "Voleur",
+            "lines"       : [ { "item": "Dague (Puissance d'arme +1)", "qty": 1, "qty_total": 1 } ],
+            "coins"       : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "coins_total" : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "note"        : "",
+            "rolls"       : [],
+            "found"       : false
+        } ] );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__rune1']" );
+        TEST.ASSERT.notNull( _card, "La carte du loot runique devrait etre rendue" );
+        if ( _card ) {
+            TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        let _stuff = TEST_findStuff( "Dague (Puissance d'arme +1)" );
+        TEST.ASSERT.notNull( _stuff, "La dague runique devrait etre au sac à dos" );
+        if ( _stuff ) {
+            TEST.ASSERT.equal( _stuff.kind, "weapon", "Le kind devrait etre « weapon » (reconnu via la base commune), obtenu : " + _stuff.kind );
+            TEST.ASSERT.equal( _stuff.location, "backpack", "Au sac à dos, obtenu : " + _stuff.location );
+            TEST.ASSERT.equal( STUFFS.getEntryBulk( _stuff ), STUFFS.parseBulk( "Dague" ), "L'encombrement devrait venir du modèle de base, obtenu : " + STUFFS.getEntryBulk( _stuff ) );
+        }
+    } );
+} );
+
+TEST.RUNNER.register( "[LOOT] garde-fou encombrement = refus AVANT le claim serveur, message « Trop lourd »", function () {
+    let _store        = {};
+    let _claims_store = {};
+    let _restore      = TEST_stubRemoteSave( _store, { "uid": "test-uid" }, _claims_store );
+    let _promise      = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        // Sac presque plein : 4 cottes de mailles (encombrement 2 chacune) = 8, max = 10 (FOR 10)
         _character.getStuffs().addStuffQuantity( "armor", "Cotte de mailles", 4, "backpack" );
         _character.getStuffs().pushBulkCounters( _character );
         TEST_injectLoot( [ TEST_lootEntryCoffre() ] );
-        return TEST.wait();
+        return TEST.wait( 150 );
     } ).then( function () {
         let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test2']" );
         TEST.ASSERT.notNull( _card, "La carte du coffre devrait etre rendue" );
-        _card.querySelector( "input[data-line='0']" ).click();
-        _card.querySelector( ".notes-loot-take" ).click();
-        return TEST.wait();
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait( 150 );
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
         let _entry     = _character.getLoot().getContentByUUID( "loot__test2" );
-        let _cotte     = _character.getStuffs().getContentByUUID( "armor__Cotte de mailles" );
-        TEST.ASSERT.ok( !_entry.isLineTaken( 0 ), "La ligne ne devrait PAS etre marquée prise (refus)" );
+        let _cotte     = TEST_findStuff( "Cotte de mailles" );
+        TEST.ASSERT.equal( REMOTE.Save.__claim_calls.length, 0, "Le claim serveur ne devrait PAS etre appelé (garde-fou d'abord), appels : " + REMOTE.Save.__claim_calls.length );
+        TEST.ASSERT.equal( _entry.getLineRemaining( 0 ), 2, "La ligne n'a pas bougé, restante : " + _entry.getLineRemaining( 0 ) );
         TEST.ASSERT.equal( _cotte.quantity, 4, "Rien n'a bougé au sac à dos (toujours 4), obtenu : " + _cotte.quantity );
         let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test2']" );
         let _err  = _card.querySelector( ".notes-loot-error" ).textContent;
         TEST.ASSERT.ok( _err.indexOf( "Trop lourd" ) !== -1, "Le message « Trop lourd » devrait etre affiché, obtenu : " + _err );
-        TEST.ASSERT.ok( !_card.querySelector( ".notes-loot-line.taken" ), "Aucune ligne barrée sur la carte refusée" );
-        TEST.ASSERT.notNull( _card.querySelector( "input[data-line='0']" ), "La case reste cochable après un refus" );
+        TEST.ASSERT.notNull( TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn" ), "Le bouton reste cliquable après un refus" );
     } );
+    return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
 } );
 
-TEST.RUNNER.register( "[LOOT] terminer la fouille = pilule « fouillé », plus de boutons ni cases, save found", function () {
-    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+TEST.RUNNER.register( "[LOOT] claim serveur : « pris par Milo » affiché, « Déjà pris par Milo » au clic perdu, prise ok ailleurs", function () {
+    let _store        = {};
+    let _claims_store = {};
+    // Milo a déjà claim l'épée (ligne 1, total 1) côté serveur ; recipients=5
+    // (envoi à 5 persos) -> un seul raccourci « 1/5 » côté joueur
+    _claims_store[ "loot__test1" ] = {
+        "totals": { "0": 2, "1": 1, "2": 10, "coins": { "pp": 0, "po": 0, "pa": 3, "pc": 10 } },
+        "claims": { "1": [ { "uid": "u2", "name": "Milo", "qty": 1 } ] },
+        "recipients": 5
+    };
+    let _restore = TEST_stubRemoteSave( _store, { "uid": "test-uid" }, _claims_store );
+    let _promise = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
+    } ).then( function () {
         return TEST.wait();
     } ).then( function () {
-        TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1'] .notes-loot-finish" ).click();
-        return TEST.wait();
+        TEST_injectLoot( [ TEST_lootEntryGobelin() ] );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        // La ligne 1 (épée) est claimée par Milo côté serveur -> « pris par Milo » (taken), plus de bouton
+        let _line1 = TEST_lootLine( _card, 1 );
+        TEST.ASSERT.ok( _line1.classList.contains( "taken" ), "La ligne claimée par Milo porte la classe taken" );
+        TEST.ASSERT.equal( _line1.querySelector( ".notes-loot-line-text" ).textContent, "0× Épée longue — pris par Milo", "« pris par Milo », obtenu : " + _line1.querySelector( ".notes-loot-line-text" ).textContent );
+        TEST.ASSERT.isNull( _line1.querySelector( ".notes-loot-take-btn" ), "Plus de bouton sur la ligne de Milo" );
+        // recipients=5 -> UN SEUL raccourci « 1/5 » (qty floor(10/5)=2) sur la ligne 2
+        let _line2  = TEST_lootLine( _card, 2 );
+        let _labels = [];
+        let _btns   = _line2.querySelectorAll( ".notes-loot-take-btn" );
+        for ( let i = 0; i < _btns.length; i++ ) {
+            _labels.push( _btns[ i ].textContent + ":" + _btns[ i ].getAttribute( "data-qty" ) );
+        }
+        TEST.ASSERT.equal( _labels.join( "," ), "1:1,2:2,½:5,⅓:3,1/5:2,Tout:10", "Un seul 1/5 sur 10× avec recipients=5, obtenus : " + _labels.join( "," ) );
+        TEST.ASSERT.equal( _labels.filter( function ( l ) { return l.indexOf( "1/5" ) === 0; } ).length, 1, "Exactement un bouton 1/5" );
+        // idem sur la ligne argent
+        let _coin_labels = [];
+        let _coin_btns   = TEST_lootLine( _card, 3 ).querySelectorAll( ".notes-loot-take-btn" );
+        for ( let i = 0; i < _coin_btns.length; i++ ) {
+            _coin_labels.push( _coin_btns[ i ].textContent );
+        }
+        TEST.ASSERT.equal( _coin_labels.join( "," ), "½,⅓,1/5,Tout", "Ligne argent : un seul 1/5, obtenus : " + _coin_labels.join( "," ) );
+        // Course perdue : Milo claim les 2 potions (ligne 0) entre l'affichage et mon clic
+        _claims_store[ "loot__test1" ].claims[ "0" ] = [ { "uid": "u2", "name": "Milo", "qty": 2 } ];
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait( 150 );
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
         let _entry     = _character.getLoot().getContentByUUID( "loot__test1" );
-        TEST.ASSERT.ok( _entry.isFound(), "L'entrée devrait etre marquée fouillée" );
+        TEST.ASSERT.equal( REMOTE.Save.__claim_calls.length, 1, "Un seul claim envoyé, appels : " + REMOTE.Save.__claim_calls.length );
+        TEST.ASSERT.isNull( TEST_findStuff( "Potion de guérison mineure" ), "La potion n'est PAS au sac (refus serveur)" );
+        TEST.ASSERT.equal( _entry.getLineRemaining( 0 ), 2, "La restante locale n'a pas bougé, obtenue : " + _entry.getLineRemaining( 0 ) );
         let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
-        TEST.ASSERT.ok( _card.classList.contains( "found" ), "La carte devrait porter la classe found" );
-        TEST.ASSERT.equal( _card.querySelector( ".notes-loot-pill" ).textContent, "fouillé", "La pilule « fouillé" );
-        TEST.ASSERT.isNull( _card.querySelector( ".notes-loot-take" ), "Plus de bouton prendre après la fin" );
-        TEST.ASSERT.isNull( _card.querySelector( "input[type='checkbox']" ), "Plus aucune case après la fin (ligne 1 en texte plein)" );
-        TEST.ASSERT.equal( _card.querySelectorAll( ".notes-loot-line" )[ 1 ].textContent, "1× Épée longue", "La ligne non prise se lit en texte plein, obtenu : " + _card.querySelectorAll( ".notes-loot-line" )[ 1 ].textContent );
-        let _saved = _character.getDataToSave();
-        TEST.ASSERT.equal( _saved.loot[ 0 ].found, true, "Le save porte found" );
-        TEST.ASSERT.equal( _saved.loot.length, 2, "Le save porte les 2 entrées de loot, obtenu : " + _saved.loot.length );
-    } );
-} );
-
-TEST.RUNNER.register( "[LOOT] save → load en mémoire restaure le loot (taken / coins_taken / found)", function () {
-    let _character = CONTROLLER.Character.current_character;
-    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
-    if ( !_character ) {
-        return;
-    }
-    let _saved    = _character.getDataToSave();
-    let _reloaded = new CHARACTER.Current();
-    _reloaded.updateData( _saved );
-    _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
-    let _loot     = _reloaded.getLoot();
-    TEST.ASSERT.equal( _loot.getSize(), 2, "Les 2 entrées devraient etre relues, obtenu : " + _loot.getSize() );
-    let _gobelin  = _loot.getContentByUUID( "loot__test1" );
-    TEST.ASSERT.notNull( _gobelin, "L'entrée Gobelin devrait etre relue" );
-    if ( _gobelin ) {
-        TEST.ASSERT.ok( _gobelin.isFound(), "found relu" );
-        TEST.ASSERT.ok( _gobelin.isLineTaken( 0 ), "ligne 0 prise relue" );
-        TEST.ASSERT.ok( !_gobelin.isLineTaken( 1 ), "ligne 1 non prise relue" );
-        TEST.ASSERT.ok( _gobelin.isCoinsTaken(), "argent pris relu" );
-        TEST.ASSERT.equal( _gobelin.getCoins().pa, 3, "Les pièces relues, obtenu : " + _gobelin.getCoins().pa );
-        TEST.ASSERT.equal( _gobelin.getRolls()[ 0 ], "3d6 « pa » → 3", "Le détail du jet relu" );
-    }
-    let _coffre = _loot.getContentByUUID( "loot__test2" );
-    TEST.ASSERT.notNull( _coffre, "L'entrée Coffre devrait etre relue" );
-    if ( _coffre ) {
-        TEST.ASSERT.ok( !_coffre.isFound() && !_coffre.isLineTaken( 0 ), "Le coffre reste à fouiller après relecture" );
-    }
-} );
-
-TEST.RUNNER.register( "[LOOT] bouton 🔄 fusionne save.loot avec le local (même uuid = version serveur, orphelin conservé)", function () {
-    let _store   = {};
-    let _restore = TEST_stubRemoteSave( _store, { "uid": "test-uid" } );
-    TEST.RESET.sheet();
-    let _uuid    = CONTROLLER.Character.current_character.getUUID();
-    // Local : test1 déjà fouillé/pris, test2 orphelin (absent du serveur)
-    let _local_gobelin         = TEST_lootEntryGobelin();
-    _local_gobelin.lines[ 0 ].taken = true;
-    _local_gobelin.coins_taken = true;
-    _local_gobelin.found       = true;
-    TEST_injectLoot( [ _local_gobelin, TEST_lootEntryCoffre() ] );
-    // Serveur : test1 en version fraîche (pas fouillé) + une nouvelle entrée
-    let _remote_gobelin        = TEST_lootEntryGobelin();
-    _remote_gobelin.note       = "version serveur";
-    let _remote_new            = TEST_lootEntryCoffre();
-    _remote_new.uuid           = "loot__remote3";
-    _remote_new.name           = "Squelette";
-    _store[ _uuid ] = { "save": { "loot": [ _remote_gobelin, _remote_new ] }, "name": _uuid, "owner": "test-uid" };
-    let _promise = TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
-        TEST.ASSERT.notNull( TEST_lootPane().querySelector( ".notes-reload-remote" ), "Le bouton 🔄 devrait etre rendu (stub Firestore)" );
-        TEST_lootPane().querySelector( ".notes-reload-remote" ).click();
+        let _err  = _card.querySelector( ".notes-loot-error" ).textContent;
+        TEST.ASSERT.ok( _err.indexOf( "Déjà pris par Milo" ) !== -1, "Le message « Déjà pris par Milo » affiché, obtenu : " + _err );
+        // Le claims_doc du refus est posé sur l'entrée : la ligne part TOUT DE
+        // SUITE (classe taken « pris par Milo », plus de bouton), sans attendre F5/🔄
+        let _line0 = TEST_lootLine( _card, 0 );
+        TEST.ASSERT.ok( _line0.classList.contains( "taken" ), "Après le refus la ligne porte taken tout de suite" );
+        TEST.ASSERT.equal( _line0.querySelector( ".notes-loot-line-text" ).textContent, "0× Potion de guérison mineure — pris par Milo", "« pris par Milo » affiché sans F5, obtenu : " + _line0.querySelector( ".notes-loot-line-text" ).textContent );
+        TEST.ASSERT.isNull( _line0.querySelector( ".notes-loot-take-btn" ), "Plus de bouton Tout après le refus" );
+        // Une autre ligne passe : ½ sur les flèches (ligne 2)
+        TEST_lootLine( _card, 2 ).querySelector( ".notes-loot-take-btn[data-qty='5']:not(.all)" ).click();
         return TEST.wait( 150 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _entry     = _character.getLoot().getContentByUUID( "loot__test1" );
+        let _fleche    = TEST_findStuff( "Flèche" );
+        TEST.ASSERT.notNull( _fleche, "Les flèches sont au sac" );
+        if ( _fleche ) {
+            TEST.ASSERT.equal( _fleche.quantity, 5, "5 flèches au sac, obtenues : " + _fleche.quantity );
+        }
+        TEST.ASSERT.equal( _entry.getLineRemaining( 2 ), 5, "Restante 5, obtenue : " + _entry.getLineRemaining( 2 ) );
+        TEST.ASSERT.equal( REMOTE.Save.__claim_calls.length, 2, "Deux claims envoyés au total" );
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        let _ok   = _card.querySelector( ".notes-loot-success" ).textContent;
+        TEST.ASSERT.ok( _ok.indexOf( "5× Flèche" ) !== -1 && _ok.indexOf( "sac à dos" ) !== -1, "Le succès « Pris : 5× Flèche → sac à dos » affiché, obtenu : " + _ok );
+        // le claim a bien été posé côté serveur
+        TEST.ASSERT.equal( _claims_store[ "loot__test1" ].claims[ "2" ].length, 1, "Le claim de la ligne 2 est posé serveur" );
+        TEST.ASSERT.equal( _claims_store[ "loot__test1" ].claims[ "2" ][ 0 ].qty, 5, "qty 5 claimé" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[LOOT] 🔄 de la section = fusion save.loot + claims lus (« pris par Milo »)", function () {
+    let _store        = {};
+    let _claims_store = {
+        "loot__test1": {
+            "totals": { "0": 2, "1": 1, "2": 10, "coins": { "pp": 0, "po": 0, "pa": 3, "pc": 10 } },
+            "claims": { "0": [ { "uid": "u2", "name": "Milo", "qty": 2 } ] }
+        }
+    };
+    let _restore      = TEST_stubRemoteSave( _store, { "uid": "test-uid" }, _claims_store );
+    let _promise      = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _uuid              = CONTROLLER.Character.current_character.getUUID();
+        // Local : test1 déjà pris localement, test2 orphelin (absent du serveur)
+        let _local_gobelin         = TEST_lootEntryGobelin();
+        _local_gobelin.lines[ 0 ].qty = 0;
+        TEST_injectLoot( [ _local_gobelin, TEST_lootEntryCoffre() ] );
+        // Serveur : test1 en version fraîche (note différente) + une nouvelle entrée
+        let _remote_gobelin        = TEST_lootEntryGobelin();
+        _remote_gobelin.note       = "version serveur";
+        let _remote_new            = TEST_lootEntryCoffre();
+        _remote_new.uuid           = "loot__remote3";
+        _remote_new.name           = "Squelette";
+        _store[ _uuid ] = { "save": { "loot": [ _remote_gobelin, _remote_new ] }, "name": _uuid, "owner": "test-uid" };
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _refresh = TEST_lootPane().querySelector( ".notes-loot-refresh" );
+        TEST.ASSERT.notNull( _refresh, "Le bouton 🔄 de la section devrait etre rendu (stub Firestore)" );
+        _refresh.click();
+        return TEST.wait( 200 );
     } ).then( function () {
         let _loot = CONTROLLER.Character.current_character.getLoot();
         TEST.ASSERT.equal( _loot.getSize(), 3, "3 entrées après fusion (serveur 2 + orphelin 1), obtenu : " + _loot.getSize() );
         let _conflict = _loot.getContentByUUID( "loot__test1" );
         TEST.ASSERT.notNull( _conflict, "L'entrée distante devrait etre posée" );
         if ( _conflict ) {
-            TEST.ASSERT.ok( !_conflict.isFound(), "Sur un même uuid le serveur gagne (found retombe à false)" );
             TEST.ASSERT.equal( _conflict.getNote(), "version serveur", "La note serveur gagne, obtenu : " + _conflict.getNote() );
+            TEST.ASSERT.notNull( _conflict.getClaims(), "Les claims distants devraient etre posés sur l'entrée" );
         }
         TEST.ASSERT.notNull( _loot.getContentByUUID( "loot__test2" ), "L'orphelin local devrait etre conservé" );
         TEST.ASSERT.notNull( _loot.getContentByUUID( "loot__remote3" ), "La nouvelle entrée distante devrait etre ajoutée" );
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        // Milo a claim les 2 potions -> restante affichée 0, « pris par Milo »
+        let _line0 = TEST_lootLine( _card, 0 );
+        TEST.ASSERT.ok( _line0.classList.contains( "taken" ), "La ligne 0 porte taken (claims Milo)" );
+        TEST.ASSERT.equal( _line0.querySelector( ".notes-loot-line-text" ).textContent, "0× Potion de guérison mineure — pris par Milo", "« pris par Milo » après 🔄, obtenu : " + _line0.querySelector( ".notes-loot-line-text" ).textContent );
         let _feedback = TEST_lootPane().querySelector( ".notes-loot-feedback" );
-        TEST.ASSERT.notNull( _feedback, "Le feedback loot devrait etre affiché" );
         TEST.ASSERT.ok( _feedback && _feedback.textContent.indexOf( "(2)" ) !== -1, "Le feedback cite le nombre d'entrées distantes, obtenu : " + ( _feedback && _feedback.textContent ) );
         TEST.ASSERT.ok( _feedback && _feedback.textContent.indexOf( "1 conservé" ) !== -1, "Le feedback cite l'orphelin conservé, obtenu : " + ( _feedback && _feedback.textContent ) );
         let _saved = CONTROLLER.Character.current_character.getDataToSave();
         TEST.ASSERT.equal( _saved.loot.length, 3, "Le save après fusion porte les 3 entrées" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[LOOT] ✕ tout nettoyer = domaine vidé, save poussé (loot vide côté serveur), feedback", function () {
+    let _store   = {};
+    let _restore = TEST_stubRemoteSave( _store, { "uid": "test-uid" }, {} );
+    let _promise = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _uuid = CONTROLLER.Character.current_character.getUUID();
+        _store[ _uuid ] = { "save": { "loot": [ TEST_lootEntryGobelin() ] }, "name": _uuid, "owner": "test-uid" };
+        TEST_injectLoot( [ TEST_lootEntryGobelin(), TEST_lootEntryCoffre() ] );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _clean = TEST_lootPane().querySelector( ".notes-loot-clean" );
+        TEST.ASSERT.notNull( _clean, "La croix ✕ devrait etre rendue" );
+        _clean.click();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _uuid      = _character.getUUID();
+        TEST.ASSERT.equal( _character.getLoot().getSize(), 0, "Le domaine loot devrait etre vidé, obtenu : " + _character.getLoot().getSize() );
+        TEST.ASSERT.equal( _character.getDataToSave().loot.length, 0, "Le save local porte loot vide" );
+        TEST.ASSERT.ok( _store[ _uuid ] && _store[ _uuid ].save.loot.length === 0, "Le save a été poussé serveur avec loot vide (le 🔄 ne remettra rien)" );
+        let _section = TEST_lootPane().querySelector( ".notes-loot-section" );
+        TEST.ASSERT.ok( !_section.classList.contains( "hidden" ), "La section reste visible pour le feedback" );
+        TEST.ASSERT.notNull( _section.querySelector( ".notes-loot-empty" ), "L'état vide « Aucun loot reçu » est affiché" );
+        TEST.ASSERT.ok( _section.querySelector( ".notes-loot-title" ).textContent.indexOf( "Loot nettoyé." ) !== -1, "Le feedback « Loot nettoyé. » affiché, obtenu : " + _section.querySelector( ".notes-loot-title" ).textContent );
+        TEST.ASSERT.isNull( _section.querySelector( ".notes-loot-clean" ), "Plus de croix une fois vide" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[LOOT] save → load en mémoire restaure restantes/totaux ; vieux format (taken) relu à 0", function () {
+    TEST.RESET.sheet();
+    let _promise = TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_injectLoot( [ TEST_lootEntryGobelin() ] );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();   // 2 potions
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _saved     = _character.getDataToSave();
+        let _reloaded  = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
+        let _loot    = _reloaded.getLoot();
+        let _gobelin = _loot.getContentByUUID( "loot__test1" );
+        TEST.ASSERT.notNull( _gobelin, "L'entrée Gobelin devrait etre relue" );
+        if ( _gobelin ) {
+            TEST.ASSERT.equal( _gobelin.getLineRemaining( 0 ), 0, "Ligne 0 restante 0 relue" );
+            TEST.ASSERT.ok( _gobelin.isLineTaken( 0 ), "Ligne 0 « pris » relue" );
+            TEST.ASSERT.equal( _gobelin.getLineTotal( 0 ), 2, "Total 2 relu" );
+            TEST.ASSERT.equal( _gobelin.getLineRemaining( 2 ), 10, "Ligne 2 restante 10 relue" );
+            TEST.ASSERT.equal( _gobelin.getCoins().pa, 3, "Argent restant relu (3 pa)" );
+            TEST.ASSERT.equal( _gobelin.getCoinsTotal().pc, 10, "Argent total relu (10 pc)" );
+            TEST.ASSERT.equal( _gobelin.getRolls()[ 0 ], "3d6 « pa » → 3", "Le détail de jet relu" );
+        }
+        // vieux format de save : taken / coins_taken -> restante 0
+        let _old = {
+            "uuid"        : "loot__old",
+            "name"        : "Vieux coffre",
+            "lines"       : [ { "item": "Épée longue", "qty": 1, "taken": true } ],
+            "coins"       : { "pp": 0, "po": 0, "pa": 7, "pc": 0 },
+            "coins_taken" : true,
+            "note"        : "",
+            "rolls"       : [],
+            "found"       : true
+        };
+        _reloaded.getLoot().updateData( [ _old ] );
+        let _old_entry = _reloaded.getLoot().getContentByUUID( "loot__old" );
+        TEST.ASSERT.notNull( _old_entry, "L'ancienne entrée devrait etre relue" );
+        if ( _old_entry ) {
+            TEST.ASSERT.equal( _old_entry.getLineRemaining( 0 ), 0, "Vieux taken:true -> restante 0" );
+            TEST.ASSERT.ok( _old_entry.isLineTaken( 0 ), "Vieux taken:true -> pris" );
+            TEST.ASSERT.equal( _old_entry.getCoins().pa, 0, "Vieux coins_taken -> 0 pa restant" );
+            TEST.ASSERT.equal( _old_entry.getCoinsTotal().pa, 7, "Vieux coins -> total 7 pa conservé" );
+        }
+        return Promise.resolve();
+    } );
+    return _promise;
 } );
 
 // admin.html n'est pas chargé par tests.html : le moteur de tirage (aléa fait
@@ -314,6 +598,57 @@ TEST.RUNNER.register( "[LOOT] moteur de tirage : % + dés combinés, repli « / 
         let _res4 = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "25% épée +1" } ], "coins": {} } );
         TEST.ASSERT.equal( _res4.lines.length, 0, "Sans repli, jet raté → aucune ligne, obtenu : " + _res4.lines.length );
         TEST.ASSERT.ok( _res4.rolls[ 0 ].indexOf( "✗ raté" ) !== -1, "Le détail affiche « raté » sans repli, obtenu : " + _res4.rolls[ 0 ] );
+        // nouveau : le doc de claims est construit depuis l'entrée (totaux fiables + recipients)
+        let _entry = LOOT.buildLootEntry( _res3 );
+        let _doc   = LOOT.buildClaimsDoc( _entry );
+        TEST.ASSERT.equal( _doc.totals.coins.pa, 12, "buildClaimsDoc : total pa du tirage, obtenu : " + _doc.totals.coins.pa );
+        TEST.ASSERT.deepEqual( _doc.claims, {}, "buildClaimsDoc : claims vides à la création" );
+        TEST.ASSERT.equal( _doc.recipients, 1, "buildClaimsDoc : recipients par défaut = 1, obtenu : " + _doc.recipients );
+        TEST.ASSERT.equal( LOOT.buildClaimsDoc( _entry, 5 ).recipients, 5, "buildClaimsDoc : recipients posé par l'admin à l'envoi (5 persos cochés)" );
+        // raccourcis de quantité (fractions DU TOTAL, clampées au restant)
+        TEST.ASSERT.equal( LOOT.qtyShortcuts( 1, 1, 0 ).length, 1, "1 restant -> un seul bouton" );
+        TEST.ASSERT.equal( LOOT.qtyShortcuts( 1, 1, 0 )[ 0 ].label, "Tout", "Le bouton principal s'appelle « Tout », obtenu : " + LOOT.qtyShortcuts( 1, 1, 0 )[ 0 ].label );
+        TEST.ASSERT.equal( LOOT.qtyShortcuts( 2, 2, 0 ).map( function ( s ) { return s.label; } ).join( "," ), "1,Tout", "2 restants -> 1 + Tout" );
+        TEST.ASSERT.equal( LOOT.qtyShortcuts( 10, 10, 0 ).map( function ( s ) { return s.label + ":" + s.qty; } ).join( "," ), "1:1,2:2,½:5,⅓:3,Tout:10", "10 restants -> 1,2,½,⅓,Tout, obtenu : " + LOOT.qtyShortcuts( 10, 10, 0 ).map( function ( s ) { return s.label + ":" + s.qty; } ).join( "," ) );
+        // fraction DU TOTAL : ½ de 4 = 2, il en reste 2 -> le 2e « ½ » vaut 2 (pas 1)
+        let _half_left = LOOT.qtyShortcuts( 2, 4, 0 );
+        TEST.ASSERT.equal( _half_left.map( function ( s ) { return s.label + ":" + s.qty; } ).join( "," ), "1:1,½:2,Tout:2", "2 restants sur 4 -> le ½ prend les 2 restants, obtenu : " + _half_left.map( function ( s ) { return s.label + ":" + s.qty; } ).join( "," ) );
+        // 1/N : un SEUL raccourci quand l'envoi visait N persos, qty = floor(total/N)
+        let _share = LOOT.qtyShortcuts( 10, 10, 5 );
+        TEST.ASSERT.equal( _share.map( function ( s ) { return s.label + ":" + s.qty; } ).join( "," ), "1:1,2:2,½:5,⅓:3,1/5:2,Tout:10", "recipients=5 -> un seul 1/5 (qty 2), obtenu : " + _share.map( function ( s ) { return s.label + ":" + s.qty; } ).join( "," ) );
+        TEST.ASSERT.equal( _share.filter( function ( s ) { return s.label === "1/5"; } ).length, 1, "Exactement un bouton 1/5, obtenu : " + _share.filter( function ( s ) { return s.label === "1/5"; } ).length );
+        let _cs = LOOT.coinShortcuts( { "pp": 0, "po": 0, "pa": 3, "pc": 10 }, { "pp": 0, "po": 0, "pa": 3, "pc": 10 }, 0 );
+        TEST.ASSERT.equal( _cs.length, 3, "3 raccourcis argent, obtenu : " + _cs.length );
+        TEST.ASSERT.equal( _cs[ 0 ].amount.pa, 1, "½ de 3 pa = 1" );
+        TEST.ASSERT.equal( _cs[ 1 ].amount.pc, 3, "⅓ de 10 pc = 3" );
+        // fraction du total sur les pièces : 2 po restants sur 4 -> le ½ vaut 2 po (pas 1)
+        let _cs_half = LOOT.coinShortcuts( { "pp": 0, "po": 2, "pa": 0, "pc": 0 }, { "pp": 0, "po": 4, "pa": 0, "pc": 0 }, 0 );
+        TEST.ASSERT.equal( _cs_half[ 0 ].label, "½", "Premier raccourci = ½" );
+        TEST.ASSERT.equal( _cs_half[ 0 ].amount.po, 2, "2e ½ de 4 po = les 2 po restants, obtenu : " + _cs_half[ 0 ].amount.po );
+        // 1/N sur les pièces : un seul bouton, qty = floor(total/N) par monnaie
+        let _cs_share = LOOT.coinShortcuts( { "pp": 0, "po": 10, "pa": 0, "pc": 0 }, { "pp": 0, "po": 10, "pa": 0, "pc": 0 }, 5 );
+        TEST.ASSERT.equal( _cs_share.map( function ( s ) { return s.label; } ).join( "," ), "½,⅓,1/5,Tout", "Pièces recipients=5 -> un seul 1/5, obtenu : " + _cs_share.map( function ( s ) { return s.label; } ).join( "," ) );
+        TEST.ASSERT.equal( _cs_share[ 2 ].amount.po, 2, "1/5 de 10 po = 2 po, obtenu : " + _cs_share[ 2 ].amount.po );
+        // le 1/N qui prendrait TOUT le restant est masqué (« Tout » suffit)
+        let _cs_all = LOOT.coinShortcuts( { "pp": 0, "po": 2, "pa": 0, "pc": 0 }, { "pp": 0, "po": 10, "pa": 0, "pc": 0 }, 5 );
+        TEST.ASSERT.equal( _cs_all.map( function ( s ) { return s.label; } ).join( "," ), "½,Tout", "1/5 = tout le restant -> masqué, obtenu : " + _cs_all.map( function ( s ) { return s.label; } ).join( "," ) );
+        // claims : remaining + noms
+        let _doc2 = { "totals": { "0": 10, "coins": { "pp": 0, "po": 0, "pa": 3, "pc": 10 } }, "claims": { "0": [ { "name": "Milo", "qty": 4 }, { "name": "Ragnar", "qty": 3 } ] } };
+        TEST.ASSERT.equal( LOOT.claimsRemaining( _doc2, "0" ), 3, "Restant serveur 10-4-3 = 3, obtenu : " + LOOT.claimsRemaining( _doc2, "0" ) );
+        TEST.ASSERT.equal( LOOT.claimNames( _doc2, "0" ).join( "," ), "Milo,Ragnar", "Noms des claimants" );
+        TEST.ASSERT.equal( LOOT.claimsRemaining( _doc2, "coins" ).pa, 3, "Restant serveur pa = 3" );
+        // base commune : getByName retombe sur le nom de base sans le suffixe
+        // de rune « (…) » (nom composé admin/loot), le match exact gagne
+        TEST.ASSERT.equal( STUFFS.getByName( "Dague (Puissance d'arme +1)" ).name, "Dague", "getByName : le suffixe de rune retombe sur le modèle de base" );
+        TEST.ASSERT.equal( STUFFS.getByName( "à crochet (rune)" ).name, "à crochet (rune)", "getByName : le match exact (la rune elle-même) gagne" );
+        TEST.ASSERT.isNull( STUFFS.getByName( "Gros caillou porte-bonheur" ), "getByName : un nom libre sans parenthèse reste hors dataset" );
+        TEST.ASSERT.equal( LOOT.getKindOfName( "Dague (Puissance d'arme +1)" ), "weapon", "getKindOfName : la dague runique est typée « weapon », obtenu : " + LOOT.getKindOfName( "Dague (Puissance d'arme +1)" ) );
+        TEST.ASSERT.equal( STUFFS.parseBulk( "Dague (Puissance d'arme +1)" ), STUFFS.parseBulk( "Dague" ), "parseBulk : l'encombrement vient du modèle de base" );
+        // datalists admin dérivées de la base commune STUFFS
+        let _lists = LOOT.adminItemLists( STUFFS, [ "Diamant, petit", "Nom inexistant" ] );
+        TEST.ASSERT.ok( _lists.all.indexOf( "Dague" ) !== -1, "adminItemLists : all contient « Dague »" );
+        TEST.ASSERT.ok( _lists.runes.indexOf( "Puissance d'arme +1 (rune)" ) !== -1, "adminItemLists : runes contient la rune" );
+        TEST.ASSERT.equal( _lists.treasure.join( "," ), "Diamant, petit", "adminItemLists : trésor = intersection avec le dataset, obtenu : " + _lists.treasure.join( "," ) );
     } );
     return TEST.withCleanup( _promise, function () { Math.random = _real_random; } );
 } );

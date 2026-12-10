@@ -48,13 +48,17 @@ CHARACTER.Notes.prototype = {
         return "notes";
     },
     // The categories in order of appearance (the first entry of a category
-    // creates its section)
+    // creates its section). Local (personal) notes only : the server-pushed
+    // ones live in the Notifications tab
     getCategories: function () {
         let to_return = [];
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
-            let category = this.getContent( i ).getCategory();
-            if ( to_return.indexOf( category ) === -1 ) {
-                to_return.push( category );
+            let note = this.getContent( i );
+            if ( note.isFromServer() ) {
+                continue;
+            }
+            if ( to_return.indexOf( note.getCategory() ) === -1 ) {
+                to_return.push( note.getCategory() );
             }
         }
         return to_return;
@@ -62,20 +66,40 @@ CHARACTER.Notes.prototype = {
     getEntriesByCategory: function ( category ) {
         let to_return = [];
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
-            if ( this.getContent( i ).getCategory() === category ) {
+            let note = this.getContent( i );
+            if ( !note.isFromServer() && note.getCategory() === category ) {
+                to_return.push( note );
+            }
+        }
+        return to_return;
+    },
+    // Personal notes (Notes tab) / server-pushed notes (Notifications tab)
+    getLocalNotes: function () {
+        let to_return = [];
+        for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            if ( !this.getContent( i ).isFromServer() ) {
+                to_return.push( this.getContent( i ) );
+            }
+        }
+        return to_return;
+    },
+    getServerNotes: function () {
+        let to_return = [];
+        for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            if ( this.getContent( i ).isFromServer() ) {
                 to_return.push( this.getContent( i ) );
             }
         }
         return to_return;
     },
     //********************************************  DATA   **************************************************//
-    addNote: function ( category, title, text ) {
+    addNote: function ( category, title, text, from_server ) {
         category = ( category || "" ).trim();
         title    = ( title || "" ).trim();
         if ( !category || !title || this.getContentByUUID( category + "__" + title ) ) {
             return;
         }
-        this.add( new CHARACTER.Note( category, title, text ) );
+        this.add( new CHARACTER.Note( category, title, text, from_server ) );
     },
     //********************************************  SAVE   **************************************************//
     getDataToSave: function () {
@@ -92,7 +116,7 @@ CHARACTER.Notes.prototype = {
             return;
         }
         for ( let i = 0, _size_i = data.length; i < _size_i; i++ ) {
-            this.addNote( data[ i ][ "category" ], data[ i ][ "title" ], data[ i ][ "text" ] );
+            this.addNote( data[ i ][ "category" ], data[ i ][ "title" ], data[ i ][ "text" ], data[ i ][ "from_server" ] );
         }
     },
     //********************************************  RECHARGE DISTANTE  **************************************************//

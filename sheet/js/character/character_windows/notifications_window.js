@@ -1,0 +1,338 @@
+"use strict";
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CHARACTER.NotificationsWindow
+// Onglet "Notifications" (dernier de la navigation, après Notes) : tout ce
+// qui vient du SERVEUR, en deux sections distinctes —
+//   · « Infos » : les notes poussées par le MJ (admin event commun, flag
+//     from_server dans save.notes), en LECTURE SEULE, dépliables au clic ;
+//   · « Notifications du serveur » : le loot reçu (fouille ligne par ligne,
+//     claim serveur en groupe), avec 🔄 relecture et ✕ « tout nettoyer ».
+// L'onglet Notes, lui, n'affiche que les notes PERSONNELLES.
+// ─────────────────────────────────────────────────────────────────────────────
+/**
+ * @class CHARACTER.NotificationsWindow
+ * @extends WINDOW_V2.ElementFromData
+ */
+CHARACTER.NotificationsWindow = function ( parent_name ) {
+    this.open_info_uuid        = null;
+    this.loot_status           = null;
+    this.loot_error            = {};
+    this.loot_success          = {};
+    this.loot_cleaned          = false;
+    this.loot_claims_fetched   = false;
+    this.initSpecific( CHARACTER.NotificationsWindow.NAME, parent_name, "Notifications" );
+};
+CHARACTER.NotificationsWindow.prototype = {
+    initSpecific: WINDOW_V2.ElementFromData.initSpecific,
+
+    //********************************************  EVENT LISTENER  **************************************************//
+    doActionAfter: function ( event_name, params ) {
+        switch ( event_name ) {
+            // Une note du serveur arrive/part/change (🔄, event commun admin)
+            case "event__note__add":
+            case "event__note__remove":
+            case "event__note__edit":
+            case "event__notes__reloaded":
+                this._refreshContent();
+                break;
+            // Le loot se ramasse ligne par ligne (bouton « Tout » / raccourci) :
+            // le personnage claim côté serveur puis répond ici — succès ou
+            // « déjà pris par … » / « Trop lourd » (ça vit sur la fenêtre, ça
+            // survit aux re-rendus)
+            case "event__loot__taken":
+                this.loot_error[ params[ "param__loot__uuid" ] ]   = params[ "param__loot__error" ] || "";
+                this.loot_success[ params[ "param__loot__uuid" ] ] = params[ "param__loot__success" ] || "";
+                this._refreshContent();
+                break;
+            case "event__loot__cleaned":
+                this.loot_cleaned = true;
+                this._refreshContent();
+                break;
+            // Les claims distants lus : les lignes prises par les autres
+            // membres s'affichent « pris par … »
+            case "event__loot__claims":
+                this._refreshContent();
+                break;
+            case "event__loot__reloaded":
+                this.loot_status = { "status": params[ "param__loot__status" ], "count": params[ "param__loot__count" ] || 0, "kept": params[ "param__loot__kept" ] || 0 };
+                this._refreshContent();
+                break;
+            // Le contenu se recalcule à l'activation de l'onglet, toujours
+            // sur l'état frais du personnage
+            case "click_on__window_navigation__done":
+                if ( this.name === params[ "window_name" ] ) {
+                    this._refreshContent();
+                }
+                break;
+        }
+        WINDOW_V2.Element.prototype.doActionAfter.call( this, event_name, params );
+    },
+
+    //********************************************  HTML   **************************************************//
+    computeHtmlWithData: function ( character_object ) {
+        this.content_dom_element_target = SERVICE.DOM.createElement( "div", { class: "notifications-window" } );
+        SERVICE.DOM.addElementToAfterEmpty( this.content_dom_element_target, this.dom_element_target );
+        this._buildContent();
+    },
+
+    _refreshContent: function () {
+        SERVICE.DOM.empty( this.content_dom_element_target );
+        this._buildContent();
+    },
+
+    _buildContent: function () {
+        this._buildInfosSection( this.content_dom_element_target );
+        this._buildLootSection( this.content_dom_element_target );
+        // Les deux sections vides : un seul état vide pour l'onglet (recréé à
+        // chaque build : le empty() du refresh détache l'ancien)
+        let has_infos = CONTROLLER.Character.current_character.getNotes().getServerNotes().length > 0;
+        let has_loot  = CONTROLLER.Character.current_character.getLoot().getSize() > 0 || this.loot_status || this.loot_cleaned;
+        this.notif_empty_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-empty hidden" }, NOTES.NOTIFICATIONS_EMPTY ), this.content_dom_element_target );
+        this.notif_empty_dom_element.classList.toggle( "hidden", has_infos || has_loot );
+    },
+
+    //********************************************  INFOS (notes du serveur, lecture seule)  **************************************************//
+    _buildInfosSection: function ( parent ) {
+        let self = this;
+        this.infos_section_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-infos-section" } ), parent );
+        // Un clic délégué sur la section : déplier/replier une info au clic
+        this.infos_section_dom_element.addEventListener( "click", function ( event ) {
+            let entry_dom = event.target.closest( ".notif-info-entry" );
+            if ( !entry_dom ) {
+                return;
+            }
+            let info_uuid       = entry_dom.getAttribute( "data-uuid" );
+            self.open_info_uuid = self.open_info_uuid === info_uuid ? null : info_uuid;
+            self._renderInfosSection();
+        } );
+        this._renderInfosSection();
+    },
+
+    _renderInfosSection: function () {
+        let server_notes = CONTROLLER.Character.current_character.getNotes().getServerNotes();
+        SERVICE.DOM.empty( this.infos_section_dom_element );
+        let has_infos = server_notes.length > 0;
+        this.infos_section_dom_element.classList.toggle( "hidden", !has_infos );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-infos-title" }, NOTES.INFOS_SECTION_TITLE + ( has_infos ? " (" + server_notes.length + ")" : "" ) ), this.infos_section_dom_element );
+        if ( !has_infos ) {
+            return;
+        }
+        for ( let i = 0, _size_i = server_notes.length; i < _size_i; i++ ) {
+            this._buildInfoEntry( this.infos_section_dom_element, server_notes[ i ] );
+        }
+    },
+
+    // Une info reçue du serveur : catégorie + titre, le texte se déplie au
+    // clic. Lecture seule : pas de roue crantée, pas de croix
+    _buildInfoEntry: function ( parent, note ) {
+        let is_open = this.open_info_uuid === note.getUUID();
+        let entry   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-info-entry" + ( is_open ? " open" : "" ), "data-uuid": note.getUUID() } ), parent );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-info-category", title: note.getCategory() }, "[" + note.getCategory() + "]" ), entry );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-info-title", title: note.getTitle() }, note.getTitle() ), entry );
+        if ( is_open ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-info-full" }, note.getText() ), entry );
+        }
+        else {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-info-preview", title: note.getText() }, note.getText() ), entry );
+        }
+    },
+
+    //********************************************  LOOT (notifications du serveur)  **************************************************//
+    // La section loot : les PNJ/coffres envoyés par l'admin, ramassés
+    // LIGNE PAR LIGNE (bouton « Tout » + raccourcis de quantité) — en
+    // groupe la prise est claimée côté serveur (premier arrivé premier
+    // servi). En tête : 🔄 (relire loot + claims) et ✕ (tout nettoyer).
+    // Le garde-fou d'encombrement est appliqué côté personnage.
+    _buildLootSection: function ( parent ) {
+        let self = this;
+        this.loot_section_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-section" } ), parent );
+        // Un clic délégué sur la section : les boutons lisent leur data-* au
+        // clic, aucune valeur inline (les noms d'objets portent des apostrophes)
+        this.loot_section_dom_element.addEventListener( "click", function ( event ) {
+            let take_button = event.target.closest( ".notes-loot-take-btn" );
+            if ( take_button ) {
+                let card = take_button.closest( ".notes-loot-card" );
+                if ( card ) {
+                    self._commitLootTake( card, take_button );
+                }
+                return;
+            }
+            if ( event.target.closest( ".notes-loot-clean" ) ) {
+                CONTROLLER.Character.current_character.doActionAfter( "event__loot__clean", {} );
+                return;
+            }
+            if ( event.target.closest( ".notes-loot-refresh" ) ) {
+                CONTROLLER.Character.current_character.doActionAfter( "event__loot__reload_remote", {} );
+            }
+        } );
+        this._renderLootSection();
+    },
+
+    _renderLootSection: function () {
+        let loot     = CONTROLLER.Character.current_character.getLoot();
+        let has_loot = loot.getSize() > 0;
+        SERVICE.DOM.empty( this.loot_section_dom_element );
+        // La section n'apparaît que s'il y a du loot ou un feedback (🔄 / ✕)
+        this.loot_section_dom_element.classList.toggle( "hidden", !has_loot && !this.loot_status && !this.loot_cleaned );
+        let title = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-title" } ), this.loot_section_dom_element );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {}, LOOT.SECTION_TITLE + ( has_loot ? " (" + loot.getSize() + ")" : "" ) ), title );
+        if ( this.loot_status ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-feedback" + ( this.loot_status.status !== "ok" ? " error" : "" ) }, this._lootFeedbackText() ), title );
+        }
+        if ( this.loot_cleaned ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-feedback" }, LOOT.CLEANED_FEEDBACK ), title );
+        }
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-title-spacer" } ), title );
+        if ( REMOTE.Save.isConfigured() ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-icon-btn notes-loot-refresh", title: LOOT.RELOAD_TITLE }, "🔄" ), title );
+        }
+        if ( has_loot ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-icon-btn notes-loot-clean", title: LOOT.CLEAN_TITLE }, "✕" ), title );
+        }
+        if ( !has_loot ) {
+            if ( this.loot_status || this.loot_cleaned ) {
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-empty" }, LOOT.EMPTY_LABEL ), this.loot_section_dom_element );
+            }
+            return;
+        }
+        for ( let i = 0, _size_i = loot.getSize(); i < _size_i; i++ ) {
+            this._buildLootCard( this.loot_section_dom_element, loot.getContent( i ) );
+        }
+        // Premier rendu avec Firestore configuré : on lit les claims distants
+        // (les lignes prises par les autres membres s'affichent « pris par … »)
+        if ( REMOTE.Save.isConfigured() && !this.loot_claims_fetched ) {
+            this.loot_claims_fetched = true;
+            CONTROLLER.Character.current_character.doActionAfter( "event__loot__fetch_claims", {} );
+        }
+    },
+
+    _lootFeedbackText: function () {
+        if ( !this.loot_status ) {
+            return "";
+        }
+        switch ( this.loot_status.status ) {
+            case "ok": {
+                let text = LOOT.RELOAD_FEEDBACK_OK + " (" + this.loot_status.count + ")";
+                if ( this.loot_status.kept > 0 ) {
+                    text += " + " + this.loot_status.kept + ( this.loot_status.kept > 1 ? LOOT.RELOAD_KEPT_MANY : LOOT.RELOAD_KEPT_ONE );
+                }
+                return text;
+            }
+            case "offline":  return LOOT.RELOAD_FEEDBACK_OFFLINE;
+            case "notfound": return LOOT.RELOAD_FEEDBACK_NOTFOUND;
+            default:         return LOOT.RELOAD_FEEDBACK_ERROR;
+        }
+    },
+
+    _buildLootCard: function ( parent, entry ) {
+        let card = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-card", "data-uuid": entry.getUUID() } ), parent );
+        let head = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-card-head" } ), card );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-card-name" }, LOOT.CARD_PREFIX + entry.getName() ), head );
+        if ( entry.getNote() ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-card-note" }, entry.getNote() ), head );
+        }
+        // Le calcul des jets (%/dés, replis) reste côté admin (journal à
+        // l'envoi) : le joueur ne voit que les lignes résultantes
+        let lines = entry.getLines();
+        for ( let i = 0, _size_i = lines.length; i < _size_i; i++ ) {
+            this._buildLootLine( card, entry, i, lines[ i ] );
+        }
+        if ( entry.hasCoinsTotal() ) {
+            this._buildLootCoinsLine( card, entry );
+        }
+        // Le retour du dernier clic « Tout » / raccourci de la carte (succès / erreur)
+        let feedback = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-card-feedback" } ), card );
+        let success  = this.loot_success[ entry.getUUID() ] || "";
+        let error    = this.loot_error[ entry.getUUID() ] || "";
+        if ( success ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-success" }, success ), feedback );
+        }
+        if ( error ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-error" }, error ), feedback );
+        }
+    },
+
+    // Une ligne de loot : le RESTANT + les raccourcis de prise (« Tout » =
+    // tout le restant). À 0 restant : « pris » (+ « par … » si les claims
+    // distants le savent) — PAS barrée (le « pris par … » reste lisible)
+    _buildLootLine: function ( card, entry, index, line ) {
+        let remaining = entry.getDisplayRemaining( index );
+        let total     = entry.getLineTotal( index );
+        let by        = entry.getClaimants( String( index ) );
+        let line_dom  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-line" + ( remaining <= 0 ? " taken" : "" ) } ), card );
+        // A line sent unidentified (« ! ») shows its base model only
+        let item_name = line.unidentified ? STUFFS.baseNameOf( line.item ) : line.item;
+        let text      = remaining + "× " + item_name + ( line.unidentified ? " — à identifier" : "" ) + ( remaining <= 0 ? " — " + LOOT.TAKEN_LABEL + ( by.length ? " par " + by.join( ", " ) : "" ) : "" );
+        let text_dom  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-line-text" }, text ), line_dom );
+        if ( remaining > 0 && remaining < total ) {
+            text_dom.title = total + " au total — " + ( total - remaining ) + " déjà pris" + ( by.length ? " par " + by.join( ", " ) : "" );
+        }
+        if ( remaining > 0 ) {
+            let actions   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-actions" } ), line_dom );
+            // Fractions calculées sur le TOTAL (clampées au restant) + « 1/N »
+            // unique si l'envoi visait N persos (recipients du doc de claims)
+            let shortcuts = LOOT.qtyShortcuts( remaining, total, entry.getRecipients() );
+            for ( let s = 0, _size_s = shortcuts.length; s < _size_s; s++ ) {
+                let shortcut = shortcuts[ s ];
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                    class       : "notes-loot-take-btn" + ( shortcut.all ? " all" : "" ),
+                    title       : shortcut.all ? LOOT.TAKE_TITLE : "Prendre " + shortcut.qty + "× " + item_name,
+                    "data-line" : String( index ),
+                    "data-qty"  : String( shortcut.qty )
+                }, shortcut.label ), actions );
+            }
+        }
+    },
+
+    // La ligne argent : le restant (sur le total) + les mêmes raccourcis
+    // appliqués à chaque monnaie
+    _buildLootCoinsLine: function ( card, entry ) {
+        let remaining     = entry.getDisplayCoins();
+        let total         = entry.getCoinsTotal();
+        let by            = entry.getClaimants( "coins" );
+        let remaining_any = false;
+        for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+            if ( ( remaining[ LOOT.COIN_KEYS[ c ] ] || 0 ) > 0 ) {
+                remaining_any = true;
+            }
+        }
+        let coins_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-line notes-loot-coins" + ( !remaining_any ? " taken" : "" ) } ), card );
+        let text      = LOOT.COINS_LABEL + LOOT.formatCoinsMap( remaining )
+            + ( remaining_any ? " (sur " + LOOT.formatCoinsMap( total ) + ")" : "" )
+            + ( !remaining_any ? " — " + LOOT.TAKEN_LABEL + ( by.length ? " par " + by.join( ", " ) : "" ) : "" );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-line-text" }, text ), coins_dom );
+        if ( remaining_any ) {
+            let actions   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-actions" } ), coins_dom );
+            let shortcuts = LOOT.coinShortcuts( remaining, total, entry.getRecipients() );
+            for ( let s = 0, _size_s = shortcuts.length; s < _size_s; s++ ) {
+                let shortcut = shortcuts[ s ];
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                    class        : "notes-loot-take-btn" + ( shortcut.all ? " all" : "" ),
+                    title        : shortcut.all ? LOOT.TAKE_TITLE : "Prendre " + LOOT.formatCoinsMap( shortcut.amount ),
+                    "data-line"  : "coins",
+                    "data-coins" : JSON.stringify( shortcut.amount )
+                }, shortcut.label ), actions );
+            }
+        }
+    },
+
+    // Le clic « Tout » / raccourci lit la ligne et la qty (ou le montant) sur
+    // le bouton au clic, puis passe le plat au personnage : aucune valeur inline
+    _commitLootTake: function ( card, button ) {
+        let params = {
+            "param__loot__uuid" : card.getAttribute( "data-uuid" ),
+            "param__loot__line" : button.getAttribute( "data-line" )
+        };
+        if ( params[ "param__loot__line" ] === "coins" ) {
+            params[ "param__loot__coins" ] = JSON.parse( button.getAttribute( "data-coins" ) || "{}" );
+        }
+        else {
+            params[ "param__loot__qty" ] = parseInt( button.getAttribute( "data-qty" ) || "0", 10 );
+        }
+        CONTROLLER.Character.current_character.doActionAfter( "event__loot__take_line", params );
+    }
+};
+
+SERVICE.CLASS.addPrototype( CHARACTER.NotificationsWindow, WINDOW_V2.ElementFromData );
+CHARACTER.NotificationsWindow.NAME = "notifications_sheet";

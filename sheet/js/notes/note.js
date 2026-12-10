@@ -3,14 +3,15 @@
  * @class CHARACTER.Note
  * @extends OBJECT.InterfaceHtml
  */
-CHARACTER.Note = function ( category, title, text ) {
-    this.init( category, title, text );
+CHARACTER.Note = function ( category, title, text, from_server ) {
+    this.init( category, title, text, from_server );
 };
 CHARACTER.Note.prototype = {
-    init: function ( category, title, text ) {
-        this.category = category;
-        this.title    = title;
-        this.text     = text || "";
+    init: function ( category, title, text, from_server ) {
+        this.category     = category;
+        this.title        = title;
+        this.text         = text || "";
+        this.from_server  = !!from_server;
     },
     //********************************************  GETTER SETTER  **************************************************//
     getUUID: function () {
@@ -25,12 +26,18 @@ CHARACTER.Note.prototype = {
     getText: function () {
         return this.text;
     },
+    // Pushed by the admin (event commun) : shown in the Notifications tab, not
+    // in the personal Notes list
+    isFromServer: function () {
+        return this.from_server;
+    },
     //********************************************  SAVE   **************************************************//
     getDataToSave: function () {
         return {
-            "category": this.category,
-            "title"   : this.title,
-            "text"    : this.text
+            "category"    : this.category,
+            "title"       : this.title,
+            "text"        : this.text,
+            "from_server" : this.from_server
         };
     },
     //********************************************  UPDATE DATA   **************************************************//
@@ -44,6 +51,9 @@ CHARACTER.Note.prototype = {
                 break;
             case "text":
                 this.text = value || "";
+                break;
+            case "from_server":
+                this.from_server = !!value;
                 break;
             default:
                 console.warn( "[IGNORED DATA]", key, value );

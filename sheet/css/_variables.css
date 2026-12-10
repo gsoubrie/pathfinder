@@ -25,6 +25,8 @@
     /* Bulk states of the gear bar (values of the lib palette) */
     --c-bulk-warning: #FFBA0B;
     --c-bulk-error: #EC5757;
+    /* Success feedback (loot taken, admin journals) */
+    --c-ok: #7BC47F;
     /* Coins of the Argent zone (radial-gradient icons) */
     --coin-pp: #F0F2F5;
     --coin-po: #FFD700;

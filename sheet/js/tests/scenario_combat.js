@@ -767,3 +767,94 @@ TEST.RUNNER.register( "[COMBAT] bouclier équipé = actions Lever un bouclier �
         TEST.ASSERT.equal( _character.getCombat().getWornShield( _character ), null, "Bouclier retiré du domaine" );
     } );
 } );
+
+// Un clic sur une chip de trait (comme le « ? ») ouvre la popup d'information
+// du trait (LIBRARY_TRAITS, catégorie popup « trait »), jamais la bibliothèque
+TEST.RUNNER.register( "[COMBAT] clic sur une chip de trait = popup d'information du trait", function () {
+    let _character = CONTROLLER.Character.current_character;
+    let _pane      = TEST_combatPane();
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
+    if ( !_pane || !_character ) { return; }
+    let _value     = "Griffe — 1d6 tranchant — FOR — Agile, Finesse";
+    CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "attack", "param__adjustment__value": _value, "param__adjustment__explanation": "Héritage" } );
+    return TEST.wait().then( function () {
+        let _chip  = _pane.querySelector( ".combat-attack-row .combat-attack-trait[data-value='Finesse']" );
+        TEST.ASSERT.notNull( _chip, "La chip Finesse devrait porter data-value + onclick" );
+        if ( !_chip ) { return; }
+        TEST.ASSERT.ok( ( _chip.getAttribute( "onclick" ) || "" ).indexOf( "event__show_information__trait" ) !== -1, "La chip devrait dispatcher event__show_information__trait, obtenu : " + _chip.getAttribute( "onclick" ) );
+        TEST.ASSERT.ok( ( _chip.getAttribute( "onclick" ) || "" ).indexOf( "event.stopPropagation();" ) !== -1, "La chip devrait stopper la propagation (le clic ne doit remonter a aucun parent), obtenu : " + _chip.getAttribute( "onclick" ) );
+        _chip.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _overlay = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _overlay, "La popup du trait devrait s'ouvrir (overlay RUNNING)" );
+        let _entry   = null;
+        for ( let i = 0, _size_i = LIBRARY_TRAITS.length; i < _size_i; i++ ) {
+            if ( LIBRARY_TRAITS[ i ].name === "Finesse" ) { _entry = LIBRARY_TRAITS[ i ]; }
+        }
+        TEST.ASSERT.notNull( _entry, "Pré-condition : le trait Finesse existe dans LIBRARY_TRAITS" );
+        if ( _overlay ) {
+            let _title = _overlay.querySelector( ".popup-title" );
+            TEST.ASSERT.equal( _title ? _title.textContent : null, "Finesse", "Le titre de la popup devrait être le trait, obtenu : " + ( _title && _title.textContent ) );
+            let _desc  = _overlay.querySelector( ".popup-description" );
+            if ( _entry ) {
+                TEST.ASSERT.ok( _desc && _entry.description && _desc.textContent.indexOf( _entry.description.slice( 0, 40 ) ) !== -1, "La description du trait devrait être affichée dans la popup" );
+                CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "trait__" + _entry.key } );
+            }
+        }
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" ), "La popup devrait être refermée par son uuid" );
+        CONTROLLER.Character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "attack", "param__adjustment__value": _value } );
+        return TEST.wait();
+    } );
+} );
+
+// Une vignette du sac a dos est cliquable (clic = equiper). Une chip de trait
+// a l'interieur doit ouvrir la popup du trait SANS equiper la carte :
+// stopPropagation + event__show_information__trait sur la chip
+TEST.RUNNER.register( "[COMBAT] chip de trait sur une vignette Stuffs cliquable = popup trait, la carte n'est PAS equipped", function () {
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) { return; }
+    CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": "Épée longue", "param__stuff__location": "backpack", "param__stuff__comment": null, "param__stuff__place": null } );
+    return TEST.wait().then( function () {
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
+        TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Equipement ouvert" );
+        if ( !_pane ) { return; }
+        let _card = _pane.querySelector( ".stuffs-card--clickable" );
+        TEST.ASSERT.notNull( _card, "Pre-condition : une vignette cliquable dans le sac a dos" );
+        let _chip = _card ? _card.querySelector( ".stuffs-entry-trait" ) : null;
+        TEST.ASSERT.notNull( _chip, "La vignette devrait porter des chips de traits (classe stuffs-entry-trait)" );
+        if ( !_chip ) { return; }
+        TEST.ASSERT.ok( _chip.getAttribute( "data-value" ) && _chip.getAttribute( "data-value" ).length > 0, "La chip devrait porter data-value (nom du trait)" );
+        TEST.ASSERT.ok( ( _chip.getAttribute( "onclick" ) || "" ).indexOf( "event.stopPropagation();" ) !== -1, "La chip devrait stopper la propagation (sinon le clic equiperait la carte), obtenu : " + _chip.getAttribute( "onclick" ) );
+        TEST.ASSERT.ok( ( _chip.getAttribute( "onclick" ) || "" ).indexOf( "event__show_information__trait" ) !== -1, "La chip devrait dispatcher event__show_information__trait, obtenu : " + _chip.getAttribute( "onclick" ) );
+        let _trait = _chip.getAttribute( "data-value" );
+        _chip.click();
+        return TEST.wait().then( function () {
+            let _overlay = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+            TEST.ASSERT.notNull( _overlay, "La popup du trait devrait s'ouvrir apres le clic sur la chip, trait : " + _trait );
+            let _entry = null;
+            for ( let i = 0, _size_i = LIBRARY_TRAITS.length; i < _size_i; i++ ) {
+                if ( LIBRARY_TRAITS[ i ].name === _trait ) { _entry = LIBRARY_TRAITS[ i ]; }
+            }
+            if ( _overlay && _entry ) {
+                CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "trait__" + _entry.key } );
+            }
+            return TEST.wait();
+        } ).then( function () {
+            TEST.ASSERT.isNull( document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" ), "La popup du trait devrait etre refermee par son uuid" );
+            let _backpack = _character.getStuffs().getStuffsByLocation( "backpack" );
+            let _equipped = _character.getStuffs().getStuffsByLocation( "equipped" );
+            TEST.ASSERT.ok( _backpack.some( function ( s ) { return s.value === "Épée longue"; } ), "L'epee longue devrait TOUJOURS etre dans le sac a dos : le clic sur la chip ne doit pas equiper la carte" );
+            TEST.ASSERT.ok( !_equipped.some( function ( s ) { return s.value === "Épée longue"; } ), "L'epee longue ne devrait PAS etre equipee apres le clic sur la chip" );
+            CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "weapon", "param__stuff__value": "Épée longue" } );
+            return TEST.wait();
+        } );
+    } );
+} );

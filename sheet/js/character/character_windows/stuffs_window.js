@@ -44,6 +44,8 @@ CHARACTER.StuffsWindow.prototype = {
         // View state of the window : the journal <details> keeps its
         // open/closed state across the content rebuilds
         this._coins_journal_open = false;
+        // Dernier retour du clic « À identifier » (envoyé / révélé / refusé)
+        this._identify_feedback  = null;
     },
 
     //********************************************  EVENT LISTENER  **************************************************//
@@ -126,6 +128,38 @@ CHARACTER.StuffsWindow.prototype = {
                 this._refreshContent();
                 return;
             }
+            // Le retour d'une demande d'identification (« À identifier »)
+            case "event__stuff__identified": {
+                let status = params[ "param__stuff__status" ];
+                let item   = params[ "param__stuff__value" ] || "";
+                if ( status === "revealed" ) {
+                    this._identify_feedback = "« " + STUFFS.baseNameOf( item ) + " » identifié — l'objet réel est révélé.";
+                }
+                else if ( status === "sent" ) {
+                    this._identify_feedback = "Demande d'identification envoyée au MJ pour « " + STUFFS.baseNameOf( item ) + " ».";
+                }
+                else if ( status === "denied" ) {
+                    this._identify_feedback = "Identification réservée au MJ (depuis la page du joueur) ou au sort « Identification ».";
+                }
+                else {
+                    this._identify_feedback = "Demande non envoyée (hors ligne ou refusée).";
+                }
+                this._refreshContent();
+                return;
+            }
+            // La fouille (onglet Notifications) a landed dans le domaine :
+            // soldes, journal et sac à dos suivent (la prise part à la
+            // bourse / au sac à dos)
+            case "event__loot__taken":
+                this._refreshContent();
+                return;
+            // Recalcul à l'activation de l'onglet, sur l'état frais du
+            // personnage (comme les autres fenêtres du groupe)
+            case "click_on__window_navigation__done":
+                if ( this.name === params[ "window_name" ] ) {
+                    this._refreshContent();
+                }
+                return;
         }
         WINDOW_V2.Element.prototype.doActionAfter.call( this, event_name, params );
     },
@@ -153,6 +187,10 @@ CHARACTER.StuffsWindow.prototype = {
     _buildContent: function () {
         let stuffs = CONTROLLER.Character.current_character.getStuffs();
         this._buildAddBar( this.content_dom_element_target, stuffs );
+        if ( this._identify_feedback ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-identify-feedback" }, this._identify_feedback ), this.content_dom_element_target );
+            this._identify_feedback = null;
+        }
         this._buildCoinsZone( this.content_dom_element_target );
         for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
             let location_data = STUFF.LOCATIONS[ l ];
@@ -541,8 +579,10 @@ CHARACTER.StuffsWindow.prototype = {
             class  : "stuffs-entry-kind",
             "title": kind_data_for_icon ? kind_data_for_icon.label : ""
         }, STUFF.ICONS[ stuff.kind ] || STUFF.ICONS.other ), object_cell );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-value" }, stuff.value ), object_cell );
-        if ( STUFFS.getEntryData( stuff.value ) ) {
+        // An UNIDENTIFIED magic item shows its base model only : the magic
+        // (rune suffix, « Magique » trait, info popup) stays hidden
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-value" }, stuff.getDisplayName() ), object_cell );
+        if ( !stuff.isUnidentified() && STUFFS.getEntryData( stuff.value ) ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
                 class  : "stuffs-entry-info gs-link-information",
                 title  : "Information",
@@ -551,11 +591,35 @@ CHARACTER.StuffsWindow.prototype = {
         }
         // The display traits of the scraped entry, small chips under the name
         let traits = STUFFS.getTraits( stuff.value );
-        if ( traits.length ) {
+        if ( stuff.isUnidentified() ) {
+            traits = traits.filter( function ( t ) { return t !== STUFF.MAGIC_TRAIT; } );
+        }
+        if ( traits.length || stuff.isUnidentified() ) {
             let traits_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-traits" } ), object_cell );
+            if ( stuff.isUnidentified() ) {
+                this._addUnidentifiedChip( traits_box, stuff );
+            }
             for ( let t = 0, _size_t = traits.length; t < _size_t; t++ ) {
                 SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-trait", "data-value": traits[ t ], "title": "Informations sur ce trait", "onclick": "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__trait',{'param__trait__name':this.getAttribute('data-value')})" }, traits[ t ] ), traits_box );
             }
+        }
+    },
+
+    // The « À identifier » chip : clicked, it asks the MJ to reveal the real
+    // object (the character needs the Identify spell) — or reveals at once
+    // when the current user owns the character (admin from the player page).
+    // Otherwise the chip is inert, the reason in the tooltip.
+    _addUnidentifiedChip: function ( parent, stuff ) {
+        let character    = CONTROLLER.Character.current_character;
+        let can_identify = character.hasIdentifySpell() || CONTROLLER.Character.remote_access === "owner";
+        let chip         = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+            class: "stuffs-entry-trait stuffs-entry-trait--unidentified" + ( can_identify ? "" : " disabled" ),
+            title: can_identify
+                ? "Identifier l'objet (sort « Identification », ou le MJ depuis la page du joueur)"
+                : "Identification impossible ici — il faut le sort « Identification » (ou le MJ depuis la page du joueur)"
+        }, STUFF.UNIDENTIFIED_TRAIT ), parent );
+        if ( can_identify ) {
+            chip.setAttribute( "onclick", "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value')})" );
         }
     },
 

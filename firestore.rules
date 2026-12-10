@@ -29,6 +29,7 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == resource.data.owner;
     }
 
+
     // Profils publics users/{uid} = { email } : résolution e-mail → uid (partage)
     match /users/{uid} {
       allow read: if true;
@@ -55,6 +56,24 @@ service cloud.firestore {
     match /admin_loot_templates/{uid} {
       allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
       allow list: if false;
+    }
+
+    // Claims de loot partagés (fouille de groupe) : UN document par entrée de
+    // loot (id = uuid du loot, ex. "loot__..."), créé par l'admin à l'envoi
+    // avec les totaux du tirage : { totals: { "0": 2, "coins": {...} },
+    // claims: { "0": [{ uid, name, qty }] } }. Chaque joueur connecté claim
+    // une ligne par TRANSACTION (read + write) : premier arrivé, premier
+    // servi (« déjà pris par … » pour les autres).
+    match /loot_claims/{loot_id} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Demandes d'identification d'objets magiques « À identifier » (clic du
+    // joueur avec le sort « Identification ») : lues et traitées par l'admin
+    // (onglet « Identification » d'admin.html, qui révèle l'objet réel dans le
+    // save du personnage)
+    match /identify_requests/{req} {
+      allow read, write: if request.auth != null;
     }
   }
 }

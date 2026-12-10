@@ -18,7 +18,7 @@ CHARACTER.Stuffs.prototype = {
     doActionAfter: function ( event_name, params ) {
         switch ( event_name ) {
             case "event__stuff__add": {
-                this.addStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__location" ], params[ "param__stuff__comment" ], params[ "param__stuff__place" ] );
+                this.addStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__location" ], params[ "param__stuff__comment" ], params[ "param__stuff__place" ], params[ "param__stuff__unidentified" ] );
                 return;
             }
             case "event__stuff__remove": {
@@ -173,7 +173,7 @@ CHARACTER.Stuffs.prototype = {
         }
     },
 
-    addStuff: function ( kind, value, location, comment, place ) {
+    addStuff: function ( kind, value, location, comment, place, unidentified ) {
         if ( !value ) {
             return;
         }
@@ -187,14 +187,14 @@ CHARACTER.Stuffs.prototype = {
             }
             return;
         }
-        let added_stuff = this.add( new CHARACTER.Stuff( kind, value, 1, location || STUFF.DEFAULT_LOCATION, comment, place ) );
+        let added_stuff = this.add( new CHARACTER.Stuff( kind, value, 1, location || STUFF.DEFAULT_LOCATION, comment, place, null, null, null, unidentified ) );
         if ( added_stuff && added_stuff.location === "equipped" ) {
             this._resolveEquipConflicts( added_stuff );
         }
     },
     // The loot pickup adds a whole QUANTITY at once (the plain add stacks
     // the consumables by one only)
-    addStuffQuantity: function ( kind, value, quantity, location ) {
+    addStuffQuantity: function ( kind, value, quantity, location, unidentified ) {
         if ( !value ) {
             return;
         }
@@ -207,7 +207,7 @@ CHARACTER.Stuffs.prototype = {
             existing.setData( "quantity", existing.quantity + parsed );
             return;
         }
-        this.add( new CHARACTER.Stuff( kind, value, parsed, location || STUFF.DEFAULT_LOCATION ) );
+        this.add( new CHARACTER.Stuff( kind, value, parsed, location || STUFF.DEFAULT_LOCATION, null, null, null, null, null, unidentified ) );
     },
     // The bulk of the asked locations only : the bar counts the carried
     // stuff (STUFF.CARRIED_LOCATIONS), the stored section carries its own
@@ -286,6 +286,7 @@ CHARACTER.Stuffs.prototype = {
             if ( data[ i ][ "current_hp" ] !== undefined ) {
                 current.setData( "current_hp", data[ i ][ "current_hp" ] );
             }
+            current.setData( "unidentified", data[ i ][ "unidentified" ] );
         }
 
         // Vieux saves : deux pièces peuvent partager une case (avant la

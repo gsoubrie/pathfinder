@@ -23,6 +23,7 @@
         <button class="tab active" data-tab="admin" onclick="ADMIN.Main.activateTabByEl(this)">Administration</button>
         <button class="tab" data-tab="preparations" onclick="ADMIN.Main.activateTabByEl(this)">Préparations</button>
         <button class="tab" data-tab="loot" onclick="ADMIN.Main.activateTabByEl(this)">Loot</button>
+        <button class="tab" data-tab="identify" onclick="ADMIN.Main.activateTabByEl(this)">Identification</button>
         <button id="reopen-all" class="btn btn-ghost tab-reopen" hidden onclick="ADMIN.Main.reopenAll()">Tout réafficher</button>
     </div>
 
@@ -211,6 +212,15 @@
                 <div id="loot-journal-body"><div class="journal-empty">Aucun envoi pour le moment.</div></div>
             </div>
         </section>
+
+        <section id="pane-identify" class="tab-pane">
+            <div class="event-panel">
+                <h2>Demandes d'identification — objets « À identifier »</h2>
+                <p class="identify-hint">Un joueur qui connaît le sort « Identification » peut demander la révélation d'un objet magique non identifié (puce « À identifier » sur sa fiche). « Révéler » retire le marqueur dans la sauvegarde du personnage : l'objet réel réapparaît côté joueur au prochain rechargement.</p>
+                <div id="identify-list" class="identify-list"><div class="journal-empty">Aucune demande en attente.</div></div>
+                <div class="event-actions"><span id="identify-feedback" class="feedback"></span></div>
+            </div>
+        </section>
     </div>
 </div>
 
@@ -220,6 +230,8 @@
 <script src="./sheet/js/remote/firebase-config.js"></script>
 <script src="./sheet/js/remote/firebase-remote.js"></script>
 <script src="./sheet/js/loot/constant-loot.js"></script>
+<script src="./sheet/js/stuffs/constant_stuffs.js"></script>
+<script src="./sheet/js/stuffs/constant-stuff.js"></script>
 <script src="./sheet/js/remote/constant-admin-items.js"></script>
 <script src="./sheet/js/remote/admin.js"></script>
 </body>

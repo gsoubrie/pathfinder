@@ -12,8 +12,9 @@
  * 3. Gestes du propriétaire via le bus : event__share__add (e-mail -> uid
  *    via users) ajoute le membre, event__share__remove le retire,
  *    event__share__accept ajoute le demandeur et marque la demande accepted.
- * 4. Boot membre : remote_access = "member", badge « Partagé », 💾 actif,
- *    feuille bootée depuis le doc.
+ * 4. Boot membre : remote_access = "member", 💾 actif, feuille bootée
+ *    depuis le doc, et AUCUN badge (le label « Partagé » est supprimé,
+ *    décision utilisateur 2026-12-10).
  * 5. Popup 💾 du propriétaire : section Partage rendue (lien ?id=, membres
  *    avec e-mails, demande en attente avec bouton Accepter).
  * Les méthodes originales de REMOTE.Save sont restaurées en fin de test.
@@ -237,7 +238,7 @@ TEST.RUNNER.register( "[PARTAGE] gestes du propriétaire via le bus : ajout par 
     } ), function () { _restore(); TEST.RESET.sheet(); } );
 } );
 
-TEST.RUNNER.register( "[PARTAGE] boot membre : remote_access=member, badge « Partagé », 💾 actif, feuille depuis le doc", function () {
+TEST.RUNNER.register( "[PARTAGE] boot membre : remote_access=member, 💾 actif, feuille depuis le doc, AUCUN badge « Partagé »", function () {
     let _store   = { "docs": {}, "users": { "uid-moi": "moi@x.fr", "uid-ami": "ami@x.fr" }, "requests": {} };
     let _restore = TEST_stubRemoteShare( _store, { "uid": "uid-ami", "email": "ami@x.fr" } );
     _store.docs[ "perso_partage" ] = { "save": TEST_fixtureShareSave( "perso_partage", "Nain" ), "name": "Perso", "owner": "uid-moi", "members": [ "uid-ami" ] };
@@ -251,10 +252,7 @@ TEST.RUNNER.register( "[PARTAGE] boot membre : remote_access=member, badge « Pa
             TEST.ASSERT.equal( _button.getAttribute( "data-disabled" ), "0", "Le bouton 💾 devrait rester actif pour un membre" );
         }
         let _badge = document.querySelector( ".character-sheet-windows .remote-access-badge" );
-        TEST.ASSERT.notNull( _badge, "Le badge devrait exister pour un membre" );
-        if ( _badge ) {
-            TEST.ASSERT.equal( _badge.textContent, "Partagé", "Le badge devrait dire « Partagé », obtenu : " + _badge.textContent );
-        }
+        TEST.ASSERT.isNull( _badge, "Plus de badge pour un membre (label « Partagé » supprimé, décision 2026-12-10)" );
     } ), function () { _restore(); TEST.RESET.sheet(); } );
 } );
 

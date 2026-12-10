@@ -310,48 +310,151 @@ CHARACTER.Current.prototype = {
             case "event__notes__reload_remote":
                 this._reloadRemoteNotes();
                 break;
-            // Le loot reçu (PNJ à fouiller) : la prise est un CHOIX du
-            // joueur, ligne par ligne, avec garde-fou d'encombrement (sinon
-            // il dépasserait sa charge max). Le domaine loot porte l'état de
-            // la fouille, le personnage orchestre l'ajout au sac à dos et à
-            // la bourse, puis les fenêtres suivent sur l'état frais
-            case "event__loot__take_selection": {
+            // Le loot reçu (PNJ à fouiller) : chaque ligne se ramasse par son
+            // bouton « Tout » / un raccourci (qty choisie). En groupe la prise passe par
+            // le claim serveur (collection loot_claims, transaction) : premier
+            // arrivé premier servi, « déjà pris par xxx » sinon. Hors ligne =
+            // prise locale directe. Garde-fou d'encombrement AVANT le claim.
+            // Le personnage orchestre, les fenêtres suivent sur event__loot__taken
+            case "event__loot__take_line": {
                 let entry = this.loot.getContentByUUID( params[ "param__loot__uuid" ] );
-                if ( !entry || entry.isFound() ) {
+                if ( !entry ) {
                     return;
                 }
-                let selectable   = this.loot.getSelectableLines( entry, params[ "param__loot__lines" ] || [] );
-                let needed_bulk  = this.loot.getSelectionBulk( selectable );
-                let bulk_max     = this.stuffs.getBulkMax( this );
-                let bulk_current = this.stuffs.getBulkTotal( STUFF.CARRIED_LOCATIONS );
-                if ( bulk_current + needed_bulk > bulk_max ) {
-                    params[ "param__loot__error" ] = "Trop lourd : encombrement " + bulk_current + " + " + needed_bulk + " > " + bulk_max + " — laissez quelque chose.";
-                    this.windows.doActionAfterContentChildren( event_name, params );
+                let line_key     = params[ "param__loot__line" ];
+                let qty          = parseInt( params[ "param__loot__qty" ], 10 ) || 0;
+                let coins_amount = null;
+                if ( line_key === "coins" ) {
+                    let remaining_coins = entry.getCoins();
+                    coins_amount        = {};
+                    for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+                        let coin_key = LOOT.COIN_KEYS[ c ];
+                        coins_amount[ coin_key ] = Math.min( parseInt( ( params[ "param__loot__coins" ] || {} )[ coin_key ], 10 ) || 0, remaining_coins[ coin_key ] );
+                    }
+                }
+                else {
+                    let line = entry.getLine( parseInt( line_key, 10 ) );
+                    if ( !line ) {
+                        return;
+                    }
+                    qty = Math.min( qty, line.qty );
+                    if ( qty <= 0 ) {
+                        return;
+                    }
+                    let needed_bulk  = this.loot.getTakeBulk( line.item, qty );
+                    let bulk_max     = this.stuffs.getBulkMax( this );
+                    let bulk_current = this.stuffs.getBulkTotal( STUFF.CARRIED_LOCATIONS );
+                    if ( bulk_current + needed_bulk > bulk_max ) {
+                        params[ "param__loot__error" ] = "Trop lourd : encombrement " + bulk_current + " + " + needed_bulk + " > " + bulk_max + " — laissez quelque chose.";
+                        this.windows.doActionAfterContentChildren( "event__loot__taken", params );
+                        return;
+                    }
+                }
+                let self             = this;
+                let apply_and_notify = function () {
+                    self._applyLootTake( entry, line_key, qty, coins_amount );
+                    if ( line_key === "coins" ) {
+                        params[ "param__loot__success" ] = "Pris : " + LOOT.formatCoinsMap( coins_amount ) + LOOT.TO_PURSE;
+                    }
+                    else {
+                        let line = entry.getLine( parseInt( line_key, 10 ) );
+                        params[ "param__loot__success" ] = "Pris : " + qty + "× " + ( line ? line.item : "" ) + LOOT.TO_BACKPACK;
+                    }
+                    self.windows.doActionAfterContentChildren( "event__loot__taken", params );
+                };
+                if ( REMOTE.Save.isConfigured() ) {
+                    let totals = LOOT.buildClaimsDoc( entry ).totals;
+                    REMOTE.Save.claimLootLine( entry.getUUID(), line_key, qty, coins_amount, totals, this.getNameObject().getValue() || this.uuid ).then( function ( res ) {
+                        // La transaction renvoie le doc de claims à jour (même en cas de
+                        // refus) : on le pose sur l'entrée pour que la ligne parte
+                        // tout de suite (« pris par … »), sans attendre le 🔄
+                        if ( res && res.claims_doc ) {
+                            entry.setClaims( res.claims_doc );
+                        }
+                        if ( res && res.ok ) {
+                            apply_and_notify();
+                            return;
+                        }
+                        let by    = res && res.by && res.by.length ? res.by.join( ", " ) : "";
+                        let error = res && res.error ? LOOT.CLAIM_ERROR
+                            : LOOT.ALREADY_TAKEN + ( by ? " par " + by : "" ) + ( res && res.remaining > 0 ? LOOT.REMAINING_SUFFIX + res.remaining + LOOT.RESTANT : "" );
+                        params[ "param__loot__error" ] = error;
+                        self.windows.doActionAfterContentChildren( "event__loot__taken", params );
+                    } );
                     return;
                 }
-                for ( let i = 0, _size_i = selectable.length; i < _size_i; i++ ) {
-                    entry.takeLine( selectable[ i ].index );
-                    this.stuffs.addStuffQuantity( LOOT.getKindOfName( selectable[ i ].line.item ), selectable[ i ].line.item, selectable[ i ].line.qty, STUFF.DEFAULT_LOCATION );
-                }
-                if ( params[ "param__loot__coins" ] && entry.hasCoins() ) {
-                    entry.takeCoins();
-                    this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, STUFF.EQUIPPED_LOCATION, entry.getCoins(), "Fouille : " + entry.getName() );
-                }
-                this.stuffs.pushBulkCounters( this );
-                this.windows.doActionAfterContentChildren( event_name, params );
+                apply_and_notify();
                 return;
             }
-            case "event__loot__finish": {
-                let entry = this.loot.getContentByUUID( params[ "param__loot__uuid" ] );
-                if ( entry ) {
-                    entry.finish();
+            // « Tout nettoyer » : les loots reçus sont retirés localement ET
+            // poussés tout de suite (sinon le prochain 🔄 les remettrait)
+            case "event__loot__clean": {
+                this.loot.removeAllLoot();
+                this.windows.doActionAfterContentChildren( "event__loot__cleaned", params );
+                if ( REMOTE.Save.isConfigured() ) {
+                    REMOTE.Save.push( this.uuid, this.getDataToSave(), this.getNameObject().getValue() );
                 }
-                this.windows.doActionAfterContentChildren( event_name, params );
                 return;
             }
+            // Le 🔄 de la section loot : relit save.loot + les claims distants
+            case "event__loot__reload_remote":
+                this._reloadRemoteLoot();
+                return;
+            case "event__loot__fetch_claims":
+                this._fetchLootClaims();
+                return;
             case "event__loot__reloaded":
                 this.windows.doActionAfterContentChildren( event_name, params );
                 return;
+            // « À identifier » : demande d'identification d'un objet magique.
+            // Le propriétaire (admin depuis la page du joueur) révèle direct ;
+            // sinon le sort « Identification » est requis et la demande part
+            // au MJ (collection identify_requests, onglet admin « Identification »)
+            case "event__stuff__identify": {
+                let stuff = this.stuffs.getContentByUUID( params[ "param__stuff__kind" ] + "__" + params[ "param__stuff__value" ] );
+                if ( !stuff || !stuff.isUnidentified() ) {
+                    return;
+                }
+                let self           = this;
+                let notify         = function ( status ) {
+                    self.windows.doActionAfterContentChildren( "event__stuff__identified", {
+                        "param__stuff__kind"  : stuff.getKind(),
+                        "param__stuff__value" : stuff.value,
+                        "param__stuff__status": status
+                    } );
+                };
+                let reveal_locally = function () {
+                    stuff.setData( "unidentified", false );
+                    self.stuffs.pushBulkCounters( self );
+                    if ( REMOTE.Save.isConfigured() ) {
+                        REMOTE.Save.push( self.uuid, self.getDataToSave(), self.getNameObject().getValue() );
+                    }
+                    notify( "revealed" );
+                };
+                if ( this.hasIdentifySpell() ) {
+                    if ( REMOTE.Save.isConfigured() ) {
+                        REMOTE.Save.whenAuth().then( function ( user ) {
+                            REMOTE.Save.createIdentifyRequest( self.uuid, self.getNameObject().getValue(), stuff.getUUID(), stuff.getDisplayName(), user ).then( function ( ok ) {
+                                notify( ok ? "sent" : "error" );
+                            } );
+                        } );
+                    }
+                    else {
+                        notify( "error" );
+                    }
+                    return;
+                }
+                REMOTE.Save.fetchDoc( this.uuid ).then( function ( doc ) {
+                    let user = REMOTE.Save.user;
+                    if ( doc && user && doc.owner === user.uid ) {
+                        reveal_locally();
+                    }
+                    else {
+                        notify( "denied" );
+                    }
+                } );
+                return;
+            }
             case "event__stuff__add":
             case "event__stuff__remove":
 
@@ -950,6 +1053,7 @@ CHARACTER.Current.prototype = {
             if ( _remote_loot ) {
                 let _merge_loot = self.loot.reloadFromData( _remote_loot );
                 self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "ok", "param__loot__count": _remote_loot.length, "param__loot__kept": _merge_loot.kept } );
+                self._fetchLootClaims();
             }
             else {
                 self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "notfound" } );
@@ -958,6 +1062,68 @@ CHARACTER.Current.prototype = {
             self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "error" } );
             self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "error" } );
         } );
+    },
+    // Relit save.loot du document Firestore (bouton 🔄 de la section loot) :
+    // même fusion que les notes, puis les claims distants de chaque entrée
+    _reloadRemoteLoot: function () {
+        let self = this;
+        if ( !REMOTE.Save.isConfigured() ) {
+            this.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "offline" } );
+            return;
+        }
+        REMOTE.Save.fetchDoc( this.uuid ).then( function ( doc ) {
+            let _remote_loot = doc && doc.save && doc.save[ "loot" ] ? doc.save[ "loot" ] : null;
+            if ( !_remote_loot ) {
+                self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "notfound" } );
+                return;
+            }
+            let _merge_loot = self.loot.reloadFromData( _remote_loot );
+            self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "ok", "param__loot__count": _remote_loot.length, "param__loot__kept": _merge_loot.kept } );
+            self._fetchLootClaims();
+        } ).catch( function () {
+            self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "error" } );
+        } );
+    },
+    // Lit le doc loot_claims de CHAQUE entrée loot et pousse le résultat au
+    // domaine (event__loot__claims) : les lignes prises par les autres membres
+    // s'affichent « pris par … »
+    _fetchLootClaims: function () {
+        let self = this;
+        if ( !REMOTE.Save.isConfigured() ) {
+            return;
+        }
+        let uuids = [];
+        for ( let i = 0, _size_i = this.loot.getSize(); i < _size_i; i++ ) {
+            uuids.push( this.loot.getContent( i ).getUUID() );
+        }
+        Promise.all( uuids.map( function ( loot_uuid ) {
+            return REMOTE.Save.fetchLootClaims( loot_uuid );
+        } ) ).then( function ( docs ) {
+            for ( let i = 0; i < uuids.length; i++ ) {
+                let entry = self.loot.getContentByUUID( uuids[ i ] );
+                if ( entry && docs[ i ] ) {
+                    entry.setClaims( docs[ i ] );
+                    self.windows.doActionAfterContentChildren( "event__loot__claims", { "param__loot__uuid": uuids[ i ] } );
+                }
+            }
+        } );
+    },
+    // Applique une prise de loot localement : la ligne diminue (restant),
+    // la quantité part au sac à dos, l'argent à la bourse (journal « Fouille »)
+    _applyLootTake: function ( entry, line_key, qty, coins_amount ) {
+        if ( line_key === "coins" ) {
+            entry.takeCoins( coins_amount );
+            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, STUFF.EQUIPPED_LOCATION, coins_amount, "Fouille : " + entry.getName() );
+        }
+        else {
+            let index = parseInt( line_key, 10 );
+            let line  = entry.getLine( index );
+            if ( line ) {
+                entry.takeLine( index, qty );
+                this.stuffs.addStuffQuantity( LOOT.getKindOfName( line.item ), line.item, qty, STUFF.DEFAULT_LOCATION, line.unidentified );
+            }
+        }
+        this.stuffs.pushBulkCounters( this );
     },
     /**
      * @returns {CHARACTER.Stuffs}
@@ -976,6 +1142,16 @@ CHARACTER.Current.prototype = {
      */
     getSpells: function () {
         return this.spells;
+    },
+    // The character knows the Identify spell (« Identification ») : any known
+    // spell whose name matches /identif/i counts
+    hasIdentifySpell: function () {
+        for ( let i = 0, _size_i = this.spells.getSize(); i < _size_i; i++ ) {
+            if ( STUFF.IDENTIFY_SPELL_RE.test( this.spells.getContent( i ).value ) ) {
+                return true;
+            }
+        }
+        return false;
     },
     /**
      * @returns {CHARACTER.SpellSlots}

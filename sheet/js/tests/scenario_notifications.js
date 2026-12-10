@@ -1,0 +1,116 @@
+"use strict";
+/**
+ * [NOTIFICATIONS] onglet Notifications (dernier de la navigation) : deux
+ * sections distinctes — « Infos » = les notes poussées par le serveur (flag
+ * from_server, lecture seule, dépliables au clic) et « Notifications du
+ * serveur » = le loot (couvert par scenario_loot.js, qui tourne sur cet
+ * onglet). L'onglet Notes n'affiche que les notes PERSONNELLES.
+ *  1. Page vide : onglet présent, état vide « Aucune notification… ».
+ *  2. Info serveur (from_server) : affichée dans Notifications (lecture
+ *     seule, dépliable au clic), PAS dans Notes ; note perso : dans Notes,
+ *     pas dans Infos.
+ *  3. Save → load : from_server conservé (getServerNotes / getLocalNotes).
+ */
+
+function TEST_notifPane() {
+    return document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.NotificationsWindow.NAME + "']" );
+}
+
+function TEST_notesPane() {
+    return document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.NotesWindow.NAME + "']" );
+}
+
+TEST.RUNNER.register( "[NOTIFICATIONS] page vide = onglet présent, état vide, sections masquées", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.windows.getActiveWindow().getName(), CHARACTER.NotificationsWindow.NAME, "Le clic devrait activer l'onglet Notifications" );
+        let _pane = TEST_notifPane();
+        TEST.ASSERT.notNull( _pane, "Le panneau de l'onglet Notifications devrait exister" );
+        if ( !_pane ) {
+            return;
+        }
+        let _empty = _pane.querySelector( ".notif-empty" );
+        TEST.ASSERT.notNull( _empty, "L'état vide devrait exister" );
+        TEST.ASSERT.ok( _empty && !_empty.classList.contains( "hidden" ), "L'état vide devrait etre visible, obtenu : " + ( _empty && _empty.className ) );
+        TEST.ASSERT.ok( _pane.querySelector( ".notif-infos-section" ).classList.contains( "hidden" ), "La section Infos est masquée sans info serveur" );
+        TEST.ASSERT.ok( _pane.querySelector( ".notes-loot-section" ).classList.contains( "hidden" ), "La section loot est masquée sans loot" );
+    } );
+} );
+
+TEST.RUNNER.register( "[NOTIFICATIONS] info serveur = dans Notifications (lecture seule, dépliable), pas dans Notes ; note perso = l'inverse", function () {
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        // Info poussée par le serveur (comme sendEvent : from_server: true)
+        _character.getNotes().updateData( [ { "category": "PNJ", "title": "Gobelin chef", "text": "Il dort près du pont de pierre.", "from_server": true } ] );
+        _character.doActionAfter( "event__notes__reloaded", { "param__notes__status": "ok", "param__notes__count": 1 } );
+        // Note personnelle ajoutée au geste
+        _character.doActionAfter( "event__note__add", { "param__note__category": "Quête", "param__note__title": "Trouver la clé", "param__note__text": "Chez le maire." } );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getNotes().getServerNotes().length, 1, "Une note serveur, obtenue : " + _character.getNotes().getServerNotes().length );
+        TEST.ASSERT.equal( _character.getNotes().getLocalNotes().length, 1, "Une note perso, obtenue : " + _character.getNotes().getLocalNotes().length );
+        // Dans Notifications : l'info, en lecture seule, dépliable
+        let _pane  = TEST_notifPane();
+        let _entry = _pane.querySelector( ".notif-info-entry[data-uuid='PNJ__Gobelin chef']" );
+        TEST.ASSERT.notNull( _entry, "L'info serveur devrait etre rendue dans Notifications" );
+        if ( _entry ) {
+            TEST.ASSERT.equal( _entry.querySelector( ".notif-info-category" ).textContent, "[PNJ]", "La catégorie de l'info" );
+            TEST.ASSERT.equal( _entry.querySelector( ".notif-info-title" ).textContent, "Gobelin chef", "Le titre de l'info" );
+            TEST.ASSERT.equal( _entry.querySelector( ".notif-info-preview" ).textContent, "Il dort près du pont de pierre.", "L'aperçu de l'info" );
+            TEST.ASSERT.isNull( _entry.querySelector( ".notes-entry-edit" ), "Lecture seule : pas de roue crantée" );
+            TEST.ASSERT.isNull( _entry.querySelector( ".notes-entry-remove" ), "Lecture seule : pas de croix" );
+            TEST.ASSERT.isNull( _pane.querySelector( ".notif-info-entry[data-uuid='Quête__Trouver la clé']" ), "La note perso n'est PAS dans Infos" );
+            // dépliage au clic
+            _entry.click();
+            let _open = _pane.querySelector( ".notif-info-entry.open" );
+            TEST.ASSERT.notNull( _open, "Le clic déplie l'info" );
+            if ( _open ) {
+                TEST.ASSERT.equal( _open.querySelector( ".notif-info-full" ).textContent, "Il dort près du pont de pierre.", "Le texte complet déplié" );
+            }
+        }
+        TEST.ASSERT.equal( _pane.querySelector( ".notif-infos-title" ).textContent.indexOf( "Infos (1)" ) !== -1, true, "Le titre Infos porte le compte, obtenu : " + _pane.querySelector( ".notif-infos-title" ).textContent );
+        // Dans Notes : seule la note perso
+        let _notes_pane = TEST_notesPane();
+        let _rows       = _notes_pane.querySelectorAll( ".notes-entry" );
+        TEST.ASSERT.equal( _rows.length, 1, "Une seule note dans l'onglet Notes, obtenue : " + _rows.length );
+        if ( _rows.length ) {
+            TEST.ASSERT.ok( _rows[ 0 ].getAttribute( "data-uuid" ).indexOf( "Quête__" ) === 0, "C'est la note perso, obtenu : " + _rows[ 0 ].getAttribute( "data-uuid" ) );
+        }
+    } );
+} );
+
+TEST.RUNNER.register( "[NOTIFICATIONS] save → load conserve from_server (séparation infos / perso)", function () {
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    let _saved    = _character.getDataToSave();
+    TEST.ASSERT.equal( _saved.notes.length, 2, "Le save porte les 2 notes, obtenu : " + ( _saved.notes && _saved.notes.length ) );
+    let _server_note = null;
+    for ( let i = 0; i < _saved.notes.length; i++ ) {
+        if ( _saved.notes[ i ].title === "Gobelin chef" ) {
+            _server_note = _saved.notes[ i ];
+        }
+    }
+    TEST.ASSERT.ok( _server_note && _server_note.from_server === true, "Le save marque from_server sur la note du MJ" );
+    let _reloaded = new CHARACTER.Current();
+    _reloaded.updateData( _saved );
+    _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
+    TEST.ASSERT.equal( _reloaded.getNotes().getServerNotes().length, 1, "getServerNotes après relecture" );
+    TEST.ASSERT.equal( _reloaded.getNotes().getLocalNotes().length, 1, "getLocalNotes après relecture" );
+    TEST.ASSERT.ok( _reloaded.getNotes().getServerNotes()[ 0 ].isFromServer(), "isFromServer relu" );
+    TEST.ASSERT.ok( !_reloaded.getNotes().getLocalNotes()[ 0 ].isFromServer(), "La note perso n'est pas from_server" );
+    // vieux save sans flag : note perso
+    let _reloaded2 = new CHARACTER.Current();
+    _reloaded2.updateData( { "uuid": "x", "notes": [ { "category": "Info", "title": "Vieille note", "text": "..." } ] } );
+    TEST.ASSERT.equal( _reloaded2.getNotes().getLocalNotes().length, 1, "Sans flag = note perso (vieux saves)" );
+    TEST.ASSERT.equal( _reloaded2.getNotes().getServerNotes().length, 0, "Sans flag = pas une info serveur" );
+    return Promise.resolve();
+} );

@@ -9,15 +9,15 @@
  * sur l'onglet general.
  */
 
-TEST.RUNNER.register( "[ONGLETS] nombre = 8", function () {
+TEST.RUNNER.register( "[ONGLETS] nombre = 9", function () {
     let _character                      = CONTROLLER.Character.current_character;
     TEST.ASSERT.notNull( _character && _character.windows, "Pre-condition : personnage et fenetres charges" );
     if ( !_character || !_character.windows ) {
         return;
     }
-    TEST.ASSERT.equal( _character.windows.contents.length, 8, "Le groupe devrait contenir 8 fenetres, obtenu : " + _character.windows.contents.length );
+    TEST.ASSERT.equal( _character.windows.contents.length, 9, "Le groupe devrait contenir 9 fenetres, obtenu : " + _character.windows.contents.length );
     let _windows_dom                     = document.querySelectorAll( ".character-sheet-windows .gs-window-element-V2" );
-    TEST.ASSERT.equal( _windows_dom.length, 8, "Les 8 onglets devraient etre rendus dans le DOM, trouve : " + _windows_dom.length );
+    TEST.ASSERT.equal( _windows_dom.length, 9, "Les 9 onglets devraient etre rendus dans le DOM, trouve : " + _windows_dom.length );
 } );
 
 TEST.RUNNER.register( "[ONGLETS] actif = Général", function () {
@@ -72,7 +72,8 @@ TEST.RUNNER.register( "[ONGLETS] libelles en francais", function () {
         { name: CHARACTER.SpellsWindow.NAME,          label: "Sorts" },
         { name: CHARACTER.AdjustmentsWindow.NAME,    label: "Ajustements" },
         { name: CHARACTER.LevelUpWindow.NAME,        label: "Progression" },
-        { name: CHARACTER.NotesWindow.NAME,          label: "Notes" }
+        { name: CHARACTER.NotesWindow.NAME,          label: "Notes" },
+        { name: CHARACTER.NotificationsWindow.NAME,  label: "Notifications" }
     ];
     for ( let i = 0, _size_i = _expected_labels.length; i < _size_i; i++ ) {
         let _expected                     = _expected_labels[ i ];
@@ -90,16 +91,17 @@ TEST.RUNNER.register( "[ONGLETS] libelles en francais", function () {
     }
 } );
 
-TEST.RUNNER.register( "[ONGLETS] ordre = Général, Aventure, Équipement, Bibliothèque, Sorts, Ajustements, Progression, Notes", function () {
+TEST.RUNNER.register( "[ONGLETS] ordre = Général, Aventure, Notifications, Équipement, Notes, Bibliothèque, Sorts, Progression, Ajustements", function () {
     let _expected_order = [
         CHARACTER.GeneralWindow.NAME,
         CHARACTER.CombatWindow.NAME,
+        CHARACTER.NotificationsWindow.NAME,
         CHARACTER.StuffsWindow.NAME,
+        CHARACTER.NotesWindow.NAME,
         CHARACTER.LibraryWindow.NAME,
         CHARACTER.SpellsWindow.NAME,
-        CHARACTER.AdjustmentsWindow.NAME,
         CHARACTER.LevelUpWindow.NAME,
-        CHARACTER.NotesWindow.NAME
+        CHARACTER.AdjustmentsWindow.NAME
     ];
     let _tabs_dom      = document.querySelectorAll( ".character-sheet-windows .gs-window-element-V2" );
     TEST.ASSERT.equal( _tabs_dom.length, _expected_order.length, "Les " + _expected_order.length + " onglets devraient etre rendus, trouve : " + _tabs_dom.length );
