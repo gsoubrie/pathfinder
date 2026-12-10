@@ -104,24 +104,65 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   lecture seule. Monnaie « fixe » → `coins`, le reste → `lines`. Édition :
   `LOOT.parseLineForForm` re-parse chaque ligne (round-trip stable,
   `LOOT.splitBonusSuffix` ne découpe que les vraies runes). Liste des templates
-  en badges lisibles (`LOOT.lineBadge`, syntaxe brute en infobulle). Noms du
-  compendium pour les datalists : `sheet/js/remote/constant-admin-items.js`
-  (léger, `ADMIN_ITEMS = { all, treasure, runes }`, généré par
-  `rescrap_pf2e.js admin_items` — trésors = catégories gem/art-object,
-  runes = nom FR en « (rune) »), chargé par admin.html.
+  en badges lisibles (`LOOT.lineBadge`, syntaxe brute en infobulle).
+  **Base commune** : admin.html charge le MÊME dataset équipement que
+  index.html (`sheet/js/stuffs/constant_stuffs.js` + `constant-stuff.js`) ;
+  les datalists du formulaire sont dérivées de STUFFS via
+  `LOOT.adminItemLists( STUFFS, ADMIN_ITEMS.treasure )` — chaque nom suggéré
+  est reconnu côté joueur. `constant-admin-items.js` (léger, généré par
+  `rescrap_pf2e.js admin_items`) ne sert plus que la liste des trésors
+  (catégories gem/art-object, absentes du dataset STUFFS), intersectée avec
+  STUFFS. Côté joueur, `STUFFS.getByName` retombe sur le nom de base sans le
+  suffixe « (…) » final : un nom composé d'une rune (« Dague (Puissance
+  d'arme +1) ») est reconnu via son modèle de base (kind, encombrement,
+  emplacement, caractéristiques) — le match exact gagne toujours.
   Domaine `sheet/js/loot/` (namespace `LOOT` dans `constant-loot.js`, chargé
   aussi par admin.html — pur, sans dépendance dataset ; `CHARACTER.Loot` /
-  `CHARACTER.Loots`, save clé `loot`), rendu en tête de l'onglet Notes
-  (`notes_window.js` section `.notes-loot-section`). Fouille AU CHOIX du
-  joueur : une case par ligne + une case argent, « Prendre la sélection »
-  (`event__loot__take_selection`, garde-fou d'encombrement côté personnage :
-  `stuffs.getBulkTotal(STUFF.CARRIED_LOCATIONS) + sélection > getBulkMax` =
-  refus avec message, rien ne bouge) ajoute au sac à dos
-  (`stuffs.addStuffQuantity`) et à la bourse (`coins.applyOperation` depuis
-  Extérieur), « Terminer la fouille » (`event__loot__finish`) pose la pilule
-  « fouillé ». Le bouton 🔄 fusionne aussi `save.loot` (même règle que les
-  notes : même uuid = version serveur, orphelin local conservé, retour
-  `event__loot__reloaded`). Tests : `scenario_loot.js`.
+  `CHARACTER.Loots`, save clé `loot`), rendu dans l'onglet Notifications
+  (`notifications_window.js` section `.notes-loot-section`, CSS
+  `sheet_notifications.css`). Fouille PAR LIGNE (2026-12-10,
+  POC `C:\dev\poc\loot-claim` validé) : chaque ligne a son bouton
+  « Tout » (= tout le restant, `event__loot__take_line`) + les raccourcis
+  de quantité `LOOT.qtyShortcuts( remaining, total, recipients )` : 1, 2,
+  puis ½, ⅓ calculés SUR LE TOTAL et clampés au restant (un 2e « ½ » de 4
+  prend les 2 restants, pas 1 — dédupliqués par qty), puis UN SEUL « 1/N »
+  quand l'envoi visait N persos (`recipients` = champ du doc de claims posé
+  par l'admin à l'envoi, lu via `entry.getRecipients()`), puis « Tout » ;
+  les boutons partiels ont le titre « Prendre N× … ». L'argent a
+  `LOOT.coinShortcuts( remaining, total, recipients )` : idem par monnaie
+  (½/⅓ dédupliqués par montant, le 1/N masqué quand il prendrait tout —
+  « Tout » suffit). Ligne prise = classe `taken` estompée, PAS barrée
+  (« pris par … » reste lisible). Une ligne n'est
+  « prise » qu'à 0 restant (le save garde `qty` restante + `qty_total`, idem
+  `coins`/`coins_total` ; les vieux saves `taken`/`coins_taken` relisent à 0).
+  La prise part au sac à dos (`stuffs.addStuffQuantity`) et à la bourse
+  (`coins.applyOperation` depuis Extérieur), garde-fou d'encombrement côté
+  personnage AVANT tout envoi serveur (`getBulkTotal(CARRIED_LOCATIONS) +
+  getTakeBulk > getBulkMax` = refus « Trop lourd », rien ne bouge).
+  **Claim partagé en groupe** : collection Firestore `loot_claims`, UN doc
+  par entrée de loot (id = uuid), créé par l'admin À L'ENVOI avec les totaux
+  du tirage + `recipients` (`LOOT.buildClaimsDoc( entry, ids.length )`,
+  règle `allow read, write: if request.auth != null;` dans firestore.rules) ;
+  le clic « Tout » / raccourci fait une
+  TRANSACTION (`REMOTE.Save.claimLootLine`) : premier arrivé premier servi,
+  sinon retour « Déjà pris par <nom> » (rien ne bouge localement), affiché
+  sur la carte via `event__loot__taken`. La transaction renvoie le
+  `claims_doc` à jour (même en cas de refus) : le personnage le pose sur
+  l'entrée (`entry.setClaims`) avant le broadcast, donc la ligne part tout
+  de suite (« pris par … », classe taken, plus de bouton) sans attendre F5/🔄.
+  La transaction renvoie le `claims_doc` AVEC `recipients` conservé.
+  Hors ligne = prise locale directe. La fenêtre Équipement écoute
+  `event__loot__taken` (soldes, journal « Fouille : … », sac à dos re-rendus)
+  et se recalcule aussi à l'activation de son onglet.
+  En tête de section : 🔄 (`event__loot__reload_remote` = relit save.loot +
+  claims, `event__loot__reloaded`) et ✕ « tout nettoyer »
+  (`event__loot__clean` : `removeAllLoot()` + push immédiat pour que le 🔄
+  ne les remette pas). Les claims lus sont posés sur l'entrée
+  (`event__loot__claims` → `entry.setClaims`) et les lignes prises par les
+  autres s'affichent « pris par … ». Plus de bouton « Terminer la fouille »
+  (champ `found` conservé en relecture des vieux saves, sans UI). Le 🔄 de
+  la barre Notes fusionne aussi `save.loot` (même règle que les notes) +
+  relit les claims. Tests : `scenario_loot.js`.
 - Sujet « Divinités » de la Bibliothèque (puce en dernier, 2026-12-03) :
   liste alphabétique des entrées `deity` du compendium (`OBJECT.getKnownDeities`),
   carte = tag Divinité + key line « Domaines : … — Arme : … — Font : … —
@@ -159,9 +200,9 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   son bouton ×), `.stuffs-entry-trait` (rendu cliquable, data-value + popup trait).
   CSS : cursor pointer + hover doré sur chaque classe de chip. Test :
   `[COMBAT] chip de trait sur une vignette Stuffs cliquable = popup trait, la carte n'est PAS equipped`.
-- Onglet « Notes » (dernier de la navigation, actif sans pré-condition,
-  2026-12-03) : informations libres du personnage (rencontres, lieux,
-  quêtes...) groupées par catégorie saisie librement à l'ajout — la
+- Onglet « Notes » (5e de la navigation, actif sans pré-condition,
+  2026-12-03) : informations libres PERSONNELLES du personnage (rencontres,
+  lieux, quêtes...) groupées par catégorie saisie librement à l'ajout — la
   première entrée d'une catégorie crée sa section, dans l'ordre
   d'apparition. Ligne d'ajout en tête (catégorie + titre + texte +
   Valider) ; chaque entrée affiche titre + texte, la roue crantée ⚙ ouvre
@@ -169,7 +210,12 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   croix retire. Domaine `sheet/js/notes/` (namespace `NOTES`,
   `CHARACTER.Note` / `CHARACTER.Notes`, save clé `notes`), fenêtre
   `notes_window.js` (NAME `notes_sheet`), popup `note-edit-popup.js`, CSS
-  `sheet_notes.css`.
+  `sheet_notes.css`. **N'affiche que les notes perso** :
+  `Notes.getLocalNotes()` (les notes poussées par le serveur portent
+  `from_server: true` — posé par `sendEvent` d'admin.html — et vivent dans
+  l'onglet Notifications ; `getServerNotes()` les retourne, les vieux saves
+  sans flag sont lus perso). La fenêtre filtre via `getLocalNotes()` /
+  `getCategories()` (catégories locales seules).
   Bouton 🔄 dans la barre d'outils (rendu seulement si `REMOTE.Save.isConfigured()`) :
   event `event__notes__reload_remote` → `CHARACTER._reloadRemoteNotes()` relit
   `save.notes` du doc Firestore et remplace les notes locales (les notes non
@@ -178,6 +224,16 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   feedback. `NOTES.reloadFromData` vide via `removeAllContentFromIndex(0)` (PAS
   `resetContents` : `Note` n'a pas de `remove()`). Tests : 3 scénarios dans
   `scenario_notes.js` (stub `TEST_stubRemoteSave`).
+- Onglet « Notifications » (3e de la navigation, actif sans
+  pré-condition, 2026-12-10) : tout ce qui vient du SERVEUR, en deux
+  sections — « Infos » = les notes `from_server` (lecture seule :
+  catégorie + titre + aperçu, le clic déplie le texte complet, pas de roue
+  ni de croix) et « Notifications du serveur » = la section loot (fouille
+  ligne par ligne, voir Loot de PNJ ci-dessus). Fenêtre
+  `notifications_window.js` (NAME `notifications_sheet`), CSS
+  `sheet_notifications.css` (le bloc loot y vit, plus la section Infos).
+  État vide global « Aucune notification pour le moment. » quand les deux
+  sections sont vides. Tests : `scenario_notifications.js`.
 - Pas de gras ni de majuscules à tout va dans l'interface : `font-weight: bold`
   et `text-transform: uppercase` ne se posent QUE sur l'élément qui le mérite
   (la valeur clé d'une ligne, l'onglet actif), jamais par défaut sur les
@@ -920,6 +976,22 @@ niveau 5, "expertise en réflexes" validée) :
    restent mastery, character (fenêtres), class, level, characteristic,
    race, gift, historics, legacy, archetype, spell, stuffs, object, service,
    component, controller + `<script>` de index.html et tests.html.
+10. PORTER LE POC LOOT-ÉDITION DANS admin.html (POC `C:\dev\poc\loot-edition`
+    validé par l'utilisateur le 2026-12-10, « OK ça me plait » — à développer) :
+    onglet Loot, section Contenu en lignes de CONDITION `chance 0-100 % |
+    objet | quantité (× fixe ou NdF) | bonus (rune)` — l'objet se choisit dans
+    une POPUP façon Bibliothèque (recherche par tags posés par Entrée ou « + »,
+    retirables par ×, chips de type croisées, nom libre en repli), et chaque
+    condition porte un « + OU » de repli en cascade (label « OU », syntaxe
+    générée `25% 2d6 Dague (Puissance d'arme +1) / 50% Rapière / Targe`).
+    Le parseur produit `sheet/js/loot/constant-loot.js` ne gère qu'un seul
+    ` / ` (le repli avalait le reste comme un nom) : y porter la chaîne en
+    `fallbacks[]` + le tirage en cascade (`parseLootLine`/`rollParsed` du
+    poc.html). Bug POC déjà fixé, à reprendre tel quel : le re-render d'une
+    ligne se fait EN PLACE (`replaceChild`, jamais ré-appendé en fin de liste,
+    sinon le « + OU » semble agir sur la mauvaise ligne). Fichiers POC :
+    `poc.html`, `gen-selftest.js` (`.selftest.html` généré, 51/51 OK en
+    headless Edge), `historique.md`, `problems.md`, captures `assets/`.
 
 ## Review code
 
@@ -1362,8 +1434,8 @@ source (objet, sort, autre) — consommée en lecture seule par la colonne
 Bonus du tableau Progression.
 Pas d'interrupteur (décision utilisateur) : sections par catégorie + retrait
 par « × ». Fenêtre `CHARACTER.AdjustmentsWindow`
-(`adjustments_window.js`, NAME `adjustments_sheet`, entre Dons et
-Progression) : une section par catégorie, entrées = valeur + explication
+(`adjustments_window.js`, NAME `adjustments_sheet`, dernier onglet de
+la navigation) : une section par catégorie, entrées = valeur + explication
 libre, ligne d'ajout = deux inputs + bouton (les valeurs ne s'embarquent
 JAMAIS en dur : le bouton les lit de sa ligne au clic — les explications
 portent des apostrophes). Événements `event__adjustment__add`/`remove`
@@ -1592,9 +1664,9 @@ rechargé — règle : une assertion de scénario ne FIGE JAMAIS une valeur
 que la chaîne construit par « première option dispo », l'assert suit
 l'état, pas une supposition.
 Round 45 = onglet ÉQUIPEMENT (demande utilisateur, après validation du
-save complet). Décisions actées : place APRÈS Général dans la navigation
-(Général, Équipement, Caractéristiques, Niveau, Dons, Ajustements,
-Progression), PÉRIMÈTRE 1 = inventaire + sections posées manuellement
+save complet). Décisions actées : onglet Équipement en 4e position de la
+navigation (ordre 2026-12-10 : Général, Aventure, Notifications, Équipement,
+Notes, Bibliothèque, Sorts, Progression, Ajustements), PÉRIMÈTRE 1 = inventaire + sections posées manuellement
 avec coche « Porté » SANS calcul (la phase 2 — CA, jets d'attaque,
 croisement des maîtrises attack/defense — attend un chantier de calcul ;
 le scrap porte DÉJÀ les champs : les armes « Dégâts »/« Mains »/
@@ -3562,3 +3634,5 @@ Run : 265 OK / 0 ECHEC ×2.
   brutes interdites par la règle des variables `--*`).
 
 Round 120 = ONGLET NOTES EN LISTE TRIABLE AVEC RECHERCHE (port du POC C:\dev\poc\onglet-notes validé par l’utilisateur : « fais ce que tu m’as montré dans le poc »). La vue par sections disparaît : liste plate en grille partagée en-tête/lignes (Catégorie 150px / Titre / Aperçu / actions), en-têtes Catégorie et Titre cliquables (▲▼, tri localeCompare « fr », catégorie triée au secondaire par titre), bouton « Ordre d’ajout » pour revenir à l’ordre du conteneur. Puces de filtre par catégorie avec compte (« Toutes (N) » + une puce par catégorie, dans l’ordre d’apparition). Recherche full-text façon Bibliothèque : un champ + « + », commit par Entrée OU le bouton (claviers virtuels), chaque filtre posé devient un tag retirable par sa ×, un tag matche catégorie OU titre OU texte complet (toLowerCase + indexOf), les tags se combinent en ET ; états « Rien ici pour le moment » (vide) et « Aucune note ne correspond aux filtres posés » (filtré à zéro). Clic sur une ligne = dépliage du texte complet en pleine largeur (la roue ⚙ et la croix × gardent leurs handlers inline sur data-uuid, le bus stoppe la propagation). L’état de vue (tri, filtre, tags, ligne dépliée) vit sur l’instance de la fenêtre et survit aux re-rendus (ajout/retrait/édition, activation de l’onglet), comme la Bibliothèque. La popup d’édition (note-edit-popup.js) est inchangée. UI de la fenêtre en addEventListener direct sur son propre DOM (pattern Bibliothèque), seuls ajout/retrait/édition passent par le bus. Media query < 720px : la colonne aperçu se replie, les actions passent en 3e colonne. Fichiers : constant-notes.js (nouvelles constantes), notes_window.js (réécrit), sheet_notes.css (bloc sections remplacé), scenario_notes.js (8 tests : page vide, ajout+dépliage, tri, filtre, recherche tags, édition, retrait, save/load). Run headless : 310 OK / 0 ECHEC ×3 (300 avant, +10 assertions notes).
+
+Round 121 = SUPPRESSION DU PARTAGE EN ÉCRITURE (décision utilisateur 2026-12-10 : « je vois pas l'intérêt du label Partagé — à supprimer »). Le mécanisme Round 111 part : plus de champ `members` sur le doc, plus de collections `users` / `access_requests`, plus de demandes d'accès (`askAccess`), plus de badge « Partagé », plus de section Partage dans la popup 💾, plus de méthodes REMOTE.Save de partage (isMember, ensureUserProfile, findUidByEmail, getMemberInfos, addMember, removeMember, createAccessRequest, listAccessRequests, hasPendingRequest, acceptRequest) ni des événements `event__share__*`. `remote_access` ne vaut plus que `owner` / `readonly` / `local` : un compte connecté non propriétaire voit la feuille EN LECTURE SEULE depuis le doc (boot depuis `doc.save`), bouton 💾 désactivé + badge « Lecture seule » (conservés). `fetchDoc` reste (boot + reload notes/loot). firestore.rules : `update` = owner inchangé && (uid == owner || `__UID_ADMIN__`), blocs users/access_requests supprimés (à redéployer dans la console Firebase). Tests : `scenario_partage.js` supprimé, remplacé par `scenario_lecture_seule.js` (boot invité readonly + badge + 💾 désactivé + toast ; popup 💾 owner sans section Partage), stub `TEST_stubRemoteSave` allégé (plus d'askAccess/members). Run headless : voir rapport.
