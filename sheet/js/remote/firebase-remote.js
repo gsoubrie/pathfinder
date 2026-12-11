@@ -216,8 +216,9 @@ REMOTE.Save = (function ( self ) {
     };
 
     // Lit le save d'un personnage (get par id — le list est interdit par les
-    // règles). Essaie l'uuid tel quel puis en minuscules. Résout l'objet
-    // save, ou null (pas de doc, pas connecté, ou erreur réseau)
+    // règles). Essaie l'uuid tel quel, en minuscules puis « Capitalisé »
+    // (un get par id est sensible à la casse : ?id=arkus doit trouver "Arkus").
+    // Résout l'objet save, ou null (pas de doc, pas connecté, ou erreur réseau)
     self.fetch = function ( uuid ) {
         return self.fetchDoc( uuid ).then( function ( doc ) {
             return doc ? doc.save : null;
@@ -232,7 +233,23 @@ REMOTE.Save = (function ( self ) {
     self.USERS_COLLECTION    = "users";
     self.REQUESTS_COLLECTION = "access_requests";
 
+    // Candidats d'id de document pour un uuid demandé : tel quel, en
+    // minuscules, puis « Capitalisé » — dédupliqués ("arkus" -> [ "arkus", "Arkus" ])
+    self._docIdVariants = function ( uuid ) {
+        let _str   = String( uuid );
+        let _lower = _str.toLowerCase();
+        let _cap   = _lower.charAt( 0 ).toUpperCase() + _lower.slice( 1 );
+        let _out   = [];
+        [ _str, _lower, _cap ].forEach( function ( v ) {
+            if ( v && _out.indexOf( v ) === -1 ) {
+                _out.push( v );
+            }
+        } );
+        return _out;
+    };
+
     // Le doc complet du personnage : { save, name, owner, members } ou null
+    // Essaie chaque variante de casse de l'uuid jusqu'à trouver le document
     self.fetchDoc = function ( uuid ) {
         return self.whenAuth().then( function ( user ) {
             if ( !user || !self.ready ) {
@@ -246,12 +263,16 @@ REMOTE.Save = (function ( self ) {
                     return null;
                 } );
             };
-            return _get( uuid ).then( function ( found ) {
-                if ( found || String( uuid ).toLowerCase() === String( uuid ) ) {
-                    return found;
+            let _candidates = self._docIdVariants( uuid );
+            let _try = function ( index ) {
+                if ( index >= _candidates.length ) {
+                    return Promise.resolve( null );
                 }
-                return _get( String( uuid ).toLowerCase() );
-            } ).catch( function () {
+                return _get( _candidates[ index ] ).then( function ( found ) {
+                    return found || _try( index + 1 );
+                } );
+            };
+            return _try( 0 ).catch( function () {
                 return null;
             } );
         } );

@@ -1054,3 +1054,41 @@ TEST.RUNNER.register( "[STUFFS] slot par défaut « -- » : nom libre hors datas
         } );
     } );
 } );
+
+TEST.RUNNER.register( "[TRAITS] traits scrapés traduits en FR (« Two-hand » -> « Deux-mains ») + popup de trait résolue, repli normalisé sur l'ancienne valeur anglaise", function () {
+    // Donnée : une arme à deux mains porte les traits FR (fix scraper : clés à tirets normalisées)
+    let _traits = STUFFS.getTraits( "Bâton" );
+    TEST.ASSERT.ok( _traits.indexOf( "Deux-mains" ) !== -1, "Le Bâton devrait porter le trait « Deux-mains », obtenu : " + JSON.stringify( _traits ) );
+    TEST.ASSERT.ok( _traits.indexOf( "Deux-mains d8" ) !== -1, "Le Bâton devrait porter « Deux-mains d8 », obtenu : " + JSON.stringify( _traits ) );
+    TEST.ASSERT.ok( _traits.indexOf( "Two-hand" ) === -1 && _traits.indexOf( "Two-handd8" ) === -1, "Plus aucun trait anglais « Two-hand(d8) », obtenu : " + JSON.stringify( _traits ) );
+    let _key = null;
+    for ( let i = 0, _size_i = LIBRARY_TRAITS.length; i < _size_i; i++ ) {
+        if ( LIBRARY_TRAITS[ i ].name === "Deux-mains" ) { _key = LIBRARY_TRAITS[ i ].key; }
+    }
+    TEST.ASSERT.notNull( _key, "Pré-condition : le trait « Deux-mains » existe dans LIBRARY_TRAITS" );
+    // Popup du trait FR : description non vide
+    CONTROLLER.Main.doActionAfter( "event__show_information__trait", { "param__trait__name": "Deux-mains" } );
+    return TEST.wait().then( function () {
+        let _overlay = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _overlay, "La popup du trait « Deux-mains » devrait s'ouvrir" );
+        if ( _overlay ) {
+            let _desc = _overlay.querySelector( ".popup-description" );
+            TEST.ASSERT.ok( _desc && _desc.textContent.length > 20, "La description du trait devrait être non vide, obtenue : [" + ( _desc ? _desc.textContent.slice( 0, 60 ) : "null" ) + "]" );
+        }
+        CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "trait__" + _key } );
+        return TEST.wait();
+    } ).then( function () {
+        // Repli : un vieux save porte encore la valeur anglaise « Two-hand » -> repli normalisé, description retrouvée
+        CONTROLLER.Main.doActionAfter( "event__show_information__trait", { "param__trait__name": "Two-hand" } );
+        return TEST.wait();
+    } ).then( function () {
+        let _overlay = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _overlay, "La popup devrait s'ouvrir même pour l'ancienne valeur anglaise « Two-hand » (repli normalisé)" );
+        if ( _overlay ) {
+            let _desc = _overlay.querySelector( ".popup-description" );
+            TEST.ASSERT.ok( _desc && _desc.textContent.length > 20, "Le repli normalisé devrait retrouver la description du trait, obtenue : [" + ( _desc ? _desc.textContent.slice( 0, 60 ) : "null" ) + "]" );
+            CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "trait__" + _key } );
+            return TEST.wait();
+        }
+    } );
+} );

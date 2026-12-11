@@ -126,6 +126,19 @@ OBJECT.PopupRenderers.prototype = {
                         break;
                     }
                 }
+                if ( !trait_entry ) {
+                    // Old saves may carry the raw scraped key ("Two-hand"
+                    // before the scraper normalized the hyphenated keys) :
+                    // retry on the normalized form of the names
+                    let _norm = trait_name.toLowerCase().replace( /[^a-z0-9à-ÿ]/gi, "" );
+                    for ( let t = 0, _size_t = LIBRARY_TRAITS.length; t < _size_t && !trait_entry; t++ ) {
+                        let _entry_norm = LIBRARY_TRAITS[ t ].name.toLowerCase().replace( /[^a-z0-9à-ÿ]/gi, "" );
+                        let _key_norm   = String( LIBRARY_TRAITS[ t ].key || "" ).toLowerCase().replace( /[^a-z0-9]/gi, "" );
+                        if ( _entry_norm === _norm || _key_norm === _norm ) {
+                            trait_entry = LIBRARY_TRAITS[ t ];
+                        }
+                    }
+                }
                 let popup_data = {
                     "id"         : "trait__" + ( trait_entry ? trait_entry.key : trait_name ),
                     "category"   : "trait",

@@ -73,10 +73,11 @@ CHARACTER.CombatWindow.prototype = {
                 this._refreshHealthBand( CONTROLLER.Character.current_character );
                 this._refreshCombatZones( CONTROLLER.Character.current_character );
                 break;
-            // The mode tabs swap the action column on the right and the
-            // visibility of the main-column zones (Attaques/Incantation vs
-            // Sorts restants) : the state rides data-current-mode, the CSS
-            // reads it
+            // The mode tabs swap the action column on the right and hide
+            // the combat zones (Attaques/Incantation) in the activity modes ;
+            // the Sorts restants zone stays visible in EVERY mode (it rides
+            // data-has-spells, not data-current-mode). The mode state rides
+            // data-current-mode, the CSS reads it
             case "event__combat__select_mode":
                 this.current_mode = params[ "param__combat__mode" ];
                 SERVICE.DOM.setDataSet( this.main_column, "currentMode", this.current_mode );
@@ -504,10 +505,10 @@ CHARACTER.CombatWindow.prototype = {
     },
 
     //********************************************  REMAINING SPELLS ZONE   **************************************************//
-    // La zone des sorts restants des modes activité (Exploration/Intermède) :
-    // un conteneur persistant, rempli à chaque rafraîchissement. La visibilité
-    // suit data-current-mode sur la colonne principale + data-has-spells sur
-    // la zone (lanceur de sorts ou non), jamais une classe
+    // La zone des sorts restants, visible dans TOUS les modes (Combats
+    // compris — on lance ses sorts en combat) : un conteneur persistant,
+    // rempli à chaque rafraîchissement. La visibilité suit data-has-spells
+    // sur la zone (lanceur de sorts ou non), jamais une classe
     _computeRemainingSpellsZone: function ( parent_element ) {
         this.spells_remaining_zone = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
             class            : "combat-spells-remaining-zone",
@@ -542,7 +543,7 @@ CHARACTER.CombatWindow.prototype = {
         this._setZoneValue( this.dom_element_speed, speed_base !== null ? EFFECT.formatNumber( speed_base + speed_bonus.value ) + " mètres" : "—", speed_bonus );
         let masteries        = character_object.getMasteries();
         let initiative_bonus = effects.getActiveBonusByField( "initiative" );
-        this._setZoneValue( this.dom_element_initiative, "" + EFFECT.formatNumber( masteries.getRollModifier( character_object, COMBAT.INITIATIVE_ROLL ) + initiative_bonus.value ), initiative_bonus );
+        this._setZoneValue( this.dom_element_initiative, COMBAT.formatRoll( masteries.getRollModifier( character_object, COMBAT.INITIATIVE_ROLL ) + initiative_bonus.value ), initiative_bonus );
         let armor_bonus = effects.getActiveBonusByField( "ca" );
         this._setZoneValue( this.dom_element_armor_class, "" + EFFECT.formatNumber( character_object.getCombat().getArmorClassData( character_object ).value ), armor_bonus );
     },
@@ -564,7 +565,7 @@ CHARACTER.CombatWindow.prototype = {
                 "slot"         : save.slot,
                 "characteristic": save.characteristic
             } ) + effect_bonus.value;
-            this._setZoneValue( value_element, "" + EFFECT.formatNumber( save_roll ), effect_bonus );
+            this._setZoneValue( value_element, COMBAT.formatRoll( save_roll ), effect_bonus );
             // L'astérisque n'apparaît que quand un bonus conditionnel actif
             // vise cette sauvegarde : il ouvre la popup explicative
             let bonus_cell = this.content_dom_element_target.querySelector( ".combat-save-bonus[data-name='" + save.slot + "']" );
@@ -619,7 +620,7 @@ CHARACTER.CombatWindow.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-rank " + rank_data.css }, rank_data.short ), rank_cell );
         let characteristic_value = character_object.getCharacteristics().getContentByUUID( attack_line.characteristic );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-modifier" }, attack_line.characteristic + " " + ( characteristic_value ? characteristic_value.getModifierValue() : 0 ) ), row );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-roll" }, combat.getAttackRoll( character_object, attack_line ) ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-roll" }, COMBAT.formatRoll( combat.getAttackRoll( character_object, attack_line ) ) ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-damage" }, attack_line.damage || "—" ), row );
     },
 
@@ -635,7 +636,7 @@ CHARACTER.CombatWindow.prototype = {
             let rank_data = MASTERY.getByShort( lines[ i ].rank );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-spellcasting-label" }, lines[ i ].label ), line );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-rank " + rank_data.css }, rank_data.short ), line );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-spellcasting-value" }, lines[ i ].value ), line );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-spellcasting-value" }, lines[ i ].slot === "spell_dc" ? "" + EFFECT.formatNumber( lines[ i ].value ) : COMBAT.formatRoll( lines[ i ].value ) ), line );
         }
     },
 

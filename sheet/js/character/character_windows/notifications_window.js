@@ -87,7 +87,7 @@ CHARACTER.NotificationsWindow.prototype = {
         // Les deux sections vides : un seul état vide pour l'onglet (recréé à
         // chaque build : le empty() du refresh détache l'ancien)
         let has_infos = CONTROLLER.Character.current_character.getNotes().getServerNotes().length > 0;
-        let has_loot  = CONTROLLER.Character.current_character.getLoot().getSize() > 0 || this.loot_status || this.loot_cleaned;
+        let has_loot  = CONTROLLER.Character.current_character.getLoot().getSize() > 0 || this.loot_status || this.loot_cleaned || REMOTE.Save.isConfigured();
         this.notif_empty_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-empty hidden" }, NOTES.NOTIFICATIONS_EMPTY ), this.content_dom_element_target );
         this.notif_empty_dom_element.classList.toggle( "hidden", has_infos || has_loot );
     },
@@ -172,9 +172,10 @@ CHARACTER.NotificationsWindow.prototype = {
     _renderLootSection: function () {
         let loot     = CONTROLLER.Character.current_character.getLoot();
         let has_loot = loot.getSize() > 0;
+        let remote   = REMOTE.Save.isConfigured();
         SERVICE.DOM.empty( this.loot_section_dom_element );
-        // La section n'apparaît que s'il y a du loot ou un feedback (🔄 / ✕)
-        this.loot_section_dom_element.classList.toggle( "hidden", !has_loot && !this.loot_status && !this.loot_cleaned );
+        // Dès que Firestore est configuré la section reste visible (bouton 🔄), même sans loot ni feedback
+        this.loot_section_dom_element.classList.toggle( "hidden", !has_loot && !this.loot_status && !this.loot_cleaned && !remote );
         let title = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-title" } ), this.loot_section_dom_element );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {}, LOOT.SECTION_TITLE + ( has_loot ? " (" + loot.getSize() + ")" : "" ) ), title );
         if ( this.loot_status ) {
@@ -184,16 +185,14 @@ CHARACTER.NotificationsWindow.prototype = {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-feedback" }, LOOT.CLEANED_FEEDBACK ), title );
         }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-title-spacer" } ), title );
-        if ( REMOTE.Save.isConfigured() ) {
+        if ( remote ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-icon-btn notes-loot-refresh", title: LOOT.RELOAD_TITLE }, "🔄" ), title );
         }
         if ( has_loot ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-icon-btn notes-loot-clean", title: LOOT.CLEAN_TITLE }, "✕" ), title );
         }
         if ( !has_loot ) {
-            if ( this.loot_status || this.loot_cleaned ) {
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-empty" }, LOOT.EMPTY_LABEL ), this.loot_section_dom_element );
-            }
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-empty" }, LOOT.EMPTY_LABEL ), this.loot_section_dom_element );
             return;
         }
         for ( let i = 0, _size_i = loot.getSize(); i < _size_i; i++ ) {

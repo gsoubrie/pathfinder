@@ -690,11 +690,13 @@
     color : var( --c-text, #E8D4A8 );
 }
 
-/* ===== Sorts restants (modes activité) ===== */
+/* ===== Sorts restants (tous les modes) ===== */
 /* Les modes Exploration/Intermède masquent les zones de combat de la
-   colonne principale et montrent les sorts restants ; le mode Combats
-   garde la colonne complète. L'état vit dans data-current-mode sur la
-   colonne principale et data-has-spells sur la zone, jamais une classe */
+   colonne principale (Attaques/Incantation) ; la zone Sorts restants
+   reste visible dans TOUS les modes dès que le personnage lance des
+   sorts — on lance ses sorts aussi en combat. L'état vit dans
+   data-current-mode sur la colonne principale et data-has-spells
+   sur la zone, jamais une classe */
 .combat-spells-remaining-zone {
     display : none;
 }
@@ -706,8 +708,7 @@
     display : none;
 }
 
-.combat-main-column[data-current-mode='exploration'] .combat-spells-remaining-zone[data-has-spells='true'],
-.combat-main-column[data-current-mode='intermede'] .combat-spells-remaining-zone[data-has-spells='true'] {
+.combat-spells-remaining-zone[data-has-spells='true'] {
     display : flex;
 }
 

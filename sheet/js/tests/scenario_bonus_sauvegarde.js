@@ -53,7 +53,7 @@ TEST.RUNNER.register( "[BONUS SAVE] Nain des roches = astérisque sur Vigueur/R�
             // Le jet affiché reste le jet BRUT (affichage seul, pas de calcul)
             let _fort_value   = _pane.querySelector( ".combat-save-value[data-name='save__fortitude']" );
             let _expected     = _character.getMasteries().getRollModifier( _character, { "slot": "save__fortitude", "characteristic": "CON" } );
-            TEST.ASSERT.equal( _fort_value.textContent, "" + _expected, "La valeur de Vigueur devrait rester le jet brut (" + _expected + "), obtenu : [" + _fort_value.textContent + "]" );
+            TEST.ASSERT.equal( _fort_value.textContent, COMBAT.formatRoll( _expected ), "La valeur de Vigueur devrait rester le jet brut signé (" + COMBAT.formatRoll( _expected ) + "), obtenu : [" + _fort_value.textContent + "]" );
         } );
     } );
 } );

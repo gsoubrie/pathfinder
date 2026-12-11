@@ -27,6 +27,21 @@ function loadCache( name ) {
 }
 
 var TRAITS   = loadCache( "traits" );
+
+// The item trait VALUES carry hyphens the traits table KEYS lack ("two-hand"
+// vs the key "twohand") : a normalized index (lower case, non-alphanumerics
+// stripped) resolves them. A few values (the alignments) are absent from
+// traits.json entirely : hand-written French names.
+var TRAITS_NORM = {};
+Object.keys( TRAITS ).forEach( function ( k ) {
+    TRAITS_NORM[ String( k ).toLowerCase().replace( /[^a-z0-9]/g, "" ) ] = k;
+} );
+var TRAIT_FR_OVERRIDES = {
+    "evil"    : "Mauvais",
+    "chaotic" : "Chaotique",
+    "lawful"  : "Loyal",
+    "good"    : "Bon"
+};
 var SPELLS   = loadCache( "spells" );
 var EQUIP    = loadCache( "equipment" );
 var FEATS    = loadCache( "feats" );
@@ -71,11 +86,15 @@ function trTrait( key ) {
     if ( !key ) {
         return null;
     }
-    var t = TRAITS[ key ];
-    if ( !t ) {
-        return key.charAt( 0 ).toUpperCase() + key.slice( 1 );
+    var norm = String( key ).toLowerCase().replace( /[^a-z0-9]/g, "" );
+    var t    = TRAITS[ key ] || TRAITS[ TRAITS_NORM[ norm ] ];
+    if ( t ) {
+        return frOf( t ).name || t.name;
     }
-    return frOf( t ).name || t.name;
+    if ( TRAIT_FR_OVERRIDES[ key ] ) {
+        return TRAIT_FR_OVERRIDES[ key ];
+    }
+    return key.charAt( 0 ).toUpperCase() + key.slice( 1 );
 }
 
 // The rarity rides along only when it is not "common" (the source table

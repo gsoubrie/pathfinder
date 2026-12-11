@@ -28,6 +28,12 @@ CONTROLLER.Character = (function ( self ) {
 
         let asked_uuid         = uuid || new URLSearchParams( location.search ).get( "id" );
 
+        // Canonicalisation insensible à la casse AVANT le fetch Firestore (un get
+        // par id est sensible à la casse : ?id=arkus ne trouverait pas le doc "Arkus"
+        // et la feuille retomberait en mode local, sans refresh des notifications) :
+        // ?id=arkus -> "Arkus" dès que sheet/save/Arkus.js est chargé, comme dans _boot
+        let canonical_uuid     = SERVICE.DATA.getExistingUUID( asked_uuid ) || asked_uuid;
+
         // Remote first : with Firebase configured, the save is fetched from
 
         // Firestore once the auth state is known ; on miss, error or login
@@ -36,21 +42,21 @@ CONTROLLER.Character = (function ( self ) {
 
         // (synchronous boot, unchanged)
 
-        if ( asked_uuid && REMOTE.Save.isConfigured() ) {
+        if ( canonical_uuid && REMOTE.Save.isConfigured() ) {
             REMOTE.Save.whenAuth().then( function ( user ) {
                 let _fetch_doc = function ( logged_user ) {
-                    REMOTE.Save.fetchDoc( asked_uuid ).then( function ( doc ) {
+                    REMOTE.Save.fetchDoc( canonical_uuid ).then( function ( doc ) {
                         if ( doc && logged_user && !REMOTE.Save.isMember( doc, logged_user.uid ) ) {
                             self.remote_access = "readonly";
-                            REMOTE.Save.askAccess( asked_uuid, doc, function () {
+                            REMOTE.Save.askAccess( canonical_uuid, doc, function () {
                                 // L'invite voit la feuille EN LECTURE SEULE depuis le doc distant :
                                 // un boot local sans save local eval() un uuid inconnu et plante
-                                self._boot( asked_uuid, doc.save );
+                                self._boot( canonical_uuid, doc.save );
                             } );
                             return;
                         }
                         self.remote_access = !doc ? "local" : ( doc.owner === ( logged_user ? logged_user.uid : null ) ? "owner" : "member" );
-                        self._boot( asked_uuid, doc ? doc.save : null );
+                        self._boot( canonical_uuid, doc ? doc.save : null );
                     } );
                 };
                 if ( !user ) {
@@ -60,7 +66,7 @@ CONTROLLER.Character = (function ( self ) {
                         }
                         else {
                             self.remote_access = "local";
-                            self._boot( asked_uuid );
+                            self._boot( canonical_uuid );
                         }
                     } );
                     return;
@@ -70,7 +76,7 @@ CONTROLLER.Character = (function ( self ) {
             return;
         }
         self.remote_access = "local";
-        self._boot( asked_uuid );
+        self._boot( canonical_uuid );
 
     };
 

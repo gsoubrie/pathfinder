@@ -181,14 +181,14 @@ TEST.RUNNER.register( "[COMBAT] zone référence = vitesse, initiative, classe d
         TEST.ASSERT.equal( _speed_cell.textContent, _race.speed + " mètres", "La vitesse devrait lire la course de l'ascendance, obtenu : [" + _speed_cell.textContent + "]" );
         let _masteries        = _character.getMasteries();
         let _initiative_cell  = _pane.querySelector( ".combat-reference-cell[data-name='initiative'] .combat-reference-value" );
-        TEST.ASSERT.equal( _initiative_cell.textContent, "" + _masteries.getRollModifier( _character, COMBAT.INITIATIVE_ROLL ), "L'initiative devrait valoir le jet de perception du domaine, obtenu : [" + _initiative_cell.textContent + "]" );
+        TEST.ASSERT.equal( _initiative_cell.textContent, COMBAT.formatRoll( _masteries.getRollModifier( _character, COMBAT.INITIATIVE_ROLL ) ), "L'initiative devrait valoir le jet de perception du domaine (signe + si positif), obtenu : [" + _initiative_cell.textContent + "]" );
         let _armor_cell       = _pane.querySelector( ".combat-reference-cell[data-name='armor_class'] .combat-reference-value" );
         TEST.ASSERT.equal( _armor_cell.textContent, "" + _character.getCombat().getArmorClassData( _character ).value, "La classe d'armure devrait valoir le calcul du domaine, obtenu : [" + _armor_cell.textContent + "]" );
         // Les trois sauvegardes, croisees au domaine
         for ( let _i = 0, _size_i = COMBAT.SAVES.length; _i < _size_i; _i++ ) {
             let _save = COMBAT.SAVES[ _i ];
             let _cell = _pane.querySelector( ".combat-save-value[data-name='" + _save.slot + "']" );
-            TEST.ASSERT.equal( _cell.textContent, "" + _masteries.getRollModifier( _character, { "slot": _save.slot, "characteristic": _save.characteristic } ), "La sauvegarde " + _save.label + " devrait valoir le jet du domaine, obtenu : [" + _cell.textContent + "]" );
+            TEST.ASSERT.equal( _cell.textContent, COMBAT.formatRoll( _masteries.getRollModifier( _character, { "slot": _save.slot, "characteristic": _save.characteristic } ) ), "La sauvegarde " + _save.label + " devrait valoir le jet du domaine (signe + si positif), obtenu : [" + _cell.textContent + "]" );
         }
         // Le clic ouvre la popup des sources de la classe d'armure
         _pane.querySelector( ".combat-reference-cell[data-name='armor_class']" ).click();
@@ -224,7 +224,7 @@ TEST.RUNNER.register( "[COMBAT] attaques = mains nues + armes équipées, armure
     TEST.ASSERT.equal( _empty_line ? _empty_line.textContent : null, "Rien d'équipé", "Sans objet équipé la zone devrait afficher « Rien d'équipé », obtenu : [" + ( _empty_line ? _empty_line.textContent : "null" ) + "]" );
     TEST.ASSERT.equal( _pane.querySelector( ".combat-equipment-zone .combat-attacks-title" ).textContent, "Équipé", "Le titre de la zone devrait être « Équipé »" );
     let _fist_roll    = _masteries.getRollModifier( _character, { "slot": COMBAT.UNARMED_SLOT, "characteristic": COMBAT.UNARMED_CHARACTERISTIC } );
-    TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".combat-attack-col-roll" ).textContent, "" + _fist_roll, "Le jet des mains nues devrait valoir le calcul du domaine, obtenu : [" + _rows[ 0 ].querySelector( ".combat-attack-col-roll" ).textContent + "]" );
+    TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".combat-attack-col-roll" ).textContent, COMBAT.formatRoll( _fist_roll ), "Le jet des mains nues devrait valoir le calcul du domaine (signe + si positif), obtenu : [" + _rows[ 0 ].querySelector( ".combat-attack-col-roll" ).textContent + "]" );
     // Le plat des popups d'ajout porte l'inventaire réel : une armure et une
     // arme de mêlée ÉQUIPÉES, une arme à distance ÉQUIPÉE
     CONTROLLER.Main.doActionAfter( "event__stuff__add", { "param__stuff__kind": "armor", "param__stuff__value": "Armure d'écailles", "param__stuff__location": "equipped", "param__stuff__comment": null, "param__stuff__place": null } );
@@ -432,7 +432,9 @@ TEST.RUNNER.register( "[COMBAT] incantation = attaque de sort + DD des sorts", f
     TEST.ASSERT.ok( _pane.textContent.indexOf( "Attaque de sort" ) !== -1, "La zone devrait citer l'attaque de sort" );
     TEST.ASSERT.ok( _pane.textContent.indexOf( "DD des sorts" ) !== -1, "La zone devrait citer le DD des sorts" );
     let _values       = _pane.querySelectorAll( ".combat-spellcasting-value" );
-    TEST.ASSERT.equal( _values[ 0 ].textContent, "" + _attack_roll, "L'attaque de sort devrait valoir " + _attack_roll + ", obtenu : [" + _values[ 0 ].textContent + "]" );
+    TEST.ASSERT.equal( _values[ 0 ].textContent, COMBAT.formatRoll( _attack_roll ), "L'attaque de sort devrait valoir " + _attack_roll + " (signe + si positif), obtenu : [" + _values[ 0 ].textContent + "]" );
+        TEST.ASSERT.ok( _attack_roll > 0 ? _values[ 0 ].textContent.charAt( 0 ) === "+" : true, "Un jet positif devrait porter le +, obtenu : [" + _values[ 0 ].textContent + "]" );
+        TEST.ASSERT.ok( _values[ 1 ].textContent.charAt( 0 ) !== "+", "Le DD des sorts ne porte PAS de + (ce n'est pas un jet), obtenu : [" + _values[ 1 ].textContent + "]" );
     TEST.ASSERT.equal( _values[ 1 ].textContent, "" + _dc_value, "Le DD des sorts devrait valoir " + _dc_value + ", obtenu : [" + _values[ 1 ].textContent + "]" );
 } );
 
@@ -504,7 +506,7 @@ TEST.RUNNER.register( "[COMBAT] attaque naturelle d'ajustement = ligne du tablea
         TEST.ASSERT.equal( _row.querySelector( ".combat-attack-name" ).textContent, "Morsure", "La ligne devrait porter le nom de l'attaque, obtenu : [" + _row.querySelector( ".combat-attack-name" ).textContent + "]" );
         TEST.ASSERT.equal( _row.querySelector( ".combat-attack-col-damage" ).textContent, "1d6 perforant", "La ligne devrait porter les dégâts saisis, obtenu : [" + _row.querySelector( ".combat-attack-col-damage" ).textContent + "]" );
         let _expected_roll    = _character.getMasteries().getRollModifier( _character, { "slot": COMBAT.UNARMED_SLOT, "characteristic": "FOR" } );
-        TEST.ASSERT.equal( _row.querySelector( ".combat-attack-col-roll" ).textContent, "" + _expected_roll, "Le jet devrait valoir le slot mains nues sur la Force, obtenu : [" + _row.querySelector( ".combat-attack-col-roll" ).textContent + "]" );
+        TEST.ASSERT.equal( _row.querySelector( ".combat-attack-col-roll" ).textContent, COMBAT.formatRoll( _expected_roll ), "Le jet devrait valoir le slot mains nues sur la Force (signe + si positif), obtenu : [" + _row.querySelector( ".combat-attack-col-roll" ).textContent + "]" );
         TEST.ASSERT.isNull( _row.querySelector( ".combat-attack-info" ), "Une attaque naturelle ne porte pas de popup objet" );
         // Retrait : la ligne repart
         CONTROLLER.Character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "attack", "param__adjustment__value": "Morsure — 1d6 perforant — FOR" } );

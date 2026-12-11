@@ -21,6 +21,13 @@ COMBAT.SAVES = [
 // PF2 : the armor class starts at ten
 COMBAT.BASE_ARMOR_CLASS = 10;
 
+// A roll displayed with its sign when positive ("+7") : a jet reads as
+// a bonus, unlike the unsigned DD of the same zone ("17"). EFFECT is
+// loaded after this file but only read at call time
+COMBAT.formatRoll = function ( value ) {
+    return value > 0 ? "+" + EFFECT.formatNumber( value ) : "" + EFFECT.formatNumber( value );
+};
+
 // The scraped category of a WEAPON -> the attack slot of its strike
 COMBAT.WEAPON_CATEGORY_SLOTS = {
     "Arme simple"  : "attack__simple_weapons",

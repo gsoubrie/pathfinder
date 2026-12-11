@@ -9,7 +9,8 @@
  * par sort préparé NON dépensé (rang + nom + « ? » de popup spell), ou la
  * ligne « Aucun sort restant » quand rien n'est préparé. Un non-lanceur ne
  * voit jamais la zone (data-has-spells false). En mode Combats, Attaques et
- * Incantation reviennent et la zone sorts restants est masquée. L'état de
+ * Incantation reviennent et la zone sorts restants RESTE affichée (on lance
+ * ses sorts aussi en combat). L'état de
  * visibilité vit dans data-current-mode sur la colonne principale (posé au
  * rendu et à chaque clic de puce), lu par le CSS — jamais une classe.
  *  1. Mode Exploration par défaut : data-current-mode, display calculé des
@@ -22,7 +23,7 @@
  *  3. Dépense du rang 1 (toggle_spent) : le sort quitte la liste (2 lignes),
  *     Repos long le rend (3 lignes).
  *  4. Puce Combats : Attaques/Incantation visibles (display flex), sorts
- *     restants masqués ; puce Intermède : retour à la vue Exploration ;
+ *     restants toujours affichés (3 lignes + boutons « Lancer ») ; puce Intermède : retour à la vue Exploration ;
  *     retour sur Exploration.
  *  5. Nouveau jour : la liste se vide (ligne « Aucun sort restant ») ; les
  *     trois sorts sont retirés du répertoire — la feuille est laissée propre
@@ -168,7 +169,7 @@ TEST.RUNNER.register( "[COMBAT SORTS RESTANTS] dépense retire le sort, repos lo
     } );
 } );
 
-TEST.RUNNER.register( "[COMBAT SORTS RESTANTS] Combats = Attaques/Incantation visibles + sorts restants masqués, Intermède idem Exploration", function () {
+TEST.RUNNER.register( "[COMBAT SORTS RESTANTS] Combats = Attaques/Incantation visibles + sorts restants TOUJOURS affichés, Intermède idem Exploration", function () {
     let _tab = TEST_sortsRestantsModeTab( "combat" );
     TEST.ASSERT.notNull( _tab, "Pre-condition : puce Combats rendue" );
     if ( !_tab ) {
@@ -184,7 +185,9 @@ TEST.RUNNER.register( "[COMBAT SORTS RESTANTS] Combats = Attaques/Incantation vi
         let _zone           = TEST_sortsRestantsZone();
         TEST.ASSERT.equal( getComputedStyle( _attacks_zone ).display, "flex", "En Combats la zone Attaques devrait être affichée, display obtenu : " + getComputedStyle( _attacks_zone ).display );
         TEST.ASSERT.equal( getComputedStyle( _spellcast_zone ).display, "flex", "En Combats la zone Incantation devrait être affichée (le Magicien porte ses rangs), display obtenu : " + getComputedStyle( _spellcast_zone ).display );
-        TEST.ASSERT.equal( getComputedStyle( _zone ).display, "none", "En Combats la zone Sorts restants devrait être masquée, display obtenu : " + getComputedStyle( _zone ).display );
+        TEST.ASSERT.equal( getComputedStyle( _zone ).display, "flex", "En Combats la zone Sorts restants devrait être AUSSI affichée (lancer les sorts en combat), display obtenu : " + getComputedStyle( _zone ).display );
+        TEST.ASSERT.equal( _zone.querySelectorAll( ".combat-spell-remaining-line" ).length, 3, "Les trois sorts restants devraient être listés en Combats, obtenu : " + _zone.querySelectorAll( ".combat-spell-remaining-line" ).length );
+        TEST.ASSERT.equal( _zone.querySelectorAll( ".combat-spell-cast-btn" ).length, 3, "Chaque sort préparé devrait porter son bouton « Lancer » en Combats, obtenu : " + _zone.querySelectorAll( ".combat-spell-cast-btn" ).length );
         TEST.ASSERT.ok( _attacks_zone.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" ).length >= 1, "La zone Attaques devrait porter ses lignes (mains nues)" );
         let _tab_intermede = TEST_sortsRestantsModeTab( "intermede" );
         TEST.ASSERT.notNull( _tab_intermede, "Pre-condition : puce Intermède rendue" );

@@ -3867,7 +3867,7 @@ var STUFFS = [
     "traits" : [
       "Rare",
       "Divin",
-      "Good",
+      "Bon",
       "Investi",
       "Magique"
     ],
@@ -4628,11 +4628,11 @@ var STUFFS = [
     "price" : "325 po",
     "traits" : [
       "Unique",
-      "Chaotic",
+      "Chaotique",
       "Désarmer",
       "Divin",
       "Finesse",
-      "Good",
+      "Bon",
       "Saint",
       "Intelligent",
       "Magique",
@@ -7665,7 +7665,7 @@ var STUFFS = [
       "Agile",
       "Finesse",
       "Attached-to-crossbow-or",
-      "Attached-to-crossbow-orfirearm"
+      "Attaché à une arbalète ou une arme à feu"
     ],
     "Dégâts" : "1d4 perforant",
     "Mains" : "1",
@@ -8768,8 +8768,8 @@ var STUFFS = [
     "price" : "",
     "traits" : [
       "Moine",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8787,8 +8787,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8806,8 +8806,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8825,8 +8825,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8847,8 +8847,8 @@ var STUFFS = [
       "Magique",
       "Primordial",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8889,8 +8889,8 @@ var STUFFS = [
       "Air",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8910,8 +8910,8 @@ var STUFFS = [
       "Air",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8931,8 +8931,8 @@ var STUFFS = [
       "Air",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8952,8 +8952,8 @@ var STUFFS = [
       "Air",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8972,8 +8972,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -8992,8 +8992,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9012,8 +9012,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9033,8 +9033,8 @@ var STUFFS = [
       "Saint",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9054,8 +9054,8 @@ var STUFFS = [
       "Champignon",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9086,8 +9086,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9146,8 +9146,8 @@ var STUFFS = [
       "Investi",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9165,8 +9165,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9185,8 +9185,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9204,8 +9204,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9223,8 +9223,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9242,8 +9242,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9261,8 +9261,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9280,8 +9280,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9299,8 +9299,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9318,8 +9318,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9337,8 +9337,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9356,8 +9356,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9375,8 +9375,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9394,8 +9394,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9413,8 +9413,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9432,8 +9432,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9451,8 +9451,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9470,8 +9470,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9489,8 +9489,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9508,8 +9508,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9527,8 +9527,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9546,8 +9546,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9565,8 +9565,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9606,8 +9606,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9625,8 +9625,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9644,8 +9644,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9663,8 +9663,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9682,8 +9682,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9701,8 +9701,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9722,8 +9722,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9742,8 +9742,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9762,8 +9762,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9782,8 +9782,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9803,8 +9803,8 @@ var STUFFS = [
       "Illusion",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9824,8 +9824,8 @@ var STUFFS = [
       "Illusion",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9845,8 +9845,8 @@ var STUFFS = [
       "Illusion",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9865,8 +9865,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9885,8 +9885,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9905,8 +9905,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9924,8 +9924,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9943,8 +9943,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9964,8 +9964,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -9983,8 +9983,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10004,8 +10004,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10025,8 +10025,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10046,8 +10046,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10065,8 +10065,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10084,8 +10084,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10103,8 +10103,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10123,8 +10123,8 @@ var STUFFS = [
       "Magique",
       "Plante",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10143,8 +10143,8 @@ var STUFFS = [
       "Magique",
       "Plante",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10163,8 +10163,8 @@ var STUFFS = [
       "Magique",
       "Plante",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10182,8 +10182,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10201,8 +10201,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10220,8 +10220,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10239,8 +10239,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10258,8 +10258,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10277,8 +10277,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10296,8 +10296,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10315,8 +10315,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10334,8 +10334,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10353,8 +10353,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10374,8 +10374,8 @@ var STUFFS = [
       "Illusion",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10395,8 +10395,8 @@ var STUFFS = [
       "Illusion",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10414,8 +10414,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10433,8 +10433,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10452,8 +10452,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10484,8 +10484,8 @@ var STUFFS = [
       "Magique",
       "Métal",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10504,8 +10504,8 @@ var STUFFS = [
       "Magique",
       "Métal",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10524,8 +10524,8 @@ var STUFFS = [
       "Magique",
       "Métal",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10545,8 +10545,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10564,8 +10564,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10583,8 +10583,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10602,8 +10602,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10621,8 +10621,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10640,8 +10640,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10659,8 +10659,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10679,8 +10679,8 @@ var STUFFS = [
       "Rare",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10699,8 +10699,8 @@ var STUFFS = [
       "Rare",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10719,8 +10719,8 @@ var STUFFS = [
       "Rare",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10739,8 +10739,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10782,8 +10782,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10802,8 +10802,8 @@ var STUFFS = [
       "Unique",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10821,8 +10821,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10840,8 +10840,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10859,8 +10859,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10879,8 +10879,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10899,8 +10899,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10919,8 +10919,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10939,8 +10939,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10958,8 +10958,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10977,8 +10977,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -10996,8 +10996,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11015,8 +11015,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11034,8 +11034,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d6 tranchant",
     "Mains" : "1",
@@ -11053,8 +11053,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d6 tranchant",
     "Mains" : "1",
@@ -11073,8 +11073,8 @@ var STUFFS = [
       "Extradimensionnel",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11093,8 +11093,8 @@ var STUFFS = [
       "Extradimensionnel",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11113,8 +11113,8 @@ var STUFFS = [
       "Rare",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11132,8 +11132,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11151,8 +11151,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11170,8 +11170,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11202,8 +11202,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11222,8 +11222,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11241,8 +11241,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11260,8 +11260,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11279,8 +11279,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11299,8 +11299,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11320,8 +11320,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11339,8 +11339,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11358,8 +11358,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11377,8 +11377,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11398,8 +11398,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11429,8 +11429,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11448,8 +11448,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11467,8 +11467,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11487,8 +11487,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11507,8 +11507,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11527,8 +11527,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11546,8 +11546,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11566,8 +11566,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11586,8 +11586,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11606,8 +11606,8 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11625,8 +11625,8 @@ var STUFFS = [
     "traits" : [
       "Divin",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11663,8 +11663,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Moine",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11698,8 +11698,8 @@ var STUFFS = [
       "Magique",
       "Bâton",
       "Impie",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11717,8 +11717,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11784,8 +11784,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11803,8 +11803,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11822,8 +11822,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11841,8 +11841,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11860,8 +11860,8 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -11879,8 +11879,8 @@ var STUFFS = [
     "traits" : [
       "Peu courant",
       "Magique",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -12171,8 +12171,8 @@ var STUFFS = [
       "Pousser",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -16068,9 +16068,9 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Shield-throw",
-      "Shield-throw20",
+      "Bouclier de jet 6 m",
       "Integrated-1d6",
-      "Integrated-1d6s"
+      "Intégré 1d6 T"
     ],
     "CA bonus" : "+1",
     "Solidité" : "11",
@@ -16089,9 +16089,9 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Shield-throw",
-      "Shield-throw20",
+      "Bouclier de jet 6 m",
       "Integrated-1d6",
-      "Integrated-1d6s"
+      "Intégré 1d6 T"
     ],
     "CA bonus" : "+1",
     "Solidité" : "16",
@@ -16110,9 +16110,9 @@ var STUFFS = [
       "Peu courant",
       "Magique",
       "Shield-throw",
-      "Shield-throw20",
+      "Bouclier de jet 6 m",
       "Integrated-1d6",
-      "Integrated-1d6s"
+      "Intégré 1d6 T"
     ],
     "CA bonus" : "+1",
     "Solidité" : "19",
@@ -16259,7 +16259,7 @@ var STUFFS = [
     "price" : "6 po",
     "traits" : [
       "Deflecting-physical",
-      "Deflecting-physicalranged"
+      "Dévier physiques à distance"
     ],
     "CA bonus" : "+2",
     "Solidité" : "4",
@@ -16949,7 +16949,7 @@ var STUFFS = [
     "price" : "4 po",
     "traits" : [
       "Shield-throw",
-      "Shield-throw30"
+      "Bouclier de jet 9 m"
     ],
     "CA bonus" : "+2",
     "Solidité" : "4",
@@ -17266,7 +17266,7 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Deflecting-physical",
-      "Deflecting-physicalranged"
+      "Dévier physiques à distance"
     ],
     "CA bonus" : "+2",
     "Solidité" : "7",
@@ -18825,8 +18825,8 @@ var STUFFS = [
       "Pousser",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -18926,8 +18926,8 @@ var STUFFS = [
       "Divin",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -18952,8 +18952,8 @@ var STUFFS = [
       "Magique",
       "Moine",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -19405,8 +19405,8 @@ var STUFFS = [
       "Unique",
       "Magique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -19759,7 +19759,7 @@ var STUFFS = [
     "traits" : [
       "Peu courant",
       "Divin",
-      "Good"
+      "Bon"
     ],
     "Emplacement" : "invested",
     "bulk" : "L",
@@ -20082,8 +20082,8 @@ var STUFFS = [
     "price" : "1 po",
     "traits" : [
       "Prise d'élan",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -22265,8 +22265,8 @@ var STUFFS = [
       "Peu courant",
       "Finesse",
       "Balayage",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d6 tranchant",
     "Mains" : "1",
@@ -23544,8 +23544,8 @@ var STUFFS = [
       "Commotion",
       "Intelligent",
       "Primordial",
-      "Fatal-aim",
-      "Fatal-aimd12"
+      "Visée fatale",
+      "Visée fatale d12"
     ],
     "Dégâts" : "1d8 perforant",
     "Mains" : "1",
@@ -24204,7 +24204,7 @@ var STUFFS = [
     "traits" : [
       "Peu courant",
       "Attached-to",
-      "Attached-toshield"
+      "Attaché à un bouclier"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -28413,10 +28413,10 @@ var STUFFS = [
     "price" : "2 pa",
     "traits" : [
       "Finesse",
-      "Two-hand",
-      "Two-handd8",
+      "Deux-mains",
+      "Deux-mains d8",
       "Attached-to-crossbow-or",
-      "Attached-to-crossbow-orfirearm"
+      "Attaché à une arbalète ou une arme à feu"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -29366,8 +29366,8 @@ var STUFFS = [
       "Rare",
       "Commotion",
       "Magique",
-      "Fatal-aim",
-      "Fatal-aimd12"
+      "Visée fatale",
+      "Visée fatale d12"
     ],
     "Dégâts" : "1d8 perforant",
     "Mains" : "1",
@@ -29712,11 +29712,11 @@ var STUFFS = [
     "price" : "23500 po",
     "traits" : [
       "Unique",
-      "Evil",
+      "Mauvais",
       "Saint",
       "Magique",
-      "Two-hand",
-      "Two-handd10",
+      "Deux-mains",
+      "Deux-mains d10",
       "Mortel",
       "Mortel d8"
     ],
@@ -30113,9 +30113,9 @@ var STUFFS = [
     "price" : "5 po",
     "traits" : [
       "Shield-throw",
-      "Shield-throw20",
+      "Bouclier de jet 6 m",
       "Integrated-1d6",
-      "Integrated-1d6s"
+      "Intégré 1d6 T"
     ],
     "CA bonus" : "+1",
     "Solidité" : "4",
@@ -30468,7 +30468,7 @@ var STUFFS = [
     "traits" : [
       "Consommable",
       "Divin",
-      "Good",
+      "Bon",
       "Potion",
       "Éclaboussure"
     ],
@@ -33346,8 +33346,8 @@ var STUFFS = [
     "level" : 0,
     "price" : "4 po",
     "traits" : [
-      "Two-hand",
-      "Two-handd12"
+      "Deux-mains",
+      "Deux-mains d12"
     ],
     "Dégâts" : "1d8 tranchant",
     "Mains" : "1",
@@ -33627,8 +33627,8 @@ var STUFFS = [
     "price" : "4 po",
     "traits" : [
       "Peu courant",
-      "Two-hand",
-      "Two-handd10",
+      "Deux-mains",
+      "Deux-mains d10",
       "Mortel",
       "Mortel d8"
     ],
@@ -34584,10 +34584,10 @@ var STUFFS = [
     "price" : "325 po",
     "traits" : [
       "Agile",
-      "Chaotic",
+      "Chaotique",
       "Divin",
       "Finesse",
-      "Good",
+      "Bon",
       "Saint",
       "Polyvalent",
       "Polyvalent T",
@@ -35540,7 +35540,7 @@ var STUFFS = [
     "price" : "3000 po",
     "traits" : [
       "Peu courant",
-      "Evil",
+      "Mauvais",
       "Magique",
       "Croc-en-jambe",
       "Vide",
@@ -39534,7 +39534,7 @@ var STUFFS = [
     "traits" : [
       "Alchimique",
       "Consommable",
-      "Evil",
+      "Mauvais",
       "Inhalé",
       "Poison"
     ],
@@ -41292,7 +41292,7 @@ var STUFFS = [
     "price" : "600 po",
     "traits" : [
       "Divin",
-      "Good",
+      "Bon",
       "Eau"
     ],
     "Emplacement" : "invested",
@@ -43041,8 +43041,8 @@ var STUFFS = [
       "Peu courant",
       "Nain",
       "Balayage",
-      "Two-hand",
-      "Two-handd12"
+      "Deux-mains",
+      "Deux-mains d12"
     ],
     "Dégâts" : "1d8 tranchant",
     "Mains" : "1",
@@ -43079,8 +43079,8 @@ var STUFFS = [
       "Nain",
       "Magique",
       "Balayage",
-      "Two-hand",
-      "Two-handd12",
+      "Deux-mains",
+      "Deux-mains d12",
       "Jet",
       "Jet 30 ft (9m)"
     ],
@@ -43121,8 +43121,8 @@ var STUFFS = [
       "Orque",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -43847,7 +43847,7 @@ var STUFFS = [
     "traits" : [
       "Rare",
       "Rempart",
-      "Good",
+      "Bon",
       "Lumière",
       "Magique"
     ],
@@ -45954,8 +45954,8 @@ var STUFFS = [
     "traits" : [
       "Unique",
       "Commotion",
-      "Fatal-aim",
-      "Fatal-aimd12"
+      "Visée fatale",
+      "Visée fatale d12"
     ],
     "Dégâts" : "1d8 perforant",
     "Mains" : "1",
@@ -46281,8 +46281,8 @@ var STUFFS = [
       "Maudit",
       "Divin",
       "Intelligent",
-      "Fatal-aim",
-      "Fatal-aimd10"
+      "Visée fatale",
+      "Visée fatale d10"
     ],
     "Dégâts" : "1d6 perforant",
     "Mains" : "2",
@@ -46456,8 +46456,8 @@ var STUFFS = [
     "traits" : [
       "Peu courant",
       "Commotion",
-      "Fatal-aim",
-      "Fatal-aimd12"
+      "Visée fatale",
+      "Visée fatale d12"
     ],
     "Dégâts" : "1d8 perforant",
     "Mains" : "1",
@@ -46659,8 +46659,8 @@ var STUFFS = [
       "Peu courant",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10",
+      "Deux-mains",
+      "Deux-mains d10",
       "Mortel",
       "Mortel d8"
     ],
@@ -46743,8 +46743,8 @@ var STUFFS = [
       "Pousser",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -46957,7 +46957,7 @@ var STUFFS = [
     "price" : "3 po",
     "traits" : [
       "Integrated-1d6-s-versatile",
-      "Integrated-1d6-s-versatilep"
+      "Intégré 1d6 T (Polyvalent P)"
     ],
     "CA bonus" : "+1",
     "Solidité" : "3",
@@ -46977,7 +46977,7 @@ var STUFFS = [
       "Investi",
       "Magique",
       "Integrated-1d6-s-versatile",
-      "Integrated-1d6-s-versatilep"
+      "Intégré 1d6 T (Polyvalent P)"
     ],
     "CA bonus" : "+1",
     "Solidité" : "3",
@@ -46995,7 +46995,7 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Integrated-1d6-s-versatile",
-      "Integrated-1d6-s-versatilep"
+      "Intégré 1d6 T (Polyvalent P)"
     ],
     "CA bonus" : "+1",
     "Solidité" : "8",
@@ -47013,7 +47013,7 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Integrated-1d6-s-versatile",
-      "Integrated-1d6-s-versatilep"
+      "Intégré 1d6 T (Polyvalent P)"
     ],
     "CA bonus" : "+1",
     "Solidité" : "13",
@@ -47692,8 +47692,8 @@ var STUFFS = [
       "Désarmer",
       "Descendant de génie",
       "Résonant",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 tranchant",
     "Mains" : "1",
@@ -48063,8 +48063,8 @@ var STUFFS = [
     "traits" : [
       "Peu courant",
       "Magique",
-      "Two-hand",
-      "Two-handd12"
+      "Deux-mains",
+      "Deux-mains d12"
     ],
     "Dégâts" : "1d8 tranchant",
     "Mains" : "1",
@@ -48082,8 +48082,8 @@ var STUFFS = [
     "traits" : [
       "Peu courant",
       "Magique",
-      "Two-hand",
-      "Two-handd12"
+      "Deux-mains",
+      "Deux-mains d12"
     ],
     "Dégâts" : "1d8 tranchant",
     "Mains" : "1",
@@ -48384,8 +48384,8 @@ var STUFFS = [
       "Rare",
       "Magique",
       "Mythique",
-      "Two-hand",
-      "Two-handd12"
+      "Deux-mains",
+      "Deux-mains d12"
     ],
     "Dégâts" : "1d8 tranchant",
     "Mains" : "1",
@@ -49136,7 +49136,7 @@ var STUFFS = [
       "Peu courant",
       "Divin",
       "Feu",
-      "Good",
+      "Bon",
       "Saint",
       "Lumière",
       "Allonge",
@@ -49516,8 +49516,8 @@ var STUFFS = [
       "Peu courant",
       "Traître",
       "Recul",
-      "Fatal-aim",
-      "Fatal-aimd12"
+      "Visée fatale",
+      "Visée fatale d12"
     ],
     "Dégâts" : "1d8 perforant",
     "Catégorie" : "Arme de guerre",
@@ -50058,7 +50058,7 @@ var STUFFS = [
     "price" : "100 po",
     "traits" : [
       "Peu courant",
-      "Lawful",
+      "Loyal",
       "Magique"
     ],
     "Emplacement" : "invested",
@@ -51918,8 +51918,8 @@ var STUFFS = [
       "Magique",
       "Relique",
       "Bâton",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -52571,8 +52571,8 @@ var STUFFS = [
     "traits" : [
       "Peu courant",
       "Pousser",
-      "Two-hand",
-      "Two-handd8"
+      "Deux-mains",
+      "Deux-mains d8"
     ],
     "Dégâts" : "1d4 contondant",
     "Mains" : "1",
@@ -53574,7 +53574,7 @@ var STUFFS = [
     "price" : "250 po",
     "traits" : [
       "Peu courant",
-      "Evil"
+      "Mauvais"
     ],
     "CA bonus" : "+2",
     "Mod. de dex. max." : "+3",
@@ -53727,8 +53727,8 @@ var STUFFS = [
       "Pousser",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -53858,8 +53858,8 @@ var STUFFS = [
       "Croc-en-jambe",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -53880,8 +53880,8 @@ var STUFFS = [
       "Croc-en-jambe",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -54830,8 +54830,8 @@ var STUFFS = [
     "traits" : [
       "Prise d'élan",
       "Vanara",
-      "Two-hand",
-      "Two-handd12"
+      "Deux-mains",
+      "Deux-mains d12"
     ],
     "Dégâts" : "1d8 contondant",
     "Mains" : "1",
@@ -58232,8 +58232,8 @@ var STUFFS = [
       "Magique",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10",
+      "Deux-mains",
+      "Deux-mains d10",
       "Mortel",
       "Mortel d8"
     ],
@@ -58378,7 +58378,7 @@ var STUFFS = [
       "Unique",
       "Artefact",
       "Maudit",
-      "Evil",
+      "Mauvais",
       "Investi",
       "Magique",
       "Impie"
@@ -58700,7 +58700,7 @@ var STUFFS = [
     "traits" : [
       "Rare",
       "Artefact",
-      "Evil",
+      "Mauvais",
       "Magique"
     ],
     "Emplacement" : "invested",
@@ -59152,7 +59152,7 @@ var STUFFS = [
     "price" : "5 pa",
     "traits" : [
       "Attached-to",
-      "Attached-toshield"
+      "Attaché à un bouclier"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -60053,8 +60053,8 @@ var STUFFS = [
     "traits" : [
       "Percutant",
       "Balayage",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 tranchant",
     "Mains" : "1",
@@ -64523,7 +64523,7 @@ var STUFFS = [
     "traits" : [
       "Rare",
       "Percutant",
-      "Good",
+      "Bon",
       "Saint",
       "Magique",
       "Allonge",
@@ -64889,7 +64889,7 @@ var STUFFS = [
       "Fatal",
       "Fatal d8",
       "Attached-to",
-      "Attached-toshield"
+      "Attaché à un bouclier"
     ],
     "Dégâts" : "1d4 perforant",
     "Mains" : "1",
@@ -65049,7 +65049,7 @@ var STUFFS = [
       "Unique",
       "Dissimulable",
       "Commotion",
-      "Good",
+      "Bon",
       "Saint",
       "Mental",
       "Fatal",
@@ -66038,7 +66038,7 @@ var STUFFS = [
     "price" : "5 pa",
     "traits" : [
       "Attached-to",
-      "Attached-toshield"
+      "Attaché à un bouclier"
     ],
     "Dégâts" : "1d6 perforant",
     "Mains" : "1",
@@ -70145,7 +70145,7 @@ var STUFFS = [
       "Peu courant",
       "Désarmer",
       "Finesse",
-      "Good",
+      "Bon",
       "Saint",
       "Polyvalent",
       "Polyvalent vitalité",
@@ -70336,7 +70336,7 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Shield-throw",
-      "Shield-throw30"
+      "Bouclier de jet 9 m"
     ],
     "CA bonus" : "+2",
     "Solidité" : "7",
@@ -70354,7 +70354,7 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Shield-throw",
-      "Shield-throw30"
+      "Bouclier de jet 9 m"
     ],
     "CA bonus" : "+2",
     "Solidité" : "11",
@@ -70372,7 +70372,7 @@ var STUFFS = [
     "traits" : [
       "Magique",
       "Shield-throw",
-      "Shield-throw30"
+      "Bouclier de jet 9 m"
     ],
     "CA bonus" : "+2",
     "Solidité" : "8",
@@ -72194,8 +72194,8 @@ var STUFFS = [
       "Unique",
       "Artefact",
       "Magique",
-      "Two-hand",
-      "Two-handd12"
+      "Deux-mains",
+      "Deux-mains d12"
     ],
     "Dégâts" : "1d8 tranchant",
     "Mains" : "1",
@@ -72259,7 +72259,7 @@ var STUFFS = [
       "Peu courant",
       "Désarmer",
       "Finesse",
-      "Good",
+      "Bon",
       "Saint",
       "Lumière",
       "Magique",
@@ -73926,8 +73926,8 @@ var STUFFS = [
     "traits" : [
       "Peu courant",
       "Magique",
-      "Two-hand",
-      "Two-handd12"
+      "Deux-mains",
+      "Deux-mains d12"
     ],
     "Dégâts" : "1d8 tranchant",
     "Mains" : "1",
@@ -74082,7 +74082,7 @@ var STUFFS = [
     "price" : "465 po",
     "traits" : [
       "Rare",
-      "Chaotic",
+      "Chaotique",
       "Magique"
     ],
     "Emplacement" : "invested",
@@ -74616,8 +74616,8 @@ var STUFFS = [
       "Artefact",
       "Divin",
       "Intelligent",
-      "Two-hand",
-      "Two-handd12"
+      "Deux-mains",
+      "Deux-mains d12"
     ],
     "Dégâts" : "1d8 tranchant",
     "Mains" : "1",
@@ -75480,8 +75480,8 @@ var STUFFS = [
       "Pousser",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -75501,8 +75501,8 @@ var STUFFS = [
       "Pousser",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 contondant",
     "Mains" : "1",
@@ -76436,8 +76436,8 @@ var STUFFS = [
     "level" : 1,
     "price" : "7 po",
     "traits" : [
-      "Fatal-aim",
-      "Fatal-aimd12"
+      "Visée fatale",
+      "Visée fatale d12"
     ],
     "Dégâts" : "1d8 perforant",
     "Mains" : "1",
@@ -76917,8 +76917,8 @@ var STUFFS = [
       "Percutant",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10"
+      "Deux-mains",
+      "Deux-mains d10"
     ],
     "Dégâts" : "1d6 tranchant",
     "Mains" : "1",
@@ -80362,8 +80362,8 @@ var STUFFS = [
       "Peu courant",
       "Combiné",
       "Commotion",
-      "Fatal-aim",
-      "Fatal-aimd10"
+      "Visée fatale",
+      "Visée fatale d10"
     ],
     "Dégâts" : "1d6 perforant",
     "Mains" : "1",
@@ -80463,8 +80463,8 @@ var STUFFS = [
       "Magique",
       "Polyvalent",
       "Polyvalent P",
-      "Two-hand",
-      "Two-handd10",
+      "Deux-mains",
+      "Deux-mains d10",
       "Mortel",
       "Mortel d8"
     ],

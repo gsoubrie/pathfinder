@@ -7,6 +7,7 @@ CHARACTER.LibraryWindow = function ( parent_name ) {
     this.current_subject        = LIBRARY.DEFAULT_SUBJECT_KEY;
     this.filter_type            = LIBRARY.FILTER_ALL_KEY;
     this.search_filters         = [];
+    this.search_title_only      = false;
     this.owned_only             = false;
     this.spell_tradition_filter = LIBRARY.FILTER_ALL_KEY;
     this.spell_rank_filter      = LIBRARY.FILTER_ALL_KEY;
@@ -71,7 +72,8 @@ CHARACTER.LibraryWindow.prototype = {
         this._renderList( this.list_dom_element, character_object );
     },
 
-    // ONE search zone matching name, traits AND content of the card : the
+    // ONE search zone matching name, traits AND content of the card (title only
+    // when the « Titre seul » option is checked) : the
     // commit comes from the Enter key OR the + button (the virtual
     // keyboards of mobiles and tablets don't always send the Enter key)
     _buildSearchZone: function ( parent ) {
@@ -92,6 +94,22 @@ CHARACTER.LibraryWindow.prototype = {
         commit_button.addEventListener( "click", function () {
             self._addSearchFilter( input_dom.value, input_dom );
         } );
+        // Option « Titre seul » : cochée, les filtres posés ne s'appliquent
+        // qu'au TITRE des cartes (sinon nom + traits + type + ligne clé + contenu)
+        let title_only_label = SERVICE.DOM.addElementTo(
+            SERVICE.DOM.createElement( "label", { class: "library-search-title-only", title: "N'appliquer les filtres posés qu'au titre des cartes" } ),
+            parent
+        );
+        let title_only_input = SERVICE.DOM.addElementTo(
+            SERVICE.DOM.createElement( "input", { type: "checkbox", "data-name": "title-only" } ),
+            title_only_label
+        );
+        title_only_input.checked = this.search_title_only;
+        title_only_input.addEventListener( "change", function () {
+            self.search_title_only = title_only_input.checked;
+            self._renderList( self.list_dom_element, CONTROLLER.Character.current_character );
+        } );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "library-search-title-only-label" }, "Titre seul" ), title_only_label );
         // Mass add, Sorts subject only : adds every spell the current
         // filters leave visible to the repertoire, then lands on the
         // Sorts tab (same tour as a real tab click)
@@ -194,6 +212,7 @@ CHARACTER.LibraryWindow.prototype = {
                 self.current_subject        = subject_key;
                 self.filter_type            = LIBRARY.FILTER_ALL_KEY;
                 self.search_filters         = [];
+                self.search_title_only      = false;
                 self.owned_only             = false;
                 self.spell_tradition_filter = LIBRARY.FILTER_ALL_KEY;
                 self.spell_rank_filter      = LIBRARY.FILTER_ALL_KEY;
@@ -353,6 +372,12 @@ CHARACTER.LibraryWindow.prototype = {
         }
         for ( let f = 0, _size_f = this.search_filters.length; f < _size_f; f++ ) {
             let filter_lower = this.search_filters[ f ].toLowerCase();
+            if ( this.search_title_only ) {
+                if ( lower_name.indexOf( filter_lower ) === -1 ) {
+                    return false;
+                }
+                continue;
+            }
             if ( lower_name.indexOf( filter_lower ) !== -1 || lower_content.indexOf( filter_lower ) !== -1 || lower_type.indexOf( filter_lower ) !== -1 || lower_key.indexOf( filter_lower ) !== -1 ) {
                 continue;
             }

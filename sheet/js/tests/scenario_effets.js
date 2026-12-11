@@ -465,7 +465,7 @@ TEST.RUNNER.register( "[EFFETS] PV max + sauvegarde modifiées (classe posée, e
                 TEST.ASSERT.equal( _hp_marker.textContent, "(+6)", "Le marqueur PV devrait lire (+6), obtenu : " + _hp_marker.textContent );
             }
             let _save = _pane.querySelector( ".combat-save-value[data-name='save__fortitude']" );
-            TEST.ASSERT.ok( _save.textContent.indexOf( "" + ( _vigueur_roll + 2 ) ) === 0, "La sauvegarde Vigueur devrait être roll+2 (" + ( _vigueur_roll + 2 ) + "), obtenu : " + _save.textContent );
+            TEST.ASSERT.ok( _save.textContent.indexOf( COMBAT.formatRoll( _vigueur_roll + 2 ) ) === 0, "La sauvegarde Vigueur devrait être roll+2 signé (" + COMBAT.formatRoll( _vigueur_roll + 2 ) + "), obtenu : " + _save.textContent );
             let _save_marker = _save.querySelector( ".effect-marker" );
             TEST.ASSERT.notNull( _save_marker, "Un marqueur devrait accompagner la sauvegarde modifiée" );
             if ( _save_marker ) {

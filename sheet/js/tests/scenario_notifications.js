@@ -114,3 +114,24 @@ TEST.RUNNER.register( "[NOTIFICATIONS] save → load conserve from_server (sépa
     TEST.ASSERT.equal( _reloaded2.getNotes().getServerNotes().length, 0, "Sans flag = pas une info serveur" );
     return Promise.resolve();
 } );
+
+TEST.RUNNER.register( "[NOTIFICATIONS] Firestore configuré = la section loot reste visible (bouton 🔄) même sans loot", function () {
+    let _restore = TEST_stubRemoteSave( {}, { "uid": "test-uid" } );
+    let _promise = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane    = TEST_notifPane();
+        let _section = _pane.querySelector( ".notes-loot-section" );
+        TEST.ASSERT.notNull( _section, "La section loot devrait exister" );
+        TEST.ASSERT.ok( _section && !_section.classList.contains( "hidden" ), "La section loot devrait être visible avec Firestore configuré, obtenu : " + ( _section && _section.className ) );
+        TEST.ASSERT.notNull( _section.querySelector( ".notes-loot-refresh" ), "Le bouton 🔄 devrait être présent même sans loot" );
+        TEST.ASSERT.notNull( _section.querySelector( ".notes-loot-empty" ), "Le label « aucun loot » devrait être affiché" );
+        TEST.ASSERT.isNull( _section.querySelector( ".notes-loot-clean" ), "Pas de bouton ✕ sans loot" );
+        let _empty = _pane.querySelector( ".notif-empty" );
+        TEST.ASSERT.ok( _empty && _empty.classList.contains( "hidden" ), "L'état vide global est masqué (la section loot occupe l'onglet)" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );

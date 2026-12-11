@@ -214,3 +214,29 @@ TEST.RUNNER.register( "[SAVE FIRESTORE] méthodes loot/identify présentes et s�
         } )
     ] );
 } );
+
+TEST.RUNNER.register( "[SAVE FIRESTORE] _docIdVariants : variantes de casse de l'uuid (dédupliquées)", function () {
+    TEST.ASSERT.deepEqual( REMOTE.Save._docIdVariants( "arkus" ),  [ "arkus", "Arkus" ], "variantes de \"arkus\"" );
+    TEST.ASSERT.deepEqual( REMOTE.Save._docIdVariants( "Arkus" ),  [ "Arkus", "arkus" ], "variantes de \"Arkus\" (dédup)" );
+    TEST.ASSERT.deepEqual( REMOTE.Save._docIdVariants( "ARKUS" ),  [ "ARKUS", "arkus", "Arkus" ], "variantes de \"ARKUS\"" );
+    TEST.ASSERT.deepEqual( REMOTE.Save._docIdVariants( "Soleane_U96d97e9044c5e75d60e7a02e00543f7d" ), [ "Soleane_U96d97e9044c5e75d60e7a02e00543f7d", "soleane_u96d97e9044c5e75d60e7a02e00543f7d", "Soleane_u96d97e9044c5e75d60e7a02e00543f7d" ], "variantes d'un uuid mixte" );
+    return Promise.resolve();
+} );
+
+TEST.RUNNER.register( "[SAVE FIRESTORE] init avec uuid en casse différente (?id=casetest, doc \"CaseTest\") = boot remote owner via la canonicalisation", function () {
+    let _store    = {};
+    let _restore  = TEST_stubRemoteSave( _store, { "uid": "test-uid" } );
+    _store[ "CaseTest" ] = { "save": TEST_fixtureSave( "CaseTest", "Elfe" ), "name": "Case Test", "owner": "test-uid" };
+    // Balise script fictive : getExistingUUID canonicalise via l'attribut src (?id=casetest -> "CaseTest")
+    let _script   = document.createElement( "script" );
+    _script.setAttribute( "src", "./sheet/save/CaseTest.js" );
+    document.head.appendChild( _script );
+    TEST.RESET.sheet();
+    CONTROLLER.Character.init( "casetest" );
+    return TEST.withCleanup( TEST.wait( 200 ).then( function () {
+        TEST.ASSERT.equal( CONTROLLER.Character.current_uuid, "CaseTest", "L'uuid canonique devrait être \"CaseTest\", obtenu : " + CONTROLLER.Character.current_uuid );
+        TEST.ASSERT.equal( CONTROLLER.Character.remote_access, "owner", "Le doc remote \"CaseTest\" devrait être trouvé malgré la casse de l'URL, accès : " + CONTROLLER.Character.remote_access );
+        TEST.ASSERT.equal( CONTROLLER.Character.current_character.getUUID(), "CaseTest", "Le personnage booté devrait porter l'uuid canonique, obtenu : " + CONTROLLER.Character.current_character.getUUID() );
+        TEST.ASSERT.equal( CONTROLLER.Character.current_character.getRace().getValue(), "Elfe", "La race devrait venir du save remote (fixture Elfe), obtenue : " + CONTROLLER.Character.current_character.getRace().getValue() );
+    } ), function () { _restore(); _script.remove(); TEST.RESET.sheet(); } );
+} );

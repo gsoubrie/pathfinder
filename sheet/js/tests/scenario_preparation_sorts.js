@@ -340,7 +340,7 @@ TEST.RUNNER.register( "[PREPARATION] Prêtre niveau 1 = grille d'emplacements + 
         if ( _lines.length === 2 ) {
             let _expected_attack = _character.getMasteries().getRollModifier( _character, { "slot": "spell_attack", "characteristic": "SAG" } );
             TEST.ASSERT.equal( _lines[ 0 ].querySelector( ".combat-spellcasting-label" ).textContent, "Attaque de sort", "Première ligne = attaque de sort" );
-            TEST.ASSERT.equal( _lines[ 0 ].querySelector( ".combat-spellcasting-value" ).textContent, "" + _expected_attack, "L'attaque de sort affichée devrait valoir le jet du domaine (" + _expected_attack + "), obtenu : [" + _lines[ 0 ].querySelector( ".combat-spellcasting-value" ).textContent + "]" );
+            TEST.ASSERT.equal( _lines[ 0 ].querySelector( ".combat-spellcasting-value" ).textContent, COMBAT.formatRoll( _expected_attack ), "L'attaque de sort affichée devrait valoir le jet du domaine signé (" + _expected_attack + "), obtenu : [" + _lines[ 0 ].querySelector( ".combat-spellcasting-value" ).textContent + "]" );
             let _sag = _character.getCharacteristics().getContentByUUID( "SAG" );
             let _expected_dc = 10 + _character.getLevel() + ( _sag ? _sag.getModifierValue() : 0 ) + MASTERY.getByShort( "Q" ).bonus;
             TEST.ASSERT.equal( _lines[ 1 ].querySelector( ".combat-spellcasting-label" ).textContent, "DD des sorts", "Seconde ligne = DD des sorts" );

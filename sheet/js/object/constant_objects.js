@@ -65,10 +65,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Peste chthonienne",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Concentration",
             "Maladie",
-            "Evil",
+            "Mauvais",
             "Manipulation"
         ]
     },
@@ -3915,7 +3915,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Concentration",
             "Émotion",
-            "Good",
+            "Bon",
             "Manipulation",
             "Mental"
         ]
@@ -5273,7 +5273,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Concentration",
-            "Good",
+            "Bon",
             "Manipulation"
         ]
     },
@@ -6386,7 +6386,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Concentration",
-            "Good",
+            "Bon",
             "Lumière",
             "Manipulation"
         ]
@@ -11574,7 +11574,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Forme de diable de Pointesable",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Métamorphose"
         ]
     },
@@ -12968,7 +12968,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Concentration",
             "Focalisation",
-            "Good",
+            "Bon",
             "Saint",
             "Manipulation",
             "Vitalité"
@@ -14337,7 +14337,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Concentration",
-            "Evil",
+            "Mauvais",
             "Manipulation",
             "Poison"
         ]
@@ -17835,7 +17835,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Concentration",
-            "Good",
+            "Bon",
             "Manipulation",
             "Mental"
         ]
@@ -20601,7 +20601,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Audible",
             "Concentration",
-            "Good",
+            "Bon",
             "Manipulation"
         ]
     },
@@ -21230,7 +21230,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Concentration",
-            "Good",
+            "Bon",
             "Saint",
             "Lumière",
             "Manipulation"
@@ -21544,7 +21544,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Concentration",
-            "Evil",
+            "Mauvais",
             "Guérison",
             "Manipulation"
         ]
@@ -21597,7 +21597,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Réanimation vorace",
         "traits" : [
             "Rare",
-            "Evil"
+            "Mauvais"
         ]
     },
     "nPxYYID5JARKouSV" : {
@@ -23861,7 +23861,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Attaque",
             "Concentration",
-            "Evil",
+            "Mauvais",
             "Focalisation",
             "Manipulation"
         ]
@@ -25181,7 +25181,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Concentration",
-            "Good",
+            "Bon",
             "Guérison",
             "Manipulation"
         ]
@@ -29555,7 +29555,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Concentration",
             "Mort",
-            "Evil",
+            "Mauvais",
             "Manipulation"
         ]
     },
@@ -30877,7 +30877,7 @@ OBJECT.COMPENDIUM = {
             "Aura",
             "Concentration",
             "Mort",
-            "Evil",
+            "Mauvais",
             "Manipulation"
         ]
     },
@@ -32775,8 +32775,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "eIGcGgQDBihvJsEo" : {
@@ -32793,8 +32793,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "jHCPejseO01ki3lO" : {
@@ -32811,8 +32811,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "NUlz1XulrXqhpd2w" : {
@@ -34745,8 +34745,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Commotion",
             "Magique",
-            "Fatal-aim",
-            "Fatal-aimd12"
+            "Visée fatale",
+            "Visée fatale d12"
         ]
     },
     "fz2OlQ9IYIcVASiv" : {
@@ -35699,8 +35699,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "bT9azgpc96DNbitA" : {
@@ -35717,8 +35717,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "Oo7IpJQDSTmzUyzG" : {
@@ -35735,8 +35735,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "GZo6icE8v07xQKKc" : {
@@ -35881,7 +35881,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gourde sanctifiée",
         "traits" : [
             "Divin",
-            "Good",
+            "Bon",
             "Eau"
         ]
     },
@@ -36625,8 +36625,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Primordial",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "MXK38neBJmy2n2AE" : {
@@ -36998,7 +36998,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Divin",
-            "Good",
+            "Bon",
             "Investi",
             "Magique"
         ]
@@ -37668,8 +37668,8 @@ OBJECT.COMPENDIUM = {
             "Air",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "SKKVjloic8hQbYo7" : {
@@ -37688,8 +37688,8 @@ OBJECT.COMPENDIUM = {
             "Air",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "HarOsJI1p5oHt2Vd" : {
@@ -37708,8 +37708,8 @@ OBJECT.COMPENDIUM = {
             "Air",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "YMz8ZKeOmSU9VuKp" : {
@@ -37728,8 +37728,8 @@ OBJECT.COMPENDIUM = {
             "Air",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "Nqy9whrqYrChgkHh" : {
@@ -38087,8 +38087,8 @@ OBJECT.COMPENDIUM = {
             "Nain",
             "Magique",
             "Balayage",
-            "Two-hand",
-            "Two-handd12",
+            "Deux-mains",
+            "Deux-mains d12",
             "Jet",
             "Jet 30 ft (9m)"
         ]
@@ -38106,11 +38106,11 @@ OBJECT.COMPENDIUM = {
         "text" : "Azarim",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Désarmer",
             "Divin",
             "Finesse",
-            "Good",
+            "Bon",
             "Saint",
             "Intelligent",
             "Magique",
@@ -39061,8 +39061,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Épée bâtarde",
         "traits" : [
-            "Two-hand",
-            "Two-handd12"
+            "Deux-mains",
+            "Deux-mains d12"
         ]
     },
     "IAPztxiK2T5mC2Y5" : {
@@ -39181,8 +39181,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Pousser",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "8kv4fmpE1geu4bFx" : {
@@ -39232,7 +39232,7 @@ OBJECT.COMPENDIUM = {
             "Agile",
             "Finesse",
             "Attached-to-crossbow-or",
-            "Attached-to-crossbow-orfirearm"
+            "Attaché à une arbalète ou une arme à feu"
         ]
     },
     "aZXfzcH3Es2ezs6T" : {
@@ -39266,8 +39266,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "zzLGE9zmSu3yMEOq" : {
@@ -39284,8 +39284,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "PeRLqNTbzaiITNuO" : {
@@ -39302,8 +39302,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "JWFR4O5V06UUvx6W" : {
@@ -40843,8 +40843,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Finesse",
             "Balayage",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "iCdvNfzvsTZ0s5vg" : {
@@ -42526,8 +42526,8 @@ OBJECT.COMPENDIUM = {
             "Commotion",
             "Intelligent",
             "Primordial",
-            "Fatal-aim",
-            "Fatal-aimd12"
+            "Visée fatale",
+            "Visée fatale d12"
         ]
     },
     "rzRI8taFlNY8lbkl" : {
@@ -43201,8 +43201,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "PAZQrWMLfYTpDoal" : {
@@ -43220,8 +43220,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "rYBX6v9JqpxAiQvn" : {
@@ -43239,8 +43239,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "iS7hAQMAaThHYE8g" : {
@@ -43878,8 +43878,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Relique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "fqOcjvpOdIIAx0k5" : {
@@ -44709,8 +44709,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Artefact",
             "Magique",
-            "Two-hand",
-            "Two-handd12"
+            "Deux-mains",
+            "Deux-mains d12"
         ]
     },
     "LqAf5RwxiZJredii" : {
@@ -44828,7 +44828,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Désarmer",
             "Finesse",
-            "Good",
+            "Bon",
             "Saint",
             "Polyvalent",
             "Polyvalent vitalité",
@@ -44852,7 +44852,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Alchimique",
             "Consommable",
-            "Evil",
+            "Mauvais",
             "Inhalé",
             "Poison"
         ]
@@ -46945,8 +46945,8 @@ OBJECT.COMPENDIUM = {
             "Saint",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "Hg7btiITMu6Zf2EU" : {
@@ -47622,8 +47622,8 @@ OBJECT.COMPENDIUM = {
             "Pousser",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "t4X6GDybqLmt7UkN" : {
@@ -48016,8 +48016,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "uMxXncL2bQI04GZ9" : {
@@ -50276,8 +50276,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "KSHZBPFxPD6uCZXM" : {
@@ -50294,8 +50294,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "pBPVm5JjKfKX8gaX" : {
@@ -50312,8 +50312,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "dUC8Fsa6FZtVikS3" : {
@@ -51513,8 +51513,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Magique",
-            "Two-hand",
-            "Two-handd12"
+            "Deux-mains",
+            "Deux-mains d12"
         ]
     },
     "yAqGhT0GuZrkvWZl" : {
@@ -52641,8 +52641,8 @@ OBJECT.COMPENDIUM = {
             "Champignon",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "rjUJEY424jyG9dGn" : {
@@ -54174,7 +54174,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Artefact",
             "Maudit",
-            "Evil",
+            "Mauvais",
             "Investi",
             "Magique",
             "Impie"
@@ -54406,7 +54406,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Marché avec le diable",
         "traits" : [
             "Peu courant",
-            "Evil"
+            "Mauvais"
         ]
     },
     "64aQTlUq7VaBTjpd" : {
@@ -56017,7 +56017,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Attached-to",
-            "Attached-toshield"
+            "Attaché à un bouclier"
         ]
     },
     "A4BhFOb4iQtJYYKq" : {
@@ -56221,8 +56221,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "inyiBwK0zNootR6G" : {
@@ -56239,8 +56239,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "bTLmJMATrrtq8NuT" : {
@@ -56571,8 +56571,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "6PW3zAn8fWW3IYA0" : {
@@ -57526,8 +57526,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Nain",
             "Balayage",
-            "Two-hand",
-            "Two-handd12"
+            "Deux-mains",
+            "Deux-mains d12"
         ]
     },
     "2MQsz2hdqyYiXq0O" : {
@@ -57707,8 +57707,8 @@ OBJECT.COMPENDIUM = {
             "Pousser",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "3pKIEBtZBVmSmVPl" : {
@@ -61925,8 +61925,8 @@ OBJECT.COMPENDIUM = {
             "Pousser",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "YzHntHUBfw5MdZ9o" : {
@@ -62639,8 +62639,8 @@ OBJECT.COMPENDIUM = {
             "Divin",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "wu50pzerLWnVrHG8" : {
@@ -62664,8 +62664,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "OI20gS0SRKVAORqm" : {
@@ -64006,8 +64006,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "bQynfb23iexSu8zU" : {
@@ -64024,8 +64024,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "smrNvKVL976JNEab" : {
@@ -64042,8 +64042,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "GNX0BNOoCSOYPedi" : {
@@ -65328,7 +65328,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Consommable",
             "Divin",
-            "Good",
+            "Bon",
             "Potion",
             "Éclaboussure"
         ]
@@ -65702,8 +65702,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Prise d'élan",
             "Vanara",
-            "Two-hand",
-            "Two-handd12"
+            "Deux-mains",
+            "Deux-mains d12"
         ]
     },
     "8pQw1HUzJ4duZbio" : {
@@ -65859,8 +65859,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "Ua9KWFlVjXW8sSXm" : {
@@ -67364,7 +67364,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Rempart",
-            "Good",
+            "Bon",
             "Lumière",
             "Magique"
         ]
@@ -67583,8 +67583,8 @@ OBJECT.COMPENDIUM = {
             "Croc-en-jambe",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "fv10pyjxJtrxMaQ4" : {
@@ -68729,8 +68729,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Canne griffon",
         "traits" : [
             "Prise d'élan",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "xdpP0y4EfRf0ALl8" : {
@@ -69164,8 +69164,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "jIX2T21YvEsRaaqp" : {
@@ -69182,8 +69182,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "REvrniIEqBykkWyI" : {
@@ -69200,8 +69200,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "WKT5mW2EccS22989" : {
@@ -69264,10 +69264,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Étoile guide",
         "traits" : [
             "Agile",
-            "Chaotic",
+            "Chaotique",
             "Divin",
             "Finesse",
-            "Good",
+            "Bon",
             "Saint",
             "Polyvalent",
             "Polyvalent T",
@@ -70830,8 +70830,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Bâton",
             "Impie",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "ggjnWvQpl7EzXi6Q" : {
@@ -70981,7 +70981,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Shield-throw",
-            "Shield-throw30"
+            "Bouclier de jet 9 m"
         ]
     },
     "19T3MHwhB6Wk4AjV" : {
@@ -70998,7 +70998,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Shield-throw",
-            "Shield-throw30"
+            "Bouclier de jet 9 m"
         ]
     },
     "kSjfrC31qFi2qovr" : {
@@ -71015,7 +71015,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Shield-throw",
-            "Shield-throw30"
+            "Bouclier de jet 9 m"
         ]
     },
     "02sF1QlxEx6H6zEP" : {
@@ -71357,9 +71357,9 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Shield-throw",
-            "Shield-throw20",
+            "Bouclier de jet 6 m",
             "Integrated-1d6",
-            "Integrated-1d6s"
+            "Intégré 1d6 T"
         ]
     },
     "fQcPx1CmWwPpnkyI" : {
@@ -71377,9 +71377,9 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Shield-throw",
-            "Shield-throw20",
+            "Bouclier de jet 6 m",
             "Integrated-1d6",
-            "Integrated-1d6s"
+            "Intégré 1d6 T"
         ]
     },
     "Lwso6G0uaVawoRMK" : {
@@ -71397,9 +71397,9 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Shield-throw",
-            "Shield-throw20",
+            "Bouclier de jet 6 m",
             "Integrated-1d6",
-            "Integrated-1d6s"
+            "Intégré 1d6 T"
         ]
     },
     "7k0lrb4I47mDIBj1" : {
@@ -71452,7 +71452,7 @@ OBJECT.COMPENDIUM = {
             "Investi",
             "Magique",
             "Integrated-1d6-s-versatile",
-            "Integrated-1d6-s-versatilep"
+            "Intégré 1d6 T (Polyvalent P)"
         ]
     },
     "cmiWGrdUFyd8ihf1" : {
@@ -74045,8 +74045,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Commotion",
-            "Fatal-aim",
-            "Fatal-aimd12"
+            "Visée fatale",
+            "Visée fatale d12"
         ]
     },
     "YZsZ6stG0i9GBCZw" : {
@@ -74575,8 +74575,8 @@ OBJECT.COMPENDIUM = {
             "Maudit",
             "Divin",
             "Intelligent",
-            "Fatal-aim",
-            "Fatal-aimd10"
+            "Visée fatale",
+            "Visée fatale d10"
         ]
     },
     "3MGQ8KxH7HNA8THZ" : {
@@ -74701,8 +74701,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Commotion",
-            "Fatal-aim",
-            "Fatal-aimd12"
+            "Visée fatale",
+            "Visée fatale d12"
         ]
     },
     "KzvbL114c72EhWhd" : {
@@ -75360,8 +75360,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10",
+            "Deux-mains",
+            "Deux-mains d10",
             "Mortel",
             "Mortel d8"
         ]
@@ -75534,8 +75534,8 @@ OBJECT.COMPENDIUM = {
             "Pousser",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "YLb6XnT7OxAVGL5m" : {
@@ -75786,7 +75786,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Klar",
         "traits" : [
             "Integrated-1d6-s-versatile",
-            "Integrated-1d6-s-versatilep"
+            "Intégré 1d6 T (Polyvalent P)"
         ]
     },
     "rdF2RKgFK0vOlaeV" : {
@@ -76302,7 +76302,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Divin",
-            "Good"
+            "Bon"
         ]
     },
     "C7ca35oypTp2xJbj" : {
@@ -76685,7 +76685,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Lasso du porteur de loi",
         "traits" : [
             "Peu courant",
-            "Lawful",
+            "Loyal",
             "Magique"
         ]
     },
@@ -77043,8 +77043,8 @@ OBJECT.COMPENDIUM = {
             "Extradimensionnel",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "QFvB2qgpWdeEa4fT" : {
@@ -77062,8 +77062,8 @@ OBJECT.COMPENDIUM = {
             "Extradimensionnel",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "t8U01IpeOyKv4nDN" : {
@@ -77325,11 +77325,11 @@ OBJECT.COMPENDIUM = {
         "text" : "Dernier souffle de vie",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Saint",
             "Magique",
-            "Two-hand",
-            "Two-handd10",
+            "Deux-mains",
+            "Deux-mains d10",
             "Mortel",
             "Mortel d8"
         ]
@@ -78565,8 +78565,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "uepeQsiOEIqTyNsx" : {
@@ -78583,8 +78583,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "uX8urrzOQM5wdoTD" : {
@@ -78601,8 +78601,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "9iDqOLNFKxiTcFKE" : {
@@ -80905,8 +80905,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "0RCC0fOg1Lp7f79I" : {
@@ -80923,8 +80923,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "DTIBj6Yhy73G5P6j" : {
@@ -80941,8 +80941,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "AHkmoVr1NSFytJwp" : {
@@ -81224,7 +81224,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bouclier météore",
         "traits" : [
             "Shield-throw",
-            "Shield-throw30"
+            "Bouclier de jet 9 m"
         ]
     },
     "NzVp3RKhBkAPbe3g" : {
@@ -81244,8 +81244,8 @@ OBJECT.COMPENDIUM = {
             "Croc-en-jambe",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "SUnKoeqNBsGvUAGe" : {
@@ -84213,8 +84213,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10",
+            "Deux-mains",
+            "Deux-mains d10",
             "Mortel",
             "Mortel d8"
         ]
@@ -84472,8 +84472,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "U2liOd8kJasy0Ghd" : {
@@ -84868,7 +84868,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Artefact",
-            "Evil",
+            "Mauvais",
             "Magique"
         ]
     },
@@ -85761,8 +85761,8 @@ OBJECT.COMPENDIUM = {
             "Orque",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "ZEDDVQDtUZ2qOB5q" : {
@@ -86362,8 +86362,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Percutant",
             "Balayage",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "LRSiYsgEz3e0PEwX" : {
@@ -87848,8 +87848,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Combiné",
             "Commotion",
-            "Fatal-aim",
-            "Fatal-aimd10"
+            "Visée fatale",
+            "Visée fatale d10"
         ]
     },
     "O6he0J7l1uQgsama" : {
@@ -88052,8 +88052,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "3SjF539wVL6NK9qq" : {
@@ -88655,8 +88655,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "xr99pbmKLO2eDMk5" : {
@@ -88674,8 +88674,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "YMwlSFUoIEPIyctl" : {
@@ -88693,8 +88693,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "65ZhBT2S8bCeEIgz" : {
@@ -91275,8 +91275,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "J3KhiuihoyDjshWr" : {
@@ -92136,7 +92136,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Divin",
             "Feu",
-            "Good",
+            "Bon",
             "Saint",
             "Lumière",
             "Allonge",
@@ -92577,9 +92577,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Disque rasoir",
         "traits" : [
             "Shield-throw",
-            "Shield-throw20",
+            "Bouclier de jet 6 m",
             "Integrated-1d6",
-            "Integrated-1d6s"
+            "Intégré 1d6 T"
         ]
     },
     "owOmSBSeNZ8Lp859" : {
@@ -93148,7 +93148,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Dissimulable",
             "Commotion",
-            "Good",
+            "Bon",
             "Saint",
             "Mental",
             "Fatal",
@@ -93449,10 +93449,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Crosse renforcée",
         "traits" : [
             "Finesse",
-            "Two-hand",
-            "Two-handd8",
+            "Deux-mains",
+            "Deux-mains d8",
             "Attached-to-crossbow-or",
-            "Attached-to-crossbow-orfirearm"
+            "Attaché à une arbalète ou une arme à feu"
         ]
     },
     "HB7VTopmeRZQGc0z" : {
@@ -94458,8 +94458,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Épée rhoka",
         "traits" : [
             "Peu courant",
-            "Two-hand",
-            "Two-handd10",
+            "Deux-mains",
+            "Deux-mains d10",
             "Mortel",
             "Mortel d8"
         ]
@@ -95216,8 +95216,8 @@ OBJECT.COMPENDIUM = {
             "Illusion",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "wWBi79jkzYGWD6uC" : {
@@ -95236,8 +95236,8 @@ OBJECT.COMPENDIUM = {
             "Illusion",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "0KHgAaDi3tmu32Hq" : {
@@ -95613,7 +95613,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sceptre merveilleux",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Magique"
         ]
     },
@@ -96596,7 +96596,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bouclier de salves",
         "traits" : [
             "Deflecting-physical",
-            "Deflecting-physicalranged"
+            "Dévier physiques à distance"
         ]
     },
     "6eOp2hxFeQNr3KQA" : {
@@ -96766,7 +96766,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Integrated-1d6-s-versatile",
-            "Integrated-1d6-s-versatilep"
+            "Intégré 1d6 T (Polyvalent P)"
         ]
     },
     "vkPNIDJPt2RHpS6T" : {
@@ -96783,7 +96783,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Integrated-1d6-s-versatile",
-            "Integrated-1d6-s-versatilep"
+            "Intégré 1d6 T (Polyvalent P)"
         ]
     },
     "se2g3LNsmQSsRv9w" : {
@@ -97978,8 +97978,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Magique",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "H74vYwHJ8XT4qOPI" : {
@@ -98628,8 +98628,8 @@ OBJECT.COMPENDIUM = {
             "Artefact",
             "Divin",
             "Intelligent",
-            "Two-hand",
-            "Two-handd12"
+            "Deux-mains",
+            "Deux-mains d12"
         ]
     },
     "ZvIEJCY60fHqzl6r" : {
@@ -99559,7 +99559,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ombon",
         "traits" : [
             "Attached-to",
-            "Attached-toshield"
+            "Attaché à un bouclier"
         ]
     },
     "fz8XDaJ7n0zeOH1f" : {
@@ -99629,7 +99629,7 @@ OBJECT.COMPENDIUM = {
             "Fatal",
             "Fatal d8",
             "Attached-to",
-            "Attached-toshield"
+            "Attaché à un bouclier"
         ]
     },
     "XV2EHt1RWHqzPeUT" : {
@@ -99660,7 +99660,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pointes de bouclier",
         "traits" : [
             "Attached-to",
-            "Attached-toshield"
+            "Attaché à un bouclier"
         ]
     },
     "EWujUs3YmlBu2jhm" : {
@@ -102862,8 +102862,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "AnJiuDSgJ1uBYRaZ" : {
@@ -102986,8 +102986,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "qMmg6e6GlMAM0F39" : {
@@ -103152,7 +103152,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Percutant",
-            "Good",
+            "Bon",
             "Saint",
             "Magique",
             "Allonge",
@@ -104448,8 +104448,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "Y2L8NM50BvRfUaat" : {
@@ -104466,8 +104466,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "AFkybwwQzAArjrF4" : {
@@ -104484,8 +104484,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "qfyvOY3JTGUkOipr" : {
@@ -104825,8 +104825,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Traître",
             "Recul",
-            "Fatal-aim",
-            "Fatal-aimd12"
+            "Visée fatale",
+            "Visée fatale d12"
         ]
     },
     "3V2U720YhW2nyGVx" : {
@@ -105662,8 +105662,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "UEIwFJMx3wYt0Blp" : {
@@ -105681,8 +105681,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "7XEVXfgeabmO7fMd" : {
@@ -105700,8 +105700,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "Ary0uHNPkoFHX40N" : {
@@ -106035,8 +106035,8 @@ OBJECT.COMPENDIUM = {
             "Illusion",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "4nEdlX9GOlXGyfpl" : {
@@ -106055,8 +106055,8 @@ OBJECT.COMPENDIUM = {
             "Illusion",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "tzzvevwmwwKQaHK0" : {
@@ -106075,8 +106075,8 @@ OBJECT.COMPENDIUM = {
             "Illusion",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "UtRH6jt3iNFCgLLG" : {
@@ -106183,8 +106183,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bâton",
         "traits" : [
             "Moine",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "8TEundYBdonchDj1" : {
@@ -106201,8 +106201,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "9GUSQFJZarLs5tQC" : {
@@ -106219,8 +106219,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "2wUR0XVYONWrBVa8" : {
@@ -106237,8 +106237,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "0mCj6HZcwFzVxVyM" : {
@@ -106256,8 +106256,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "L7FuscHIuzQ7FjnB" : {
@@ -106275,8 +106275,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "w2AxS7q8bjh77pp2" : {
@@ -106294,8 +106294,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "wUFQ8cqkwn2xTCma" : {
@@ -106312,8 +106312,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "d5dnhOf5RHFFnsiB" : {
@@ -106330,8 +106330,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "ndF4yxyM5ci1DcrO" : {
@@ -106349,8 +106349,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "pX3rpVDBLqClcL9M" : {
@@ -106367,8 +106367,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "jaM12dWpIozRiIhk" : {
@@ -106385,8 +106385,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "a8YCTjKnXySKpU5C" : {
@@ -106403,8 +106403,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "0Vw44XmzVS4knsa8" : {
@@ -106421,8 +106421,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "nvSZioRW4J1sMtO7" : {
@@ -106439,8 +106439,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "9UfuJHNdyBBNfCsO" : {
@@ -106457,8 +106457,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "HMjn8Ln1Wp1Ld2S3" : {
@@ -106476,8 +106476,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "xec2kwqFjxHjFwLa" : {
@@ -106495,8 +106495,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "SSZojuAMC9Npvfm3" : {
@@ -106514,8 +106514,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "opfpl1JmKgrfds9P" : {
@@ -106532,8 +106532,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "KcjaeMgrsBGgwUWL" : {
@@ -106550,8 +106550,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "qx4Cq99vng6GhzEh" : {
@@ -106568,8 +106568,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "3OkOKxCee9WruGU5" : {
@@ -106586,8 +106586,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "XSwEE8wjHr6UXzpw" : {
@@ -106604,8 +106604,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "FTVap8IjoKgCexH7" : {
@@ -106622,8 +106622,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "WbcQqXrUytXkCMK3" : {
@@ -106640,8 +106640,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "8No84rsBOCVCkXJK" : {
@@ -106658,8 +106658,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "WA5eoFFuAsyx7A2t" : {
@@ -106677,8 +106677,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "KxSyomQx7rpwqemP" : {
@@ -106696,8 +106696,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "oT4pyqLKpJVXDb46" : {
@@ -106715,8 +106715,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "1glQQ63AeQOfQNvc" : {
@@ -106734,8 +106734,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "iNC3uS24FSc40AQ4" : {
@@ -106753,8 +106753,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Métal",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "qvl1OmV5F60ZOdcC" : {
@@ -106772,8 +106772,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Métal",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "8FKxOiKAoQqPiqPA" : {
@@ -106791,8 +106791,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Métal",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "jwa10xel66Wc7U3p" : {
@@ -106810,8 +106810,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Plante",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "xt4sb8vz8VRlJoKm" : {
@@ -106829,8 +106829,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Plante",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "1yZRZeVAVxrb5HM2" : {
@@ -106848,8 +106848,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Plante",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "aPbDAb6cJKPvCHk2" : {
@@ -106866,8 +106866,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "gca5Pgt9Pg8G23VA" : {
@@ -106884,8 +106884,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "hnx3dOQrYLBtsu3V" : {
@@ -106902,8 +106902,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "HVgolLqbXUeRHXVN" : {
@@ -106920,8 +106920,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "Svq02kCaFadVPOSq" : {
@@ -106938,8 +106938,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "7RBY90RmMtZjvnGW" : {
@@ -106956,8 +106956,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "6m9niDjhA6tBfp5x" : {
@@ -106976,8 +106976,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "4O00N0HoPz5ywNyz" : {
@@ -106994,8 +106994,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "XE8AxkahYPVzeLCW" : {
@@ -107012,8 +107012,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "TLLZIFIPbhW8kjyL" : {
@@ -107030,8 +107030,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "XeTmuhuNnhGf7c4t" : {
@@ -107048,8 +107048,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "T1L6XbgMqJLDv2Pi" : {
@@ -107066,8 +107066,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "U8vVCE2ePjyca666" : {
@@ -107084,8 +107084,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "pIagOwW8EFBaKW3k" : {
@@ -107102,8 +107102,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "dh4FEXlA0FxTfnpY" : {
@@ -107121,8 +107121,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "v0IrX97Pf96jPvxP" : {
@@ -107139,8 +107139,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "GeAz02cQMU4X9nYp" : {
@@ -107157,8 +107157,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "027hHaJojFz1qJBG" : {
@@ -107175,8 +107175,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "insH5VazP8WTkQgu" : {
@@ -107215,8 +107215,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "Ri09KBg9DG0aapLw" : {
@@ -107234,8 +107234,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "1uWytZ76MwVQYIO9" : {
@@ -107252,8 +107252,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "Ab5EjJyoRSec5YrW" : {
@@ -107270,8 +107270,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "E30OrRp0StKLQwbQ" : {
@@ -107288,8 +107288,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "0yp4hAgJKt9Al2lz" : {
@@ -107306,8 +107306,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "uqbvXACABUJG0ifJ" : {
@@ -107324,8 +107324,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "FkT0UkXdNEmKRhRx" : {
@@ -107342,8 +107342,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "IEmYcavVfSy58aYx" : {
@@ -107360,8 +107360,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "214J8KhXn2H19DeC" : {
@@ -107380,8 +107380,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "eHs1vJMXGLIPues8" : {
@@ -107400,8 +107400,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "NWMHPsVBIaNZ5X2W" : {
@@ -107420,8 +107420,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "nI9shR1EG3P09I8r" : {
@@ -107440,8 +107440,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "8RQDeP3MtVLELlAn" : {
@@ -107460,8 +107460,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Moine",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "0S8lZFSEP7ZlLFqA" : {
@@ -107478,8 +107478,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "8Ia2jOo23XoArpJm" : {
@@ -107496,8 +107496,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "RDoxgjEFsherGA5x" : {
@@ -107514,8 +107514,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "uhsVSBF4f3D5oym0" : {
@@ -107533,8 +107533,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "jUL4ZdztH8VODBuv" : {
@@ -107552,8 +107552,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "APjEozp9ibSFV7zM" : {
@@ -107571,8 +107571,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "frCSW1zLFYiYpjdR" : {
@@ -107589,8 +107589,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "DwNELc8YIKTb2uj1" : {
@@ -107607,8 +107607,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "QMqPGk7oL4kESGc3" : {
@@ -107625,8 +107625,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "EBcZ7ftWs8lVW7Fj" : {
@@ -109596,8 +109596,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Sukgung",
         "traits" : [
-            "Fatal-aim",
-            "Fatal-aimd12"
+            "Visée fatale",
+            "Visée fatale d12"
         ]
     },
     "2GngLv6m3uHObFGZ" : {
@@ -110972,8 +110972,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Magique",
-            "Two-hand",
-            "Two-handd12"
+            "Deux-mains",
+            "Deux-mains d12"
         ]
     },
     "zxzJzXkM2CtODNQv" : {
@@ -110990,8 +110990,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Magique",
-            "Two-hand",
-            "Two-handd12"
+            "Deux-mains",
+            "Deux-mains d12"
         ]
     },
     "GuWKXErLL5R43sIy" : {
@@ -111009,8 +111009,8 @@ OBJECT.COMPENDIUM = {
             "Percutant",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "kedgBVNDRAdmseRe" : {
@@ -114300,8 +114300,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Magique",
             "Mythique",
-            "Two-hand",
-            "Two-handd12"
+            "Deux-mains",
+            "Deux-mains d12"
         ]
     },
     "Ha6n30Tj3TNru9Dj" : {
@@ -116110,7 +116110,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Deflecting-physical",
-            "Deflecting-physicalranged"
+            "Dévier physiques à distance"
         ]
     },
     "8aPckmJTsyUfBndP" : {
@@ -116356,8 +116356,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Moine",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "2iKqXkRAq8qwlFlT" : {
@@ -117344,7 +117344,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Faux vampirique",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Magique",
             "Croc-en-jambe",
             "Vide",
@@ -117549,8 +117549,8 @@ OBJECT.COMPENDIUM = {
             "Magique",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10",
+            "Deux-mains",
+            "Deux-mains d10",
             "Mortel",
             "Mortel d8"
         ]
@@ -117812,8 +117812,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "ylRk8NvpK2kA8bjw" : {
@@ -117830,8 +117830,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "CReWZjAd3szYQ6Mx" : {
@@ -118209,7 +118209,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Désarmer",
             "Finesse",
-            "Good",
+            "Bon",
             "Saint",
             "Lumière",
             "Magique",
@@ -123386,8 +123386,8 @@ OBJECT.COMPENDIUM = {
             "Investi",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "VeLs0UGkFu3Ga8Cd" : {
@@ -123939,8 +123939,8 @@ OBJECT.COMPENDIUM = {
             "Désarmer",
             "Descendant de génie",
             "Résonant",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "1Uvz5xJpE5UvOFjJ" : {
@@ -124631,8 +124631,8 @@ OBJECT.COMPENDIUM = {
             "Pousser",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "NvukdOaemuC6kMLL" : {
@@ -124651,8 +124651,8 @@ OBJECT.COMPENDIUM = {
             "Pousser",
             "Polyvalent",
             "Polyvalent P",
-            "Two-hand",
-            "Two-handd10"
+            "Deux-mains",
+            "Deux-mains d10"
         ]
     },
     "EwZS3HoywMMJwnBZ" : {
@@ -125073,8 +125073,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "5XfTQjS0xm0TllOE" : {
@@ -125328,8 +125328,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Divin",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "ZOhmP9diADFlkUfG" : {
@@ -125432,8 +125432,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "5B8sBxQ7IeKVI6TO" : {
@@ -125450,8 +125450,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "kJzp8I0rAmcucHuw" : {
@@ -125468,8 +125468,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Magique",
             "Bâton",
-            "Two-hand",
-            "Two-handd8"
+            "Deux-mains",
+            "Deux-mains d8"
         ]
     },
     "vK05bQ3gPAJvkjMx" : {
@@ -361799,7 +361799,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Adorateur éclairé de Div",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -361817,10 +361817,10 @@ OBJECT.COMPENDIUM = {
         "text" : "\"Lucky\" Lanks",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "YmQ71Om9pSUBgrqn" : {
@@ -361908,7 +361908,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rédempteur Aasimar (Héritier des plans)",
         "traits" : [
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
             "Néphilim"
@@ -361926,8 +361926,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Zélote abandonné",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -361946,7 +361946,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Voyou d'Abberville",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -361981,7 +361981,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Samsaran"
         ]
     },
@@ -361997,7 +361997,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Brute d'Abendego",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -362014,7 +362014,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Geolier d'Abendego",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -362031,7 +362031,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Prêtre d'Abendego",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -362049,7 +362049,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Abridan Ashau",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -362084,8 +362084,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Abstalar Zantus",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -362136,9 +362136,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Nuée",
             "Impie"
@@ -362157,8 +362157,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bave chthonienne",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Dénué d'intelligence",
             "Vase",
             "Impie"
@@ -362176,8 +362176,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Champignon chthonien (Abyssal)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Champignon",
             "Impie"
         ]
@@ -362196,9 +362196,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -362217,9 +362217,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -362238,9 +362238,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -362258,7 +362258,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rejet de la forge maudit",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Mort-vivant",
             "Impie"
@@ -362277,9 +362277,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Succube maudite",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -362645,10 +362645,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Garou"
         ]
     },
@@ -362767,8 +362767,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Adrivallo",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -362818,7 +362818,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "b8IAeHndW8YVEzDM" : {
@@ -362836,8 +362836,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Azata",
             "Céleste",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Saint"
         ]
     },
@@ -362922,8 +362922,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Irnakurse maudit",
         "traits" : [
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "zEPIkUw9ZlXi5Jzb" : {
@@ -362940,7 +362940,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence"
         ]
     },
@@ -362958,7 +362958,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence"
         ]
     },
@@ -362993,8 +362993,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Agaï",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gnome",
             "Humanoïde",
             "Spriggan"
@@ -363031,7 +363031,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -363100,7 +363100,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde Agorron",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -363119,7 +363119,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Feu",
             "Impie"
@@ -363156,8 +363156,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ahksiva (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -363175,8 +363175,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ahksiva (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -363247,8 +363247,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ahvothian",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -363283,7 +363283,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ailuran",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -363317,7 +363317,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ainamuuren",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Humanoïde"
         ]
@@ -363384,7 +363384,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Astral",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie",
@@ -363439,7 +363439,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Aives le Dragon de fumée",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Néphilim"
         ]
@@ -363457,7 +363457,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ajbal Kimon",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -363475,8 +363475,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Akashti",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Nindoru",
             "Impie"
@@ -363529,7 +363529,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Halfelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "YFnWOu9edWhj6vV6" : {
@@ -363545,7 +363545,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Akiros Ismort",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -363615,8 +363615,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Animal",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mutant"
         ]
     },
@@ -363634,8 +363634,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mutant"
         ]
     },
@@ -363654,7 +363654,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "eY9eS7CIFXKxyq3q" : {
@@ -363670,7 +363670,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Alapolo",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Ombre"
         ]
@@ -363689,7 +363689,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Garou"
@@ -363808,7 +363808,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Horreur alchimique",
         "traits" : [
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "phkvSUK6WXxgJOoC" : {
@@ -363824,10 +363824,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Aspirant alchimiste",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "T4hNSZSA9XGokGL0" : {
@@ -363894,9 +363894,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Aléthsia",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "VgBE6ow0CvsQxFkq" : {
@@ -363929,7 +363929,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Algerschmick",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -363948,8 +363948,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Aquatique",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "amLD0YfFcG8ejrME" : {
@@ -364000,8 +364000,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Aliriel",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Ombre",
             "Mort-vivant",
             "Impie",
@@ -364021,10 +364021,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Aliver \"Cloporte\" Podiker",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "eqTcqD5Abi2TtOtk" : {
@@ -364094,7 +364094,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "tOL4rWj2oYWZ4ow2" : {
@@ -364110,8 +364110,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Aller Rosk",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -364212,8 +364212,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Alystair Tonneleau (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -364232,8 +364232,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Alystair Tonneleau (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -364308,7 +364308,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "3Oz62UCZeqwG6BzE" : {
@@ -364340,7 +364340,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Amar",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -364358,7 +364358,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chimiste amateur",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -364376,7 +364376,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ambrost Mugland",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde"
         ]
@@ -364395,7 +364395,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -364430,7 +364430,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -364482,7 +364482,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -364533,10 +364533,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Améon Trask",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "koRKlywSbwttifEq" : {
@@ -364569,7 +364569,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ammut",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -364673,8 +364673,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Anadi",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -364692,7 +364692,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Anadi",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -364710,8 +364710,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Anadi",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -364729,7 +364729,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Anadi",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -364747,8 +364747,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Anadi",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -364766,7 +364766,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Anadi",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -364798,7 +364798,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Graffiti vivant anarchique",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle"
         ]
     },
@@ -364919,8 +364919,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ancien rivener",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Ikeshti"
         ]
@@ -364938,8 +364938,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Skaveling ancien",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -364975,8 +364975,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Air",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "oYstle5FAR800UQT" : {
@@ -364994,7 +364994,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "iNgKGHzMOAHjWQeI" : {
@@ -365044,8 +365044,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Angazhani",
         "traits" : [
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "TFrOAM5u8Jk8hB69" : {
@@ -365060,8 +365060,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Angazhani Cultist",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -365099,7 +365099,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Mortifié"
         ]
@@ -365117,7 +365117,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Angoyang",
         "traits" : [
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "GMSsq8SWXQSyZogT" : {
@@ -365148,7 +365148,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mercenaire téméraire faché",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -365181,7 +365181,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Escouade de mercenaires en colère",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde",
             "Troupe"
@@ -365217,7 +365217,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Troupe"
         ]
     },
@@ -365887,7 +365887,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Anitoli Nostraema",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -365907,9 +365907,9 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Changelin",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "V1Kr5aiPaTM0mDFu" : {
@@ -365989,9 +365989,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Assassin Ankou",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fée",
-            "Lawful"
+            "Loyal"
         ]
     },
     "CYt04IKRQeiC9Ly9" : {
@@ -366023,7 +366023,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Annamède Belavarah",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -366040,8 +366040,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guenaude annis",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -366058,8 +366058,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guenaude annis (1-06)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -366093,8 +366093,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Antaro Fièrelame",
         "traits" : [
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -366111,8 +366111,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Anti-paladin",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Impie"
@@ -366132,7 +366132,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Anugobu",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -366150,7 +366150,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Anugobu",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -366434,9 +366434,9 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Terre",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Génie",
-            "Lawful"
+            "Loyal"
         ]
     },
     "oaxKg1yQDmK2PWXG" : {
@@ -366579,7 +366579,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Arboréen mort-vivant",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie"
@@ -366598,7 +366598,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Arboréen mort-vivant (Forêt d'Axan)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie"
@@ -366617,7 +366617,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Arboreal Tar Tree",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Plante",
             "Mort-vivant",
             "Impie"
@@ -366652,7 +366652,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rôdeur de lumière Arcadien",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -366719,10 +366719,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Archis Peers (1-2)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "ljs6Ueki3nmInJ9v" : {
@@ -366738,10 +366738,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Archis Peers (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "JhyjcHNsKBATE127" : {
@@ -366831,10 +366831,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Ardissa Prendergant",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "2nnCyf8LBxLAWKRE" : {
@@ -366851,7 +366851,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -366887,7 +366887,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Arghun l'exterminateur",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -366921,8 +366921,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Argyrzei",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Nindoru",
             "Impie"
@@ -366958,7 +366958,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pixie de l'ombre ressuscitée",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Ombre",
             "Sprite",
@@ -366979,7 +366979,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pixie ombral ressuscitée",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Ombre",
             "Sprite",
@@ -367001,8 +367001,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Changelin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Néphilim"
         ]
@@ -367021,8 +367021,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Changelin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Néphilim"
         ]
@@ -367040,7 +367040,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Arjol Parkit",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367058,7 +367058,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Armag Deux fois né",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -367111,7 +367111,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "xBSLIoVsZ6I4LOZc" : {
@@ -367129,7 +367129,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "2ZnZ0d61CQHMHtHN" : {
@@ -367147,7 +367147,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "65LJVPu9DFkF0YNX" : {
@@ -367165,7 +367165,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "drcSWbCIWc7P4lKO" : {
@@ -367197,10 +367197,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Arodeth",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "7AQj3Tbx5O2mlwgS" : {
@@ -367233,8 +367233,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Entodémonologiste arrogant",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367284,7 +367284,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Arskuva Grince-dents",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Sbire",
             "Mort-vivant",
             "Impie"
@@ -367303,7 +367303,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Artennod Raike (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367321,7 +367321,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Artennod Raike (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367358,7 +367358,7 @@ OBJECT.COMPENDIUM = {
             "Elfe",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "vooxDReQX3ztMXNj" : {
@@ -367390,8 +367390,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Asanbosam",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -367424,8 +367424,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Disciple exalté",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367461,8 +367461,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Archer des cendres",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Homme-lézard",
             "Néphilim"
@@ -367497,7 +367497,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Squelette de cendres (1-2)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -367517,7 +367517,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Squelette de cendres (3-4)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -367537,9 +367537,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Brimorak de cendres",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -367556,8 +367556,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ashen Guardian",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -367576,7 +367576,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ashen Swale",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367594,8 +367594,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ashrin",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Munavri",
             "Impie"
@@ -367614,7 +367614,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Aslynn",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Guenaude",
             "Humanoïde",
@@ -367634,7 +367634,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Aslynn voleuse de rêves",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Guenaude",
             "Humanoïde",
@@ -367654,9 +367654,9 @@ OBJECT.COMPENDIUM = {
         "text" : "L'oeil d'Aslynn",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -367674,9 +367674,9 @@ OBJECT.COMPENDIUM = {
         "text" : "L'oeil d'Aslynn affuté",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -367694,7 +367694,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Asmerelli",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde"
         ]
@@ -367760,7 +367760,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Aspect de l'immortalité",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -367812,9 +367812,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Asper Hajeri",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa"
         ]
     },
@@ -367831,9 +367831,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Asper Hajeri (9-10)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa"
         ]
     },
@@ -367850,7 +367850,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Agent de l'Aspis",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367884,7 +367884,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Protecteur de l'Aspis",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367902,7 +367902,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Défenseur de l'Aspis",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367920,7 +367920,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Exécuteur de l'Aspis",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367938,7 +367938,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde de l'Aspis",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -367957,7 +367957,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Nain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "GKF2zLJ0VLy1IBML" : {
@@ -367990,7 +367990,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Stagiaire de l'Aspis",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -368024,8 +368024,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Aspis Technician",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gnome",
             "Humanoïde"
         ]
@@ -368043,7 +368043,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Usurpateur de l'Aspis",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -368061,7 +368061,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde vétéran de l'Aspis",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -368079,7 +368079,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gardien de l'Aspis",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -368128,7 +368128,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Grenadier de la guilde des assassins",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -368210,8 +368210,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Athach",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -368312,10 +368312,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Atticus",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "bHnGsHHymPUC1XGc" : {
@@ -368331,8 +368331,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Auchs",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -368383,7 +368383,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Augrael",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Goule",
             "Mort-vivant"
         ]
@@ -368438,8 +368438,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Nuée"
         ]
     },
@@ -368458,10 +368458,10 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Diable",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -368629,7 +368629,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -368646,7 +368646,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Avatar du Roi lanterne",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Feu"
         ]
@@ -368665,9 +368665,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Divin",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "SscxN3m8bRuXhgWk" : {
@@ -368775,8 +368775,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Ange",
             "Céleste",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -368922,10 +368922,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Aydrian Thrune (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "eVVAitAkOGCPzhXJ" : {
@@ -368941,10 +368941,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Aydrian Thrune (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "0Hng8SRW8VZVmZ67" : {
@@ -368995,7 +368995,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Azarketi",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -369014,7 +369014,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Azarketi",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -369032,7 +369032,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Azarketi",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -369098,10 +369098,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Azi",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "uDmXkhH56GdGtfQo" : {
@@ -369117,8 +369117,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Vide-gousset Azlant",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -369136,7 +369136,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sorcier novice Azlant",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -369154,7 +369154,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sorcier Azlant",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -369172,8 +369172,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Voleur Azlant",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -369319,9 +369319,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Effigie azmakienne",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -369374,9 +369374,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Azvalvigandre",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -369408,7 +369408,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Baatamidar",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Veilleur"
         ]
     },
@@ -369424,9 +369424,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Babau (Démon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -369509,7 +369509,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "Q1wybC7rSc4MIF9g" : {
@@ -369541,9 +369541,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Balor (Démon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -369593,7 +369593,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Bandit",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -369610,7 +369610,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Disciple bandit (1-2)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -369627,7 +369627,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Bandit disciple (3-4)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -369661,7 +369661,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Meneur bandit",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -369678,7 +369678,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Lieutenant bandit",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -369695,7 +369695,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Éclaireur bandit",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -369712,7 +369712,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Bandit Briseur de crâne",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -369749,8 +369749,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Baobhan Sith",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -369801,9 +369801,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Barbazu (Diable)",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -369853,7 +369853,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "8Iozx4jbIGHxK4yf" : {
@@ -369869,9 +369869,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Barcumbuk",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -369903,8 +369903,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Barghest",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -369938,8 +369938,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bargott",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Nymphe",
             "Plante"
@@ -369991,8 +369991,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -370012,8 +370012,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -370032,7 +370032,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Goule bernacle",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -370052,7 +370052,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Mutant",
             "Sea",
@@ -370073,9 +370073,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Mutant",
             "Sea",
             "Diable des mers"
@@ -370226,10 +370226,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Barralbus (1-2)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "8q3pSr4OLkcIDMIH" : {
@@ -370245,10 +370245,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Barralbus (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "azyIfDNNW44jY8YX" : {
@@ -370298,9 +370298,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Quasit de tumulus",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -370352,8 +370352,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Barushak Il-Varashma",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -370403,7 +370403,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aquatique",
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -370424,9 +370424,9 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RtNr5A739WpvpEEG" : {
@@ -370461,10 +370461,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Cheffe de guerre Rekarek",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Yg7R4UgB1FjF2Euu" : {
@@ -370496,8 +370496,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Baykok",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -370547,8 +370547,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Maître des bêtes cultiste",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Orque"
         ]
     },
@@ -370580,8 +370580,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bébilith",
         "traits" : [
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -370746,8 +370746,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Belcorra Haruvex",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -370785,10 +370785,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Soldat du Bellator Mortus",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "oPXRJxxWrY2kz2qf" : {
@@ -370807,9 +370807,9 @@ OBJECT.COMPENDIUM = {
             "Acide",
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -370826,7 +370826,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Beluthus",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -370844,9 +370844,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Castor benthique",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -370999,7 +370999,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "ax9j12x0JqBBPE5M" : {
@@ -371016,7 +371016,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "ttUZn9WMNZzG9YdZ" : {
@@ -371033,7 +371033,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Nuée"
         ]
     },
@@ -371050,7 +371050,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bharlen Sajor",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -371067,7 +371067,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Bhuta",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -371122,8 +371122,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Dragon",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "yr7kC9piMmRKrSop" : {
@@ -371188,7 +371188,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bijan et Zaynap Ohrlavi",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -371239,8 +371239,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Biloko dévastateur",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -371256,7 +371256,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Biloko vétéran",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -371272,7 +371272,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Vétéran biloko (1-16)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -371288,7 +371288,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Biloko combattant",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -371304,7 +371304,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guerrier biloko (1-16)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -371321,7 +371321,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Binji",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Gremlin"
         ]
@@ -371338,9 +371338,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Binumir",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant",
             "Impie"
@@ -371359,8 +371359,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bishop Keppira D'Bear",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Ombre",
             "Mort-vivant",
             "Impie",
@@ -371395,7 +371395,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bandits de l'Âpre vérité",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -371431,8 +371431,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -371499,9 +371499,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Acide",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "irrXrWxJ0LYSUCQB" : {
@@ -371518,9 +371518,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Acide",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "pYNMxg5z2nRFmkMM" : {
@@ -371538,9 +371538,9 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Acide",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "Lvdykf6wfqzZBlZd" : {
@@ -371558,9 +371558,9 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Acide",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "kR1wGS61ubIpH8A6" : {
@@ -371577,9 +371577,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Acide",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "v0GZ6zDWhD1Y3xs9" : {
@@ -371596,9 +371596,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Acide",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "saEPHCN5lDiylb5H" : {
@@ -371660,8 +371660,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Égorgeur des Larmes noires",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -371681,7 +371681,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "d3TzpCuRJF78xHZK" : {
@@ -371699,7 +371699,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "VOtMQkKzvL7nMGcX" : {
@@ -371732,7 +371732,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Acolyte de Noirs Doigts",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -371806,7 +371806,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Apprenti noir midi",
         "traits" : [
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -371823,10 +371823,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Blade Magus",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "pLbDF5JJoF93vgwL" : {
@@ -371842,7 +371842,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Blade Mercenary",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -371859,8 +371859,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Blarghest",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -371894,7 +371894,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Crâne embrasé",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -371929,7 +371929,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Uirch béni du Soleil brûlant",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Orque"
         ]
     },
@@ -371946,8 +371946,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Léchi fongique flétri",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Champignon",
             "Léchi",
             "Impie"
@@ -371966,8 +371966,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Léchi de feuilles flétri",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Léchi",
             "Plante",
             "Impie"
@@ -372019,8 +372019,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "2lWCzCOPItvA8PmY" : {
@@ -372101,7 +372101,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Blodeuwedd",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Plante"
         ]
@@ -372119,7 +372119,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sanglier sanglant",
         "traits" : [
             "Animal",
-            "Evil"
+            "Mauvais"
         ]
     },
     "JEaWYZM9W9wH0jLj" : {
@@ -372201,7 +372201,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -372235,7 +372235,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Blood-Pear Tree",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -372300,9 +372300,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Kithangien en sang",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -372366,7 +372366,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Linceul sanguin",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -372400,7 +372400,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -372450,7 +372450,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Piègeur des Barbiers sanglants",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -372468,8 +372468,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Chef de gang des Barbiers sanglant",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -372487,8 +372487,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Homme de main des Barbiers sanglants",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -372505,7 +372505,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Chef des Barbiers sanglants",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -372522,7 +372522,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Voyou des Barbiers sanglants",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -372540,7 +372540,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cambrioleur des Barbiers sanglants",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -372558,7 +372558,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Exosquelette de timarque crache-sang",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -372578,7 +372578,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Berleth le Sanguinaire",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Orque"
@@ -372597,7 +372597,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mercenaire des Lames Sanglantes",
         "traits" : [
             "Dromaar",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Orque"
@@ -372634,7 +372634,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Champion squelette ensanglanté",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -372653,7 +372653,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde squelette ensanglanté",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -372673,8 +372673,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fanatique de la Floraison",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -372692,8 +372692,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Floraison de Lamashtu",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Plante",
             "Impie"
@@ -372713,7 +372713,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "fbsy6zPV4HjHiis7" : {
@@ -372729,8 +372729,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Athach né du Bourgeon",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -372781,8 +372781,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Dragon",
             "Électricité",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "i3N3udPyTGVPLpoq" : {
@@ -372799,8 +372799,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Dragon",
             "Électricité",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "4C3Sh2lO9oWi78Zo" : {
@@ -372818,8 +372818,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Dragon",
             "Électricité",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "uPxh3VpA80zZdWfx" : {
@@ -372837,8 +372837,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Dragon",
             "Électricité",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "fd3Bf10lloqMg2jW" : {
@@ -372855,8 +372855,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Dragon",
             "Électricité",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "ar0tszs8NAgQamHX" : {
@@ -372873,8 +372873,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Dragon",
             "Électricité",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "zAOgSgAqMLCrIvTl" : {
@@ -372909,7 +372909,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "pSQYsY76zjDMfjv2" : {
@@ -372927,7 +372927,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "mUWCqhhcmEHsSjKo" : {
@@ -372945,7 +372945,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "oHbuqmMgS8PutzMZ" : {
@@ -372963,7 +372963,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "peNTVZwcm8Tg7s2e" : {
@@ -372981,7 +372981,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RKkIczqYUJkij0Oh" : {
@@ -372997,7 +372997,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vipère bleue (Niveau 14)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -373015,7 +373015,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vipère bleue (Niveau 16)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -373033,7 +373033,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vipère bleue (Niveau 20)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -373066,7 +373066,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Écharpe-Bleue lourde",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -373082,7 +373082,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Écharpe-Bleue robuste",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -373099,7 +373099,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Blune Bandervaleur",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gnome",
             "Humanoïde"
         ]
@@ -373117,7 +373117,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Flagorneur illusoire de Blune",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Intangible",
             "Protéen"
         ]
@@ -373183,8 +373183,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bodak",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -373357,8 +373357,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Momie des tourbières",
         "traits" : [
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -373377,8 +373377,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Amalgame de momie des tourbières",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -373397,8 +373397,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Momie des tourbières cultiste",
         "traits" : [
             "Rare",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -373433,7 +373433,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cauchemarh",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -373450,7 +373450,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Croque-mitaine",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -373469,8 +373469,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -373543,8 +373543,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -373614,8 +373614,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -373634,8 +373634,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -373670,8 +373670,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -373737,7 +373737,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Bolar de Landepierre",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Nain",
             "Humanoïde"
         ]
@@ -373755,8 +373755,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bolger Trusk (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -373775,8 +373775,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bolger Trusk (7-8)",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -373795,7 +373795,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bolti Sorrinson",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Mort-vivant",
             "Eau"
         ]
@@ -373813,7 +373813,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Croupier des osselets",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -373830,7 +373830,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Croupier osseux",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -373848,7 +373848,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gladiateur osseux",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -373917,7 +373917,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Voyou Éclat d'os",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -373935,8 +373935,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Vaisseau squelettique",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -373971,7 +373971,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bone Warrior",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -374039,10 +374039,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Boss Skrawng",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin",
-            "Lawful"
+            "Loyal"
         ]
     },
     "XrXTfNGxEWLE9Qqb" : {
@@ -374176,8 +374176,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Azata",
             "Céleste",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Saint"
         ]
     },
@@ -374245,10 +374245,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon d'airain (Adulte, Incantateur)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Feu",
-            "Good"
+            "Bon"
         ]
     },
     "JnOgG1xfWleFGNt9" : {
@@ -374263,10 +374263,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon d'airain (Adulte, Métallique)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Feu",
-            "Good"
+            "Bon"
         ]
     },
     "kbZ3t5HhHRJJ4AMn" : {
@@ -374282,10 +374282,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Dragon d'airain (Vénérable, Incantateur)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Feu",
-            "Good"
+            "Bon"
         ]
     },
     "bSjF2lCgchtp2ocS" : {
@@ -374301,10 +374301,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Dragon d'airain (Vénérable, Métallique)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Feu",
-            "Good"
+            "Bon"
         ]
     },
     "fcE9PgnC82e9haL5" : {
@@ -374319,10 +374319,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon d'airain (Jeune, Incantateur)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Feu",
-            "Good"
+            "Bon"
         ]
     },
     "uA0cv4OT5mQnym0V" : {
@@ -374337,10 +374337,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon d'airain (Jeune, Métallique)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Feu",
-            "Good"
+            "Bon"
         ]
     },
     "kMro0cyhzzOvXvyc" : {
@@ -374409,7 +374409,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Hérexen de Brigh",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -374427,7 +374427,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Marcheur lumineux",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -374684,8 +374684,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bristlebane",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Kholo",
             "Humanoïde"
         ]
@@ -374719,9 +374719,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vestige de dévoreur fragile",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -374739,7 +374739,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cheval squelettique cassant",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -374808,7 +374808,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -374826,8 +374826,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Dragon",
-            "Good",
-            "Lawful",
+            "Bon",
+            "Loyal",
             "Eau"
         ]
     },
@@ -374845,8 +374845,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Dragon",
-            "Good",
-            "Lawful",
+            "Bon",
+            "Loyal",
             "Eau"
         ]
     },
@@ -374865,8 +374865,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Dragon",
-            "Good",
-            "Lawful",
+            "Bon",
+            "Loyal",
             "Eau"
         ]
     },
@@ -374885,8 +374885,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Dragon",
-            "Good",
-            "Lawful",
+            "Bon",
+            "Loyal",
             "Eau"
         ]
     },
@@ -374904,8 +374904,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Dragon",
-            "Good",
-            "Lawful",
+            "Bon",
+            "Loyal",
             "Eau"
         ]
     },
@@ -374923,8 +374923,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Dragon",
-            "Good",
-            "Lawful",
+            "Bon",
+            "Loyal",
             "Eau"
         ]
     },
@@ -374973,8 +374973,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Brughadatch",
         "traits" : [
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -375008,8 +375008,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Mandragore Bruorsivi",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -375042,7 +375042,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bshez \"Griffes de sable\" Shak",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -375060,7 +375060,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Fouettard",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -375094,10 +375094,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Gobelours brutal",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "VXAsqEVmE2Gi8ZHk" : {
@@ -375114,7 +375114,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Gobelin",
             "Humanoïde",
@@ -375133,7 +375133,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Gobelours maraudeur",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -375152,7 +375152,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Gobelin",
             "Humanoïde",
@@ -375188,7 +375188,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pilleur gobelours",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -375205,7 +375205,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Assaillant gobelours",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -375224,7 +375224,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Gobelin",
             "Humanoïde",
@@ -375259,7 +375259,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Gobelours tourmenteur (PFS 3-13)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -375276,7 +375276,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Gobelours arnaqueur",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -375294,7 +375294,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bugul Noz",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -375314,7 +375314,7 @@ OBJECT.COMPENDIUM = {
             "Bête",
             "Froid",
             "Feu",
-            "Lawful"
+            "Loyal"
         ]
     },
     "374PRwbW4i4Xw1Fe" : {
@@ -375459,7 +375459,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Burnbearer",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -375478,10 +375478,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Génie",
-            "Lawful"
+            "Loyal"
         ]
     },
     "vEfQXwx3qetnYcSI" : {
@@ -375497,7 +375497,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Burning Mammoth Commando",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -375515,7 +375515,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Burning Mammoth Hunter",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -375533,7 +375533,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Burning Mammoth Longshield",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -375551,8 +375551,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Burning Mammoth Reaver",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -375587,7 +375587,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc du Soleil brûlant",
         "traits" : [
             "Peu courant",
-            "Good",
+            "Bon",
             "Orque"
         ]
     },
@@ -375604,7 +375604,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc du Soleil brûlant (5-6)",
         "traits" : [
             "Peu courant",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Orque"
         ]
@@ -375622,7 +375622,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc du Soleil brûlant (7-8)",
         "traits" : [
             "Peu courant",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Orque"
         ]
@@ -375640,7 +375640,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Guerrier du Soleil brûlant",
         "traits" : [
             "Peu courant",
-            "Good",
+            "Bon",
             "Orque"
         ]
     },
@@ -375672,7 +375672,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Fermier buso",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -375723,7 +375723,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "aUSYu3w1TSufTlLP" : {
@@ -375740,7 +375740,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "oLfyxHNz8IX06ZcU" : {
@@ -375773,7 +375773,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cacaodaemon",
         "traits" : [
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -375791,7 +375791,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Crâne ricanant",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -375827,7 +375827,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -375860,8 +375860,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Débauché cadavérique",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -375896,9 +375896,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Linnorm des cairns",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "sMNqIHHxcVBXG08h" : {
@@ -375914,8 +375914,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage des tertres",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -375934,8 +375934,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cairn Wight (G4)",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -375953,8 +375953,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nécrophage des tertres (PFS1-20)",
         "traits" : [
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -375973,8 +375973,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage des tertres (PFS3-09)",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -376010,9 +376010,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Fée",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Wlupxz7dmKb6BYcr" : {
@@ -376046,10 +376046,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Calennia",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "AaCmgrEQ4sPakXca" : {
@@ -376068,7 +376068,7 @@ OBJECT.COMPENDIUM = {
             "Dragon",
             "Terre",
             "Élémentaire",
-            "Good"
+            "Bon"
         ]
     },
     "XyrToL9Wyl4MoAf1" : {
@@ -376087,7 +376087,7 @@ OBJECT.COMPENDIUM = {
             "Dragon",
             "Terre",
             "Élémentaire",
-            "Good"
+            "Bon"
         ]
     },
     "oXnpdJVN6NIE58W3" : {
@@ -376102,8 +376102,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Caliddo Haruvex",
         "traits" : [
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -376122,7 +376122,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Caligni",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Ombre"
         ]
@@ -376173,7 +376173,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Caligni",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -376223,8 +376223,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Caligni",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -376274,10 +376274,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Calmont",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "QRcIVhQV2vlpADSf" : {
@@ -376293,7 +376293,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Camarache",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Veilleur"
         ]
     },
@@ -376359,8 +376359,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultiste du Chancre",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -376533,8 +376533,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Capitaine Shenga Heartrender",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Orque"
         ]
@@ -376618,8 +376618,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Carl The Cobbler",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -376636,7 +376636,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Carman Rajani",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -376837,7 +376837,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Castruccio Irovetti",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -376855,7 +376855,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chat sith",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -377144,7 +377144,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cavnakash",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -377162,7 +377162,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Trappeur cécaëlia",
         "traits" : [
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -377194,7 +377194,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Cogneur de la Ménagerie Céleste",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -377276,7 +377276,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Céphal Lorentus",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -377294,7 +377294,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ceustodaémon (Daémon)",
         "traits" : [
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -377312,8 +377312,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Chafkhem",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -377332,8 +377332,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Troll enchaîné affaibli",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -377367,8 +377367,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Troll enchaîné",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -377386,7 +377386,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chakanaj",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Sahkil",
             "Impie"
@@ -377512,8 +377512,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Chandriu Invisar",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -377553,7 +377553,7 @@ OBJECT.COMPENDIUM = {
             "Changelin",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "DijQ9ujoBeVZBdNB" : {
@@ -377589,7 +377589,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gulgamodh du chaos",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
             "Dénué d'intelligence"
         ]
@@ -377606,8 +377606,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Charau-ka",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Charau",
             "Charau-ka"
@@ -377625,8 +377625,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Charau-ka acolyte d'Angazhan",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Charau",
             "Charau-ka"
@@ -377644,8 +377644,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Boucher charau-ka",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Charau",
             "Charau-ka"
@@ -377664,9 +377664,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Prêtre dragon Charau-ka",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Humanoïde",
             "Charau",
@@ -377703,8 +377703,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Combattant charau-ka",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Charau",
             "Charau-ka"
@@ -377723,8 +377723,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Charghar",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -377759,7 +377759,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Charlatan",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -377776,7 +377776,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Charlatan (PFS 4-05)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -377810,9 +377810,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Charmant vaurien",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Gnome",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -378094,7 +378094,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Zombie chimique",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Feu",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -378131,8 +378131,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Chernobue (Qlippoth)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Qlippoth",
             "Impie"
@@ -378151,8 +378151,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Chertus Jheed",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Champignon",
             "Humain",
             "Humanoïde"
@@ -378173,7 +378173,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "8WXX6nSrxpry1QYN" : {
@@ -378191,7 +378191,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "6j0rhjMwsLCYMvwI" : {
@@ -378239,10 +378239,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Chef Écaille de suie",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "vHei0y2PKlXfxQ8Z" : {
@@ -378258,8 +378258,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Enfant de Belcorra",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -378278,7 +378278,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Enfant de Urgathoa",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -378296,7 +378296,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Enfant de venin",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Vase"
@@ -378332,8 +378332,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "WOeSP1KLzo0qTpZu" : {
@@ -378349,7 +378349,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Revenant chimpanzé",
         "traits" : [
             "Animal",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -378367,8 +378367,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Étrangleur",
         "traits" : [
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "jEjUHCcGcGinFqOU" : {
@@ -378432,7 +378432,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Chouchin-obaké (tsukumogami)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Kami"
         ]
     },
@@ -378498,8 +378498,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aberration",
             "Amphibie",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "RCsFDD6nqNUX0gIa" : {
@@ -378516,8 +378516,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "QkoVg6ETUr2XMueM" : {
@@ -378532,8 +378532,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Cilios",
         "traits" : [
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -378788,8 +378788,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ciza",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -378808,7 +378808,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nuée cliquetante de crânes marins",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Nuée",
             "Mort-vivant",
@@ -378827,7 +378827,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nuée cliquetante de crânes",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Nuée",
             "Mort-vivant",
@@ -378882,8 +378882,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fanatique purifié",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -378900,8 +378900,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nettoyeur Eauclaire",
         "traits" : [
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Léchi",
             "Plante"
         ]
@@ -378934,7 +378934,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Manteleur",
         "traits" : [
             "Aberration",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "HifZEgdCuZearOG2" : {
@@ -379405,7 +379405,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Zombi"
         ]
@@ -379424,7 +379424,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Troupe",
             "Zombi"
@@ -379672,9 +379672,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Quartz nuageux (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -379692,9 +379692,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Quartz nuageux (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -379714,8 +379714,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Air",
             "Feu",
-            "Good",
-            "Lawful",
+            "Bon",
+            "Loyal",
             "Fantôme",
             "Spirituel"
         ]
@@ -379918,7 +379918,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cog le voyou",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -379936,7 +379936,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cog Porteur de flambeau",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -380007,8 +380007,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cole Farsen, Conseiller",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -380026,8 +380026,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cole Farsen, Chef de gang",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -380045,9 +380045,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Coloxus",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon"
         ]
     },
@@ -380079,8 +380079,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Incendié",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Feu",
             "Mort-vivant",
             "Impie"
@@ -380099,7 +380099,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zombie de combustion",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -380373,7 +380373,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -380638,7 +380638,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Lawful"
+            "Loyal"
         ]
     },
     "jwcMb71QRhMw94Id" : {
@@ -380657,7 +380657,7 @@ OBJECT.COMPENDIUM = {
             "Elfe",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "DXNDZNHSZxlNXJnk" : {
@@ -380675,7 +380675,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "3858pExfJPbMo4Vf" : {
@@ -380706,10 +380706,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon de cuivre (Adulte, Incantateur)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Terre",
-            "Good"
+            "Bon"
         ]
     },
     "Fzn4jHusVeyytgfx" : {
@@ -380724,10 +380724,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon de cuivre (Adulte, Métallique)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Terre",
-            "Good"
+            "Bon"
         ]
     },
     "qGvK4f8Clc6dOwLU" : {
@@ -380743,10 +380743,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Dragon de cuivre (Vénérable, Incantateur)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Terre",
-            "Good"
+            "Bon"
         ]
     },
     "B9KJUdZre51J3E3e" : {
@@ -380762,10 +380762,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Dragon de cuivre (Vénérable, Métallique)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Terre",
-            "Good"
+            "Bon"
         ]
     },
     "pzG7Od1aHj0DkTzS" : {
@@ -380780,10 +380780,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon de cuivre (Jeune, Incantateur)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Terre",
-            "Good"
+            "Bon"
         ]
     },
     "3W2PMV6IbVdouOB1" : {
@@ -380798,10 +380798,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon de cuivre (Jeune, Métallique)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Terre",
-            "Good"
+            "Bon"
         ]
     },
     "JuCLvgvxYbSRXqON" : {
@@ -380816,10 +380816,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Illusionniste de la Main de cuivre",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "9M1YJxTXqya55HDx" : {
@@ -380835,10 +380835,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Roublard de la Main de cuivre",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "8MpHBQCZNO2nVBc8" : {
@@ -381027,7 +381027,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Corax",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -381080,9 +381080,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Cornugon (Diable)",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -381099,7 +381099,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Corpse Sugi",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -381117,8 +381117,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Lueur de corps",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -381135,7 +381135,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Arbre cadavéreux",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -381154,7 +381154,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -381190,9 +381190,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "CNFAfmVoVebnj7bY" : {
@@ -381208,9 +381208,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Marshal protecteur corrompu (Pistolet de clan)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RpGReUxsaT8wCz2u" : {
@@ -381226,9 +381226,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Marshal protecteur corrompu (Jezaïl)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "AngiDlZ45l632ZrI" : {
@@ -381244,7 +381244,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Esprit de la lame corrompu",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -381265,7 +381265,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Fiélon",
-            "Good",
+            "Bon",
             "Plante",
             "Impie"
         ]
@@ -381283,7 +381283,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nosoi corrompu",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Veilleur",
             "Psychopompe"
         ]
@@ -381301,7 +381301,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Prêtre corrompu",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -381319,8 +381319,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Relique corrompue",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -381339,8 +381339,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Serviteur corrompu",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -381358,9 +381358,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Feu sauvage corrompu (3-4)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -381377,9 +381377,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Feu sauvage corrompu (5-6)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -381396,7 +381396,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Corvius Vayn (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -381414,7 +381414,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Corvius Vayn (7-8)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -381528,8 +381528,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Guenaude du cercle des tombes",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -381546,9 +381546,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guenaude d'hiver de cercle",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -381584,7 +381584,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "9Tr4aUNr2wxxMDcg" : {
@@ -381599,9 +381599,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Cratonys",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie",
             "Velstrac"
         ]
@@ -381634,7 +381634,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Crawling Hand Swarm",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Nuée",
             "Mort-vivant",
             "Impie"
@@ -381709,7 +381709,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sorcière insidieuse",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -381761,8 +381761,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Acolyte pourpre",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -381799,7 +381799,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Amphibie",
             "Bourbiérin",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -381833,7 +381833,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "qvVmYuERMib26Atc" : {
@@ -381931,7 +381931,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Crucidaémon",
         "traits" : [
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -381949,9 +381949,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vestige de dévoreur effrité",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -382240,7 +382240,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Impie"
         ]
@@ -382259,8 +382259,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -382325,10 +382325,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultist of Alocer",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "NsGS0bvUPAA64hv5" : {
@@ -382344,8 +382344,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultiste de Sézelrian",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Orque"
         ]
     },
@@ -382361,7 +382361,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Troupe de cultistes",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée",
             "Troupe"
         ]
@@ -382396,8 +382396,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Rejeton de vampire astucieux",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -382452,7 +382452,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "4DQotKcUZebLfeeL" : {
@@ -382467,8 +382467,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Roi maudit",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -382523,8 +382523,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cyclope bodak",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -382542,10 +382542,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Brute cyclope",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "NwCK6g2Hq8Bz3pnw" : {
@@ -382577,7 +382577,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Cyclope zombie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -382683,7 +382683,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Impie"
@@ -382703,7 +382703,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Humain",
             "Humanoïde",
@@ -382723,9 +382723,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Dépiauteuse daémonique",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Humain",
             "Humanoïde",
@@ -382760,7 +382760,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dajermube",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -382780,8 +382780,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Dalgyal Gwishin",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -382800,9 +382800,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Dalos",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Feu"
         ]
@@ -382975,7 +382975,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Parade nocturne dansante",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Spirituel",
             "Troupe"
         ]
@@ -382992,9 +382992,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dandasuka (Rakshasas)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa",
             "Impie"
         ]
@@ -383028,7 +383028,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Daqqanoeuyien (Décapité)",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -383046,10 +383046,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Danika l'Audacieuse",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "ODOBHqugzvfGkZVS" : {
@@ -383082,9 +383082,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Darivan",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dromaar",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Orque"
@@ -383104,8 +383104,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "x5UScdVKs3e9rsgb" : {
@@ -383121,10 +383121,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Dark Talon Kobold",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "bJUlb2DxT1xyaYAp" : {
@@ -383175,10 +383175,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Darricus Stallit",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "x4m5ks6Rd8fYzXPm" : {
@@ -383193,7 +383193,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Fille de Cocytus Exécutrice",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -383210,7 +383210,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Fille de Cocytus la Subalterne",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -383228,7 +383228,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Fille de Cocytus la Dure",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -383246,7 +383246,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Davik Orties",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -383264,8 +383264,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Faine mort",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -383301,7 +383301,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Fetchelin furtif mortel",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde"
         ]
@@ -383333,7 +383333,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Garde squelette de Morte-marée",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -383353,7 +383353,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Carrosse de la mort",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -383373,8 +383373,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Drider de la Mort",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -383408,7 +383408,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Deathless Acolyte of Urgathoa",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -383425,7 +383425,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Acolyte non-mort d'Urgathoa",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -383443,7 +383443,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Hiérophante non-mort d'Urgathoa",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -383495,8 +383495,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Relique dégradée",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -383594,8 +383594,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Momie délabrée",
         "traits" : [
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -383614,8 +383614,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Décrosia",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -383633,7 +383633,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Deculi",
         "traits" : [
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "FTqAUF89sIKC0qPm" : {
@@ -383666,9 +383666,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -383752,7 +383752,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Ombre"
         ]
@@ -383772,7 +383772,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Aquatique",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "rnFjLc6xYYPtXS6a" : {
@@ -383789,8 +383789,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Nymphe",
             "Eau"
@@ -383846,7 +383846,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -383955,7 +383955,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -383974,7 +383974,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -384040,7 +384040,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Delamar Gianvin",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -384268,7 +384268,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Demi-liche",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -384301,9 +384301,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Demom",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -384354,9 +384354,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Demongate Colossus",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "E0V3aKLWuXyWrY8C" : {
@@ -384372,9 +384372,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Esprit démoniaque (7-8)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Âme-en-peine"
@@ -384393,9 +384393,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Esprit démoniaque (9-10)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Âme-en-peine"
@@ -384450,9 +384450,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Demonic Rabble",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Troupe",
             "Impie"
@@ -384521,8 +384521,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Zombie démon-pestiféré",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -384592,7 +384592,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dénufair",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Mort-vivant"
         ]
     },
@@ -384660,7 +384660,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Derghodaémon (Daémon)",
         "traits" : [
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -384760,9 +384760,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Traqueur déro (PFS 4-05)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dero",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -384812,7 +384812,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -384894,8 +384894,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "dPJxDpVcDFDQqwWO" : {
@@ -384912,9 +384912,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "GPEyzpKkfrZIIF9L" : {
@@ -384930,7 +384930,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Main rampante géante déssechée",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -384948,8 +384948,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultiste Deskari",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -384967,8 +384967,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fanatique Deskari",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -385199,8 +385199,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Destrachan",
         "traits" : [
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "RG0E58wEmyclbeJA" : {
@@ -385218,7 +385218,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Orque"
         ]
     },
@@ -385237,7 +385237,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Orque"
         ]
     },
@@ -385256,7 +385256,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "wvH5n8xxN8rYeNeC" : {
@@ -385274,7 +385274,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "p35bUOIZohXTurQM" : {
@@ -385290,7 +385290,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rhenei déterminé (1-2)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -385308,7 +385308,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rhenei déterminé (3-4)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -385326,9 +385326,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Thisnabel déterminé (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gnome",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -385345,9 +385345,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Thisnabel déterminé (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gnome",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -385402,7 +385402,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Disciple du diable",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -385420,7 +385420,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dévoreur",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -385455,7 +385455,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dewey Daystar",
         "traits" : [
             "Unique",
-            "Lawful",
+            "Loyal",
             "Léchi",
             "Plante"
         ]
@@ -385523,7 +385523,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Amphibie",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "QwB5R6L0izKv8Caj" : {
@@ -385796,7 +385796,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chimiste des Boueurs de Diobel",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -385846,7 +385846,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Warg sanguinaire",
         "traits" : [
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "AFWmiIBJ7ypgydQD" : {
@@ -385877,7 +385877,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Symphoniste funeste",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Zombi"
@@ -385896,8 +385896,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Disciple d'Urxehl (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -385916,8 +385916,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Disciple d'Urxehl (9-10)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -385937,7 +385937,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Électricité",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -385994,7 +385994,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Fée",
-            "Lawful"
+            "Loyal"
         ]
     },
     "4kAU6bQdEZYCqEh7" : {
@@ -386186,7 +386186,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Adorateur de Div",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain"
         ]
     },
@@ -386374,10 +386374,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Air",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
             "Génie",
-            "Good"
+            "Bon"
         ]
     },
     "L4K4V09tQVXj7ZiI" : {
@@ -386393,10 +386393,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Dmiri Yoltosha",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "SoSFKK1TmqMqtnuR" : {
@@ -386412,7 +386412,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Doatara the Poisoner",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -386430,7 +386430,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Doatara the Priest",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -386448,8 +386448,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Doblagub",
         "traits" : [
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -386481,8 +386481,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Débardeur cultiste",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -386500,9 +386500,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Docteur Velshun (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dhampir",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -386520,9 +386520,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Docteur Velshun (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dhampir",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -386589,7 +386589,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Lawful"
+            "Loyal"
         ]
     },
     "AdQVjlOWB6rmBRVp" : {
@@ -386636,7 +386636,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dorenéa",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Zombi"
@@ -386655,7 +386655,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dorobu (1-2)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kitsune"
         ]
@@ -386673,7 +386673,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dorobu (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kitsune"
         ]
@@ -386708,7 +386708,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dovan de Nisroch",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -386776,7 +386776,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "kLhBdqKOMHDGjdFz" : {
@@ -386843,7 +386843,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mort dracobalafré",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Mort-vivant",
             "Impie"
@@ -386878,7 +386878,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Géant du feu de la Tempête Draconique",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde",
             "Impie"
@@ -386943,7 +386943,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Drake courvite",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon"
         ]
@@ -386977,7 +386977,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Drake squelette",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -387014,8 +387014,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Drandle Dreng (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -387033,8 +387033,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Drangle Dreng (9-10)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -387067,8 +387067,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Capitaine Draugr",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -387087,8 +387087,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Pilleur Draugr",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -387123,8 +387123,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Drazmorg The Damned",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -387145,7 +387145,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Amphibie",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "59X4JpNNQTOg2Fsp" : {
@@ -387198,8 +387198,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "2rOmFfbnsOfhAVcD" : {
@@ -387258,9 +387258,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Danseur chanteffroi",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -387297,7 +387297,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Intangible"
         ]
     },
@@ -387345,8 +387345,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Drela",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -387364,10 +387364,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde de Drélev",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "ybYXRItLGKw7oHsO" : {
@@ -387383,7 +387383,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Détrempé",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -387418,9 +387418,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dretch",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -387438,8 +387438,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Drider (Distordu)",
         "traits" : [
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "A4MusxxoLxwMVZua" : {
@@ -387455,9 +387455,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Barbazu de la salle d'entraînement",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -387490,7 +387490,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Drinesh",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Mort-vivant",
             "Impie"
@@ -387648,7 +387648,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Prophète des cavernes drow",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
             "Humanoïde"
@@ -387666,10 +387666,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guerrier Drow",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -387686,7 +387686,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chasseur drow",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
             "Humanoïde"
@@ -387704,10 +387704,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Prêtresse Drow",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -387723,10 +387723,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Roublard drow",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -387743,7 +387743,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Arbalétrier d'élite drow",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
             "Humanoïde"
@@ -387761,10 +387761,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Drow Fureteur (BI)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -387781,7 +387781,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gardien Drow",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
             "Humanoïde"
@@ -387799,10 +387799,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Drow Guerrier (BI)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -387820,8 +387820,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Amphibie",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -387920,7 +387920,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bagarreur ivre",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -387937,7 +387937,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Fermier ivre",
         "traits" : [
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -387972,7 +387972,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Drusilla",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -387989,10 +387989,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Drustan",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "YqDrvGRd3dmXoC2T" : {
@@ -388044,7 +388044,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dryade (1-16)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Nymphe",
             "Plante"
@@ -388082,7 +388082,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Duende (Fey)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Terre",
             "Fée"
         ]
@@ -388101,9 +388101,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Hryngar",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "UkcHfRJUx1OHELZm" : {
@@ -388121,9 +388121,9 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Hryngar",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "2FbG5nLE91b6BNiB" : {
@@ -388141,9 +388141,9 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Hryngar",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "tKrAtcACOtDnHLG0" : {
@@ -388159,7 +388159,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Duhgik",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Kobold"
         ]
@@ -388194,7 +388194,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pukwudgie insipide",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -388229,8 +388229,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aberration",
             "Air",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "r3yLNfqS00g8sdrT" : {
@@ -388263,7 +388263,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Orque"
         ]
     },
@@ -388282,7 +388282,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Orque"
         ]
     },
@@ -388384,7 +388384,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dwandek",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -388586,7 +388586,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dyzallin Shraen",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -388702,7 +388702,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Eberark",
         "traits" : [
             "Bête",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -388737,8 +388737,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Écorcheur",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -388756,8 +388756,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Amalgame ectoplasmique",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -388775,8 +388775,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Edgrin Galesong",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Halfelin",
             "Humanoïde"
         ]
@@ -388796,7 +388796,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aiuvarin",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -388813,7 +388813,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Géant squelettique étrange",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -388833,10 +388833,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Génie",
-            "Lawful"
+            "Loyal"
         ]
     },
     "NmzB37eKJpmflJIl" : {
@@ -388921,9 +388921,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Gardien Ekujae",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -388987,8 +388987,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Enfant aîné de Belcorra",
         "traits" : [
             "Rare",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -389305,10 +389305,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Eleukas",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "sd6BsHgVrw4FgR70" : {
@@ -389390,7 +389390,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Intangible"
         ]
     },
@@ -389424,7 +389424,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pixie de l'ombre ressuscitée (élite)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Ombre",
             "Sprite",
@@ -389445,7 +389445,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pixie ombrale ressuscitée (élite)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Ombre",
             "Sprite",
@@ -389467,8 +389467,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -389486,8 +389486,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -389520,7 +389520,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nuée de crânes cliquetant d'élite",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Nuée",
             "Mort-vivant",
@@ -389540,7 +389540,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zombie de combustion élite",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -389613,9 +389613,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Hryngar",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "M1POW9BD03uSF6pA" : {
@@ -389630,7 +389630,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mercenaire d'élite imprudent",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -389647,8 +389647,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Blême d'élite (PFS 1-07)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -389682,8 +389682,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Guenaude verte d'élite (PFS 3-99)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -389700,7 +389700,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Grig d'élite (PFS Q18)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Sprite"
         ]
@@ -389736,10 +389736,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Feu",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -389757,8 +389757,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "uxnlSeL2HruddbcF" : {
@@ -389775,7 +389775,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -389845,9 +389845,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Skelm des Palais élite (PFS 4-11)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm"
         ]
     },
@@ -389943,7 +389943,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Géant squelettique d'élite (PFS 1-18)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -389963,8 +389963,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage chasseur précis Visefumée élite",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -389983,8 +389983,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage chasseur Visefumée élite",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -390003,8 +390003,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage rôdeur Visefumée élite",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -390023,8 +390023,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage harceleur Visefumée élite",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -390043,8 +390043,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Capitaine nécrophage Visefumée élite",
         "traits" : [
             "Rare",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -390063,8 +390063,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Commandant nécrophage Visefumée élite",
         "traits" : [
             "Rare",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -390099,7 +390099,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zombie de soufre élite",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -390121,7 +390121,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Eidolon"
         ]
     },
@@ -390185,8 +390185,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fantôme d'Éloïse (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -390207,8 +390207,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fantôme d'Éloïse (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -390228,7 +390228,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Biloko éloko",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -390244,7 +390244,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Éloko (PFS 3-03)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -390310,7 +390310,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -390327,7 +390327,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pilleur de tombes elfe",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Saint",
             "Humanoïde"
         ]
@@ -390345,7 +390345,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chasseur elfe",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -390397,7 +390397,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Animal",
-            "Good",
+            "Bon",
             "Saint"
         ]
     },
@@ -390431,10 +390431,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Emaliza Zandivar",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "xNn7kUg4GxyqCupT" : {
@@ -390467,7 +390467,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Élémentaire",
             "Feu",
-            "Good"
+            "Bon"
         ]
     },
     "lPePtLExbp8sqNoo" : {
@@ -390900,9 +390900,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Endlo Kiver",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -390919,7 +390919,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mastodonte zombie tenace",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Zombi"
@@ -390939,8 +390939,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "ZUkMXxPyOJ9sPRvN" : {
@@ -391041,9 +391041,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Énorme drake des flammes",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -391094,7 +391094,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Intangible"
         ]
     },
@@ -391110,7 +391110,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Firmagor enragé",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -391180,7 +391180,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Air",
-            "Chaotic",
+            "Chaotique",
             "Terre",
             "Élémentaire",
             "Feu",
@@ -391241,8 +391241,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Entodémonologiste",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -391308,9 +391308,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Ephialtes",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie",
             "Velstrac"
         ]
@@ -391380,9 +391380,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Érinye (Diable)",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -391538,8 +391538,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Goule Ésobok",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -391620,7 +391620,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Étiolin fléau-mage (mortifié)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Gnome",
             "Humanoïde",
             "Mortifié"
@@ -391638,8 +391638,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ettin",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -391691,7 +391691,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Vitalité"
         ]
     },
@@ -391707,8 +391707,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Eunice",
         "traits" : [
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -391759,8 +391759,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Comte vampire évasif",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -391779,8 +391779,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Everburning Mammoth",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -391799,7 +391799,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aquatique",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Eau"
         ]
@@ -391835,7 +391835,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Excorion",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -391853,7 +391853,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Excorion",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -391871,7 +391871,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Parangon Excorion",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -392036,9 +392036,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rakshasa Raja exténué",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa",
             "Impie"
         ]
@@ -392074,7 +392074,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Dd7E7pMKxPhrXaa8" : {
@@ -392121,7 +392121,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Meneur bandit professionnel",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -392139,8 +392139,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultiste de Sézelrien professionnel",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Orque"
         ]
     },
@@ -392157,7 +392157,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Amasseur de trésor chevronné",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -392237,7 +392237,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cambrioleur chevronné",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -392254,7 +392254,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Garde squelette explosif",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -392442,7 +392442,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Fée",
-            "Lawful"
+            "Loyal"
         ]
     },
     "0ynDv96qQZpZc0J8" : {
@@ -392476,7 +392476,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Boucher sans visage",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -392493,7 +392493,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Équilibriste facetté",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -392511,7 +392511,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Invalideur à facettes",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -392530,7 +392530,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Intangible"
         ]
     },
@@ -392562,9 +392562,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Fafnheir",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "37kLxtNV11aIPPja" : {
@@ -392596,7 +392596,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Écclésiarche infidèle",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -392614,8 +392614,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fallen Acolyte",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -392633,7 +392633,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Champion déchu (Hérexen)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -392668,8 +392668,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Falrok",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -392704,8 +392704,8 @@ OBJECT.COMPENDIUM = {
         "text" : "False Governor",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Nindoru",
             "Impie"
@@ -392756,7 +392756,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Fausse prêtresse",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -392807,8 +392807,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fan Hongrui",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -392862,10 +392862,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Génie",
-            "Lawful"
+            "Loyal"
         ]
     },
     "vHLV1hPjfAwMSUEI" : {
@@ -392882,10 +392882,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Génie",
-            "Lawful"
+            "Loyal"
         ]
     },
     "bZRZahVaMyzTbJ4u" : {
@@ -392916,9 +392916,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Épouvantail de Drystan le fermier (1-2)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "iozA5orydjkBmbHx" : {
@@ -392933,9 +392933,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Épouvantail de Drystan le fermier (3-4)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "OOHNMq2uOfnp8QCg" : {
@@ -392951,9 +392951,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Fasiel Ibn Sazadin (1-2)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm"
         ]
     },
@@ -392970,9 +392970,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Fasiel Ibn Sazadin (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm"
         ]
     },
@@ -392989,9 +392989,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Fasiel Ibn Sazadin (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm"
         ]
     },
@@ -393008,7 +393008,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Troupe de titubeurs rapide",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Troupe",
             "Mort-vivant",
@@ -393029,9 +393029,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Fate's Prophet",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -393099,10 +393099,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Fayati Alummur",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "CAEdqhfZDfMLmEyS" : {
@@ -393152,10 +393152,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Fazil",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "1BIrNW4L32e9fTFF" : {
@@ -393237,7 +393237,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Receleur (PFS 2-00)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -393319,7 +393319,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nuée féroce de crânes marins",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Nuée",
             "Mort-vivant",
@@ -393339,7 +393339,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nuée de crânes féroces",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Nuée",
             "Mort-vivant",
@@ -393380,7 +393380,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -393432,7 +393432,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mâchouilleur putréfié (Décapité)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -393469,9 +393469,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vermlek pourissant",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -393504,8 +393504,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Double béhémoth",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Plante"
         ]
@@ -393523,8 +393523,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Double traqueur",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Plante"
         ]
@@ -393559,7 +393559,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Fetchelin furtif",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde"
         ]
@@ -393578,7 +393578,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -393630,7 +393630,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -393646,7 +393646,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Os-violon",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -393682,8 +393682,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fiendish Arboreal",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Plante",
             "Impie"
@@ -393703,8 +393703,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Animal",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Nuée"
         ]
     },
@@ -393786,9 +393786,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Fiorn",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -393808,8 +393808,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fipp le prophète",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -393910,7 +393910,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zombie cyclope Oeil-de-feu (1-2)",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -393931,7 +393931,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zombie cyclope Oeil-de-feu (3-4)",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -393952,7 +393952,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ubanu Chauffe-pot",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -393969,8 +393969,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Agitateur bastion",
         "traits" : [
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -393988,10 +393988,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Firebrand Brass Dragon (Ancient)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
             "Feu",
-            "Good"
+            "Bon"
         ]
     },
     "Nt6kwOSCwfRsWm3u" : {
@@ -394025,9 +394025,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Brimorak Tempête de feu",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -394076,7 +394076,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Firmagor",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -394144,9 +394144,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "dkUu1Ua71kWcZBMd" : {
@@ -394279,7 +394279,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Oeil enflammé (1-2)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -394299,7 +394299,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Oeil enflammé (3-4)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -394352,7 +394352,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Crâne enflammé de champion squelettique",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -394371,7 +394371,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Crâne enflammé de garde squelettique",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -394669,7 +394669,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Conformateur chairforgé",
         "traits" : [
             "Aberration",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "KTabPRN489yjTvek" : {
@@ -394721,7 +394721,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "kbZstaIc8R4Ce9A3" : {
@@ -394755,8 +394755,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Air",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "6I4ZtQJPT0ToITvq" : {
@@ -394869,8 +394869,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Flumph",
         "traits" : [
             "Aberration",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "hDQmEtisrgRmufUW" : {
@@ -394886,7 +394886,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Spectre du flot temporel",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -394906,7 +394906,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kaminari de la montagne volante",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Kami"
         ]
@@ -394971,8 +394971,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Partisan de Shumfallow",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Champignon",
             "Léchi"
         ]
@@ -394989,7 +394989,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mercenaire imprudent",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -395039,8 +395039,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Foras",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -395224,7 +395224,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rejet de la forge",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Mort-vivant",
             "Impie"
@@ -395243,8 +395243,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Os forgé",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -395313,7 +395313,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Formien",
-            "Lawful",
+            "Loyal",
             "Mutant"
         ]
     },
@@ -395331,7 +395331,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Formien",
-            "Lawful"
+            "Loyal"
         ]
     },
     "MtaFBwBwpvoTC1PH" : {
@@ -395347,7 +395347,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Travailleur formien",
         "traits" : [
             "Formien",
-            "Lawful"
+            "Loyal"
         ]
     },
     "LQKJpKDgHn9kZBC0" : {
@@ -395511,8 +395511,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Mangeur de fortune",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -395551,7 +395551,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -395568,7 +395568,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Franca Laurentz",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
             "Humain",
             "Humanoïde"
@@ -395587,8 +395587,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Frefferth",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -395624,8 +395624,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Basilic fraîchement éclos",
         "traits" : [
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "y14EZYMrfejrAuPI" : {
@@ -395674,7 +395674,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pattes de grenouille",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Tripkee",
             "Humanoïde"
         ]
@@ -395742,9 +395742,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Chasseur Troll des glaces",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -395796,7 +395796,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "M6c9Trk8tzwZ2wVf" : {
@@ -395951,8 +395951,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Souveraine fongique",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Champignon"
         ]
@@ -396003,10 +396003,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Garou"
         ]
     },
@@ -396040,8 +396040,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gahlepod",
         "traits" : [
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -396076,7 +396076,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Cadavre de potence",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -396095,7 +396095,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Caligni",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -396113,7 +396113,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aberration",
             "Amphibie",
-            "Evil"
+            "Mauvais"
         ]
     },
     "HnitCC674ywMuqkS" : {
@@ -396145,7 +396145,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gambulami",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -396348,10 +396348,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Maître assassin du garrot",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "ej7H1ft2CNCIsTMg" : {
@@ -396383,7 +396383,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gashadokuro",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -396401,9 +396401,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Gathganara",
         "traits" : [
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Fée",
-            "Good",
+            "Bon",
             "Nymphe",
             "Eau"
         ]
@@ -396421,9 +396421,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vagabond gathlain (fée)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée",
-            "Good",
+            "Bon",
             "Plante"
         ]
     },
@@ -396494,7 +396494,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Bête",
             "Terre",
-            "Evil"
+            "Mauvais"
         ]
     },
     "nAnpWKPONGmbe5jp" : {
@@ -396527,8 +396527,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gegnir",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Mutant",
             "Troll"
@@ -396546,8 +396546,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Hante-esprit",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -396565,8 +396565,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Geist",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -396601,9 +396601,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Gélugon (Diable)",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -396636,11 +396636,11 @@ OBJECT.COMPENDIUM = {
         "text" : "Général Avinash Jurrg",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Géant",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Oni",
             "Impie"
         ]
@@ -396674,10 +396674,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Gerhard Pendergrast",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "99jIe6Kvy9kEDdde" : {
@@ -396693,8 +396693,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Mandragore éclose",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -396730,8 +396730,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Azata",
             "Céleste",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Saint"
         ]
     },
@@ -396750,8 +396750,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Azata",
             "Céleste",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Saint"
         ]
     },
@@ -396768,9 +396768,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Ghalzarokh",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -396787,8 +396787,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Blême",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -396807,8 +396807,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Blême (Arctique)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -396827,8 +396827,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Blême (hérétique)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -396847,8 +396847,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultiste blême",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -396867,8 +396867,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Blême hors-la-loi",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -396887,7 +396887,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ours blême",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -396906,8 +396906,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ghessa",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -396925,8 +396925,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ghessa (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -397010,7 +397010,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gholdako",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -397028,8 +397028,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ghonhatine (Distordu)",
         "traits" : [
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "F4aCBm1lfPlRQzZ1" : {
@@ -397138,7 +397138,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Fantôme",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant"
         ]
@@ -397155,8 +397155,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Fantôme de Diggen Thrune (1-2)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -397176,8 +397176,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Fantôme de Diggen Thrune (3-4)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -397197,8 +397197,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Capitaine pirate fantôme",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -397253,8 +397253,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gardes fantomatiques",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -397294,8 +397294,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Goule",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -397313,8 +397313,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ghoul (PFS Intro 2)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -397333,8 +397333,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Goule anti-paladin",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -397372,7 +397372,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -397391,7 +397391,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Goule-rongeur",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -397410,7 +397410,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Goule Grifferasoir",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -397462,8 +397462,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ghul",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Génie",
             "Ghul",
             "Mort-vivant",
@@ -397581,8 +397581,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Amphibie",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "Y3wRpLSDZsYcigjX" : {
@@ -398306,7 +398306,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Giant Pirate Skeleton",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -398843,7 +398843,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "BJYrYqkV7PkXgSfk" : {
@@ -398860,7 +398860,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "3F3fPq5hFbej40T2" : {
@@ -398877,7 +398877,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
+            "Chaotique",
             "Nuée"
         ]
     },
@@ -398957,7 +398957,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Assassin du Canon doré",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -398974,10 +398974,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Homme de main du Canon doré",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "TDLiOXhnBxC0n3jr" : {
@@ -398993,7 +398993,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Perceur de coffre du Canon doré",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -399025,9 +399025,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Ginjana Gardesprit",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dero",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -399126,9 +399126,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Glabrezu (Démon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -399248,7 +399248,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Glaz Nixbrix",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gobelin",
             "Humanoïde"
         ]
@@ -399336,8 +399336,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Air",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "gJBsgTZnZnImelP2" : {
@@ -399403,8 +399403,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Glorkus",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -399441,7 +399441,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Glorzia",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -399458,9 +399458,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Glurorchaes (7-8)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie",
             "Velstrac"
         ]
@@ -399477,9 +399477,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Babau de Noir-Glouton",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -399562,8 +399562,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -399595,7 +399595,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gnagrif",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -399792,8 +399792,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gobelin-goule",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -399892,7 +399892,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Squelette gobelin",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -399909,7 +399909,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Squelette gobelin",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -399976,8 +399976,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guerrier gobelin (PFS 1-01)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -399995,7 +399995,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Goblin Zombie",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -400270,8 +400270,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Dragon",
             "Feu",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "aAiuQvMGPN9QXwKY" : {
@@ -400288,8 +400288,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Dragon",
             "Feu",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "VEnjCj4geJBzTgBJ" : {
@@ -400307,8 +400307,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Dragon",
             "Feu",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "nWiibOE9wVSlTdkx" : {
@@ -400326,8 +400326,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Dragon",
             "Feu",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "9xdl2PpfMEfJWhSO" : {
@@ -400344,8 +400344,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Dragon",
             "Feu",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "DolNTN9s2p79N8Cy" : {
@@ -400362,8 +400362,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Dragon",
             "Feu",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "3SvdfSjrr5jXMrjF" : {
@@ -400397,10 +400397,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Investisseur de la Choppe d'or",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "nWBx8eOkera03Esv" : {
@@ -400452,7 +400452,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Amasseur de trésors",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -400535,7 +400535,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "UQRvCkhkS1ChOzLE" : {
@@ -400600,8 +400600,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gorlak",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -400720,7 +400720,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -400737,10 +400737,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Tâtons",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin",
-            "Lawful"
+            "Loyal"
         ]
     },
     "pg4YAN1whVZsnLKf" : {
@@ -400756,7 +400756,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Grâce \"La rhino\" Owano",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -400773,7 +400773,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "La grâce du hibou",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -400791,7 +400791,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Graélar le Murmure",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -400810,8 +400810,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -400831,10 +400831,10 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Céleste",
             "Créature artificielle",
-            "Good",
+            "Bon",
             "Héraut divin",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "FHVUrSWouQtE208v" : {
@@ -400866,7 +400866,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Grand-père Mante",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Sbire",
             "Veilleur",
             "Spirituel"
@@ -400935,9 +400935,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vautour de granit",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -400955,7 +400955,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant"
         ]
@@ -401005,8 +401005,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Guenaude des tombes",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -401025,7 +401025,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -401161,7 +401161,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chevalier sépulcre de Kharnas",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -401245,7 +401245,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gray Death",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -401265,7 +401265,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gray Gardener Assassin",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -401283,10 +401283,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Gray Gardener Director General",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "s7lkV69f0RRHwFEU" : {
@@ -401302,7 +401302,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gray Gardener Enforcer",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Mortifié"
@@ -401371,9 +401371,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Graylok Ambusher",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -401391,9 +401391,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Graylok Artillerist",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -401411,9 +401411,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Graylok Gatebreaker",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -401431,8 +401431,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Graytusk",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -401470,7 +401470,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Amphibie",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Eau"
         ]
@@ -401535,8 +401535,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Barghest supérieur",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Mutant",
             "Impie"
@@ -401555,8 +401555,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Barghest supérieur (PFS 4-07)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Mutant",
             "Impie"
@@ -401746,8 +401746,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Flammerole de l'ombre supérieure",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -401830,7 +401830,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rejeton du péché",
         "traits" : [
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "A6zDTtZ6fLBLPmCP" : {
@@ -401846,8 +401846,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Greeleep (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Kobold"
         ]
@@ -401865,8 +401865,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Greeleep (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Kobold"
         ]
@@ -401902,8 +401902,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Dragon",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "zXi6UhZ0mXWpKk4A" : {
@@ -401920,8 +401920,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Dragon",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "p2ECLKUzZ0GhFg22" : {
@@ -401939,8 +401939,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Dragon",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "0FGz2eXm0SB04sJW" : {
@@ -401958,8 +401958,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Dragon",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "5XtCOknYJuEl4SfD" : {
@@ -401976,8 +401976,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Dragon",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "xZQIChzzIYbNIEoT" : {
@@ -401994,8 +401994,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Dragon",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "3nOBhH8j9I7ps6fC" : {
@@ -402010,8 +402010,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guenaude verte",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -402064,9 +402064,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Gref",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Homme-rat"
         ]
     },
@@ -402083,8 +402083,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Grendel",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -402146,7 +402146,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Grig (Sprite)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Sprite"
         ]
@@ -402164,7 +402164,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Grigori",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -402215,7 +402215,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde-pont du Rictus sombre",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -402233,7 +402233,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Voleur du Rictus sombre",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -402251,7 +402251,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Grimbal",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -402287,8 +402287,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Tristefripe (PFS 3-18)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -402305,8 +402305,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rôdeur Sombre (Fée)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -402322,8 +402322,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rôdeur sombre (PFS 3-13)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -402340,7 +402340,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Valsombre",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -402375,8 +402375,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -402459,7 +402459,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Maudisseur tripkee",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Tripkee",
             "Humanoïde"
         ]
@@ -402492,7 +402492,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Escarmoucheur tripkee",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Tripkee",
             "Humanoïde"
         ]
@@ -402527,7 +402527,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gristleburst",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gobelin",
             "Humanoïde"
         ]
@@ -402612,8 +402612,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aberration",
             "Air",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "ksClnBrkXAhoq4Di" : {
@@ -402628,8 +402628,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Élus de Groétus (1-2)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -402646,8 +402646,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Élus de Groétus (3-4)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -402666,7 +402666,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Primordial"
         ]
     },
@@ -402683,8 +402683,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gromog",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -402703,8 +402703,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "T0AapaQCmo5pBSQq" : {
@@ -402739,7 +402739,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "VCYF0NAfPKwTHkK1" : {
@@ -402773,8 +402773,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -402791,9 +402791,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Drake d'ombre grognant",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Ombre"
         ]
     },
@@ -402846,8 +402846,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Grunka",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -402936,7 +402936,7 @@ OBJECT.COMPENDIUM = {
             "Fée",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "K6JYKFI9HLFWf12d" : {
@@ -403002,8 +403002,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "XyHk8ChyuOkJuhVZ" : {
@@ -403036,9 +403036,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Guécoubou",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -403071,8 +403071,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Guhdggi",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Nindoru",
             "Impie"
@@ -403143,7 +403143,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Agathion",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint"
         ]
     },
@@ -403160,8 +403160,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gulzash",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -403179,8 +403179,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gumiho",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -403198,7 +403198,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "qbfMDAa3RXvwyG7k" : {
@@ -403281,7 +403281,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gurglegut",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -403298,7 +403298,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gurglegut (Level 12)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -403315,8 +403315,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gurija",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -403334,8 +403334,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gurlunk",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -403352,10 +403352,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Gurtlekep",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "BPznJcLvfkpfeQ2q" : {
@@ -403403,10 +403403,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Gwibble (1-2)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin",
-            "Lawful"
+            "Loyal"
         ]
     },
     "oQmjMw2MTQDSGRs7" : {
@@ -403422,10 +403422,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Gwibble (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin",
-            "Lawful"
+            "Loyal"
         ]
     },
     "s492qJ4psEb4FXuy" : {
@@ -403458,7 +403458,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Hadi Mob",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-rat",
             "Troupe"
@@ -403510,9 +403510,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "P604YfY14wo4Uu56" : {
@@ -403529,7 +403529,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Fée",
-            "Lawful"
+            "Loyal"
         ]
     },
     "SU6Y9fwxjwGgMuJK" : {
@@ -403545,7 +403545,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Halbrux Vision lointaine",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -403563,9 +403563,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Abrikandilu à moité formé",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -403582,7 +403582,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Druide halfelin (1-2)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde"
         ]
@@ -403599,7 +403599,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Halfling druid (3-4)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde"
         ]
@@ -403731,10 +403731,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Hallod",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "m68Zvfw17TYfoacL" : {
@@ -403752,7 +403752,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "hm3ZkeNOSM8b5KLo" : {
@@ -403770,7 +403770,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "zFye7hJzzwgajovA" : {
@@ -403787,7 +403787,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Félide",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -403804,9 +403804,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Hamatula (Diable)",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -403841,9 +403841,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Main d'Urxehl (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -403861,9 +403861,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Main d'Urxehl (9-10)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -403898,7 +403898,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Hannis Drélev",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -403915,8 +403915,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Hansin",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -403972,10 +403972,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Happs Bydon",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "gdr3v0rBehOKnh82" : {
@@ -404078,7 +404078,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Azarketi",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -404145,9 +404145,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "pD5Y7gJtqlr2A4a2" : {
@@ -404163,8 +404163,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hargulka",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -404182,7 +404182,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Harlo Krant",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Zombi"
@@ -404201,7 +404201,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Harmona (Fée)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -404218,7 +404218,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Harmony en Agonie",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -404254,8 +404254,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Harpie glaneuse",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -404271,7 +404271,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Squelette harpie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -404291,8 +404291,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Harpie pleureuse",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -404309,8 +404309,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Harpy Warbird",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -404457,8 +404457,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ermite haineux",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -404508,7 +404508,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Siktempore de haine",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Siktempore",
             "Temps"
         ]
@@ -404562,8 +404562,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Voleur sans tête",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -404581,8 +404581,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Xulgath sans tête",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -404601,8 +404601,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "WDvKBcA5rQKzEwqH" : {
@@ -404619,7 +404619,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Intangible"
         ]
     },
@@ -404687,7 +404687,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Hegessik",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Veilleur",
             "Protéen"
         ]
@@ -404705,9 +404705,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Hegremon",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -404727,7 +404727,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "PLV1wW0Aa5SNUQM4" : {
@@ -404796,8 +404796,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "INzhFMFeyJDlIdFR" : {
@@ -404907,11 +404907,11 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -404929,11 +404929,11 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -404951,11 +404951,11 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -404973,11 +404973,11 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -405011,8 +405011,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Souverain infernal",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -405030,9 +405030,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Barbazu de la forge des enfers",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -405050,7 +405050,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Nain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "fdr7uCxIjCTEBnqs" : {
@@ -405101,7 +405101,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Lawful"
+            "Loyal"
         ]
     },
     "ZZAxu68icExP415I" : {
@@ -405134,7 +405134,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Smi0z2cJOe9LO6Me" : {
@@ -405186,9 +405186,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nuée de guêpes infernales",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Nuée",
             "Impie"
         ]
@@ -405206,9 +405206,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Hendrid Pratchett",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -405226,8 +405226,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hérécite de Zevgavizeb",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -405263,8 +405263,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mutant"
         ]
     },
@@ -405414,7 +405414,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Hestriviniaas",
         "traits" : [
             "Unique",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "dlW3UaXVpnzjd6xe" : {
@@ -405430,10 +405430,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Heuberk Thropp",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "fursHtUvfJ7gkmky" : {
@@ -405479,7 +405479,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Hezle",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Kobold"
         ]
@@ -405497,9 +405497,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Hezrou (Démon)",
         "traits" : [
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -405517,8 +405517,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hhrulkaz",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -405536,7 +405536,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Courant voilaire",
         "traits" : [
             "Air",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire"
         ]
     },
@@ -405553,8 +405553,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hiéracosphinx",
         "traits" : [
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "H4jJW55d3UqTkUDs" : {
@@ -405618,9 +405618,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Géant des collines",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -405638,9 +405638,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Boucher géant des collines",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -405786,7 +405786,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Arboréen porte-ruche",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -405900,7 +405900,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Squelette hobgobelin",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -405985,8 +405985,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hobji",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Morlock"
         ]
@@ -406019,8 +406019,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Léchi berce (1-2)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Léchi",
             "Plante"
         ]
@@ -406037,8 +406037,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Léchi Berce (3-4)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Léchi",
             "Plante"
         ]
@@ -406122,8 +406122,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "duqhXs5SXmvSC1uI" : {
@@ -406139,7 +406139,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vestige de dépouille",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -406158,7 +406158,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Serpent creux",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -406191,8 +406191,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hong Meigui",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -406212,7 +406212,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Géant",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "qXC4lGSWxqIhO5tr" : {
@@ -406228,7 +406228,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Xulgath Croch'bras",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -406311,7 +406311,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Animal",
-            "Evil",
+            "Mauvais",
             "Sbire"
         ]
     },
@@ -406327,8 +406327,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Horba",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -406346,7 +406346,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Liche de la horde",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -406401,9 +406401,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "7jwIapHl80UbnIWr" : {
@@ -406540,7 +406540,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -406576,9 +406576,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "JGtNz1mLf5rsvJWC" : {
@@ -406595,7 +406595,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -406630,7 +406630,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -406693,8 +406693,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "clCZt9Kcl6Zn94ZG" : {
@@ -406732,7 +406732,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Nain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "cYn4N6B5GStHjcRb" : {
@@ -406749,10 +406749,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Hryngar",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "JPkWLkjB5uZGb1l7" : {
@@ -406768,10 +406768,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Prêtre de bataille hryngar",
         "traits" : [
             "Nain",
-            "Evil",
+            "Mauvais",
             "Hryngar",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "KDbJ402jFuvn5frX" : {
@@ -406805,10 +406805,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Hryngar",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Troupe"
         ]
     },
@@ -406825,10 +406825,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Prêtre de la forge hryngar",
         "traits" : [
             "Nain",
-            "Evil",
+            "Mauvais",
             "Hryngar",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "OWVg3LYOdGHOYUHt" : {
@@ -406845,10 +406845,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Hryngar",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RWXhwi8R7t3l7T1k" : {
@@ -406864,10 +406864,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Officier hryngar",
         "traits" : [
             "Nain",
-            "Evil",
+            "Mauvais",
             "Hryngar",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "oaVcYBWbsXKoIyjR" : {
@@ -406883,10 +406883,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Enragé hryngar",
         "traits" : [
             "Nain",
-            "Evil",
+            "Mauvais",
             "Hryngar",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Ytp0kRaG8iexmPfN" : {
@@ -406919,10 +406919,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Collectionneur de crânes hryngar",
         "traits" : [
             "Nain",
-            "Evil",
+            "Mauvais",
             "Hryngar",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "eI6rRuxIPSZcm9OC" : {
@@ -406955,10 +406955,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Vétéran hryngar",
         "traits" : [
             "Nain",
-            "Evil",
+            "Mauvais",
             "Hryngar",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "0QfL4oXQrDfhfZDs" : {
@@ -406976,7 +406976,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "sp0CZ8B2IPw3bBVi" : {
@@ -406992,7 +406992,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Huldre",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -407011,7 +407011,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "aWiBgV5B9sIO7UtN" : {
@@ -407026,7 +407026,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Bandit humain (3-4)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -407043,7 +407043,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Bandit humain (5-6)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -407060,7 +407060,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Bandit humain (PFS 1-06)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -407112,8 +407112,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "Q7Mfkogemi5D9LJh" : {
@@ -407130,8 +407130,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "nmNVx7cAqeurlbeu" : {
@@ -407146,10 +407146,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Apprenti de la Lame affamée",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "HbMQ2PXNYZH69HDP" : {
@@ -407164,10 +407164,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Recrue de la Lame affamée",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "KLMu7hWQWnc0Plt0" : {
@@ -407218,8 +407218,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Chasseur nécrophage",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -407270,8 +407270,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hurlilu",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Lilu",
             "Impie"
@@ -407302,7 +407302,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Zombie dépouillé",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Zombi"
@@ -407400,8 +407400,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hymmir Urath",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -407420,7 +407420,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tyran des hyphes",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Champignon",
             "Léchi"
         ]
@@ -407438,8 +407438,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hyrune Loxenna",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -407459,7 +407459,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "JajzgeWF1H0Ks6ON" : {
@@ -407476,7 +407476,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon"
         ]
     },
@@ -407545,8 +407545,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ibrique",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -407565,7 +407565,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ibrium",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -407638,7 +407638,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -407726,7 +407726,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Baratineur fétide",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -407813,7 +407813,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Eidolon"
         ]
     },
@@ -407831,8 +407831,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -407901,8 +407901,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ijda",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Nindoru",
             "Impie"
@@ -407954,7 +407954,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Il'setsya Bénie-des-wyrms",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Ganzi",
             "Humanoïde"
         ]
@@ -408005,7 +408005,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ileosa's Shell",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -408023,7 +408023,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ilgreth",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -408077,7 +408077,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Mortifié"
         ]
@@ -408096,7 +408096,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Mortifié"
         ]
@@ -408114,7 +408114,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ilora Nuski",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -408133,7 +408133,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -408152,9 +408152,9 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Acide",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "N659rGqG2uyI2gp5" : {
@@ -408187,10 +408187,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Imeckus Stroon",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "GiQhtWnKBE90D3Lr" : {
@@ -408237,8 +408237,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Immense mandragore",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -408307,7 +408307,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ichor immortel",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Vase"
         ]
     },
@@ -408410,7 +408410,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Imprecasia",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -408547,10 +408547,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Amas de mécanismes infesté",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Mécanique",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "sQeRXRsly4npOU4r" : {
@@ -408584,10 +408584,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Ingnovim Tluss",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Ig1joUmSHSNL6QVU" : {
@@ -408605,7 +408605,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "bsr7ZIYYMwmApxzw" : {
@@ -408653,10 +408653,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Inizra Arumélo",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "cG7wNXEp67uWgwfB" : {
@@ -408721,7 +408721,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Air",
             "Bête",
-            "Lawful"
+            "Loyal"
         ]
     },
     "BYpxg06tP5hI6CzQ" : {
@@ -408822,7 +408822,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "lqg82WmGcps3BEcd" : {
@@ -408889,8 +408889,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "2qAd4TmEu5wexX7U" : {
@@ -408938,9 +408938,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Invidiak (Démon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Intangible",
             "Impie"
@@ -408997,7 +408997,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "2a0uJf5XIt6z2R0Y" : {
@@ -409031,8 +409031,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ioseff Xarwin",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -409087,7 +409087,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Amphibie",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "j4Ge5IoJkVai7N2g" : {
@@ -409156,9 +409156,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "FuvlS0DHfooobGiN" : {
@@ -409239,7 +409239,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bosco du cercle de fer",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -409257,10 +409257,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Débardeur de l'Anneau de fer",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "h2vnwOGmGFcKVGYq" : {
@@ -409276,10 +409276,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Pirate du Cercle de fer",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "zrMBLTlxPCIwtwGo" : {
@@ -409295,7 +409295,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Iron Taviah",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -409346,7 +409346,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Momie Iroran",
         "traits" : [
             "Rare",
-            "Lawful",
+            "Loyal",
             "Momie",
             "Mort-vivant"
         ]
@@ -409364,7 +409364,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Squelette irorien",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -409384,8 +409384,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Double d'Irovetti",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -409501,8 +409501,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "VGPtiSeeT7CYgWrv" : {
@@ -409539,7 +409539,7 @@ OBJECT.COMPENDIUM = {
             "Terre",
             "Élémentaire",
             "Génie",
-            "Lawful"
+            "Loyal"
         ]
     },
     "kElZCC1zMQVftoi9" : {
@@ -409557,7 +409557,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Amphibie",
-            "Evil"
+            "Mauvais"
         ]
     },
     "KG1Zu3EK0wrNdsQC" : {
@@ -409588,8 +409588,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ivarsa",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -409607,8 +409607,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Iverri (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Nymphe",
             "Plante",
@@ -409628,8 +409628,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Iverri (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Nymphe",
             "Plante",
@@ -409668,7 +409668,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ixirizmid",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Champignon"
         ]
     },
@@ -409686,7 +409686,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "TbkQnciNLvcWCrxo" : {
@@ -409823,9 +409823,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Jabberwocky",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Tane"
         ]
     },
@@ -409842,10 +409842,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde chacal",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "jE8BEe6pcnGraw2p" : {
@@ -409862,8 +409862,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Seugathi"
         ]
     },
@@ -409880,7 +409880,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Jaggaki",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -409898,8 +409898,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Guenaude des ronces déchiquetées",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -409934,7 +409934,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Elfe",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -409984,9 +409984,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aiuvarin",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -410005,8 +410005,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "aLAvOKIN2zRaJRFe" : {
@@ -410100,9 +410100,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Japalisura (Asura)",
         "traits" : [
             "Asura",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -410119,10 +410119,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Jarelle Kaldrian",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fantôme",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant",
             "Impie"
@@ -410158,7 +410158,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Garou"
@@ -410210,10 +410210,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Jekkajak",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "16cZVZxsXVRHfuuQ" : {
@@ -410229,8 +410229,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Jellico Bond-Bond",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -410248,8 +410248,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Jervis Stoot",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -410304,7 +410304,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ji-yook (Forme Gumiho)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kitsune"
         ]
@@ -410322,8 +410322,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ji-yook (Niveau 13)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde",
             "Kitsune"
         ]
@@ -410341,8 +410341,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ji-yook (Niveau 9)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde",
             "Kitsune"
         ]
@@ -410376,7 +410376,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Jimbilin",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde"
         ]
@@ -410414,7 +410414,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Éthéré",
-            "Lawful",
+            "Loyal",
             "Fantôme",
             "Spirituel"
         ]
@@ -410463,8 +410463,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Jinkin",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -410481,8 +410481,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Jinkin (PFS 1-17)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -410499,8 +410499,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Jinkin (PFS 2-00)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -410534,8 +410534,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Jinkin Ripclaw",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -410569,7 +410569,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ossateur contorsionniste (Mortique)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Halfelin",
             "Humanoïde",
             "Mortifié"
@@ -410588,7 +410588,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Jonis Flakfatter",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -410606,7 +410606,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Joon-seo",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Samsaran"
         ]
@@ -410641,8 +410641,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Jordus Munt",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -410747,7 +410747,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aquatique",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Eau"
         ]
@@ -410866,9 +410866,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Jurgrindor",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -411032,7 +411032,7 @@ OBJECT.COMPENDIUM = {
         "text" : "K'nonna",
         "traits" : [
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "XYItaez8M433qfWt" : {
@@ -411116,7 +411116,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Lawful"
+            "Loyal"
         ]
     },
     "183L006AcuLnHJbY" : {
@@ -411132,8 +411132,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Kagekuma",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Nindoru"
         ]
@@ -411204,9 +411204,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Kalavakus",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -411225,8 +411225,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -411262,8 +411262,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Kalkek",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Mutant",
             "Impie"
@@ -411283,7 +411283,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -411348,7 +411348,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Kanker",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
             "Âme liée"
         ]
@@ -411366,8 +411366,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Kanker",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant"
         ]
@@ -411385,7 +411385,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kannijo",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -411406,7 +411406,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Fantôme",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant"
         ]
@@ -411441,10 +411441,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Kapmek",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "vYMWNYvaKYxKm2Jh" : {
@@ -411461,9 +411461,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aquatique",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil"
+            "Mauvais"
         ]
     },
     "yq1BgQi0BsAMbU69" : {
@@ -411480,9 +411480,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aquatique",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil"
+            "Mauvais"
         ]
     },
     "hoqQ2x6x1tffC6wX" : {
@@ -411516,7 +411516,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Elfe",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "j86Opjp9z2cDKSNA" : {
@@ -411581,9 +411581,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Kargstaad",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -411601,9 +411601,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Géant de Kargstaad",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -411621,7 +411621,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Karina",
         "traits" : [
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -411657,7 +411657,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -411726,7 +411726,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Nuée",
             "Impie"
         ]
@@ -411744,10 +411744,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Kas Xi Rai",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "hh7OuFB5BQIrfeRT" : {
@@ -411762,7 +411762,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Kasa-obaké (tsukumogami)",
         "traits" : [
-            "Good",
+            "Bon",
             "Kami"
         ]
     },
@@ -411795,7 +411795,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Évaluateur Kashrishi",
         "traits" : [
             "Rare",
-            "Lawful"
+            "Loyal"
         ]
     },
     "TbkLKyfQI6hBwaVo" : {
@@ -411912,7 +411912,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Keff le lion (1-2)",
         "traits" : [
             "Animal",
-            "Evil"
+            "Mauvais"
         ]
     },
     "Nh3mKGv0uy1tovpL" : {
@@ -411928,7 +411928,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Keff le lion (3-4)",
         "traits" : [
             "Animal",
-            "Evil"
+            "Mauvais"
         ]
     },
     "z1TEwL0plpK4l2uf" : {
@@ -411960,9 +411960,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Kekker",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Homme-rat"
         ]
     },
@@ -411981,7 +411981,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Nain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "oVqkX1LugEW4qoXN" : {
@@ -411997,8 +411997,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Kelganth",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -412016,7 +412016,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chevalier sépulcre kellide",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -412034,7 +412034,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kelorbeyan Guard",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -412067,7 +412067,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Kemeneles",
         "traits" : [
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -412085,8 +412085,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Kemnébi",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -412123,7 +412123,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Changelin",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -412141,7 +412141,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kereek",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Kobold"
         ]
@@ -412193,8 +412193,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Kérinza",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -412211,10 +412211,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Kerrdremak",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "BWkN2cJBi6LtQJs3" : {
@@ -412230,7 +412230,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Keznin Nevarmo",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Tengu"
         ]
@@ -412248,7 +412248,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kharostan",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Humanoïde",
             "Impie",
@@ -412300,8 +412300,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Khisisi (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -412320,8 +412320,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Khisisi (7-8)",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -412435,8 +412435,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Khurfel",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -412488,7 +412488,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kieragan Skross",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -412539,9 +412539,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Kimilekki",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -412577,8 +412577,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Roi Harral",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -412596,10 +412596,10 @@ OBJECT.COMPENDIUM = {
         "text" : "King Merlokrep",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "waXVDOOvff9GtAbq" : {
@@ -412616,8 +412616,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Nuée"
         ]
     },
@@ -412668,7 +412668,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Roi Vesket",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Homme-lézard"
         ]
@@ -412701,7 +412701,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Kip le druide (1-2)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Halfelin"
         ]
     },
@@ -412717,7 +412717,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Kip le druide (3-4)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Halfelin"
         ]
     },
@@ -412737,8 +412737,8 @@ OBJECT.COMPENDIUM = {
             "Air",
             "Bête",
             "Feu",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "2bu9oGbB7UUTq2sR" : {
@@ -412754,7 +412754,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kirosthrek",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -412772,9 +412772,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Kiru",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -412790,7 +412790,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Kishi (Fey)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -412999,9 +412999,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Knurr Ragnulf",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -413035,9 +413035,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Kob Moleg",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -413054,10 +413054,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Zolgran, patronne des Kobolds (BI)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "JFmFuoOzCwc3hA1H" : {
@@ -413088,10 +413088,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage draconique kobold (1-14)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "R9eoGwQ2tudxUKxS" : {
@@ -413106,10 +413106,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage draconique kobold (Noir)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "93hZtLl9pRRfqI05" : {
@@ -413124,10 +413124,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage draconique kobold (Bleu)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "QaldZV2p9RpMXzzn" : {
@@ -413142,10 +413142,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage draconique kobold (Vert)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Kv7ciLOLN8vDgIGy" : {
@@ -413160,10 +413160,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage draconique kobold (PFS 1-11)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Tt9DtLxj1N2TBT9w" : {
@@ -413178,10 +413178,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage draconique Kobold (PFS 3-99)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "CJuHwIRCAgTB1SEl" : {
@@ -413196,10 +413196,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage draconique kobold (Rouge)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "kCRfBZqCugMQmdpd" : {
@@ -413214,10 +413214,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage draconique kobold (blanc)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "2fUyhm29ugKzkIdS" : {
@@ -413232,10 +413232,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Tisseur de sort kobold draconique",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "mYbZJQPzpXx9DfIq" : {
@@ -413299,10 +413299,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Éclaireur Kobold (1-14)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "5ss5AIhNdmoreHcd" : {
@@ -413317,10 +413317,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Éclaireur kobold (PFS 1-11)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "l1EWODWiDlDLQx0L" : {
@@ -413335,10 +413335,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Éclaireur kobold (PFS 3-99)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "X5UZZ6b6sq5JVJN9" : {
@@ -413370,10 +413370,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Kobold maître-des-pièges",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "4Axci50gPQArPg7d" : {
@@ -413421,10 +413421,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Kobold Tunnelrunner",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "BIZfjoz8DZt75EDn" : {
@@ -413455,10 +413455,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guerrier Kobold (1-14)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "dSA9TMhvF4yw20c7" : {
@@ -413473,7 +413473,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guerrier Kobold (PFS 1-11)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold"
         ]
@@ -413490,10 +413490,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guerrier kobold (PFS 2-11)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "psFZ9UdpJR4rRpEy" : {
@@ -413508,10 +413508,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guerrier Kobold (PFS 3-99)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "X6Avn6djuSmMPGrG" : {
@@ -413544,7 +413544,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kokogiak",
         "traits" : [
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "l6EuZR6zCdqyCywW" : {
@@ -413561,7 +413561,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -413578,10 +413578,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Kolo Harvan",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "PgBsMyjMITjQnCs8" : {
@@ -413598,7 +413598,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aéon",
             "Inévitable",
-            "Lawful",
+            "Loyal",
             "Veilleur"
         ]
     },
@@ -413631,7 +413631,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Korog",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -413649,7 +413649,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Korred",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -413667,9 +413667,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RqdL0YzNF1dG163i" : {
@@ -413686,8 +413686,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "XiO3tJlYmuZwOBaA" : {
@@ -413703,11 +413703,11 @@ OBJECT.COMPENDIUM = {
         "text" : "Koto Zékora",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Géant",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Oni",
             "Impie"
         ]
@@ -413743,9 +413743,9 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Hryngar",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "bgKwwvO0uDGD7XsG" : {
@@ -413798,9 +413798,9 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Hryngar",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "hOgYpdscvGo4MHHo" : {
@@ -413816,7 +413816,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Krampus",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Impie"
         ]
@@ -413834,7 +413834,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Krampus (L'avare cornu)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Impie"
         ]
@@ -413852,7 +413852,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Célébrant de Krampus",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Impie"
         ]
@@ -413870,8 +413870,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Krashk",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Kholo",
             "Humanoïde"
         ]
@@ -413890,7 +413890,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -413909,7 +413909,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Fée",
-            "Good",
+            "Bon",
             "Sprite"
         ]
     },
@@ -413926,7 +413926,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kressle",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -413945,7 +413945,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -413963,7 +413963,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -414014,8 +414014,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Krosovahn Mendesil",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -414033,8 +414033,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Krosovahn Mendesil (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -414053,8 +414053,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "OmN5yYg61HqlTcgW" : {
@@ -414146,7 +414146,7 @@ OBJECT.COMPENDIUM = {
             "Aquatique",
             "Bête",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -414183,8 +414183,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Garou"
@@ -414221,8 +414221,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "OsWFo87OQ4G67zMS" : {
@@ -414238,8 +414238,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Kurobozu",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -414257,7 +414257,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Kurshkin",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -414276,7 +414276,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "OF0fZDjNapydddM1" : {
@@ -414293,8 +414293,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "7LdB1zPPNiWX4Ji5" : {
@@ -414346,8 +414346,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Lacédon (Goule)",
         "traits" : [
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -414417,7 +414417,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Murmure de la Dame",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -414450,8 +414450,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Lakkai Simple-Croc",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -414553,7 +414553,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Amphibie",
-            "Evil"
+            "Mauvais"
         ]
     },
     "8sCLuGyghlIvMoBo" : {
@@ -414586,9 +414586,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "gztjujplfVCBVXv0" : {
@@ -414605,9 +414605,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "qV1bsHLfgI8xh0Nr" : {
@@ -414624,7 +414624,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Créature artificielle",
-            "Lawful",
+            "Loyal",
             "Virebois"
         ]
     },
@@ -414656,10 +414656,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Larcius",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "w8pkSmcvpZfp7Hsw" : {
@@ -414675,7 +414675,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Larraz Virtanne",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
             "Orque"
@@ -414694,8 +414694,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Laruhao",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -414830,7 +414830,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Laslunn",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Kholo",
             "Humanoïde"
         ]
@@ -414849,7 +414849,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Troupe",
             "Mort-vivant"
@@ -414937,7 +414937,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aberration",
             "Aquatique",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "L7IJO5z82nEN9IjM" : {
@@ -414971,7 +414971,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Squelette de plomb",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -414992,7 +414992,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -415159,9 +415159,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "xZjA4N72SIQ2zosk" : {
@@ -415193,10 +415193,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Lekmek",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "b7VoFnPimmOwx8nX" : {
@@ -415212,10 +415212,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Lelzeshin (Tiers 3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "QtDH32oEVWpFmlCi" : {
@@ -415231,10 +415231,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Lelzeshin (Tiers 5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "oTEsCGg0PxDNnj4p" : {
@@ -415267,9 +415267,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
+            "Chaotique",
             "Rêve",
-            "Evil"
+            "Mauvais"
         ]
     },
     "SjvmOu8v9haaZE1p" : {
@@ -415285,9 +415285,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Goule de Leng",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -415307,9 +415307,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
+            "Chaotique",
             "Rêve",
-            "Evil"
+            "Mauvais"
         ]
     },
     "76h3UluxYrlG8HEf" : {
@@ -415437,7 +415437,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Terre",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -415454,8 +415454,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Artisan léchi (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Léchi",
             "Plante"
         ]
@@ -415473,8 +415473,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Artisan léchi (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Léchi",
             "Plante"
         ]
@@ -415530,7 +415530,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Intangible"
         ]
     },
@@ -415547,8 +415547,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Mandragore Bruorsivi inférieur",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -415613,9 +415613,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Jabberwocky inférieur",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Tane"
         ]
     },
@@ -415649,9 +415649,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Manifestation mineure de Dahak",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Impie"
         ]
@@ -415737,7 +415737,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cyclope squelettique inférieur",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -415757,8 +415757,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Leucrotta",
         "traits" : [
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "bb5Z4z4EHb5LbCLK" : {
@@ -415827,9 +415827,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Lévaloch (PFS 6-17)",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -415865,7 +415865,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "2OBumnPBmrTgZRou" : {
@@ -415882,7 +415882,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Changelin",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Shisk"
         ]
@@ -415901,7 +415901,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Changelin",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Shisk"
         ]
@@ -415970,8 +415970,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Lèchalgue",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -415988,9 +415988,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Maître des mensonges",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -416008,8 +416008,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Buveur de vie bagarreur (mortifié)",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Mortifié",
             "Orque"
@@ -416158,7 +416158,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Revenant lion",
         "traits" : [
             "Animal",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -416194,7 +416194,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Lisavet",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -416231,9 +416231,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Petit frère Zibini",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gobelin",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Sylphe"
         ]
@@ -416251,9 +416251,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Petit frère Zibini (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gobelin",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Sylphe"
         ]
@@ -416271,8 +416271,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Petit homme dans les bois",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -416371,7 +416371,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Graffiti vivant (Sang)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle"
         ]
     },
@@ -416388,7 +416388,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Graffiti vivant (Craie)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle"
         ]
     },
@@ -416405,7 +416405,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Graffiti vivant (Encre)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle"
         ]
     },
@@ -416422,7 +416422,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Graffiti vivant (Huile)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle"
         ]
     },
@@ -416536,7 +416536,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Peinture murale vivante",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle"
         ]
     },
@@ -416571,7 +416571,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Lawful"
+            "Loyal"
         ]
     },
     "tvAlNMQluKDpfXMz" : {
@@ -416588,7 +416588,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Lawful"
+            "Loyal"
         ]
     },
     "pCDp2hdim12wonW5" : {
@@ -416605,7 +416605,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Lawful"
+            "Loyal"
         ]
     },
     "WfCLrFwwWSA7KRUu" : {
@@ -416622,7 +416622,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Lawful"
+            "Loyal"
         ]
     },
     "YdLf7y2ZHudpjWx9" : {
@@ -416816,7 +416816,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Guerrier homme-lézard",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Homme-lézard"
         ]
@@ -416833,7 +416833,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Llorona",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -416853,7 +416853,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Lloyd The Leaper",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -416870,7 +416870,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Loakan",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-lézard"
         ]
@@ -416904,8 +416904,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Loblobi",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -417005,10 +417005,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Lomok",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Néphilim"
         ]
     },
@@ -417058,7 +417058,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Long-horned Bison Beheaded",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie"
@@ -417077,7 +417077,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Lophiithu",
         "traits" : [
             "Peu courant",
-            "Evil"
+            "Mauvais"
         ]
     },
     "B4kIfCimsz8wfc0k" : {
@@ -417095,7 +417095,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "3h9BvfzrIU6fNxch" : {
@@ -417111,8 +417111,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Lord Nar",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -417147,9 +417147,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -417184,7 +417184,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Siktempore d'amour",
         "traits" : [
             "Rare",
-            "Good",
+            "Bon",
             "Siktempore",
             "Temps"
         ]
@@ -417318,7 +417318,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rôdeur de lumière (Fée)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -417354,8 +417354,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Aquatique",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "k4fqHhiax2GPrkbh" : {
@@ -417472,9 +417472,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Lyrma Marchemarais",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Gnome",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -417491,7 +417491,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Lyrt Cozurn",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -417583,7 +417583,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mafika Ayuwari",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -417934,9 +417934,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Maharaja (Rakshasa)",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa",
             "Impie"
         ]
@@ -417970,8 +417970,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Malarunk",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Charau",
             "Charau-ka"
@@ -417990,8 +417990,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Malgorzata Niska",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -418009,8 +418009,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Maliadi",
         "traits" : [
             "Bête",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "j0t62tXPYhBzCLUO" : {
@@ -418028,7 +418028,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aquatique",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "jkp7THTZMc0ivN8Y" : {
@@ -418139,8 +418139,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nuée de mandragores",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Plante",
             "Nuée"
         ]
@@ -418174,11 +418174,11 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Acide",
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon",
             "Électricité",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Poison",
             "Impie"
@@ -418213,8 +418213,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Manifestation de Qxal (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Plante"
         ]
@@ -418232,8 +418232,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Manifestation de Qxal (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Plante"
         ]
@@ -418298,9 +418298,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Paaridar"
         ]
     },
@@ -418402,10 +418402,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Marcien Blakros (7-8)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Ombre"
         ]
     },
@@ -418422,10 +418422,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Marcien Blakros (7-8)(Double d'ombre)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Ombre",
             "Convoqué"
         ]
@@ -418443,10 +418443,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Marcien Blakros (9-10)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Ombre"
         ]
     },
@@ -418463,10 +418463,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Marcien Blakros (9-10)(Double d'ombre)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Ombre"
         ]
     },
@@ -418482,8 +418482,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Marcon Tinol (1-2)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -418501,8 +418501,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Marcon Tinol (3-4)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -418538,7 +418538,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mari Lwyd",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -418555,7 +418555,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Maride (Génie)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
             "Génie",
             "Eau"
@@ -418573,9 +418573,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Marilith (Démon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -418593,7 +418593,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Markish Aghayarea",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -418695,7 +418695,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aéon",
             "Inévitable",
-            "Lawful",
+            "Loyal",
             "Veilleur"
         ]
     },
@@ -418712,8 +418712,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Mashkudu la brute",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -418856,10 +418856,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Sergeant Maître Morgroar (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "C0UQiPJLDm7vb0ZV" : {
@@ -418875,10 +418875,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Sergeant Maître Morgroar (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "ZoBq423Q9PMa3rDV" : {
@@ -418894,10 +418894,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Maître Xun",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "fBd8Cfe7fRtF8HoJ" : {
@@ -418930,7 +418930,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -418978,10 +418978,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Mateena Lumlin",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "uRcnysnmS8BSBvav" : {
@@ -419031,7 +419031,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Matsuki Shou",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -419117,7 +419117,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Créature artificielle",
             "Divin",
-            "Evil",
+            "Mauvais",
             "Golem",
             "Dénué d'intelligence"
         ]
@@ -419202,8 +419202,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Scrit indiscret",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -419329,8 +419329,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Meitremar",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -419365,7 +419365,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Meleeka Sanvara (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -419383,7 +419383,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Meleeka Sanvara (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -419401,7 +419401,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Monstre Melfesh",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Champignon"
         ]
     },
@@ -419519,7 +419519,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mélixie (Sprite)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Sprite"
         ]
@@ -419538,9 +419538,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Air",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
-            "Evil"
+            "Mauvais"
         ]
     },
     "OsBQYnlQxDgVNxWp" : {
@@ -419604,9 +419604,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Drake d'ombre menaçant",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Ombre"
         ]
     },
@@ -419624,9 +419624,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu",
-            "Lawful"
+            "Loyal"
         ]
     },
     "k77t59tuHjiDEXRm" : {
@@ -419642,8 +419642,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Meokdan",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Nindoru",
             "Impie"
@@ -419720,7 +419720,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mercenary Assassin",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -419771,7 +419771,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Marin mercenaire",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -419789,7 +419789,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Escouade de mercenaires",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde",
             "Troupe"
@@ -420072,8 +420072,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Metuak",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Humain",
             "Humanoïde",
@@ -420125,7 +420125,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mialari Docur",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
             "Humanoïde"
         ]
@@ -420180,7 +420180,7 @@ OBJECT.COMPENDIUM = {
             "Bête",
             "Froid",
             "Feu",
-            "Lawful"
+            "Loyal"
         ]
     },
     "TmvTgG1M8nzC5Q0K" : {
@@ -420257,8 +420257,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Minargul",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -420277,7 +420277,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Eau"
         ]
@@ -420295,7 +420295,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Marionnette mentale",
         "traits" : [
             "Peu courant",
-            "Lawful",
+            "Loyal",
             "Vase"
         ]
     },
@@ -420343,8 +420343,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ministre du tumulte (Vampire Jiang-shi)",
         "traits" : [
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -420364,7 +420364,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "vN2alMciNlKpBpKN" : {
@@ -420396,8 +420396,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Miogimo",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -420564,9 +420564,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Miriel Grisefeuille",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -420696,8 +420696,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Siktempore de souffrance",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Siktempore",
             "Temps"
         ]
@@ -420764,7 +420764,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Miss Whisper",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Sahkil",
             "Impie"
@@ -420817,9 +420817,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Monsieur Bec",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -420837,8 +420837,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Félide",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -420870,10 +420870,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mitflit (PFS 1-02)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin",
-            "Lawful"
+            "Loyal"
         ]
     },
     "8G0V3AjaLUkTbq0H" : {
@@ -420889,10 +420889,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Mitflit furtif",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin",
-            "Lawful"
+            "Loyal"
         ]
     },
     "4Bvb7rVBB5gg7a2N" : {
@@ -420962,8 +420962,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Mivanian Soldier",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Tengu"
         ]
@@ -421031,8 +421031,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Seugathi"
         ]
     },
@@ -421064,10 +421064,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mobana",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Néphilim"
         ]
     },
@@ -421248,9 +421248,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Mogaran",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -421267,8 +421267,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mohrg",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -421354,7 +421354,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Ange",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint"
         ]
     },
@@ -421371,10 +421371,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Protecteur monastique (3-4)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "zzbBBSmjvCzJ6lyt" : {
@@ -421390,10 +421390,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Protecteur monastique (5-6)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "bBCYy91DecP2Y8Ax" : {
@@ -421426,8 +421426,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Monk of Kugaptee",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -421576,7 +421576,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -421595,7 +421595,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "DYBZniwR1Ip4inVr" : {
@@ -421610,8 +421610,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Morlock",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -421628,8 +421628,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultiste morlock",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Morlock"
         ]
@@ -421647,8 +421647,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ingénieur morlock",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Morlock"
         ]
@@ -421665,8 +421665,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Récupérateur morlock",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Morlock"
         ]
@@ -421746,7 +421746,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mosghuta, la vache Boss",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -421766,7 +421766,7 @@ OBJECT.COMPENDIUM = {
         "text" : "La Sorcière moustique",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -421783,7 +421783,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sorcière moustique (l'Hémoprophétesse)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -421800,7 +421800,7 @@ OBJECT.COMPENDIUM = {
         "text" : "La Sorcière moustique (Légion sangsues)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -421817,7 +421817,7 @@ OBJECT.COMPENDIUM = {
         "text" : "La Sorcière moustique (Voyante des nuées)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -421852,7 +421852,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Changelin",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -421905,7 +421905,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "L5cNazEKC5gASp41" : {
@@ -421922,7 +421922,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "rrlWzq8qKpOgaq7P" : {
@@ -422003,7 +422003,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Ange",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint"
         ]
     },
@@ -422039,7 +422039,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RUXPx9VPJCmuD1V8" : {
@@ -422055,7 +422055,7 @@ OBJECT.COMPENDIUM = {
         "text" : "M. Chitters (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Veilleur",
             "Protéen"
         ]
@@ -422073,7 +422073,7 @@ OBJECT.COMPENDIUM = {
         "text" : "M. Chitters (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Veilleur",
             "Protéen"
         ]
@@ -422108,7 +422108,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Spore de mu",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Champignon"
         ]
     },
@@ -422125,7 +422125,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Limon rampant",
         "traits" : [
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "ZtSb3mHZ5sD2uqHd" : {
@@ -422222,7 +422222,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mumkuh",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Zombi"
@@ -422240,7 +422240,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Chat momifié",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -422258,7 +422258,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Brute momie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Momie",
             "Mort-vivant",
@@ -422294,7 +422294,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Momie gardienne (PFS 3-09)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -422331,7 +422331,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Momie du prophète de Seth",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -422349,7 +422349,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Titubeur momie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Momie",
             "Mort-vivant",
@@ -422368,8 +422368,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Momie valet",
         "traits" : [
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -422388,9 +422388,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Munagola (Diable)",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -422543,9 +422543,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Murmure",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "2K0oJcLauMwyRNZQ" : {
@@ -422561,8 +422561,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Murschen",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Skulk"
         ]
@@ -422598,7 +422598,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "nSFA4Kei2Gyf7dc6" : {
@@ -422616,7 +422616,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "jaUUH2i5UQZYQqab" : {
@@ -422632,8 +422632,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Muse ectoplasmique",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -422705,7 +422705,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Dragon",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Mutant"
         ]
     },
@@ -422738,8 +422738,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mastodonte kholo mutant",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Kholo",
             "Humanoïde",
             "Mutant"
@@ -422758,9 +422758,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Drake d'ombre mutant",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Ombre"
         ]
     },
@@ -422864,7 +422864,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Air",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
             "Génie"
         ]
@@ -422897,7 +422897,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Myrna Rath",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Guenaude",
             "Humanoïde",
@@ -422934,7 +422934,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "AQw3uql8ovK4NPPi" : {
@@ -423070,9 +423070,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nabasu (Démon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -423108,7 +423108,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Cqi8jadYpUTajIC6" : {
@@ -423272,7 +423272,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -423306,7 +423306,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Lézard Najra",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon"
         ]
     },
@@ -423339,9 +423339,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nalfeshnie (Démon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -423410,8 +423410,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Namorrodor",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Ombre",
             "Mort-vivant",
             "Impie"
@@ -423447,8 +423447,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Narlo Nyrell",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -423466,7 +423466,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Narlynark",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold"
         ]
@@ -423500,9 +423500,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "AmkhY7NErzNgbsN0" : {
@@ -423534,9 +423534,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Nashaxian Le colérique",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -423553,9 +423553,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Nashaxian Le blasé",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -423609,9 +423609,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Nathatel",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -423628,9 +423628,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Nathael (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -423647,9 +423647,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Nathatel (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -423666,9 +423666,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Nathatel (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -423751,8 +423751,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ndede",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -423786,7 +423786,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécromutant saccageur",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mutant",
             "Mort-vivant",
             "Impie"
@@ -423805,7 +423805,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécromutant frappeur",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mutant",
             "Mort-vivant",
             "Impie"
@@ -423824,7 +423824,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Necrohusk",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -423858,7 +423858,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Troupe de nécromancien",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Troupe"
         ]
@@ -423876,7 +423876,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécromunculus",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -423909,8 +423909,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Neidre Fliavazzana (3-4)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gnome",
             "Humanoïde"
         ]
@@ -423927,8 +423927,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Neidre Fliavazzana (5-6)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gnome",
             "Humanoïde"
         ]
@@ -423963,7 +423963,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nemhaith",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -423983,7 +423983,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nemmia Roncecape",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde"
         ]
@@ -424001,7 +424001,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nenchuuj",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Sahkil",
             "Impie"
@@ -424021,8 +424021,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "FHnWzK7DsniqZWzG" : {
@@ -424038,7 +424038,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Néréide (Fey)",
         "traits" : [
             "Aquatique",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Eau"
         ]
@@ -424123,9 +424123,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Névashi (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa",
             "Impie"
         ]
@@ -424143,9 +424143,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Névashi (7-8)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa",
             "Impie"
         ]
@@ -424164,7 +424164,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "w2N0foudBFcRCaHK" : {
@@ -424180,8 +424180,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nhakazarin",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -424201,7 +424201,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Golem",
             "Dénué d'intelligence"
         ]
@@ -424250,7 +424250,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guenaude de la nuit",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Guenaude",
             "Humanoïde",
@@ -424287,7 +424287,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Manifesteurs nocturnes",
         "traits" : [
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Troupe",
             "Mort-vivant"
@@ -424324,8 +424324,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "IBfXxdi8ja4095km" : {
@@ -424359,8 +424359,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nihiris",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -424380,9 +424380,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Nikaramsa (Asura)",
         "traits" : [
             "Asura",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -424399,7 +424399,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nilak",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -424432,8 +424432,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nils Kelveken",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -424470,8 +424470,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde du corps de la Neuvième armée",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -424489,7 +424489,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cambrioleur de la neuvième armée",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -424507,7 +424507,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Receleur de la Neuvième armée",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -424525,10 +424525,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde de la Neuvième armée",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "WaTrewLfMf8WH0O9" : {
@@ -424544,7 +424544,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mage de la Neuvième armée",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -424562,10 +424562,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Agent de la Neuvième armée",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RLBOKSaMrOCA4fdZ" : {
@@ -424581,8 +424581,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Voyou de la Neuvième armée",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -424600,7 +424600,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Soldat de la Neuvième armée",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -424618,7 +424618,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mage de guerre de la Neuvième armée",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -424637,8 +424637,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "gdTJOwXUwwhKAzlR" : {
@@ -424654,8 +424654,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nishkiv le Poignard",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -424707,7 +424707,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Elfe",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -424757,8 +424757,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nolly Peltry",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Halfelin",
             "Humanoïde"
         ]
@@ -424791,8 +424791,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Noolik",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -424811,8 +424811,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "QSa1PbcvbgDv8Zpr" : {
@@ -424829,8 +424829,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "dqsQutshiegWaFPQ" : {
@@ -424847,8 +424847,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "AsfjgDmWkUxPI6m8" : {
@@ -424865,8 +424865,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "Mt053Q3jCVLXp6us" : {
@@ -424883,8 +424883,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "6UkZJRICusE2EOhS" : {
@@ -424901,8 +424901,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "3KNblm2fWM6XLiS7" : {
@@ -424919,8 +424919,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "zhw2TOrXkWyvle5S" : {
@@ -424937,8 +424937,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "APu2EqTJ4QdHkwtR" : {
@@ -424955,8 +424955,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "cQMM2Ld0IBM9GcDo" : {
@@ -424972,7 +424972,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Empoisonneur Norgorbérite",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -424989,7 +424989,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Espion norgorberite",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -425024,7 +425024,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Fée",
-            "Lawful"
+            "Loyal"
         ]
     },
     "9X5FaZMvR8zocTPH" : {
@@ -425229,7 +425229,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ntavi",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -425247,8 +425247,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nualia",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -425316,8 +425316,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nuglub (Gremlin)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -425334,8 +425334,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nuglub (PFS 2-00)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -425352,8 +425352,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nuglub (PFS 3-18)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -425371,7 +425371,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nugrah",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -425456,8 +425456,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Archer Nwanyien",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -425475,7 +425475,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Défenseur Nwanyien",
         "traits" : [
             "Peu courant",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -425492,8 +425492,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nyamat Mshwe",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -425512,7 +425512,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Dhampir",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -425530,8 +425530,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nydazuul",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Qlippoth",
             "Impie"
@@ -425550,7 +425550,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nyctère (sprite)",
         "traits" : [
             "Fée",
-            "Good",
+            "Bon",
             "Sprite"
         ]
     },
@@ -425584,8 +425584,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nyogoth (Qlippoth)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Qlippoth",
             "Impie"
@@ -425604,8 +425604,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nyrissa",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Nymphe"
         ]
@@ -425623,7 +425623,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nyzuros",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
             "Humanoïde"
@@ -425829,7 +425829,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Obrousien",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -425848,7 +425848,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -425867,8 +425867,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Seugathi"
         ]
     },
@@ -426051,7 +426051,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -426070,7 +426070,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Parieur vexé",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -426087,7 +426087,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Flambeur vexé",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -426138,8 +426138,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ogre",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -426204,8 +426204,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Glouton ogre (PFS 1-05)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -426239,7 +426239,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ogre Hurler",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -426256,8 +426256,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ogre Limace",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -426321,7 +426321,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ogthup (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gobelin",
             "Humanoïde",
             "Sbire"
@@ -426340,7 +426340,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ogthup (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gobelin",
             "Humanoïde",
             "Sbire"
@@ -426411,7 +426411,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Impie"
@@ -426482,7 +426482,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Créature artificielle",
             "Divin",
-            "Lawful",
+            "Loyal",
             "Dénué d'intelligence"
         ]
     },
@@ -426515,7 +426515,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Old Thornbarker",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Plante",
             "Bois"
         ]
@@ -426549,8 +426549,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Oleg",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -426568,7 +426568,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Oléthrodaémon (Daémon)",
         "traits" : [
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -426673,7 +426673,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -426840,9 +426840,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Omertius, L'Engorgé",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -426860,9 +426860,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Omertius, Le Gorgé",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -426985,11 +426985,11 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Onidoshi (Oni)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Géant",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Oni",
             "Impie"
         ]
@@ -427007,7 +427007,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Onryo",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -427044,7 +427044,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Orque"
         ]
     },
@@ -427062,7 +427062,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "ZpSLUDoO0WmxwLCG" : {
@@ -427079,7 +427079,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "JXWHVfaSm3eHIb5v" : {
@@ -427095,10 +427095,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Commandant de l'Alliance Onyx",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Ombre"
         ]
     },
@@ -427115,7 +427115,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Exécuteur de l'Alliance Onyx",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
             "Ombre"
@@ -427134,10 +427134,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Officier de l'Alliance Onyx",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Ombre"
         ]
     },
@@ -427154,7 +427154,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Éclaireur de l'Alliance Onyx",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
             "Ombre"
@@ -427241,8 +427241,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Opkhérab",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -427328,8 +427328,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Alchimiste orque",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -427346,8 +427346,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Alchimiste orc",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -427396,8 +427396,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Commandant orc",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -427527,8 +427527,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Baroudeur orc",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -427658,8 +427658,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Démonologiste orc",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -427676,7 +427676,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Égorgeur orc",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Orque"
         ]
@@ -427711,8 +427711,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ordwi",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -427832,8 +427832,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Amphibie",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "kohQQtOfhwxbzWZB" : {
@@ -427953,9 +427953,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Osyluth (Diable)",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -427972,9 +427972,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Otari Ilvashti",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fantôme",
-            "Good",
+            "Bon",
             "Intangible",
             "Spirituel",
             "Mort-vivant"
@@ -428061,7 +428061,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Imentesh véloce",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Veilleur",
             "Protéen"
         ]
@@ -428096,8 +428096,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "cINSKPBcnWgzeTFx" : {
@@ -428115,7 +428115,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Créature artificielle",
             "Golem",
-            "Good"
+            "Bon"
         ]
     },
     "8uUkBJlMvKlJWtKx" : {
@@ -428258,8 +428258,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Caligni",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -428276,7 +428276,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Paga Nikohian",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Halfelin",
             "Humanoïde"
         ]
@@ -428459,9 +428459,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Pairaka (One-Shot #4)",
         "traits" : [
             "Div",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -428495,8 +428495,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Pakano",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -428515,9 +428515,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil"
+            "Mauvais"
         ]
     },
     "94fOoBeUT8PgTywH" : {
@@ -428551,7 +428551,7 @@ OBJECT.COMPENDIUM = {
             "Fée",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "xnrXf66rFvAfyhE9" : {
@@ -428566,9 +428566,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Skelm des palais",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm"
         ]
     },
@@ -428603,7 +428603,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Souverain pâle",
         "traits" : [
             "Rare",
-            "Lawful",
+            "Loyal",
             "Mort-vivant"
         ]
     },
@@ -428620,7 +428620,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Étranger pâle (Revenant)",
         "traits" : [
             "Rare",
-            "Lawful",
+            "Loyal",
             "Mort-vivant"
         ]
     },
@@ -428670,7 +428670,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Palzu",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Kholo",
             "Humanoïde"
         ]
@@ -428722,7 +428722,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pappy Draigehan",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -428739,7 +428739,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pappy Draghean (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -428756,9 +428756,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Paravaax (3-4)",
         "traits" : [
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil"
+            "Mauvais"
         ]
     },
     "1eeMzFoSPuQAAsiY" : {
@@ -428774,9 +428774,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Paravaax (5-6)",
         "traits" : [
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil"
+            "Mauvais"
         ]
     },
     "GmK9VzDtB1i7pmGI" : {
@@ -428793,7 +428793,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Dhampir",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -428863,8 +428863,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Path Maiden",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -428884,8 +428884,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Path Maiden (Spring's Path)",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -428991,7 +428991,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Capitaine-Aventurier des Éclaireurs",
         "traits" : [
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -429009,7 +429009,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pavetta Stroon-Drélev",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -429110,7 +429110,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Queue de Pélastre",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Veilleur",
             "Protéen"
         ]
@@ -429144,8 +429144,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Pelmo",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -429163,9 +429163,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Pélude",
         "traits" : [
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Bz8Sexx3bGFhE1Lq" : {
@@ -429252,7 +429252,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Penqual",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Sahkil",
             "Nuée",
@@ -429308,9 +429308,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Péri",
         "traits" : [
             "Céleste",
-            "Chaotic",
+            "Chaotique",
             "Feu",
-            "Good",
+            "Bon",
             "Saint"
         ]
     },
@@ -429327,9 +429327,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Périzia (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Génie",
             "Eau"
         ]
@@ -429347,9 +429347,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Périzia (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Génie",
             "Eau"
         ]
@@ -429367,8 +429367,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Péryton",
         "traits" : [
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "wqJDAf89wSAdG0qy" : {
@@ -429385,8 +429385,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "ffzfTw9KfaJopkCx" : {
@@ -429403,8 +429403,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -429422,8 +429422,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "t92NDPmfXnOke88G" : {
@@ -429439,7 +429439,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pesgahi l'empoisonneur",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -429597,7 +429597,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Éthéré",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Fantôme",
             "Spirituel"
@@ -429617,7 +429617,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Éthéré",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Fantôme",
             "Spirituel"
@@ -429673,7 +429673,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Éthéré",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Fantôme",
             "Spirituel"
@@ -429693,7 +429693,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Éthéré",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Fantôme",
             "Spirituel"
@@ -429950,9 +429950,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "GXmIABEvzmySOHRH" : {
@@ -430021,7 +430021,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Voyou mariné",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -430071,7 +430071,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pin Tintenboucle",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Sprite"
         ]
@@ -430104,7 +430104,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Brute des pins",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -430218,7 +430218,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -430305,7 +430305,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Pixie (PFS 2-00)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Sprite"
         ]
@@ -430354,7 +430354,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Géant de la pestilence",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -430389,7 +430389,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Sombie pestiféré",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Champignon",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -430408,7 +430408,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Zombie pestifiérée (PFS 2-15)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Goule",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -430445,7 +430445,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aquatique",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Eau"
         ]
@@ -430498,7 +430498,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Ange",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint"
         ]
     },
@@ -430561,8 +430561,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Léchi Prune (1-2)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Léchi",
             "Plante"
         ]
@@ -430579,8 +430579,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Léchi Prune (3-4)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Léchi",
             "Plante"
         ]
@@ -430614,8 +430614,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Avaleur de poison",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -430632,9 +430632,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Spectre de la salle d'empoisonnement",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -430699,7 +430699,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Polong",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -430737,9 +430737,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Poltergeist (Main Sainte)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant",
             "Impie"
@@ -430759,11 +430759,11 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Halfelin",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -430781,11 +430781,11 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Halfelin",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -430802,8 +430802,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Popobawa",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -430903,8 +430903,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Astral",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "c3YWo3zyPsybTYhC" : {
@@ -430920,10 +430920,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Amas de mécanismes possédé",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Mécanique",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "J7dnmfDzygsR1mLq" : {
@@ -430958,7 +430958,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Éthéré",
-            "Evil",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -430975,7 +430975,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bombardier des Punks Poudrenoire",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -430992,7 +430992,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Artilleur des Punks Poudrenoire",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -431027,7 +431027,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Félide",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -431045,7 +431045,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -431064,7 +431064,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Dragon",
             "Terre",
-            "Evil"
+            "Mauvais"
         ]
     },
     "Kmr8s4sEMn365d5M" : {
@@ -431080,10 +431080,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Mitflit de l'atelier à farces",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin",
-            "Lawful"
+            "Loyal"
         ]
     },
     "yUzeqpglgpcn34Yc" : {
@@ -431115,7 +431115,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Prazil",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Kobold"
         ]
@@ -431133,9 +431133,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Chef de choeur",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie",
             "Velstrac"
         ]
@@ -431152,8 +431152,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Lapin prédateur",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -431266,7 +431266,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Prêtre de Noirs Doigts",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -431299,8 +431299,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Prêtre de Kabriri (Goule)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -431434,7 +431434,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -431469,7 +431469,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -431549,8 +431549,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Capitaine corsaire",
         "traits" : [
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -431585,7 +431585,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Profane Ghoul",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -431606,7 +431606,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "uCZmZ9wCwvLA57cp" : {
@@ -431722,8 +431722,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Jiang-shi provincial",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -431742,8 +431742,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Rôdeur nécrophage",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -431763,7 +431763,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -431780,7 +431780,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Psstpsstmitl",
         "traits" : [
             "Animal",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "DCxybi9yVMw1rhBq" : {
@@ -431830,8 +431830,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "tBY1ayiQyI5tyME6" : {
@@ -431847,8 +431847,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ptiro Valner (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -431866,8 +431866,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ptiro Valner (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -431972,7 +431972,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Pugwampi (FdM)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -432042,7 +432042,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -432088,7 +432088,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pups",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Mort-vivant"
         ]
     },
@@ -432139,7 +432139,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Purrodaémon (Daémon)",
         "traits" : [
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -432274,8 +432274,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Pyrogeist",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -432364,9 +432364,9 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Hryngar",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Ao8hNYvOeo2HbJ5p" : {
@@ -432415,7 +432415,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Quara Orshendiel",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Drow",
             "Elfe",
             "Humanoïde"
@@ -432467,9 +432467,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Quasit (Démon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -432488,7 +432488,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aquatique",
             "Élémentaire",
-            "Lawful",
+            "Loyal",
             "Eau"
         ]
     },
@@ -432522,7 +432522,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Queen Kawlinawk",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -432539,7 +432539,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Reine sluagh",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Mort-vivant",
             "Impie"
@@ -432575,8 +432575,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Quelaunt",
         "traits" : [
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "G5OY8UMEOrbycZZc" : {
@@ -432656,8 +432656,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Viflin",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -432674,8 +432674,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Viflin (PFS 2-00)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -432692,7 +432692,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Quintessa Maray",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -432711,7 +432711,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "3u4toki9EeSRvcs2" : {
@@ -432728,7 +432728,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aberration",
             "Aquatique",
-            "Evil"
+            "Mauvais"
         ]
     },
     "VCn8GC3XXCES5Cns" : {
@@ -432744,7 +432744,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Quoppopak Mummy",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Momie",
             "Mort-vivant",
             "Impie"
@@ -432781,8 +432781,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -432800,8 +432800,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Qxal, le Monarque Épineux",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -432834,9 +432834,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Racharak",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Humanoïde",
             "Charau",
@@ -432924,8 +432924,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage enragé (3-4)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -432944,8 +432944,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage enragé (5-6)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -432966,7 +432966,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "QhFUhlZl1bvUrtPs" : {
@@ -432999,7 +432999,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Champignon",
-            "Good",
+            "Bon",
             "Léchi"
         ]
     },
@@ -433016,7 +433016,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Scribe de la pluie",
         "traits" : [
             "Elfe",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -433053,8 +433053,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Draugr relevé",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -433072,9 +433072,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rakshasa raja",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa",
             "Impie"
         ]
@@ -433142,7 +433142,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ralso",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Orque"
@@ -433160,10 +433160,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ralthiss (1-2)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Tnq5pjDMMSmPkBtB" : {
@@ -433179,7 +433179,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ralthiss (3-4)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -433231,10 +433231,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Ran-to (Niveau 14)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "9WcpNMJJqF3cLTqT" : {
@@ -433250,10 +433250,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Ran-to (Niveau 16)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "qW8stNdPqQwibYQz" : {
@@ -433269,10 +433269,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Ran-to (Niveau 20)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "bO3DhcY4fumsjnW4" : {
@@ -433287,8 +433287,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rancorous Druids",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Troupe"
         ]
@@ -433324,8 +433324,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rancorous Priesthood",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Troupe"
         ]
@@ -433343,7 +433343,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage garde raptor",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -433361,7 +433361,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Squelette de Raséri Kanton",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -433380,8 +433380,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Raskus",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Tengu"
         ]
@@ -433447,8 +433447,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cerveau ratajin",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -433499,7 +433499,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -433516,7 +433516,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Raven Nicoletta",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -433604,7 +433604,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ravenile Ravageur",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-lézard"
         ]
@@ -433670,7 +433670,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Nerf-vif",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -433740,7 +433740,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Razu",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Tengu"
         ]
@@ -433824,8 +433824,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Reast Mycer (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -433843,8 +433843,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Reast Mycer (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -433912,9 +433912,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Chasseur du soleil renaissant",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Feu",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -433932,9 +433932,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Mage du soleil renaissant",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Feu",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -433952,9 +433952,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Combattant du soleil renaissant",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Feu",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -433990,7 +433990,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Savant fou Akitonian",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -434024,7 +434024,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Parouilleur de reconnaissance",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -434059,8 +434059,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "UOXavVdqiOPyB6xa" : {
@@ -434108,9 +434108,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon rouge (Adulte, Incantateur)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -434126,9 +434126,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon rouge (Adulte, Chromatique)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -434145,9 +434145,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Dragon rouge (Vénérable, Incantateur)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -434164,9 +434164,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Dragon rouge (Vénérable, Chromatique)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -434182,9 +434182,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon rouge (Jeune, Incantateur)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -434200,9 +434200,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon rouge (Jeune, Chromatique)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -434300,8 +434300,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Red-Hooded Thatchling",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -434366,8 +434366,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cavalerie bonne rouge",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -434434,7 +434434,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aberration",
             "Aquatique",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "0DudqNVGfXC39umi" : {
@@ -434481,7 +434481,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -434550,9 +434550,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Mortifié"
         ]
     },
@@ -434569,9 +434569,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vestige de Barzillai",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -434605,7 +434605,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ren Mei Li",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -434623,8 +434623,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Anadi",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -434773,8 +434773,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Xulgath suintant de résine",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -434811,8 +434811,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "MKYtgU2G42jk2Dwo" : {
@@ -434829,7 +434829,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -434978,7 +434978,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Reth",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-lézard"
         ]
@@ -435027,7 +435027,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Révinus (1-2)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -435045,7 +435045,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Révinus (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -435097,7 +435097,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Revna le Vaillant (5-6)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -435115,7 +435115,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Revna le Vaillant (7-8)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -435165,7 +435165,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rhenei (1-2)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -435183,7 +435183,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rhenei (3-4)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Homme-rat"
         ]
@@ -435201,7 +435201,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rhévanna",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -435219,7 +435219,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rhino Warriors",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -435253,8 +435253,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "yj2nhIS8ZsAJh2l5" : {
@@ -435365,7 +435365,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Eau"
         ]
@@ -435437,7 +435437,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rigg Gargadilly",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -435646,7 +435646,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rin",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fantôme",
             "Intangible",
             "Kitsune",
@@ -435685,7 +435685,7 @@ OBJECT.COMPENDIUM = {
             "Elfe",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "SeLGzSRvXzRiaUGJ" : {
@@ -435701,7 +435701,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Volpépite",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -435736,8 +435736,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Double funèbre",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Plante"
         ]
@@ -436030,8 +436030,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Tueur de cadavre rival",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -436049,8 +436049,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécromancien rival",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -436102,7 +436102,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "zpXQHbe037haBVmD" : {
@@ -436119,7 +436119,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "56U7JoNKbci67vRE" : {
@@ -436136,7 +436136,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "MdkbAYfKgIvtTxBO" : {
@@ -436153,7 +436153,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "EYr9GBleLFezHqBk" : {
@@ -436170,7 +436170,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "1WBoIEFSt54GDpNp" : {
@@ -436186,7 +436186,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Voleur novice",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -436320,9 +436320,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
+            "Chaotique",
             "Rêve",
-            "Evil"
+            "Mauvais"
         ]
     },
     "vRMKs6dHHWzQ1k62" : {
@@ -436390,8 +436390,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "ovrQ2R9HJJhC1Yij" : {
@@ -436407,9 +436407,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Roru",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -436442,8 +436442,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bombardier purulent",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie"
@@ -436501,7 +436501,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Dragon",
             "Terre",
-            "Evil"
+            "Mauvais"
         ]
     },
     "kuweiMAfqrigtGj1" : {
@@ -436549,9 +436549,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Ruanna Nyamma",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -436569,7 +436569,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ruby",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Halfelin",
             "Humanoïde"
         ]
@@ -436602,7 +436602,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Voyou",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -436619,7 +436619,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Voyou (Q11)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -436656,8 +436656,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Rumin Purgo",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gnome",
             "Humanoïde"
         ]
@@ -436692,7 +436692,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Génie"
         ]
@@ -436877,7 +436877,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Liche runique",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -436946,7 +436946,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Runt (1-2)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Sbire"
         ]
     },
@@ -436963,7 +436963,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Runt (3-4)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Sbire"
         ]
     },
@@ -437064,8 +437064,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Guenaude de rouille",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -437130,7 +437130,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rust Zombie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -437150,8 +437150,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Rustsworn Initiate",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -437186,10 +437186,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Mae la Rouille",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Guenaude",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RxB7Hj5E3kGcE9Fi" : {
@@ -437205,7 +437205,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Fetchelin furtif impitoyable",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde"
         ]
@@ -437258,7 +437258,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Homme-rat"
         ]
     },
@@ -437277,10 +437277,10 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aiuvarin",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Fyzj8WVOlsuTWTTU" : {
@@ -437365,8 +437365,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aberration",
             "Air",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "4TB1eo3O22khMyDU" : {
@@ -437382,8 +437382,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Liza l'Attristée",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Néphilim"
@@ -437566,9 +437566,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Poltergeists de Saggorak",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant",
             "Impie"
@@ -437588,7 +437588,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -437606,7 +437606,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Crieur funèbre Sahreg",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -437641,7 +437641,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sakuachi",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -437694,9 +437694,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Salamandre (Élémentaire, feu)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -437713,7 +437713,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Salathiss",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Mutant",
             "Homme-serpent"
@@ -437767,8 +437767,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Capitaine pirate fantôme de saumure",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -437841,7 +437841,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -437861,7 +437861,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Créature artificielle",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence"
         ]
     },
@@ -437945,9 +437945,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Sard",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Électricité",
-            "Evil",
+            "Mauvais",
             "Plante",
             "Tane"
         ]
@@ -438030,8 +438030,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Sarvel Famine-Éternelle",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Humanoïde",
             "Impie",
@@ -438067,7 +438067,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Satindre Morne",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -438101,7 +438101,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Dinosaure",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -438119,7 +438119,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Dinosaure",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -438154,7 +438154,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "jMxFlkAbepA47sHb" : {
@@ -438221,9 +438221,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Coatl",
-            "Good"
+            "Bon"
         ]
     },
     "p1cVQgdWgs1PhbE3" : {
@@ -438348,8 +438348,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "2p7MEk4SdXfLbzxO" : {
@@ -438382,9 +438382,9 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Acide",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "mYJ6NNthl702Pz2s" : {
@@ -438400,7 +438400,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Agent de la Triade Écarlate",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -438417,10 +438417,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Boss de la Triade Écarlate",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Lx5JiVOGWnzzjCrW" : {
@@ -438436,8 +438436,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Cogneur de la Triade Écarlate",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -438455,10 +438455,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Sbire de la Triade Écarlate",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "gF8Qy1k8gPBEUBAd" : {
@@ -438473,10 +438473,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Magicien de la Triade Écarlate",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Néphilim"
         ]
     },
@@ -438493,8 +438493,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Empoisonneur de la Triade Écarlate",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -438512,8 +438512,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fureteur de la Triade Écarlate",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -438532,7 +438532,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -438550,9 +438550,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Voyou de la Triade Écarlate",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -438571,8 +438571,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Rêve",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "CLntGVs7cAIL9Trk" : {
@@ -438589,7 +438589,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -438625,7 +438625,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "IF1DWtelPtUF5aKh" : {
@@ -438641,9 +438641,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Troll des cavernes brûlé",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -438679,8 +438679,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc de la Terre brûlée (Clipper) (5-6)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -438698,8 +438698,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc de la Terre brûlée (Clipper) (7-8)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -438717,8 +438717,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc de la Terre brûlée (Éclaireur) (5-6)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -438736,8 +438736,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc de la Terre brûlée (Éclaireur) (7-8)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -438755,8 +438755,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc de la Terre brûlée (Tireur d'élite) (5-6)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -438774,8 +438774,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc de la Terre brûlée (Tireur d'élite) (7-8)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -438793,7 +438793,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Scorching Sun Cultist",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -438810,7 +438810,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Molosse bafoué",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -438863,7 +438863,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Aquatique",
-            "Evil"
+            "Mauvais"
         ]
     },
     "z8rv7nCOIH8AgINW" : {
@@ -438945,7 +438945,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Crieur soufré",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel"
         ]
@@ -438963,8 +438963,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Scrit",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -438996,8 +438996,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Arbre faux",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -439052,9 +439052,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Baron diable des mers",
         "traits" : [
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Mutant",
             "Sea",
             "Diable des mers"
@@ -439073,9 +439073,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Brute diable des mers",
         "traits" : [
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Sea",
             "Diable des mers"
         ]
@@ -439094,9 +439094,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Sea",
             "Diable des mers"
         ]
@@ -439114,9 +439114,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Diable des mers envahisseur",
         "traits" : [
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Sea",
             "Diable des mers"
         ]
@@ -439134,9 +439134,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Éclaireur diable des mers",
         "traits" : [
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Sea",
             "Diable des mers"
         ]
@@ -439265,7 +439265,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Eau"
         ]
     },
@@ -439330,7 +439330,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Capitaine marinier",
         "traits" : [
             "Aquatique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
             "Humanoïde"
         ]
@@ -439348,7 +439348,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pêcheur marinier",
         "traits" : [
             "Aquatique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
             "Humanoïde"
         ]
@@ -439403,7 +439403,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Gardienne des secrets",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -439490,7 +439490,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Génie"
         ]
     },
@@ -439508,7 +439508,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aquatique",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Nuée",
             "Mort-vivant",
@@ -439528,8 +439528,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Esprit fulminant",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -439567,8 +439567,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Seldeg Bheldis",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -439601,7 +439601,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Seldrick Dralston (1-2)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -439619,7 +439619,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Seldrick Dralston (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -439707,8 +439707,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Amphibie",
             "Bourbiérin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -439742,7 +439742,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultiste Homme-serpent",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-serpent"
         ]
@@ -439760,7 +439760,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Homme-serpent écaille de granit",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Mutant",
             "Homme-serpent"
@@ -439779,7 +439779,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Homme-serpent invocateur de venin",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-serpent"
         ]
@@ -439797,9 +439797,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Serraleth",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -439817,9 +439817,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Serraleth (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -439870,8 +439870,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Seugathi"
         ]
     },
@@ -439889,8 +439889,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Seugathi"
         ]
     },
@@ -439908,8 +439908,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Seugathi"
         ]
     },
@@ -439927,8 +439927,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Seugathi"
         ]
     },
@@ -439961,7 +439961,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Severed Head",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie"
@@ -440012,7 +440012,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "sm6SKZaGvDSAAwde" : {
@@ -440029,7 +440029,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Div",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -440048,7 +440048,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Div",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -440066,7 +440066,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rédempteur shabti",
         "traits" : [
             "Rare",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Shabti"
         ]
@@ -440531,8 +440531,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Shadern immolateur (Mortique)",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Feu",
             "Gobelin",
             "Humanoïde",
@@ -440568,8 +440568,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ombre (PFS 3-17)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -440587,9 +440587,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Drake d'Ombre",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Ombre"
         ]
     },
@@ -440606,8 +440606,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Draugr des ombres",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -440644,7 +440644,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Ombre"
         ]
@@ -440681,7 +440681,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -440749,8 +440749,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Flammerole de l'ombre",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -440784,8 +440784,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Yaï des ombres",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Géant",
             "Humanoïde",
@@ -440823,7 +440823,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tueur né des ombres",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -440841,7 +440841,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pisteur né des ombres",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -441015,7 +441015,7 @@ OBJECT.COMPENDIUM = {
             "Terre",
             "Élémentaire",
             "Génie",
-            "Lawful"
+            "Loyal"
         ]
     },
     "IKlSxZfyN1wRZsQn" : {
@@ -441031,7 +441031,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Shaldar Falls-Far",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -441133,8 +441133,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Shanchek",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -441220,8 +441220,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "xUGrCX72cv1BO49f" : {
@@ -441254,7 +441254,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Guenaude",
             "Humanoïde",
@@ -441275,7 +441275,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Rêve",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Guenaude",
             "Humanoïde",
@@ -441295,9 +441295,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Lévaloch infusé par l'Éclat",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -441348,7 +441348,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Eidolon"
         ]
     },
@@ -441365,7 +441365,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Pukwudgie acerbe",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -441382,8 +441382,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Briselin",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -441417,8 +441417,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Shenga Heartrender",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Orque"
         ]
@@ -441436,9 +441436,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Shianshi Tracevoie",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Vide"
         ]
     },
@@ -441456,9 +441456,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "rGZsMD3loampnRRo" : {
@@ -441507,7 +441507,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mercenaire de Shikwashim",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Homme-lézard"
         ]
@@ -441527,7 +441527,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Amphibie",
             "Bête",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "OoTnmIkunSTCPet3" : {
@@ -441544,8 +441544,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "5GZ9o5DlIQIZgLb8" : {
@@ -441561,7 +441561,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Shinigami",
         "traits" : [
             "Peu courant",
-            "Lawful",
+            "Loyal",
             "Veilleur"
         ]
     },
@@ -441593,10 +441593,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Shino Hakusa (Niveau 14)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "0N4ugHFs5GYllcMA" : {
@@ -441612,10 +441612,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Shino Hakusa (Niveau 16)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RVaEIyjBl44etuvL" : {
@@ -441631,10 +441631,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Shino Hakusa (Niveau 20)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "bMKM6SKTBN8M4I8K" : {
@@ -441683,8 +441683,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Shisagishin",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Nindoru"
         ]
@@ -441703,9 +441703,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "hVBzcyoDCdTCM4E6" : {
@@ -441788,7 +441788,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Électricité",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -441841,8 +441841,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Qlippoth",
             "Impie"
@@ -441894,7 +441894,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Shoma Lyzérius",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde",
             "Naari"
@@ -441913,7 +441913,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Hiérarque Shouni",
         "traits" : [
             "Rare",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Shouni"
         ]
@@ -441931,9 +441931,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Membre de la milice Shouni",
         "traits" : [
             "Rare",
-            "Good",
+            "Bon",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Shouni"
         ]
     },
@@ -441950,7 +441950,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultivateur Shouni",
         "traits" : [
             "Rare",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Shouni"
         ]
@@ -441983,8 +441983,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Chevalier sépulcre Shraen",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -442017,7 +442017,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Chairpie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -442034,7 +442034,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Chairpeau",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -442083,8 +442083,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Shrine Caretaker",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Feu",
             "Mort-vivant",
             "Impie"
@@ -442105,7 +442105,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "sNEvW8qBxztZcI8p" : {
@@ -442120,9 +442120,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Skelm des sanctuaires",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm"
         ]
     },
@@ -442139,10 +442139,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Shristi Mélipdra",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "gCD8rOahd9F9ZSJO" : {
@@ -442275,7 +442275,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Air",
-            "Chaotic",
+            "Chaotique",
             "Terre",
             "Élémentaire",
             "Feu",
@@ -442298,7 +442298,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Siabré",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -442333,7 +442333,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sickened Doprillu",
         "traits" : [
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "hp3uUqKvGfKOxFGu" : {
@@ -442402,7 +442402,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Good",
+            "Bon",
             "Intangible",
             "Spirituel"
         ]
@@ -442452,7 +442452,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sigbin",
         "traits" : [
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "RKj2Ovrwcz7bCGF4" : {
@@ -442489,8 +442489,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aquatique",
             "Élémentaire",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Eau"
         ]
     },
@@ -442509,8 +442509,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aquatique",
             "Élémentaire",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Eau"
         ]
     },
@@ -442559,7 +442559,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Harceleur silencieux (Revenant)",
         "traits" : [
-            "Lawful",
+            "Loyal",
             "Mort-vivant"
         ]
     },
@@ -442592,7 +442592,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Silsyche",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Intangible",
             "Kami",
             "Spirituel"
@@ -442661,8 +442661,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Froid",
             "Dragon",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "v9eQFqibX6EYsmuX" : {
@@ -442679,8 +442679,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Froid",
             "Dragon",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "jlEFaUJjAK4MTsLc" : {
@@ -442698,8 +442698,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Froid",
             "Dragon",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "SWOZ0e2IQifxzlgL" : {
@@ -442717,8 +442717,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Froid",
             "Dragon",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "dYbfZnB1ngiqPm4O" : {
@@ -442735,8 +442735,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Froid",
             "Dragon",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "YPLZkAlOuaj3F3nZ" : {
@@ -442753,8 +442753,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Froid",
             "Dragon",
-            "Good",
-            "Lawful"
+            "Bon",
+            "Loyal"
         ]
     },
     "x96ZPVfaaamn0gjg" : {
@@ -442871,7 +442871,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Good"
+            "Bon"
         ]
     },
     "YsgZ2gFGBLVnmdCc" : {
@@ -442921,8 +442921,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Siora Clairefriche",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -442993,8 +442993,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Soeur de l'Oeil sanguinolent",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -443032,7 +443032,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Nagaji"
         ]
     },
@@ -443049,7 +443049,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Skarja",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Guenaude",
             "Humanoïde",
@@ -443069,9 +443069,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Skartitch Dentébrechée",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Homme-rat"
         ]
     },
@@ -443103,7 +443103,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Skebs",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Halfelin",
             "Humanoïde"
         ]
@@ -443154,7 +443154,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Crocodile squelette",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443174,7 +443174,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cyclope squelettique",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443194,7 +443194,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Skeletal Drummer",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -443229,7 +443229,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Gladiateur squelettique",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -443248,8 +443248,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Chevalier infernal squelettique",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -443322,7 +443322,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Squelette chevalier",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443341,7 +443341,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage squelette",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -443359,7 +443359,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage squelettique",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -443377,7 +443377,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Monture squelettique",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443397,7 +443397,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Éclaireur squelettique",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443417,7 +443417,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Éclaireur vétéran squelettique",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -443456,7 +443456,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Fêtard squelettique",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443475,7 +443475,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Soldat squelette",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443495,8 +443495,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Squelette seigneur tigre",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -443533,7 +443533,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Skeletal Woolly Rhinoceros",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443569,7 +443569,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Capitaine squelette",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443588,7 +443588,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Brigadier squelette",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443698,8 +443698,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Tueur de cadavre squelette rival",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Squelette",
@@ -443720,8 +443720,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécromancien squelette rival",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Squelette",
@@ -443741,7 +443741,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Soldat squelette",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443760,7 +443760,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guerrier squelette",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -443798,7 +443798,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Skibrellon",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Champignon",
             "Léchi"
         ]
@@ -443865,8 +443865,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Meurtrier de l'Écorcheur",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -443884,10 +443884,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Piqueur de l'Écorcheur",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Mmg3SDdcpcgX311I" : {
@@ -443904,8 +443904,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "LVY9JAhTnBC2SeqZ" : {
@@ -443922,7 +443922,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aberration",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Dénué d'intelligence"
         ]
     },
@@ -444053,8 +444053,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Embusqueur",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Skulk"
         ]
@@ -444071,8 +444071,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Embusqueur (PFS 3-13)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Skulk"
         ]
@@ -444090,8 +444090,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Pilleur embusqueur",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Skulk"
         ]
@@ -444109,8 +444109,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fée-crâne",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Ombre"
         ]
     },
@@ -444159,9 +444159,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Skum (Alghollthu)",
         "traits" : [
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "CFzeAzMfGHkzCF7h" : {
@@ -444387,7 +444387,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Slana",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -444403,10 +444403,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Vétéran des Astres vigilants",
         "traits" : [
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "A1o0TVBwnrdFyKBz" : {
@@ -444455,7 +444455,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "AEIZnjIGnqkYIeQo" : {
@@ -444520,7 +444520,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Faucheur sluagh",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée",
             "Mort-vivant",
             "Impie"
@@ -444539,8 +444539,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Tueur Bourbépuration",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Kholo",
             "Humanoïde"
         ]
@@ -444606,8 +444606,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aberration",
             "Amphibie",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "U6jOmV5RAkj32qOi" : {
@@ -444623,8 +444623,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Sourieur",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -444645,8 +444645,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aberration",
             "Amphibie",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "6EgJNAJss45TQqpa" : {
@@ -444693,8 +444693,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Géant du smog",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -444712,7 +444712,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Âme-en-peine du Smog",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie",
@@ -444733,7 +444733,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Air",
             "Élémentaire",
-            "Evil"
+            "Mauvais"
         ]
     },
     "4r7haYeUSxjW3wtR" : {
@@ -444749,8 +444749,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage chasseur précis Visefumée",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -444769,8 +444769,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage chasseur Visefumée",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -444789,8 +444789,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage rôdeur Visefumée",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -444809,8 +444809,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécrophage harceleur Visefumée",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -444829,8 +444829,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Capitaine nécrophage Visefumée",
         "traits" : [
             "Rare",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -444849,8 +444849,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Commandant nécrophage Visefumée",
         "traits" : [
             "Rare",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -444870,7 +444870,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -444906,7 +444906,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -445055,7 +445055,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sentinelle spongieuse",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -445092,8 +445092,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Sojiruh",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Nindoru",
             "Impie"
@@ -445114,7 +445114,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Ange",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint"
         ]
     },
@@ -445165,7 +445165,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ibis solaire",
         "traits" : [
             "Bête",
-            "Good"
+            "Bon"
         ]
     },
     "aQqV0cBCyPuMoNAs" : {
@@ -445200,7 +445200,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aberration",
             "Rêve",
-            "Evil"
+            "Mauvais"
         ]
     },
     "hLyLnBn7lEFstUG2" : {
@@ -445218,7 +445218,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aberration",
             "Rêve",
-            "Evil"
+            "Mauvais"
         ]
     },
     "bu6iSeOO5ho0IIRS" : {
@@ -445249,9 +445249,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Sonnorae",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie",
             "Velstrac"
         ]
@@ -445303,7 +445303,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nuée ensorcelante de crânes marins",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Nuée",
             "Mort-vivant",
             "Impie"
@@ -445322,7 +445322,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nuée de crânes sorciers",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Nuée",
             "Mort-vivant",
             "Impie"
@@ -445358,10 +445358,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Sorvinaësen",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "yRZhGvSBQSShp9HF" : {
@@ -445411,7 +445411,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Dévoreur d'âmes",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -445429,10 +445429,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Skelm des âmes",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm",
             "Impie"
         ]
@@ -445467,7 +445467,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nuée d'âmes",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -445536,9 +445536,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Poupée des âmes (Chaotique mauvais)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -445554,9 +445554,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Poupée des âmes (Chaotique bon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Good",
+            "Bon",
             "Âme liée"
         ]
     },
@@ -445572,7 +445572,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Poupée d'âme (Chaotique neutre)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
             "Âme liée"
         ]
@@ -445670,8 +445670,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Poupée des âmes (Loyal mauvais)",
         "traits" : [
             "Créature artificielle",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Âme liée"
         ]
     },
@@ -445688,8 +445688,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Poupée des âmes (Loyal bon)",
         "traits" : [
             "Créature artificielle",
-            "Good",
-            "Lawful",
+            "Bon",
+            "Loyal",
             "Âme liée"
         ]
     },
@@ -445706,7 +445706,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Poupée des âmes (Loyal neutre)",
         "traits" : [
             "Créature artificielle",
-            "Lawful",
+            "Loyal",
             "Âme liée"
         ]
     },
@@ -445723,7 +445723,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Poupée des âmes (Neutre mauvais)",
         "traits" : [
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -445740,7 +445740,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Poupée des âmes (Neutre bon)",
         "traits" : [
             "Créature artificielle",
-            "Good",
+            "Bon",
             "Âme liée"
         ]
     },
@@ -445789,7 +445789,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Poupée des âmes (La tombe du Roi du ciel)",
         "traits" : [
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -445871,9 +445871,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Cogneur des âmes (Chaotique mauvais)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -445890,9 +445890,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Cogneur des âmes (Chaotique bon)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Good",
+            "Bon",
             "Âme liée"
         ]
     },
@@ -445909,7 +445909,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cogneur des âmes (Chaotique neutre)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
             "Âme liée"
         ]
@@ -445928,8 +445928,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Âme liée"
         ]
     },
@@ -445947,8 +445947,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Good",
-            "Lawful",
+            "Bon",
+            "Loyal",
             "Âme liée"
         ]
     },
@@ -445966,7 +445966,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Lawful",
+            "Loyal",
             "Âme liée"
         ]
     },
@@ -445984,7 +445984,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -446002,7 +446002,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Good",
+            "Bon",
             "Âme liée"
         ]
     },
@@ -446036,7 +446036,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ruine des âmes",
         "traits" : [
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -446106,7 +446106,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Changelin",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -446125,7 +446125,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Changelin",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -446297,9 +446297,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Troll étincelle (1-2)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Troll",
             "Impie"
@@ -446318,9 +446318,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Troll étincelle (3-4)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Électricité",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Troll",
             "Impie"
@@ -446339,9 +446339,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Dévorétincelle",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -446448,9 +446448,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Rejeton de Dahak",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu",
             "Humanoïde",
             "Charau",
@@ -446489,7 +446489,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "UXLNinUscHZ22cHD" : {
@@ -446505,8 +446505,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Rejeton de Taon",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -446574,7 +446574,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Speaker Of Svaryr",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -446622,9 +446622,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Spectre",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -446642,7 +446642,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Diable spectral",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Intangible",
             "Spirituel",
@@ -446697,8 +446697,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fexte de la Cicatrice magique",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -446716,8 +446716,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Rôdeur volant de la Cicatrice magique",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Mutant"
         ]
@@ -446800,8 +446800,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aberration",
             "Air",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "rdgs2gxTWxkyanD6" : {
@@ -446849,8 +446849,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aéon",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Veilleur"
         ]
     },
@@ -446968,7 +446968,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "ZoUIXzygFDuHKebr" : {
@@ -446986,8 +446986,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aberration",
             "Air",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "wuniRDzgL6STnyPa" : {
@@ -447019,9 +447019,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Esprit Tortue",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
-            "Good"
+            "Bon"
         ]
     },
     "n6FQeNsDgKaDIF7b" : {
@@ -447229,7 +447229,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mouton sporoïde",
         "traits" : [
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Plante",
             "Mort-vivant",
             "Impie"
@@ -447247,7 +447247,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Crâne sporoïde",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Champignon",
             "Dénué d'intelligence",
             "Mort-vivant",
@@ -447320,8 +447320,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Tyran spriggan",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gnome",
             "Humanoïde",
             "Spriggan"
@@ -447374,8 +447374,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Jack à ressort",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -447441,7 +447441,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Blodeuwedd alerte",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Plante"
         ]
@@ -447474,8 +447474,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Pâté frétillant",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -447606,8 +447606,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ssumzili",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -447658,7 +447658,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Bandit du Seigneur Cerf",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -447710,9 +447710,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "4UWIFQn7WLOMoKEY" : {
@@ -447745,7 +447745,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Eau"
         ]
     },
@@ -447762,7 +447762,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Employé affamé",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -447780,7 +447780,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Starving Werebat",
         "traits" : [
             "Bête",
-            "Evil",
+            "Mauvais",
             "Gnome",
             "Humanoïde",
             "Garou"
@@ -447801,7 +447801,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "RM9NdjSOuLqKwWPn" : {
@@ -447852,8 +447852,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "ARw4pyNmuQxoZDke" : {
@@ -447888,9 +447888,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "LAZDcdX1ISXJCqPd" : {
@@ -447973,7 +447973,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Froid",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -448037,7 +448037,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Grand tertre putréfeuille",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -448088,7 +448088,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Fantôme de pierre",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Oréade"
@@ -448126,7 +448126,7 @@ OBJECT.COMPENDIUM = {
             "Terre",
             "Géant",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Upf2fOZ6QgGG3seI" : {
@@ -448326,9 +448326,9 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Céleste",
             "Feu",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "cHAb5CflYMxet9pO" : {
@@ -448391,7 +448391,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Acolyte de la tempête",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Tengu"
         ]
@@ -448442,9 +448442,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Géant des tempêtes",
         "traits" : [
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Géant",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -448511,7 +448511,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Prêtre guerrier de la tempête",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Tengu"
         ]
@@ -448529,7 +448529,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Arboréen foudroyé",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -448721,8 +448721,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Strak (5-6)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -448740,8 +448740,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Strak (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -448759,8 +448759,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Straugh",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -448794,9 +448794,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Skelm des rues",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm"
         ]
     },
@@ -448829,8 +448829,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Strigoi Progenitor",
         "traits" : [
             "Rare",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Ombre",
             "Mort-vivant",
             "Impie",
@@ -448850,8 +448850,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Strigoi Servant",
         "traits" : [
             "Rare",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Ombre",
             "Mort-vivant",
             "Impie",
@@ -448921,8 +448921,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Orc érudit en démonologie",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -449062,8 +449062,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Changelin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -449082,8 +449082,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Changelin",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -449154,8 +449154,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Sulvik",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -449190,9 +449190,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Summer Hora",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
-            "Good",
+            "Bon",
             "Nymphe"
         ]
     },
@@ -449209,9 +449209,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Summer Hora Queen",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
-            "Good",
+            "Bon",
             "Nymphe"
         ]
     },
@@ -449228,9 +449228,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Érinye de la chambre de convocation",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -449247,9 +449247,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Brigade du soleil brûlant",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Troupe"
         ]
     },
@@ -449266,9 +449266,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Sun-Scorched Shadow Drake",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Ombre"
         ]
     },
@@ -449285,7 +449285,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cadavre solaire",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -449353,7 +449353,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Kholo",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "UQabwMtqQucqBDsy" : {
@@ -449385,9 +449385,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Svartalfar Assassin",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fée",
-            "Lawful"
+            "Loyal"
         ]
     },
     "qHCZeqTMADZcqqBp" : {
@@ -449404,7 +449404,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aesir",
-            "Chaotic",
+            "Chaotique",
             "Veilleur"
         ]
     },
@@ -449422,7 +449422,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aesir",
-            "Chaotic",
+            "Chaotique",
             "Veilleur"
         ]
     },
@@ -449439,7 +449439,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Svetlana",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -449506,7 +449506,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Délinquant des Terres Vertes",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -449541,7 +449541,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Créature artificielle",
-            "Lawful",
+            "Loyal",
             "Âme liée"
         ]
     },
@@ -449733,8 +449733,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aéon",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Veilleur"
         ]
     },
@@ -449752,7 +449752,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "gB7km6bV9dCXUQjZ" : {
@@ -449769,7 +449769,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "Sx7Ob64O0e9aIhpO" : {
@@ -449819,7 +449819,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Syu Tak-nwa (Niveau 20)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -449837,7 +449837,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ta'apundo",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Plante"
         ]
@@ -449872,10 +449872,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Tadrun (1-2)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "by3YpQPT2mWc0kFE" : {
@@ -449891,7 +449891,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tadrun (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -449908,7 +449908,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Géant de la taïga",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Géant",
             "Humanoïde"
         ]
@@ -449926,9 +449926,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Linnorm de la taïga",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "6wRicVhIx07i94s3" : {
@@ -449943,7 +449943,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Yaï de la taïga",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Géant",
             "Humanoïde",
@@ -449964,9 +449964,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Takatorra (Forme Daitengu)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Tengu"
         ]
     },
@@ -449983,8 +449983,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Takatorra (Niveau 13)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde",
             "Tengu"
         ]
@@ -450002,8 +450002,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Takatorra (Niveau 9)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humanoïde",
             "Tengu"
         ]
@@ -450021,10 +450021,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Takulu Ot",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Fe1lYhCUY4UO4Plw" : {
@@ -450040,7 +450040,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Talamira",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -450092,7 +450092,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taljjae",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -450109,7 +450109,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taljjae (la Bête)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -450126,7 +450126,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taljjae (le Général)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -450143,7 +450143,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taljjae (la Grand-mère)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -450160,7 +450160,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taljjae (l'Ermite)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -450177,7 +450177,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taljjae (le Héros)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -450194,7 +450194,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taljjae (le Noble)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -450211,7 +450211,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taljjae (le Vagabond)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -450328,7 +450328,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tanessa Fleer",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -450363,8 +450363,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Oschevêtré",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -450468,7 +450468,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Maître penseur Tanuki",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Tanuki"
         ]
@@ -450485,7 +450485,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Farceur Tanuki",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Tanuki"
         ]
@@ -450502,7 +450502,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Arnaqueur Tanuki",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Tanuki"
         ]
@@ -450537,8 +450537,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Taon",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -450573,7 +450573,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tar Zombie Mammoth",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -450593,7 +450593,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tar Zombie Predator",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -450613,7 +450613,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tar Zombie Snatcher",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -450668,8 +450668,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -450686,7 +450686,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tartuccio",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gnome",
             "Humanoïde"
         ]
@@ -450704,10 +450704,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Tascio Raétullus (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "g4hfpuGdtTDq7KZw" : {
@@ -450723,10 +450723,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Tascio Raétullus (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "j31HXlZiUqQrAHSB" : {
@@ -450759,8 +450759,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Fileffiloché",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -450809,7 +450809,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taunting Monk's Skull",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -450826,7 +450826,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Crâne railleur (Décapité)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -450859,7 +450859,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Taxidermic Dog",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie"
@@ -450894,8 +450894,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Aide-enseignant",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -450943,7 +450943,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Teflar",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -450964,7 +450964,7 @@ OBJECT.COMPENDIUM = {
             "Amphibie",
             "Aquatique",
             "Bête",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "DAfDg86y1mWHHQEy" : {
@@ -451030,7 +451030,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mage de la Tempête solaire",
         "traits" : [
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -451048,8 +451048,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Échos du temps (1-2)",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -451067,8 +451067,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Échos du temps (3-4)",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -451086,8 +451086,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Échos du temps (5-6)",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -451105,8 +451105,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Échos du temps (7-8)",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -451126,7 +451126,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Terre",
             "Élémentaire",
-            "Lawful"
+            "Loyal"
         ]
     },
     "yBglC9GBy6p1x87t" : {
@@ -451158,7 +451158,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Géant ténébrique",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Ombre",
             "Mort-vivant",
             "Impie"
@@ -451225,7 +451225,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Ténome",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -451353,7 +451353,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Terrion Numesti",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -451420,7 +451420,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Homme-lézard"
         ]
     },
@@ -451505,7 +451505,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Téyam Ishtori",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -451573,8 +451573,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Thatchling",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -451593,8 +451593,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "kDEiL11fbXWHQrdH" : {
@@ -451611,9 +451611,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -451631,9 +451631,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -451719,7 +451719,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Evil"
+            "Mauvais"
         ]
     },
     "McZDmNR9sldfnsBw" : {
@@ -451736,7 +451736,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Nuée",
             "Impie"
         ]
@@ -451790,8 +451790,8 @@ OBJECT.COMPENDIUM = {
         "text" : "The Chewer",
         "traits" : [
             "Peu courant",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -451810,7 +451810,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -451891,8 +451891,8 @@ OBJECT.COMPENDIUM = {
         "text" : "La Dame dansante",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -451909,7 +451909,7 @@ OBJECT.COMPENDIUM = {
         "text" : "The Disciples",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -451977,8 +451977,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Le Premier fidèle",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Humain",
             "Humanoïde",
@@ -452014,10 +452014,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Le jardinier",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fantôme",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant",
             "Impie"
@@ -452090,7 +452090,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Le Chasseur cornu",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -452140,9 +452140,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Le Maître de l'encre",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -452177,7 +452177,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -452210,7 +452210,7 @@ OBJECT.COMPENDIUM = {
         "text" : "The Keeper",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -452227,8 +452227,8 @@ OBJECT.COMPENDIUM = {
         "text" : "La Sorcière noueuse",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -452247,7 +452247,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -452264,8 +452264,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Le guerrier solitaire",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -452302,8 +452302,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Troll Bâtard",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -452356,8 +452356,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Bête",
             "Animanthrope",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -452446,8 +452446,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Le Prince lapin",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Halfelin",
             "Humanoïde"
         ]
@@ -452466,9 +452466,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Sea",
             "Diable des mers"
         ]
@@ -452486,9 +452486,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Le Saboteur (5-6)",
         "traits" : [
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Sea",
             "Diable des mers"
         ]
@@ -452506,7 +452506,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Une sorte d'érudit (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Veilleur",
             "Protéen"
         ]
@@ -452524,7 +452524,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Une sorte d'érudit (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Veilleur",
             "Protéen"
         ]
@@ -452558,8 +452558,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Le Sculpteur",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -452577,8 +452577,8 @@ OBJECT.COMPENDIUM = {
         "text" : "The Shadow Prince",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Illusion",
             "Mental"
         ]
@@ -452596,7 +452596,7 @@ OBJECT.COMPENDIUM = {
         "text" : "La Dardeuse",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Héraut divin",
             "Impie"
@@ -452615,8 +452615,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Seigneur Cerf",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -452730,7 +452730,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Le Volatilisateur",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -452830,8 +452830,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Nuée"
         ]
     },
@@ -452865,7 +452865,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Theiltemar",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -452932,8 +452932,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Thessekka",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -452951,8 +452951,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Thiarvo le prompt",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Halfelin",
             "Humanoïde"
         ]
@@ -452970,7 +452970,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Queue de Pélagastr amélioré",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Veilleur",
             "Protéen"
         ]
@@ -452988,9 +452988,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Thisnabel (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gnome",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -453007,9 +453007,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Thisnabel (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Gnome",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -453026,7 +453026,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Thomil Bolyrius (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -453044,7 +453044,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Thomil Bolyrius (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -453097,8 +453097,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Bandit du gué de l'Épine",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -453201,8 +453201,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Feu",
             "Tane"
         ]
@@ -453221,7 +453221,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Eidolon"
         ]
     },
@@ -453253,8 +453253,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Disciple du Seuil",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -453272,8 +453272,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Hermétiste du seuil",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -453291,8 +453291,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Mystique du seuil",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -453399,7 +453399,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Wihsaak tonitruant",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Sahkil",
             "Impie"
@@ -453418,7 +453418,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Wihsaak tonitruant (Arctique)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Sahkil",
             "Impie"
@@ -453437,7 +453437,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Wihsaak tonitruant (Hérétique)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Sahkil",
             "Impie"
@@ -453456,7 +453456,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Wihsaak tonitruant (Mutation fusil)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Sahkil",
             "Impie"
@@ -453507,9 +453507,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Ticktock",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie",
             "Velstrac"
         ]
@@ -453545,7 +453545,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Amphibie",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "9u9DrehHJk66ix5B" : {
@@ -453663,7 +453663,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Seigneur tigre",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -453681,9 +453681,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Seigneur Tigre géant des collines (TL2)",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Terre",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde"
         ]
@@ -453733,8 +453733,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "vOeCcqkOZsYalDol" : {
@@ -453920,7 +453920,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Arjol Parkit épuisé par le temps",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -453993,11 +453993,11 @@ OBJECT.COMPENDIUM = {
         "text" : "Tino (Forme Oni)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Géant",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Oni",
             "Impie"
         ]
@@ -454015,10 +454015,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Tino Tung (Niveau 13)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "qpbFSs0Z68z58T4m" : {
@@ -454034,10 +454034,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Tino Tung (Niveau 9)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "0wxHVbaEm9GDm8Bd" : {
@@ -454070,7 +454070,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Ardande",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Vishkanya"
         ]
@@ -454089,7 +454089,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Ardande",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Vishkanya"
         ]
@@ -454156,7 +454156,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "BbFb0HC3vMBGP5WN" : {
@@ -454189,7 +454189,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -454205,10 +454205,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Loyaliste à Tok",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "vT3oWDIHL3ncRVPx" : {
@@ -454223,10 +454223,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Loyaliste à Tok (3-4)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "gmtDRDr7C0IzYtrY" : {
@@ -454277,10 +454277,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Tollvych",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fantôme",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant",
             "Impie"
@@ -454300,7 +454300,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "XbaIHmvgqjLChTKq" : {
@@ -454364,8 +454364,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Troll de pierre tombale",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -454529,9 +454529,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Torgral",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -454548,8 +454548,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Tourmenté (Brûlé)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -454566,8 +454566,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Tourmenté (Écrasé)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -454584,8 +454584,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Tourmenté (Disloqué)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -454602,8 +454602,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Tourmenté (Noyé)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -454620,8 +454620,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Tourmenté (Empalé)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -454638,8 +454638,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Tourmenté (Affamé)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -454758,9 +454758,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Barbazu de la chambre de torture",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -454777,7 +454777,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Toshigami (kami)",
         "traits" : [
             "Rare",
-            "Good",
+            "Bon",
             "Kami",
             "Spirituel"
         ]
@@ -454847,7 +454847,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Bandit coriace",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -454914,7 +454914,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Squelette de plomb coriace",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -454967,8 +454967,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Voleur coriace",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -454986,7 +454986,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Fêtard squelette coriace",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -455134,7 +455134,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Marchemort",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -455167,8 +455167,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Maîtresse des bêtes cultiste qualifié",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Orque"
         ]
     },
@@ -455201,7 +455201,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Eidolon"
         ]
     },
@@ -455236,7 +455236,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Eidolon"
         ]
     },
@@ -455253,9 +455253,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Brémix transformé (7-8)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm"
         ]
     },
@@ -455272,9 +455272,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Brémix transformé (9-10)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Skelm",
             "Impie"
         ]
@@ -455292,8 +455292,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Narcela transformée (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -455311,8 +455311,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Narcela transformée (9-10)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -455347,7 +455347,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Nuée"
         ]
     },
@@ -455364,10 +455364,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Tok le Maître des pièges",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "jB6tZ23QDSO4iCoK" : {
@@ -455383,10 +455383,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Tok le Maître des pièges (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "E0KmdZTSCae2rVJi" : {
@@ -455401,7 +455401,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rôdeur de lumière affaibli par le voyage",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -455466,8 +455466,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Arbre qui pleure",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -455503,7 +455503,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Trexima Butoi",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -455683,7 +455683,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Triton",
         "traits" : [
             "Amphibie",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -455700,7 +455700,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Siktempore de triomphe",
         "traits" : [
             "Rare",
-            "Lawful",
+            "Loyal",
             "Siktempore",
             "Temps"
         ]
@@ -455734,8 +455734,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Troll",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -455771,8 +455771,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde Troll",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -455789,8 +455789,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Roi Troll",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Géant",
             "Troll"
         ]
@@ -455875,8 +455875,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Scrit fauteur de trouble",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -455895,9 +455895,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "1oVJFDY5BJQxO3k9" : {
@@ -455913,7 +455913,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Trygve",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -455950,7 +455950,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Elfe",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -455967,8 +455967,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Tulvak",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -455986,7 +455986,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tumblak",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Intangible",
             "Sahkil",
@@ -456039,8 +456039,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Tunch",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -456075,9 +456075,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "FxGtlYqs1bRrpAuZ" : {
@@ -456109,7 +456109,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Dhampir",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -456126,8 +456126,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Homme-Brindille (Fey)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Plante"
         ]
@@ -456161,8 +456161,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Homme-brindille (PFS 2-08)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Plante"
         ]
@@ -456233,8 +456233,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Jack le dérangé",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Néphilim"
@@ -456269,7 +456269,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Eidolon"
         ]
     },
@@ -456337,10 +456337,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Interrogateur tyrannique",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "tpNP1UooPPHMyZye" : {
@@ -456408,7 +456408,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Vase"
         ]
     },
@@ -456473,7 +456473,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Uirch du Soleil brûlant",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Orque"
         ]
     },
@@ -456491,9 +456491,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "gl7jMlFgJW1iKJM3" : {
@@ -456510,9 +456510,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "iwC7PSPnHIIwbgmI" : {
@@ -456561,8 +456561,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Capitaine Pirate fantôme ulfe",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -456619,8 +456619,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Amphibie",
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -456640,7 +456640,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Amphibie",
             "Bête",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "WY4QIzNxE69QH2yd" : {
@@ -456675,8 +456675,8 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Automate",
             "Créature artificielle",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "WukFzZnikG2vg57F" : {
@@ -456730,7 +456730,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Ange",
             "Céleste",
-            "Evil",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -456766,7 +456766,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant"
         ]
@@ -456806,7 +456806,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde"
         ]
     },
@@ -456857,7 +456857,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Umbo",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Champignon"
         ]
     },
@@ -456874,10 +456874,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Umbraex",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Darvakka",
-            "Evil",
+            "Mauvais",
             "Ombre",
             "Mort-vivant",
             "Impie"
@@ -457054,9 +457054,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Drake ombral",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Ombre"
         ]
     },
@@ -457174,10 +457174,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Oncle Jeb (1-2)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "MQMfOX5h2OgJrhm6" : {
@@ -457193,10 +457193,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Oncle Jeb (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "JMXNSC7M2SRGZbhy" : {
@@ -457213,8 +457213,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -457319,7 +457319,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nathatel mort-vivant",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -457338,8 +457338,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nathatel mort-vivant (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -457515,7 +457515,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Empathe insensible",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -457585,9 +457585,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -457605,9 +457605,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -457623,7 +457623,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Brute zombie intuable (PFS 1-01)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -457642,7 +457642,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Brute zombie intuable (PFS 1-13)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -457662,7 +457662,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Titubeur zombie intuable",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -457732,8 +457732,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Racine d'ancre sans ombre",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Kholo",
             "Humanoïde"
         ]
@@ -457751,9 +457751,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Haibram sans ombre",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Nain",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -457770,8 +457770,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Koride sans ombre",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -457789,8 +457789,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Mariama sans ombre",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -457808,8 +457808,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Okoro sans ombre",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -457827,7 +457827,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Champion squelette instable",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Squelette",
             "Mort-vivant",
             "Impie"
@@ -457846,7 +457846,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde squelette instable",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Squelette",
             "Mort-vivant",
@@ -457866,8 +457866,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Urbel",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -457886,7 +457886,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Ombre",
             "Mort-vivant",
             "Impie"
@@ -457921,7 +457921,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mage de sang urdefhan",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -457939,7 +457939,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mage de sang urdefhan (PFS 4-11)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -457956,7 +457956,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Éclaireur de la mort urdefhan",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -457973,7 +457973,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dominateur Urdefhan",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -457990,7 +457990,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Grand bourreau Urdefhan",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -458007,7 +458007,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Grand bourreau Urdefhan (PFS 4-11)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -458024,7 +458024,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Chasseur Urdefhan",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -458041,7 +458041,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Flagelleur urdefhan",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -458093,9 +458093,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -458129,10 +458129,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Uri Zandivar",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "f4tnLJMEjq9IUMNZ" : {
@@ -458150,7 +458150,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Air",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -458170,7 +458170,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Air",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -458188,7 +458188,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Urnak Ventperdu",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
             "Orque"
@@ -458210,7 +458210,7 @@ OBJECT.COMPENDIUM = {
             "Aphorite",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "0jvmec4yJH1ASfRy" : {
@@ -458226,8 +458226,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Urthagul",
         "traits" : [
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "sPuh6Ahatn0Vhn7P" : {
@@ -458242,9 +458242,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Urushil",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -458296,7 +458296,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Acolyte Usij",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -458314,7 +458314,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultiste Usij",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -458332,7 +458332,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Usij Cultist",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -458350,9 +458350,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Usilket",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "n1Mv0Q1MirfjBmfI" : {
@@ -458368,9 +458368,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Uthul",
         "traits" : [
             "Air",
-            "Chaotic",
+            "Chaotique",
             "Élémentaire",
-            "Evil"
+            "Mauvais"
         ]
     },
     "RZ8sWKkogng0IU8M" : {
@@ -458386,7 +458386,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vaggas le bosco",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -458404,7 +458404,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vaggas le fanatique",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gobelin",
             "Humanoïde"
         ]
@@ -458422,9 +458422,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vaklish",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa",
             "Impie"
         ]
@@ -458441,7 +458441,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Valgomorus (1-2)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -458459,7 +458459,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Valgomorus (3-4)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -458493,7 +458493,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Valkyrie of Gorum",
         "traits" : [
             "Aesir",
-            "Chaotic",
+            "Chaotique",
             "Veilleur"
         ]
     },
@@ -458598,8 +458598,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gardien vampire",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -458653,8 +458653,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécromancien vampire rival",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Mort-vivant",
@@ -458742,7 +458742,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Taviah la vampire",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -458761,7 +458761,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Brume vampirique",
         "traits" : [
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "za4NM8NwZKumv3NM" : {
@@ -458794,7 +458794,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vanda",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -458898,7 +458898,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vargouille",
         "traits" : [
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -458917,7 +458917,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -458935,9 +458935,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Variant Dread Wraith",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Âme-en-peine"
@@ -458956,7 +458956,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Varilyn \"Vare\" Eridge",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Halfelin",
             "Humanoïde"
         ]
@@ -459076,9 +459076,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vavakia",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -459098,7 +459098,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Astral",
-            "Evil"
+            "Mauvais"
         ]
     },
     "b5yZ3LIkGWcS2uhO" : {
@@ -459114,8 +459114,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Veavieve",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -459152,8 +459152,8 @@ OBJECT.COMPENDIUM = {
             "Dragon",
             "Terre",
             "Élémentaire",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "qdVEmjf6e98KPzyK" : {
@@ -459184,7 +459184,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Lampade habitée par Vékensvok",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Terre",
             "Fée",
             "Nymphe"
@@ -459319,10 +459319,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Venexus",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "ZxKGQpbkXVLI7lab" : {
@@ -459340,9 +459340,9 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Bête",
             "Animanthrope",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "nwbgz8PNXaHPU5tg" : {
@@ -459358,10 +459358,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Venexus's Wyrmling",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "NmkeNdV7SWYG7bYe" : {
@@ -459377,7 +459377,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vengeant Thorn (1-2)",
         "traits" : [
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "FXwYc62zORdcfnYb" : {
@@ -459393,7 +459393,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vengeant Thorn (3-4)",
         "traits" : [
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "nMMRUST4ow0kcbTy" : {
@@ -459409,8 +459409,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Alystair Tonneleau vengeur (1-2)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -459429,8 +459429,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Alystair Tonneleau vengeur (3-4)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -459486,8 +459486,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Mage venimeux",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -459542,7 +459542,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Créature artificielle",
-            "Lawful",
+            "Loyal",
             "Dénué d'intelligence"
         ]
     },
@@ -459641,9 +459641,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Centaure vermlek (3-4)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -459661,9 +459661,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vermlek Centaure (5-6)",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -459700,8 +459700,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Very Drunken Jinkin",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -459752,9 +459752,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Veshumirix",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -459824,8 +459824,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Vétalarana naissant (Vampire)",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -459844,7 +459844,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Manipulateur vétalarana (Vampire)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -459911,7 +459911,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Exécuteur vétéran de l'Alliance Onyx",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
             "Ombre"
@@ -459930,7 +459930,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Éclaireur vétéran de l'Alliance Onyx",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fetchelin",
             "Humanoïde",
             "Ombre"
@@ -459964,8 +459964,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Reconquérant vétéran",
         "traits" : [
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde",
             "Orque"
@@ -460001,9 +460001,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vermlek vétéran",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -460036,10 +460036,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Vewslog",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Géant",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "BbIyNJDPkGKLK0Rt" : {
@@ -460054,10 +460054,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Vexgit (Gremlin)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fée",
             "Gremlin",
-            "Lawful"
+            "Loyal"
         ]
     },
     "mgFca9LCxEI3pqc7" : {
@@ -460073,8 +460073,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Vharnev the Butcher",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Néphilim"
@@ -460128,8 +460128,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Vice-chancelier Vikroti Stroh",
         "traits" : [
             "Unique",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie"
         ]
@@ -460165,9 +460165,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Nuée",
             "Impie"
@@ -460203,7 +460203,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vulpin vicieux",
         "traits" : [
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "VDm2XhfNwhgiJOxD" : {
@@ -460303,7 +460303,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Viktor Volkano",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -460337,7 +460337,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Héraut vilderavn",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Fée"
         ]
     },
@@ -460354,8 +460354,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Villarmor Koth",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -460373,8 +460373,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Vilm",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fée",
             "Gremlin"
         ]
@@ -460393,10 +460393,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "fcMf5NrHPZS54Hkd" : {
@@ -460412,9 +460412,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Vincuvicar",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie",
             "Velstrac"
         ]
@@ -460610,8 +460610,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Virthad",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -460642,10 +460642,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Défenseur vertueux",
         "traits" : [
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "epfj3ZAwLHMlYlF3" : {
@@ -460661,7 +460661,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécromancien virulak",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -460679,7 +460679,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Villageois Virulak",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -460697,7 +460697,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vischari",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Urdefhan"
         ]
@@ -460749,7 +460749,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "Z3VrS25uw9vD2sek" : {
@@ -460782,7 +460782,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Vivielle Ramslay",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -460951,8 +460951,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Vizmivool",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Homme-serpent",
             "Impie"
@@ -460988,8 +460988,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Vlorian Cythnigot",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Qlippoth",
             "Impie"
@@ -461091,8 +461091,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Amphibie",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "ceLvlSQsYNORH8oM" : {
@@ -461110,8 +461110,8 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Air",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "ciLdEf6sld8h2a2j" : {
@@ -461143,7 +461143,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ver du néant ouroboros",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Veilleur",
             "Protéen"
         ]
@@ -461162,8 +461162,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Nuée"
         ]
     },
@@ -461196,7 +461196,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Volodmyra",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -461230,7 +461230,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Vordakai",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -461300,9 +461300,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Voricose",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie",
             "Velstrac"
         ]
@@ -461493,8 +461493,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "UD7EwTQG2Sbl4d8R" : {
@@ -461512,7 +461512,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Aiuvarin",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -461532,7 +461532,7 @@ OBJECT.COMPENDIUM = {
             "Unique",
             "Créature artificielle",
             "Golem",
-            "Good"
+            "Bon"
         ]
     },
     "4cPw8hZwW6uvyzvh" : {
@@ -461547,9 +461547,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Vrock (Démon)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -461584,7 +461584,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ancien vrykolakas (Vampire)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -461602,7 +461602,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Maître Vrykolakas (Vampire)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -461620,7 +461620,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Rejeton vrykolakas (Vampire)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -461640,7 +461640,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Animal",
-            "Chaotic",
+            "Chaotique",
             "Eidolon"
         ]
     },
@@ -461695,7 +461695,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Agathion",
             "Céleste",
-            "Evil",
+            "Mauvais",
             "Impie"
         ]
     },
@@ -461911,7 +461911,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Waldgeist (Verdorite)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Spirituel",
             "Mort-vivant",
             "Impie"
@@ -461930,8 +461930,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Wanikkawi",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant"
         ]
     },
@@ -461948,8 +461948,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Wanikkawi (7-8)",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant"
         ]
     },
@@ -462062,7 +462062,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Gobelin",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -462207,8 +462207,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Morlock de la Bière Tordue",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -462425,9 +462425,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Poltergeist vigie",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant",
             "Impie"
@@ -462446,8 +462446,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Ombre vigie",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie"
@@ -462466,9 +462466,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Âme-en-peine vigie",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Âme-en-peine"
@@ -462641,7 +462641,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Adorateur éclairé de Div affaibli",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -462723,7 +462723,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -462740,7 +462740,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Ceustodaémon (PFS 1-01) affaibli",
         "traits" : [
             "Daémon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -462758,7 +462758,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Nuée cliquetante de crânes affaibli",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Nuée",
             "Mort-vivant",
@@ -462795,8 +462795,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Rejeton de vampire affaibli",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -462814,7 +462814,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Adorateur de Div affaibli",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Humain"
         ]
     },
@@ -462830,8 +462830,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Comte vampire évasif affaibli",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -462895,8 +462895,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Guenaude verte affaiblie",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Guenaude",
             "Humanoïde"
         ]
@@ -462915,10 +462915,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Feu",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -462936,7 +462936,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Evil",
+            "Mauvais",
             "Temps"
         ]
     },
@@ -463020,9 +463020,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Sea",
             "Diable des mers"
         ]
@@ -463056,8 +463056,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Draugr des ombres affaibli",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Eau"
@@ -463075,9 +463075,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Homoncule des âmes affaibli",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Créature artificielle",
-            "Evil",
+            "Mauvais",
             "Âme liée"
         ]
     },
@@ -463208,8 +463208,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Champignon chthonien (Abyssal) affaibli",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Champignon",
             "Impie"
         ]
@@ -463295,9 +463295,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Raja Rakshasa fatigué",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa",
             "Impie"
         ]
@@ -463331,8 +463331,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -463381,7 +463381,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Rôdeur des toiles",
         "traits" : [
             "Aberration",
-            "Evil"
+            "Mauvais"
         ]
     },
     "f9NDRa2grZrqnTIs" : {
@@ -463433,8 +463433,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Jack pleureur",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -463452,9 +463452,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dandasuka bien nourri",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Rakshasa",
             "Impie"
         ]
@@ -463473,7 +463473,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Éthéré",
-            "Evil",
+            "Mauvais",
             "Plante"
         ]
     },
@@ -463506,9 +463506,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Froid",
-            "Evil"
+            "Mauvais"
         ]
     },
     "8xPlavExNidQSFyb" : {
@@ -463525,9 +463525,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aiuvarin",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -463546,10 +463546,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Garou"
         ]
     },
@@ -463567,10 +463567,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Garou"
         ]
     },
@@ -463588,10 +463588,10 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Garou"
         ]
     },
@@ -463608,7 +463608,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chauve-souris garou",
         "traits" : [
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Garou"
@@ -463627,7 +463627,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chauve-souris garou (PFS 3-13)",
         "traits" : [
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Garou"
@@ -463684,7 +463684,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Sanglier-garou",
         "traits" : [
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde",
             "Garou"
@@ -463703,7 +463703,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Crocodile-garou",
         "traits" : [
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Garou"
@@ -463723,7 +463723,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "D8Y8P3XHLTMPLYJf" : {
@@ -463757,9 +463757,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Wérendegar",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Fée",
-            "Lawful"
+            "Loyal"
         ]
     },
     "2k0JX3RFTVRf0KS2" : {
@@ -463829,7 +463829,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Tigre-garou (PFS 3-13)",
         "traits" : [
             "Bête",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Garou"
@@ -463900,9 +463900,9 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Archon",
             "Céleste",
-            "Good",
+            "Bon",
             "Saint",
-            "Lawful"
+            "Loyal"
         ]
     },
     "SfFMqKTUQ1Dwu5lT" : {
@@ -463919,7 +463919,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Air",
-            "Chaotic",
+            "Chaotique",
             "Dragon"
         ]
     },
@@ -464168,9 +464168,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Whispering Way Medusa",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "DM5js1XSiuiPAf3t" : {
@@ -464202,10 +464202,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon blanc (Adulte, Incantateur)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "024PqcF8yMRBrPuq" : {
@@ -464220,10 +464220,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon Blanc (Adulte, Chromatique)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "OqCiTKXZu7EWmAI0" : {
@@ -464239,10 +464239,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Dragon blanc (Vénérable, Incantateur)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "mXkMSlj3LldzKxB9" : {
@@ -464258,10 +464258,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Dragon blanc (Vénérable, Chromatique)",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "csfVqep68nYGHExr" : {
@@ -464276,10 +464276,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon blanc (Jeune, Incantateur)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "3OPUMuBQThM5EXjz" : {
@@ -464294,10 +464294,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dragon blanc (Jeune, Chromatique)",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Froid",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "DBTbqI9QQRtlJwWh" : {
@@ -464348,8 +464348,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Commandant nécrophage",
         "traits" : [
             "Rare",
-            "Evil",
-            "Lawful",
+            "Mauvais",
+            "Loyal",
             "Mort-vivant",
             "Impie",
             "Nécrophage"
@@ -464368,7 +464368,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cultiste nécrophage",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -464421,7 +464421,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Archer de la Chasse sauvage",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Wild",
             "Chasse sauvage"
@@ -464440,7 +464440,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cheval de la Chasse sauvage",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Wild",
             "Chasse sauvage"
@@ -464459,7 +464459,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Molosse de la Chasse sauvage",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Wild",
             "Chasse sauvage"
@@ -464478,7 +464478,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Monarque de la Chasse sauvage",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Wild",
             "Chasse sauvage"
@@ -464497,7 +464497,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Éclaireur de la Chasse sauvage",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Fée",
             "Wild",
             "Chasse sauvage"
@@ -464535,8 +464535,8 @@ OBJECT.COMPENDIUM = {
             "Aberration",
             "Air",
             "Amphibie",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "KgJq51AeYrENo3Db" : {
@@ -464568,7 +464568,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Willowshore Waldgeist",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -464590,7 +464590,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Air",
             "Élémentaire",
-            "Evil"
+            "Mauvais"
         ]
     },
     "iEQyYzFBvgyD5yBy" : {
@@ -464608,7 +464608,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Air",
             "Élémentaire",
-            "Evil"
+            "Mauvais"
         ]
     },
     "F0uz9YV8ILAM8fIg" : {
@@ -464625,7 +464625,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "K0mtYv1v0J1utap1" : {
@@ -464839,7 +464839,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Air",
             "Élémentaire",
-            "Evil"
+            "Mauvais"
         ]
     },
     "7rSEHlUPv6DLkAy1" : {
@@ -464857,7 +464857,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Air",
             "Élémentaire",
-            "Evil"
+            "Mauvais"
         ]
     },
     "wt2bOysQCOVDRGJu" : {
@@ -464875,7 +464875,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Eau"
         ]
     },
@@ -464894,7 +464894,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Élémentaire",
-            "Evil",
+            "Mauvais",
             "Eau"
         ]
     },
@@ -464910,7 +464910,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Sorcier du Hibou",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -464927,7 +464927,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Oeil du sorcier",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -464944,7 +464944,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Regard du sorcier",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -464961,7 +464961,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Serre du socier",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -464978,7 +464978,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Aile du sorcier",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -464996,8 +464996,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Sorcière de feu",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -465017,8 +465017,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gardienne sorcière de feu",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Spirituel",
             "Mort-vivant",
@@ -465071,7 +465071,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "z72hPIIjIiLIxnor" : {
@@ -465086,7 +465086,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Délabré (zombie)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Zombi"
@@ -465291,8 +465291,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Wolgur Wrabs",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -465356,9 +465356,9 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Géant des bois",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Géant",
-            "Good",
+            "Bon",
             "Humanoïde"
         ]
     },
@@ -465524,10 +465524,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Worknesh",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "Vp2PPBttJl1h8iZe" : {
@@ -465560,10 +465560,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Worm Prophet",
         "traits" : [
             "Rare",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "KTLPENmqBoOpdkAt" : {
@@ -465598,8 +465598,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Nuée"
         ]
     },
@@ -465649,8 +465649,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Brute orc blessé",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Orque"
         ]
@@ -465719,9 +465719,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Wrath Riot",
         "traits" : [
             "Rare",
-            "Chaotic",
+            "Chaotique",
             "Démon",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Troupe",
             "Impie"
@@ -465755,8 +465755,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Wrent Dicaspiron",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -465774,9 +465774,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Wrin Sivinxi",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Elfe",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Néphilim"
         ]
@@ -465794,10 +465794,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Wynsal Etoilené",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "mkhoMY6pFClaARVg" : {
@@ -465865,7 +465865,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Xaë",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -465903,8 +465903,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Manifestation de Xarwin",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Intangible",
             "Mort-vivant",
             "Impie",
@@ -465943,8 +465943,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "cd2IaNGpdmHHZnrN" : {
@@ -465962,8 +465962,8 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Aberration",
             "Éthéré",
-            "Evil",
-            "Lawful"
+            "Mauvais",
+            "Loyal"
         ]
     },
     "NITxPebTwserqASe" : {
@@ -465979,8 +465979,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Xilvirek",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -466015,8 +466015,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Xin Yue",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant"
         ]
     },
@@ -466051,8 +466051,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Xiuli Cachu",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -466102,8 +466102,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Feu"
         ]
     },
@@ -466121,8 +466121,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Animal",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Feu",
             "Impie"
         ]
@@ -466156,8 +466156,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Xulgath biliaire",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466175,8 +466175,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Artificier Xulgath",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466194,8 +466194,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Gueule-profonde xulgath",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466213,8 +466213,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Invocateur de démon xulgath",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466250,8 +466250,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Xulgath vomentrailles",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466268,8 +466268,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Xulgath Dure-écaille",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466286,8 +466286,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Éleveur Xulgath",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466320,8 +466320,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Xulgath Mage",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466339,8 +466339,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nuée vorace xulgath",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Troupe",
             "Xulgath"
@@ -466358,8 +466358,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Dompteur Xulgath",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466377,8 +466377,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Xulgath Tirailleur",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466411,8 +466411,8 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Xulgath brise-vertèbres",
         "traits" : [
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466430,8 +466430,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Xulgath suzerain de la pierre",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466449,8 +466449,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Xulgath Gueule-pensante",
         "traits" : [
             "Rare",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -466484,7 +466484,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Yabi (Forme de serpent blanc)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Nagaji"
         ]
@@ -466502,7 +466502,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Yabin le juste (niveau 13)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Nagaji"
         ]
@@ -466520,7 +466520,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Yabin le Juste (Niveau 9)",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humanoïde",
             "Nagaji"
         ]
@@ -466539,7 +466539,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Fée",
-            "Lawful"
+            "Loyal"
         ]
     },
     "FW5k5xBi3YkAsZd9" : {
@@ -466555,7 +466555,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Yagrekash",
         "traits" : [
             "Aesir",
-            "Chaotic",
+            "Chaotique",
             "Veilleur"
         ]
     },
@@ -466623,7 +466623,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Yana No-trail",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Kitsune"
         ]
@@ -466641,10 +466641,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Yarrika Mulandez",
         "traits" : [
             "Unique",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "QlCcGokzOoADjdRd" : {
@@ -466757,8 +466757,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Chien hurleur (Chien de Yeth)",
         "traits" : [
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -466777,8 +466777,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Bête",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -466812,9 +466812,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Ygracix",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -466831,10 +466831,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Ygrik",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Kobold",
-            "Lawful"
+            "Loyal"
         ]
     },
     "sdpB7n2LbzVRqrnv" : {
@@ -466850,7 +466850,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Yianyin",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Veilleur",
             "Psychopompe"
         ]
@@ -466869,7 +466869,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Aberration",
-            "Lawful"
+            "Loyal"
         ]
     },
     "km4jIE3xBRZoY9o7" : {
@@ -466885,10 +466885,10 @@ OBJECT.COMPENDIUM = {
         "text" : "Yniesse Zenderholm",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "H9OOwT4rgim5axPk" : {
@@ -466921,8 +466921,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Yoh Souran",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Good",
+            "Chaotique",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -466958,9 +466958,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Félide",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
-            "Lawful"
+            "Loyal"
         ]
     },
     "pjnTEh0NVd1DB6jI" : {
@@ -466975,7 +466975,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Yorulu",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Tripkee",
             "Humanoïde"
         ]
@@ -466995,7 +466995,7 @@ OBJECT.COMPENDIUM = {
             "Peu courant",
             "Amphibie",
             "Bête",
-            "Evil"
+            "Mauvais"
         ]
     },
     "POFH4BcrEF9wxwp2" : {
@@ -467060,9 +467060,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Jeune Linnorm",
         "traits" : [
             "Peu courant",
-            "Chaotic",
+            "Chaotique",
             "Dragon",
-            "Evil"
+            "Mauvais"
         ]
     },
     "uA7Ptt5Q7TjoqzNo" : {
@@ -467125,7 +467125,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Chaotic",
+            "Chaotique",
             "Humanoïde",
             "Ondin",
             "Vanara"
@@ -467145,7 +467145,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Div",
-            "Evil",
+            "Mauvais",
             "Fiélon",
             "Impie"
         ]
@@ -467164,9 +467164,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Aberration",
-            "Chaotic",
+            "Chaotique",
             "Rêve",
-            "Evil"
+            "Mauvais"
         ]
     },
     "e5iMWebwtUQrOtPB" : {
@@ -467182,8 +467182,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Yulthruk",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -467202,7 +467202,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Yuni",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fantôme",
             "Intangible",
             "Spirituel",
@@ -467222,8 +467222,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Yurgak",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -467274,9 +467274,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Zaiox",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dero",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -467294,8 +467294,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Nuée"
         ]
     },
@@ -467311,10 +467311,10 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Zaramuun",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Terre",
             "Élémentaire",
-            "Evil"
+            "Mauvais"
         ]
     },
     "OqThOmNrdW3HVa7k" : {
@@ -467330,7 +467330,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zashathal Coupe-la-Tête",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humanoïde",
             "Xulgath"
         ]
@@ -467348,8 +467348,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Zashuvin",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Fiélon",
             "Lilu",
             "Impie"
@@ -467384,7 +467384,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zatqualmish (3-4)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gnome",
             "Humanoïde"
         ]
@@ -467402,7 +467402,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zatqualmish (5-6)",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Gnome",
             "Humanoïde"
         ]
@@ -467455,8 +467455,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Goule damnée par le zèle",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Goule",
             "Mort-vivant",
             "Impie"
@@ -467475,8 +467475,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Zèlincarné",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie"
         ]
@@ -467528,9 +467528,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Zébub (PFS)",
         "traits" : [
             "Diable",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -467581,7 +467581,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Aéon",
             "Inévitable",
-            "Lawful",
+            "Loyal",
             "Veilleur"
         ]
     },
@@ -467598,9 +467598,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Zellara Esmeranda",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Fantôme",
-            "Good",
+            "Bon",
             "Intangible",
             "Spirituel",
             "Mort-vivant"
@@ -467705,7 +467705,7 @@ OBJECT.COMPENDIUM = {
             "Dromaar",
             "Humain",
             "Humanoïde",
-            "Lawful",
+            "Loyal",
             "Orque"
         ]
     },
@@ -467723,9 +467723,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Fantôme",
-            "Good",
+            "Bon",
             "Intangible",
-            "Lawful",
+            "Loyal",
             "Spirituel",
             "Mort-vivant"
         ]
@@ -467849,8 +467849,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Zinogyvaz",
         "traits" : [
             "Unique",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Vampire"
@@ -467871,7 +467871,7 @@ OBJECT.COMPENDIUM = {
             "Rare",
             "Aberration",
             "Elfe",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -467889,7 +467889,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic"
+            "Chaotique"
         ]
     },
     "PmQtJ1LBy45ulUpG" : {
@@ -467905,9 +467905,9 @@ OBJECT.COMPENDIUM = {
         "text" : "Ziradini",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Dero",
-            "Evil",
+            "Mauvais",
             "Humanoïde"
         ]
     },
@@ -468009,7 +468009,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Brute zombie (PFS 1-18)",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468047,7 +468047,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Destrier zombie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468068,7 +468068,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468182,7 +468182,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Peu courant",
             "Amphibie",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468202,7 +468202,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cheval zombie",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468222,7 +468222,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Chien zombie",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468303,7 +468303,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Seigneur Zombie",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Mort-vivant",
             "Impie",
             "Zombi"
@@ -468321,7 +468321,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Mamouth zombie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468341,7 +468341,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zombie Mammoth",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468361,7 +468361,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zombie Megaloceros",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468381,7 +468381,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Mini mastodonte zombie",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468400,7 +468400,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Hibours zombie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468420,7 +468420,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cheval de selle zombie",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Zombi"
         ]
@@ -468438,8 +468438,8 @@ OBJECT.COMPENDIUM = {
         "text" : "Nécromancien zombie rival",
         "traits" : [
             "Peu courant",
-            "Chaotic",
-            "Evil",
+            "Chaotique",
+            "Mauvais",
             "Humain",
             "Humanoïde",
             "Dénué d'intelligence",
@@ -468479,7 +468479,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Titubeur zombie (PFS 1-03)",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Zombi"
         ]
@@ -468496,7 +468496,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Serpent zombie",
         "traits" : [
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468516,7 +468516,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Cheval de guerre zombie",
         "traits" : [
             "Peu courant",
-            "Evil",
+            "Mauvais",
             "Dénué d'intelligence",
             "Mort-vivant",
             "Impie",
@@ -468553,7 +468553,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Rêve"
         ]
     },
@@ -468571,7 +468571,7 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Rare",
             "Bête",
-            "Chaotic",
+            "Chaotique",
             "Rêve",
             "Nuée"
         ]
@@ -468589,7 +468589,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zorek",
         "traits" : [
             "Unique",
-            "Chaotic",
+            "Chaotique",
             "Humain",
             "Humanoïde"
         ]
@@ -468608,8 +468608,8 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Aberration",
-            "Chaotic",
-            "Evil"
+            "Chaotique",
+            "Mauvais"
         ]
     },
     "VVDuJAwbwUjKZ5SD" : {
@@ -468643,9 +468643,9 @@ OBJECT.COMPENDIUM = {
         "traits" : [
             "Unique",
             "Div",
-            "Evil",
+            "Mauvais",
             "Fiélon",
-            "Lawful",
+            "Loyal",
             "Impie"
         ]
     },
@@ -468661,7 +468661,7 @@ OBJECT.COMPENDIUM = {
         "required" : [],
         "text" : "Chauve-souris zruk",
         "traits" : [
-            "Chaotic",
+            "Chaotique",
             "Fée"
         ]
     },
@@ -468678,7 +468678,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Zuferian",
         "traits" : [
             "Unique",
-            "Evil",
+            "Mauvais",
             "Humain",
             "Humanoïde"
         ]
@@ -468780,7 +468780,7 @@ OBJECT.COMPENDIUM = {
         "text" : "Garde Zuntishan",
         "traits" : [
             "Peu courant",
-            "Good",
+            "Bon",
             "Humain",
             "Humanoïde"
         ]
@@ -468803,6 +468803,7 @@ OBJECT.COMPENDIUM = {
         ]
     }
 };
+
 
 
 
