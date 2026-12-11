@@ -62,8 +62,8 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
         }
         let claims = doc.claims[ line_key ] || [];
         if ( line_key === "coins" ) {
-            for ( let c = 0, _size_c = REMOTE.Save.COIN_KEYS.length; c < _size_c; c++ ) {
-                let ck = REMOTE.Save.COIN_KEYS[ c ];
+            for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+                let ck = LOOT.COIN_KEYS[ c ];
                 let taken = 0;
                 for ( let i = 0, _size_i = claims.length; i < _size_i; i++ ) { taken += ( claims[ i ].coins && claims[ i ].coins[ ck ] ) || 0; }
                 let remaining = ( ( doc.totals.coins || {} )[ ck ] || 0 ) - taken;
@@ -192,4 +192,25 @@ TEST.RUNNER.register( "[SAVE FIRESTORE] init(uuid) sans donnée remote retombe s
         TEST.ASSERT.equal( CONTROLLER.Character.remote_access, "local", "Sans doc distant, le niveau d'accès devrait être local, obtenu : " + CONTROLLER.Character.remote_access );
         TEST.ASSERT.equal( CONTROLLER.Character.current_character.getRace().getValue(), "Nain", "Sans remote, la race devrait venir du script local (fixture Nain), obtenu : " + CONTROLLER.Character.current_character.getRace().getValue() );
     } ), function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[SAVE FIRESTORE] méthodes loot/identify présentes et sûres sans SDK (hors ligne)", function () {
+    // Sans les CDN Firebase (tests.html), isConfigured() est false : les
+    // méthodes doivent exister ET résoudre sans appeler le réseau (sinon
+    // crash en prod quand le SDK est chargé — régression fetchLootClaims)
+    TEST.ASSERT.equal( typeof REMOTE.Save.fetchLootClaims, "function", "REMOTE.Save.fetchLootClaims devrait exister" );
+    TEST.ASSERT.equal( typeof REMOTE.Save.claimLootLine, "function", "REMOTE.Save.claimLootLine devrait exister" );
+    TEST.ASSERT.equal( typeof REMOTE.Save.createIdentifyRequest, "function", "REMOTE.Save.createIdentifyRequest devrait exister" );
+    TEST.ASSERT.equal( REMOTE.Save.isConfigured(), false, "Pas de SDK en test : isConfigured() false" );
+    return Promise.all( [
+        REMOTE.Save.fetchLootClaims( "loot__test" ).then( function ( doc ) {
+            TEST.ASSERT.isNull( doc, "fetchLootClaims hors ligne devrait résoudre null" );
+        } ),
+        REMOTE.Save.claimLootLine( "loot__test", "0", 1, null, { "0": 1, "coins": {} }, "Test" ).then( function ( res ) {
+            TEST.ASSERT.ok( res && res.ok === true, "claimLootLine hors ligne devrait résoudre ok (prise locale), obtenu : " + JSON.stringify( res ) );
+        } ),
+        REMOTE.Save.createIdentifyRequest( "uuid", "Nom", "weapon__X", "X", { "uid": "u" } ).then( function ( ok ) {
+            TEST.ASSERT.equal( ok, false, "createIdentifyRequest hors ligne devrait résoudre false" );
+        } )
+    ] );
 } );

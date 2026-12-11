@@ -462,5 +462,93 @@ REMOTE.Save = (function ( self ) {
         document.body.appendChild( overlay );
     };
 
+    //********************************************  LOOT CLAIMS  **************************************************//
+    // Collection loot_claims : UN document par entrée de loot (id = uuid),
+    // créé par l'admin à l'envoi avec les totaux du tirage. Chaque joueur
+    // claim une ligne par TRANSACTION (premier arrivé, premier servi).
+    // Sans SDK/config, tout résout null/{ok:true} : la prise reste locale.
+    self.fetchLootClaims = function ( loot_uuid ) {
+        self._ensure();
+        if ( !self.ready ) {
+            return Promise.resolve( null );
+        }
+        return self.db.collection( "loot_claims" ).doc( loot_uuid ).get().then( function ( snap ) {
+            return snap.exists ? snap.data() : null;
+        } ).catch( function () {
+            return null;
+        } );
+    };
+
+    self.claimLootLine = function ( loot_uuid, line_key, qty, coins_amount, totals, name ) {
+        self._ensure();
+        if ( !self.ready ) {
+            return Promise.resolve( { "ok": true, "claims_doc": null } );
+        }
+        let ref = self.db.collection( "loot_claims" ).doc( loot_uuid );
+        return self.db.runTransaction( function ( transaction ) {
+            return ref.get().then( function ( snap ) {
+                let doc = snap.exists ? snap.data() : { "totals": totals, "claims": {} };
+                if ( !doc.totals ) { doc.totals = totals; }
+                if ( !doc.claims ) { doc.claims = {}; }
+                let claims = doc.claims[ line_key ] || [];
+                let by     = claims.map( function ( claim ) { return claim.name; } );
+                if ( line_key === "coins" ) {
+                    for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+                        let coin_key = LOOT.COIN_KEYS[ c ];
+                        let taken    = 0;
+                        for ( let i = 0, _size_i = claims.length; i < _size_i; i++ ) {
+                            taken += ( claims[ i ].coins && claims[ i ].coins[ coin_key ] ) || 0;
+                        }
+                        let remaining = ( ( doc.totals.coins || {} )[ coin_key ] || 0 ) - taken;
+                        if ( ( coins_amount[ coin_key ] || 0 ) > remaining ) {
+                            return { "ok": false, "by": by, "remaining_coins": remaining, "coin": coin_key, "claims_doc": doc };
+                        }
+                    }
+                    claims.push( { "uid": self.user ? self.user.uid : null, "name": name, "coins": coins_amount } );
+                }
+                else {
+                    let total       = doc.totals[ line_key ] || 0;
+                    let taken_qty   = 0;
+                    for ( let i = 0, _size_i = claims.length; i < _size_i; i++ ) {
+                        taken_qty += claims[ i ].qty || 0;
+                    }
+                    let remaining_qty = total - taken_qty;
+                    if ( qty > remaining_qty ) {
+                        return { "ok": false, "by": by, "remaining": remaining_qty, "claims_doc": doc };
+                    }
+                    claims.push( { "uid": self.user ? self.user.uid : null, "name": name, "qty": qty } );
+                }
+                doc.claims[ line_key ] = claims;
+                transaction.set( ref, doc );
+                return { "ok": true, "claims_doc": doc };
+            } );
+        } ).catch( function () {
+            return { "ok": false, "error": true, "claims_doc": null };
+        } );
+    };
+
+    //********************************************  IDENTIFY REQUESTS  **************************************************//
+    // Collection identify_requests : une demande par clic sur « À identifier »
+    // (sort « Identification » connu), lue et traitée par l'admin (onglet
+    // « Identification » d'admin.html).
+    self.createIdentifyRequest = function ( character_uuid, character_name, stuff_uuid, item_label, user ) {
+        self._ensure();
+        if ( !self.ready ) {
+            return Promise.resolve( false );
+        }
+        return self.db.collection( "identify_requests" ).add( {
+            "character"     : character_uuid,
+            "character_name": character_name || "",
+            "stuff_uuid"    : stuff_uuid,
+            "item"          : item_label,
+            "uid"           : user ? user.uid : null,
+            "createdAt"     : firebase.firestore.FieldValue.serverTimestamp()
+        } ).then( function () {
+            return true;
+        } ).catch( function () {
+            return false;
+        } );
+    };
+
     return self;
 })( REMOTE.Save || {} );
