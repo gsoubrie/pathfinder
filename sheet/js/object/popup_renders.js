@@ -163,9 +163,27 @@ OBJECT.SpellPopupRenderer.prototype = {
               : ""}
           </div>
 
+          ${this._castingMeta()}
+
           ${this._traitsList()}
 
           ${this._description()}` );
+    },
+
+    // The structured casting lines of the spell (range, area, target,
+    // defense, duration) as meta rows, only when the scraped data carries
+    // them — no icon, the label reads alone like the deity spell lines
+    _castingMeta: function () {
+        const d    = this.object_data;
+        let rows   = "";
+        const meta = [ [ "Portée", d.range ], [ "Zone", d.area ], [ "Cibles", d.target ], [ "Défense", d.defense ], [ "Durée", d.duration ] ];
+        for ( let i = 0; i < meta.length; i++ ) {
+            if ( !meta[ i ][ 1 ] ) {
+                continue;
+            }
+            rows += `<div class="popup-meta-row"><span class="popup-meta-label">${meta[ i ][ 0 ]}</span><span class="popup-meta-value">${meta[ i ][ 1 ]}</span></div>`;
+        }
+        return rows ? `<div class="popup-item-stats">${rows}</div>` : "";
     }
 };
 SERVICE.CLASS.addPrototype( OBJECT.SpellPopupRenderer, OBJECT.BasePopupRenderer );

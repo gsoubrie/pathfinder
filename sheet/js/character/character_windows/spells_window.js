@@ -40,6 +40,11 @@ CHARACTER.SpellsWindow.prototype = {
         switch ( event_name ) {
             case "event__spell__add":
             case "event__spell__remove":
+            case "event__cantrip__toggle":
+            // Un ajustement "tour de magie supplémentaire" change le max de
+            // choix : la zone Tours de magie suit (compte N / max)
+            case "event__adjustment__add":
+            case "event__adjustment__remove":
                 this._refreshContent();
                 return;
             // L'ouverture du sélecteur d'un emplacement est un geste d'interface :
@@ -107,6 +112,7 @@ CHARACTER.SpellsWindow.prototype = {
         this._prepared_counts = character_object.getDailyPreparation().getPreparedCounts();
         this._buildAddBar( this.content_dom_element_target, spells );
         this._buildSlotsArea();
+        this._buildCantripsArea();
         this._buildPreparationArea();
         // Une section par nature, les rangs de la nature "sort" entre les
         // tours de magie et les focalisés : seules les sections HABITÉES
@@ -272,7 +278,50 @@ CHARACTER.SpellsWindow.prototype = {
         this._fillSlotsArea( slots_data );
     },
 
-    _refreshSlotsArea: function () {
+    //********************************************  CANTRIPS AREA   **************************************************//
+    // La zone « Tours de magie » : les tours de magie DU RÉPERTOIRE, un
+    // toggle par ligne (même interrupteur que la Progression), max = les
+    // emplacements tours de magie de la grille de classe. Seuls les actifs
+    // sont listés dans l'onglet Combat. Le nom part en data-value lu au
+    // clic (les apostrophes), jamais inline
+    _buildCantripsArea: function () {
+        let character_object = CONTROLLER.Character.current_character;
+        let slots_data       = this._computeSlotsData();
+        if ( !slots_data ) {
+            return;
+        }
+        let spells   = character_object.getSpells();
+        let cantrips = spells.getSpellsByNature( "cantrip" );
+        if ( !cantrips.length ) {
+            return;
+        }
+        cantrips.sort( function ( spell_a, spell_b ) {
+            return spell_a.value.localeCompare( spell_b.value, "fr" );
+        } );
+        let domain = character_object.getCantrips();
+        let max    = domain.getMax( character_object );
+        let area   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-cantrips" } ), this.content_dom_element_target );
+        let header = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-cantrips-header" } ), area );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-cantrips-title" }, "Tours de magie" ), header );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-cantrips-count" }, domain.getSize() + " / " + max ), header );
+        for ( let i = 0, _size_i = cantrips.length; i < _size_i; i++ ) {
+            let name    = cantrips[ i ].value;
+            let row     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+                class             : "spells-cantrip-row level-up-row",
+                "data-value"      : name,
+                "data-current-phase": domain.isActive( name ) ? "SELECTED" : "RUNNING"
+            } ), area );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "spells-cantrip-name" }, name ), row );
+            let toggle = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+                class  : "level-up-row-toggle",
+                title  : "Choisir/retirer ce tour de magie",
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__cantrip__toggle',{'param__cantrip__value':this.closest('.spells-cantrip-row').getAttribute('data-value')})"
+            } ), row );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "level-up-row-toggle-knob" } ), toggle );
+        }
+    },
+
+        _refreshSlotsArea: function () {
         // L'activation peut precede le premier rendu du panneau (la phase
         // construit au tick suivant) : sans contenu, rien a rafraichir
         if ( !this.content_dom_element_target ) {

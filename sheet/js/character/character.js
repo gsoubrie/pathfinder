@@ -29,6 +29,7 @@ CHARACTER.Current = function () {
     this.stuffs            = new CHARACTER.Stuffs();
     this.coins             = new CHARACTER.Coins();
     this.spells            = new CHARACTER.Spells();
+    this.cantrips          = new CHARACTER.Cantrips();
     this.spell_slots       = new CHARACTER.SpellSlots();
     this.daily_preparation = new CHARACTER.DailyPreparation();
     this.gifts             = new CHARACTER.Gifts();
@@ -57,6 +58,7 @@ CHARACTER.Current = function () {
     this.children.add( this.stuffs );
     this.children.add( this.coins );
     this.children.add( this.spells );
+    this.children.add( this.cantrips );
 
     this.children.add( this.daily_preparation );
 };
@@ -471,6 +473,14 @@ CHARACTER.Current.prototype = {
                 // The spellbook refreshes with its entries
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
+            // Le choix des tours de magie actifs (max = emplacements tours de
+            // magie de la grille de classe) atterrit sur son domaine, puis
+            // les fenêtres suivent sur l'état frais
+            case "event__cantrip__toggle":
+                params[ "param__cantrip__max" ] = this.cantrips.getMax( this );
+                this.cantrips.doActionAfter( event_name, params );
+                this.windows.doActionAfterContentChildren( event_name, params );
+                break;
             // The location, the place, the comment and the quantity live
             // on their entry : the window routes and follows its display
             // in place
@@ -862,6 +872,9 @@ CHARACTER.Current.prototype = {
             case "spells":
                 this.spells.updateData( value );
                 break;
+            case "cantrips":
+                this.cantrips.updateData( value );
+                break;
 
             case "daily_preparation":
                 this.daily_preparation.updateData( value );
@@ -1142,6 +1155,12 @@ CHARACTER.Current.prototype = {
      */
     getSpells: function () {
         return this.spells;
+    },
+    /**
+     * @returns {CHARACTER.Cantrips}
+     */
+    getCantrips: function () {
+        return this.cantrips;
     },
     // The character knows the Identify spell (« Identification ») : any known
     // spell whose name matches /identif/i counts

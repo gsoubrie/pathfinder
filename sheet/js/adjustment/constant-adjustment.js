@@ -80,6 +80,12 @@ ADJUSTMENT.KINDS = [
         label             : "Notes",
         value_picker      : "input",
         value_placeholder : "Note"
+    },
+    {
+        key               : "extra_cantrip",
+        label             : "Tour de magie supplémentaire",
+        value_picker      : "input",
+        value_placeholder : "Nombre"
     }
 ];
 

@@ -276,6 +276,13 @@ SPELLS.getSpellInformation = function ( name ) {
         "element_type": SPELLS.getFullTypeLabel( name ),
         "action_cost" : entry[ "action_cost" ],
         "traits"      : entry[ "traits" ],
-        "description" : entry[ "description" ]
+        "description" : entry[ "description" ],
+        // Structured casting lines scraped with the spell (French) : shown
+        // as meta rows in the popup
+        "range"       : entry[ "range" ] || null,
+        "area"        : entry[ "area" ] || null,
+        "target"      : entry[ "target" ] || null,
+        "defense"     : entry[ "defense" ] || null,
+        "duration"    : entry[ "duration" ] || null
     };
 };

@@ -210,6 +210,10 @@ COMBAT.isActivityMode = function ( mode_key ) {
 // unspent daily slot (title + empty line, French display labels)
 COMBAT.REMAINING_SPELLS_TITLE = "Sorts restants";
 COMBAT.REMAINING_SPELLS_EMPTY = "Aucun sort restant";
+// The cantrips block of the remaining-spells zone (at will, never prepared
+// nor spent), shown/hidden by its own toggle — same switch as the Progression
+COMBAT.CANTRIPS_TITLE         = "Tours de magie";
+COMBAT.CANTRIP_RANK_LABEL     = "TM";
 
 // The COMMON activities of an activity mode (exploration/intermède),
 // hand-written card (same pattern as BASIC_ACTIONS, survives the re-scrap) :

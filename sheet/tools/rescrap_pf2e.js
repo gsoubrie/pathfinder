@@ -318,6 +318,64 @@ function spellNatureOf( s ) {
     return "spell";
 }
 
+// PF2 : 5 feet = 1,5 m — feet converted to meters with a French comma
+function feetToMetersFr( feet ) {
+    var m = Math.round( feet * 1.5 / 5 * 10 ) / 10;
+    return String( m ).replace( ".", "," ) + " mètres";
+}
+
+// The structured casting lines of a spell, in French : the FR translation
+// carries range/target/duration when the source provides them, the other
+// fields are converted from the raw English values
+var TARGET_WORDS_FR = [
+    [ "creatures", "créatures" ], [ "creature", "créature" ],
+    [ "objects", "objets" ],      [ "object", "objet" ],
+    [ "willing", "volontaire" ],  [ "living", "vivant" ],
+    [ "unwilling", "non volontaire" ], [ "all ", "tous les " ],
+    [ "the triggering", "le déclencheur" ], [ "triggering", "déclencheur" ]
+];
+function spellRangeFr( s, fr ) {
+    if ( fr.range ) { return fr.range; }
+    var r = ( s.range || "" ).trim();
+    if ( !r ) { return null; }
+    if ( r === "touch" ) { return "Au contact"; }
+    var m = /(\d+(?:\.\d+)?)\s*feet/.exec( r );
+    if ( m ) { return feetToMetersFr( parseFloat( m[ 1 ] ) ); }
+    return r;
+}
+function spellTargetFr( s, fr ) {
+    if ( fr.target ) { return fr.target; }
+    var t = ( s.target || "" ).trim();
+    if ( !t ) { return null; }
+    for ( var i = 0; i < TARGET_WORDS_FR.length; i++ ) {
+        t = t.split( TARGET_WORDS_FR[ i ][ 0 ] ).join( TARGET_WORDS_FR[ i ][ 1 ] );
+    }
+    return t.charAt( 0 ).toUpperCase() + t.slice( 1 );
+}
+function spellDefenseFr( s ) {
+    var d = s.defense;
+    if ( d && d.save && d.save.statistic ) {
+        var stat = { "fortitude": "Vigueur", "reflex": "Réflexes", "will": "Volonté" }[ d.save.statistic ] || d.save.statistic;
+        return "Jet de " + stat + ( d.save.basic ? " basique" : "" );
+    }
+    if ( d && d.passive && d.passive.statistic === "ac" ) { return "CA"; }
+    // A spell with the attack trait resolves against Armor Class
+    var traits = ( s.traits && s.traits.value ) || [];
+    if ( traits.indexOf( "attack" ) !== -1 ) { return "CA"; }
+    return null;
+}
+var AREA_TYPE_FR = { "burst": "Explosion", "emanation": "Émanation", "cone": "Cône", "line": "Ligne" };
+function spellAreaFr( s ) {
+    if ( !s.area || !s.area.value ) { return null; }
+    return ( AREA_TYPE_FR[ s.area.type ] || s.area.type ) + " de " + feetToMetersFr( s.area.value );
+}
+var DURATION_VALUE_FR = { "varies": "Variable", "unlimited": "Illimitée", "1 round": "1 round", "2 rounds": "2 rounds" };
+function spellDurationFr( s, fr ) {
+    if ( fr.duration ) { return fr.duration; }
+    if ( !s.duration || !s.duration.value ) { return null; }
+    var v = DURATION_VALUE_FR[ s.duration.value ] || s.duration.value.replace( /(\d+) minutes/, "$1 minutes" ).replace( /(\d+) minute/, "$1 minute" ).replace( /(\d+) hours/, "$1 heures" ).replace( /(\d+) hour/, "$1 heure" );
+    return ( s.duration.sustained ? "Soutenu, " : "" ) + v;
+}
 function spellCostOf( time ) {
     if ( time === "1" || time === "2" || time === "3" ) {
         return time;
@@ -349,6 +407,11 @@ function generateSpells() {
             "id"          : s._id,
             "required"    : [],
             "text"        : fr.name || s.name,
+            "range"       : spellRangeFr( s, fr ),
+            "target"      : spellTargetFr( s, fr ),
+            "defense"     : spellDefenseFr( s ),
+            "area"        : spellAreaFr( s ),
+            "duration"    : spellDurationFr( s, fr ),
             "traits"      : mapTraits( s ),
             // The magic traditions ride as their raw source keys ("divine",
             // "arcane"...) : the sheet resolves them to the Tradition_* tags

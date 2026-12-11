@@ -468,7 +468,7 @@
     display      : inline-block;
     margin-left  : var( --s-sm, 4px );
     padding      : 0 5px;
-    border       : var( --b-thin, 1px ) solid var( --c-gold-dark, #8B6914 );
+    /*border       : var( --b-thin, 1px ) solid var( --c-gold-dark, #8B6914 );*/
     border-radius : var( --r-sm, 4px );
     color        : var( --c-gold, #D4AF37 );
     cursor       : pointer;
@@ -726,7 +726,35 @@
 .combat-spell-remaining-name {
     color : var( --c-text, #E8D4A8 );
 }
+/* Bloc des tours de magie dans la zone Sorts restants : les actifs (choisis
+   dans l'onglet Sorts), listés SANS bouton — les tours de magie se lancent
+   à volonté */
+.combat-cantrips-block {
+    margin-top : var( --s-sm, 6px );
+}
 
+.combat-cantrips-list {
+    display        : flex;
+    flex-direction : column;
+    gap            : var( --s-xs, 2px );
+}
+
+/* Bouton « Lancer » sur chaque sort préparé restant : dépense l'emplacement
+   (même geste que la coche de dépense de l'onglet Sorts) */
+.combat-spell-cast-btn {
+    border        : var( --b-thin ) solid var( --c-border-dark );
+    border-radius : var( --r-sm );
+    color         : var( --c-text-gold );
+    cursor        : pointer;
+    font-size     : 11px;
+    margin-left   : auto;
+    padding       : 1px 8px;
+}
+
+.combat-spell-cast-btn:hover {
+    border-color : var( --c-gold-light );
+    color        : var( --c-gold-light );
+}
 /* ===== Responsive ===== */
 @media ( max-width: 640px ) {
     .combat-reference-zone,

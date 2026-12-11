@@ -67,7 +67,6 @@
 [data-visibility-state="disabled"] .gs-window-label { font-style: italic; }
 [data-current-phase="SLEEPING"] { cursor: not-allowed; }
 [data-current-phase="SLEEPING"] > * { pointer-events: none; }
-[data-current-phase="RUNNING"] { background-color: #93D5F3; }
 
 /* COUNTER UTILITIES */
 

@@ -113,13 +113,18 @@ TEST.RUNNER.register( "[COMBAT SORTS RESTANTS] sorts préparés non dépensés =
         let _zone  = TEST_sortsRestantsZone();
         let _lines = _zone.querySelectorAll( ".combat-spell-remaining-line" );
         TEST.ASSERT.equal( _lines.length, 3, "Trois sorts restants devraient être listés, obtenu : " + _lines.length );
-        let _expected = [ { "rank": 1, "name": "Sommeil" }, { "rank": 2, "name": "Invisibilité" }, { "rank": 3, "name": "Boule de feu" } ];
+        let _expected = [ { "rank": 1, "index": 0, "name": "Sommeil" }, { "rank": 2, "index": 0, "name": "Invisibilité" }, { "rank": 3, "index": 0, "name": "Boule de feu" } ];
         for ( let i = 0; i < 3; i++ ) {
             TEST.ASSERT.equal( _lines[ i ].querySelector( ".combat-spell-remaining-rank" ).textContent, "Rang " + _expected[ i ].rank, "La ligne " + i + " devrait porter Rang " + _expected[ i ].rank );
             TEST.ASSERT.equal( _lines[ i ].querySelector( ".combat-spell-remaining-name" ).textContent, _expected[ i ].name, "La ligne " + i + " devrait porter le nom " + _expected[ i ].name );
             let _info = _lines[ i ].querySelector( ".combat-attack-info" );
             TEST.ASSERT.equal( _info ? _info.getAttribute( "data-value" ) : null, _expected[ i ].name, "Le ? de la ligne " + i + " devrait porter le nom en data-value" );
             TEST.ASSERT.ok( _info && ( _info.getAttribute( "onclick" ) || "" ).indexOf( "event__show_information__spell" ) !== -1, "Le ? de la ligne " + i + " devrait ouvrir la popup spell" );
+            let _cast = _lines[ i ].querySelector( ".combat-spell-cast-btn" );
+            TEST.ASSERT.notNull( _cast, "Chaque sort préparé devrait porter son bouton Lancer" );
+            TEST.ASSERT.ok( _cast && ( _cast.getAttribute( "onclick" ) || "" ).indexOf( "event__daily_spell__toggle_spent" ) !== -1, "Le bouton Lancer devrait router event__daily_spell__toggle_spent" );
+            TEST.ASSERT.equal( _lines[ i ].getAttribute( "data-rank" ), "" + _expected[ i ].rank, "La ligne devrait porter data-rank" );
+            TEST.ASSERT.equal( _lines[ i ].getAttribute( "data-index" ), "0", "La ligne devrait porter data-index" );
         }
         // Le DOM croise le domaine
         TEST.ASSERT.deepEqual( _character.getCombat().getRemainingSpellsData( _character ), _expected, "Le domaine devrait calculer les trois sorts restants dans l'ordre des rangs" );
@@ -228,5 +233,88 @@ TEST.RUNNER.register( "[COMBAT SORTS RESTANTS] nouveau jour vide la liste, retra
     } ).then( function () {
         TEST.ASSERT.equal( _character.getSpells().getSize(), 0, "Le répertoire devrait être revenu à vide, obtenu : " + _character.getSpells().getSize() );
         TEST.ASSERT.equal( TEST_sortsRestantsPane().querySelector( ".combat-main-column" ).getAttribute( "data-current-mode" ), "exploration", "Le mode actif devrait rester Exploration pour la suite" );
+    } );
+} );
+
+TEST.RUNNER.register( "[COMBAT SORTS RESTANTS] tours de magie actifs listés sans bouton + bouton Lancer sur chaque sort préparé", function () {
+    // Pré-condition : fin du scénario précédent, feuille propre (répertoire
+    // vide, aucun tour de magie actif), onglet Combat actif, mode Exploration
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage chargé" );
+    // Un tour de magie au répertoire mais PAS choisi : pas de bloc dans Combat
+    CONTROLLER.Character.doActionAfter( "event__spell__add", { "param__spell__value": "Bouclier" } );
+    return TEST.wait().then( function () {
+        TEST.ASSERT.isNull( TEST_sortsRestantsZone().querySelector( ".combat-cantrips-block" ), "Un tour de magie non choisi ne devrait pas apparaitre dans Combat" );
+        // On le choisit (même geste que le toggle de l'onglet Sorts)
+        CONTROLLER.Character.doActionAfter( "event__cantrip__toggle", { "param__cantrip__value": "Bouclier" } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.ok( _character.getCantrips().isActive( "Bouclier" ), "Bouclier devrait etre actif dans le domaine" );
+        let _block = TEST_sortsRestantsZone().querySelector( ".combat-cantrips-block" );
+        TEST.ASSERT.notNull( _block, "Le bloc des tours de magie devrait apparaitre une fois le tour de magie choisi" );
+        if ( !_block ) { return; }
+        TEST.ASSERT.equal( _block.querySelector( ".combat-attacks-title" ).textContent, COMBAT.CANTRIPS_TITLE, "Le titre du bloc devrait etre « Tours de magie »" );
+        TEST.ASSERT.isNull( _block.querySelector( ".level-up-row-toggle" ), "PAS de toggle dans Combat sur les tours de magie (ils se lancent à l'infini)" );
+        let _lines = _block.querySelectorAll( ".combat-spell-remaining-line" );
+        TEST.ASSERT.equal( _lines.length, 1, "Une ligne par tour de magie actif, obtenu : " + _lines.length );
+        if ( _lines.length ) {
+            TEST.ASSERT.equal( _lines[ 0 ].querySelector( ".combat-spell-remaining-rank" ).textContent, COMBAT.CANTRIP_RANK_LABEL, "Le rang d'un tour de magie devrait se lire TM" );
+            TEST.ASSERT.equal( _lines[ 0 ].querySelector( ".combat-spell-remaining-name" ).textContent, "Bouclier", "La ligne devrait porter le nom du tour de magie" );
+            TEST.ASSERT.isNull( _lines[ 0 ].querySelector( ".combat-spell-cast-btn" ), "PAS de bouton Lancer sur un tour de magie" );
+        }
+        // Un sort préparé : la ligne porte le bouton Lancer, le clic dépense
+        CONTROLLER.Character.doActionAfter( "event__spell__add", { "param__spell__value": "Sommeil" } );
+        CONTROLLER.Character.doActionAfter( "event__daily_spell__select_choice", { "param__daily_spell__rank": "1", "param__daily_spell__index": "0", "param__choice_value": "Sommeil" } );
+        return TEST.wait();
+    } ).then( function () {
+        let _line = TEST_sortsRestantsLine( "Sommeil" );
+        TEST.ASSERT.notNull( _line, "La ligne Sommeil devrait exister" );
+        if ( !_line ) { return; }
+        let _cast = _line.querySelector( ".combat-spell-cast-btn" );
+        TEST.ASSERT.notNull( _cast, "Le sort préparé devrait porter le bouton Lancer" );
+        _cast.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _daily = _character.getDailyPreparation();
+        TEST.ASSERT.ok( _daily.isSpent( "1", 0 ), "Le clic sur Lancer devrait dépenser l'emplacement rang 1 #0 dans le domaine" );
+        TEST.ASSERT.isNull( TEST_sortsRestantsLine( "Sommeil" ), "Le sort dépensé devrait quitter la liste des sorts restants" );
+        // La ligne du tour de magie reste, toujours sans bouton
+        let _block = TEST_sortsRestantsZone().querySelector( ".combat-cantrips-block" );
+        TEST.ASSERT.notNull( _block, "Le bloc des tours de magie devrait rester" );
+        // On retire le choix du tour de magie : le bloc disparait — feuille laissée propre
+        CONTROLLER.Character.doActionAfter( "event__cantrip__toggle", { "param__cantrip__value": "Bouclier" } );
+        CONTROLLER.Character.doActionAfter( "event__spell__remove", { "param__spell__value": "Bouclier" } );
+        CONTROLLER.Character.doActionAfter( "event__spell__remove", { "param__spell__value": "Sommeil" } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( TEST_sortsRestantsZone().querySelector( ".combat-cantrips-block" ), "Sans tour de magie actif le bloc devrait disparaitre" );
+        TEST.ASSERT.ok( !_character.getCantrips().isActive( "Bouclier" ), "Bouclier devrait etre retiré du domaine" );
+    } );
+} );
+TEST.RUNNER.register( "[COMBAT SORTS RESTANTS] popup spell = lignes structurées Portée/Cibles/Défense du scrap", function () {
+    // Pré-condition : feuille propre (fin du test tours de magie)
+    CONTROLLER.Main.doActionAfter( "event__show_information__spell", { "param__spell__value": "Projectile télékinésique" } );
+    return TEST.wait().then( function () {
+        let _overlay = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _overlay, "La popup spell devrait s'ouvrir" );
+        if ( !_overlay ) { return; }
+        TEST.ASSERT.equal( _overlay.querySelector( ".popup-title" ).textContent, "Projectile télékinésique", "Le titre de la popup, obtenu : [" + _overlay.querySelector( ".popup-title" ).textContent + "]" );
+        let _data = SPELLS.getSpellInformation( "Projectile télékinésique" );
+        // Les valeurs figées du scrap vérifiées à la main (source FR)
+        TEST.ASSERT.equal( _data.range, "9 mètres", "Portée scrapée, obtenu : [" + _data.range + "]" );
+        TEST.ASSERT.equal( _data.target, "1 créature", "Cibles scrapées, obtenu : [" + _data.target + "]" );
+        TEST.ASSERT.equal( _data.defense, "CA", "Défense scrapée (trait Attaque → CA), obtenu : [" + _data.defense + "]" );
+        // Les meta rows rendues dans la popup, croisées avec le domaine
+        let _rows  = _overlay.querySelectorAll( ".popup-item-stats .popup-meta-row" );
+        let _by_lbl = {};
+        for ( let i = 0, _size_i = _rows.length; i < _size_i; i++ ) {
+            _by_lbl[ _rows[ i ].querySelector( ".popup-meta-label" ).textContent ] = _rows[ i ].querySelector( ".popup-meta-value" ).textContent;
+        }
+        TEST.ASSERT.equal( _by_lbl[ "Portée" ], _data.range, "La popup devrait afficher la portée" );
+        TEST.ASSERT.equal( _by_lbl[ "Cibles" ], _data.target, "La popup devrait afficher les cibles" );
+        TEST.ASSERT.equal( _by_lbl[ "Défense" ], _data.defense, "La popup devrait afficher la défense" );
+        // Refermée par uuid (règle : toute popup ouverte par un test se referme)
+        CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": _data.id } );
+        TEST.ASSERT.equal( _overlay.getAttribute( "data-current-phase" ), "HIDDEN_TO_STRING", "La popup devrait etre refermée par son uuid" );
     } );
 } );

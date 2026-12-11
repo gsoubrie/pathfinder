@@ -269,6 +269,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__stuff__equip":
 
+            case "event__stuff__identify":
+
 
             case "event__coins__operation":
 
@@ -279,6 +281,8 @@ CONTROLLER.Character = (function ( self ) {
             case "event__spell__add_many":
 
             case "event__spell__remove":
+
+            case "event__cantrip__toggle":
 
             case "event__daily_spell__select_choice":
 

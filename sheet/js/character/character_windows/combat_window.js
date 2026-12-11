@@ -12,7 +12,7 @@ CHARACTER.CombatWindow.prototype = {
     // Exploration at load (user decision)
     initSpecific: function ( name, parent_name, label ) {
         WINDOW_V2.ElementFromData.prototype.initSpecific.call( this, name, parent_name, label );
-        this.current_mode = COMBAT.DEFAULT_MODE;
+        this.current_mode  = COMBAT.DEFAULT_MODE;
     },
 
     //********************************************  EVENT LISTENER  **************************************************//
@@ -89,6 +89,16 @@ CHARACTER.CombatWindow.prototype = {
             case "event__daily_spell__toggle_spent":
             case "event__daily_spell__long_rest":
             case "event__daily_spell__new_day":
+
+            // Le répertoire bouge (ajout/retrait d'un sort, tour de magie
+            // compris) : le bloc des tours de magie suit aussi
+            case "event__spell__add":
+
+            case "event__spell__remove":
+
+            // Le choix des tours de magie actifs (onglet Sorts) bouge :
+            // le bloc des tours de magie de la zone suit
+            case "event__cantrip__toggle":
                 this._refreshRemainingSpellsZone( CONTROLLER.Character.current_character );
                 break;
             case "click_on__window_navigation__done":
@@ -646,18 +656,35 @@ CHARACTER.CombatWindow.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attacks-title" }, COMBAT.REMAINING_SPELLS_TITLE ), this.spells_remaining_zone );
         if ( !lines.length ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-spell-remaining-empty" }, COMBAT.REMAINING_SPELLS_EMPTY ), this.spells_remaining_zone );
-            return;
         }
         for ( let i = 0, _size_i = lines.length; i < _size_i; i++ ) {
             this._buildRemainingSpellLine( this.spells_remaining_zone, lines[ i ] );
         }
+        // Les tours de magie actifs (choisis dans l'onglet Sorts) : à
+        // volonté, listés SANS bouton de dépense
+        let cantrips = character_object.getCombat().getCantripsData( character_object );
+        if ( cantrips.length ) {
+            let block = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-cantrips-block" } ), this.spells_remaining_zone );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attacks-title" }, COMBAT.CANTRIPS_TITLE ), block );
+            let list = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-cantrips-list" } ), block );
+            for ( let c = 0, _size_c = cantrips.length; c < _size_c; c++ ) {
+                this._buildRemainingSpellLine( list, { "rank": 0, "name": cantrips[ c ].name } );
+            }
+        }
     },
-
     // Une ligne par sort restant : rang, nom, « ? » de popup spell — le nom
     // part en data-value lu au clic (les apostrophes), jamais inline
     _buildRemainingSpellLine: function ( parent, line ) {
-        let row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-spell-remaining-line" } ), parent );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-spell-remaining-rank" }, "Rang " + line.rank ), row );
+        // Un sort préparé porte son emplacement (rang + index) : la ligne
+        // gagne un bouton « Lancer » qui dépense l'emplacement. Un tour de
+        // magie (rank 0) n'en a pas : il se lance à volonté
+        let row_attrs = { class: "combat-spell-remaining-line" };
+        if ( line.index !== undefined ) {
+            row_attrs[ "data-rank" ]  = "" + line.rank;
+            row_attrs[ "data-index" ] = "" + line.index;
+        }
+        let row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", row_attrs ), parent );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-spell-remaining-rank" }, line.rank === 0 ? COMBAT.CANTRIP_RANK_LABEL : "Rang " + line.rank ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-spell-remaining-name" }, line.name ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class      : "combat-attack-info gs-link-information",
@@ -665,6 +692,13 @@ CHARACTER.CombatWindow.prototype = {
             title      : "Information du sort",
             onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__spell',{'param__spell__value':this.getAttribute('data-value')})"
         }, "?" ), row );
+        if ( line.index !== undefined ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class  : "combat-spell-cast-btn",
+                title  : "Lancer le sort (dépense l'emplacement)",
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__daily_spell__toggle_spent',{'param__daily_spell__rank':this.closest('.combat-spell-remaining-line').getAttribute('data-rank'),'param__daily_spell__index':this.closest('.combat-spell-remaining-line').getAttribute('data-index')})"
+            }, "Lancer" ), row );
+        }
     },
 
     _refreshHealthBand: function ( character_object ) {

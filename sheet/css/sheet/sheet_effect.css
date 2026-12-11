@@ -17,7 +17,6 @@
     gap           : var(--s-lg);
     padding       : var(--s-md) var(--s-sm);
 }
-.effect-entry[data-current-phase='RUNNING'] { background: none; }
 
 .adjustments-window .effect-entry:hover,
 .combat-window .effect-entry:hover {

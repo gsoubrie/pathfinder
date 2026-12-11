@@ -717,6 +717,18 @@ CLASSES.SPELL_SLOTS = {
         20: [ 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1 ]
     }
 };
+// Every full caster of the remaster shares the wizard grid (5 cantrips, same
+// rank progression — cleric, bard, druid, oracle, psychic, sorcerer, summoner,
+// witch, animist), the grid is read-only so the reference is shared. The
+// champion casts focus spells only (no slot grid) and the magus follows its
+// own slower table (not written yet) : both stay out of the map.
+( function () {
+    let full_caster_grid = CLASSES.SPELL_SLOTS[ "magicien" ];
+    let full_casters     = [ "animiste", "barde", "conjurateur", "druide", "ensorceleur", "oracle", "pretre", "psychiste", "sorcier" ];
+    for ( let i = 0, _size_i = full_casters.length; i < _size_i; i++ ) {
+        CLASSES.SPELL_SLOTS[ full_casters[ i ] ] = full_caster_grid;
+    }
+} )();
 
 /**
  * @param {string} class_name   Class name, ex: "Magicien"

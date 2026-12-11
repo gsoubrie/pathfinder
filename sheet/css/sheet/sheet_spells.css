@@ -423,6 +423,86 @@
    conteneur unique — les deux lignes partagent les mêmes pistes, jamais
    un dimensionnement par ligne. Le clic sur une colonne (badge de rang ou
    compte) ouvre le détail du calcul en popup */
+/* Zone « Tours de magie » : les tours de magie du répertoire, un toggle
+   (même interrupteur que la Progression, scopé ici) par ligne, max = les
+   emplacements tours de magie de la classe. La phase vit dans
+   data-current-phase sur la ligne, jamais une classe */
+.spells-cantrips {
+    align-self : start;
+    background : var(--g-card);
+    border     : var(--b-thin) solid var(--c-border-dark);
+    border-radius : var(--r-lg);
+    display    : flex;
+    flex-direction : column;
+    gap        : var(--s-xs);
+    padding    : var(--s-md);
+}
+
+.spells-cantrips-header {
+    display     : flex;
+    align-items : center;
+    gap         : var(--s-md);
+}
+
+.spells-cantrips-title {
+    color : var(--c-text-muted);
+    flex  : 1;
+}
+
+.spells-cantrips-count {
+    color : var(--c-text-gold);
+}
+
+.spells-cantrip-row {
+    display     : flex;
+    align-items : center;
+    gap         : var(--s-md);
+}
+
+.spells-cantrip-name {
+    color : var(--c-text);
+    flex  : 1;
+}
+
+.spells-window .level-up-row-toggle {
+    background      : var(--g-card);
+    border          : var(--b-thin) solid var(--c-border-dark);
+    border-radius   : 999px;
+    cursor          : pointer;
+    flex-shrink     : 0;
+    height          : 16px;
+    position        : relative;
+    transition      : all 0.15s ease;
+    width           : 34px;
+}
+
+.spells-window .level-up-row-toggle:hover {
+    border-color : var(--c-gold-dark);
+}
+
+.spells-window .level-up-row-toggle-knob {
+    background    : var(--c-text-muted);
+    border-radius : 999px;
+    height        : 12px;
+    left          : 1px;
+    position      : absolute;
+    top           : 50%;
+    transform     : translateY( -50% );
+    transition    : all 0.15s ease;
+    width         : 12px;
+}
+
+.spells-cantrip-row[data-current-phase='SELECTED'] .level-up-row-toggle {
+    background : var(--g-gold);
+    border     : var(--b-thin) solid var(--c-gold-light);
+    box-shadow : var(--sh-gold-sm);
+}
+
+.spells-cantrip-row[data-current-phase='SELECTED'] .level-up-row-toggle-knob {
+    background : var(--c-text-dark);
+    left       : 19px;
+}
+
 .spells-slots-grid {
     align-self        : start;
     background        : var(--g-card);

@@ -351,10 +351,29 @@ CHARACTER.Combat.prototype = {
             for ( let i = 0; i < count; i++ ) {
                 let value = daily.getSlotValue( rank, i );
                 if ( value && !daily.isSpent( rank, i ) ) {
-                    to_return.push( { "rank": parseInt( rank, 10 ), "name": value } );
+                    to_return.push( { "rank": parseInt( rank, 10 ), "index": i, "name": value } );
                 }
             }
         }
+        return to_return;
+    },
+    // The cantrips of the repertoire : at will, never prepared nor spent, so
+    // never listed among the remaining spells — but shown in their own block
+    // of the remaining-spells zone, under the window toggle
+    // The ACTIVE cantrips (chosen in the spellbook with a toggle, at most
+    // the cantrip slots of the class grid) : cast at will, so listed in
+    // the remaining-spells zone WITHOUT any spend button
+    getCantripsData: function ( character_object ) {
+        let active    = character_object.getCantrips().getActive();
+        let to_return = [];
+        for ( let i = 0, _size_i = active.length; i < _size_i; i++ ) {
+            if ( SPELLS.getNatureKeyOfName( active[ i ] ) === "cantrip" ) {
+                to_return.push( { "name": active[ i ] } );
+            }
+        }
+        to_return.sort( function ( cantrip_a, cantrip_b ) {
+            return cantrip_a.name.localeCompare( cantrip_b.name, "fr" );
+        } );
         return to_return;
     },
     //********************************************  ACTIONS  **************************************************//

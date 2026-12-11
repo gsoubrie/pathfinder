@@ -290,3 +290,191 @@ TEST.RUNNER.register( "[PREPARATION] dépense + repos long + save/load + retrait
         } );
     } );
 } );
+
+TEST.RUNNER.register( "[PREPARATION] Prêtre niveau 1 = grille d'emplacements + zone Combat (sorts restants + incantation)", function () {
+    TEST.RESET.sheet();
+    let _character = CONTROLLER.Character.current_character;
+    TEST_openClassPopup();
+    return TEST.clickTab( "body > .popup", "Prêtre" ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+        TEST.ASSERT.equal( _character.getClasses().getHighestClassName(), "Prêtre", "Prêtre posé par la validation, obtenu : " + _character.getClasses().getHighestClassName() );
+        // La grille d'emplacements existe pour le prêtre (même table full caster)
+        let _row = CLASSES.getSpellSlotsForLevel( "Prêtre", 1 );
+        TEST.ASSERT.notNull( _row, "La grille du prêtre devrait exister au niveau 1" );
+        if ( _row ) {
+            TEST.ASSERT.equal( _row[ 0 ], 5, "5 tours de magie au niveau 1, obtenu : " + _row[ 0 ] );
+            TEST.ASSERT.equal( _row[ 1 ], 2, "2 emplacements de rang 1, obtenu : " + _row[ 1 ] );
+        }
+        let _slots_data = TEST_prepSlotsData();
+        TEST.ASSERT.notNull( _slots_data, "Le prêtre devrait avoir des emplacements (getSlotsData non null)" );
+        if ( _slots_data ) {
+            TEST.ASSERT.equal( _slots_data.cantrips.count, 5, "5 tours de magie, obtenu : " + _slots_data.cantrips.count );
+            TEST.ASSERT.equal( _slots_data.ranks[ "1" ] ? _slots_data.ranks[ "1" ].count : null, 2, "2 emplacements rang 1, obtenu : " + ( _slots_data.ranks[ "1" ] ? _slots_data.ranks[ "1" ].count : "null" ) );
+        }
+        // Les rangs d'incantation viennent du bloc mastery de la classe
+        TEST.ASSERT.ok( _character.getMasteries().getFinalRank( _character, "spell_attack" ), "Le prêtre devrait être qualifié en attaque de sort" );
+        TEST.ASSERT.ok( _character.getMasteries().getFinalRank( _character, "spell_dc" ), "Le prêtre devrait être qualifié en DD des sorts" );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.SpellsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        // Onglet Sorts : la zone de préparation rend le rang 1 avec ses 2 slots
+        let _sec = TEST_prepPane().querySelector( ".spells-preparation-rank[data-rank='1']" );
+        TEST.ASSERT.notNull( _sec, "La partie rang 1 devrait exister dans la préparation" );
+        if ( _sec ) {
+            TEST.ASSERT.equal( _sec.querySelectorAll( ".spells-preparation-slot" ).length, 2, "Le rang 1 devrait porter 2 emplacements, obtenu : " + _sec.querySelectorAll( ".spells-preparation-slot" ).length );
+        }
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.CombatWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.CombatWindow.NAME + "']" );
+        TEST.ASSERT.notNull( _pane, "Le panneau Combat devrait exister" );
+        if ( !_pane ) {
+            return;
+        }
+        let _zone = _pane.querySelector( ".combat-spells-remaining-zone" );
+        TEST.ASSERT.equal( _zone.getAttribute( "data-has-spells" ), "true", "Un prêtre devrait porter data-has-spells=true, obtenu : [" + _zone.getAttribute( "data-has-spells" ) + "]" );
+        let _lines = _pane.querySelectorAll( ".combat-spellcasting-line" );
+        TEST.ASSERT.equal( _lines.length, 2, "Deux lignes d'incantation (attaque + DD), obtenu : " + _lines.length );
+        if ( _lines.length === 2 ) {
+            let _expected_attack = _character.getMasteries().getRollModifier( _character, { "slot": "spell_attack", "characteristic": "SAG" } );
+            TEST.ASSERT.equal( _lines[ 0 ].querySelector( ".combat-spellcasting-label" ).textContent, "Attaque de sort", "Première ligne = attaque de sort" );
+            TEST.ASSERT.equal( _lines[ 0 ].querySelector( ".combat-spellcasting-value" ).textContent, "" + _expected_attack, "L'attaque de sort affichée devrait valoir le jet du domaine (" + _expected_attack + "), obtenu : [" + _lines[ 0 ].querySelector( ".combat-spellcasting-value" ).textContent + "]" );
+            let _sag = _character.getCharacteristics().getContentByUUID( "SAG" );
+            let _expected_dc = 10 + _character.getLevel() + ( _sag ? _sag.getModifierValue() : 0 ) + MASTERY.getByShort( "Q" ).bonus;
+            TEST.ASSERT.equal( _lines[ 1 ].querySelector( ".combat-spellcasting-label" ).textContent, "DD des sorts", "Seconde ligne = DD des sorts" );
+            TEST.ASSERT.equal( _lines[ 1 ].querySelector( ".combat-spellcasting-value" ).textContent, "" + _expected_dc, "Le DD affiché devrait valoir " + _expected_dc + ", obtenu : [" + _lines[ 1 ].querySelector( ".combat-spellcasting-value" ).textContent + "]" );
+        }
+        // La feuille est laissée propre pour la suite
+        TEST.RESET.sheet();
+    } );
+} );
+
+TEST.RUNNER.register( "[PREPARATION] zone Tours de magie = toggle par tour de magie du répertoire, max 5, save/load", function () {
+    TEST.RESET.sheet();
+    let _character = CONTROLLER.Character.current_character;
+    TEST_openClassPopup();
+    return TEST.clickTab( "body > .popup", "Magicien" ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+        TEST.ASSERT.equal( _character.getClasses().getHighestClassName(), "Magicien", "Pre-condition : Magicien posé" );
+        // 6 tours de magie au répertoire (le max de la grille est 5)
+        let _names = [ "Allumage", "Arc électrique", "Bouclier", "Connaître le chemin", "Détection de la magie", "Projectile télékinésique" ];
+        for ( let i = 0, _size_i = _names.length; i < _size_i; i++ ) {
+            TEST.ASSERT.equal( SPELLS.getNatureKeyOfName( _names[ i ] ), "cantrip", "Pre-condition : " + _names[ i ] + " devrait etre un tour de magie" );
+            CONTROLLER.Character.doActionAfter( "event__spell__add", { "param__spell__value": _names[ i ] } );
+        }
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.SpellsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane = TEST_prepPane();
+        let _area = _pane.querySelector( ".spells-cantrips" );
+        TEST.ASSERT.notNull( _area, "La zone Tours de magie devrait etre rendue (lanceur + tours de magie au répertoire)" );
+        if ( !_area ) { return; }
+        TEST.ASSERT.equal( _area.querySelector( ".spells-cantrips-title" ).textContent, "Tours de magie", "Le titre de la zone" );
+        TEST.ASSERT.equal( _area.querySelector( ".spells-cantrips-count" ).textContent, "0 / 5", "Le compte devrait etre 0 / 5 (grille magicien), obtenu : [" + _area.querySelector( ".spells-cantrips-count" ).textContent + "]" );
+        let _rows = _area.querySelectorAll( ".spells-cantrip-row" );
+        TEST.ASSERT.equal( _rows.length, 6, "Une ligne par tour de magie du répertoire, obtenu : " + _rows.length );
+        for ( let i = 0, _size_i = _rows.length; i < _size_i; i++ ) {
+            TEST.ASSERT.equal( _rows[ i ].getAttribute( "data-current-phase" ), "RUNNING", "La ligne " + i + " devrait etre éteinte au départ" );
+            if ( i === 0 ) {
+                TEST.ASSERT.ok( getComputedStyle( _rows[ 0 ] ).backgroundColor.indexOf( "147, 213, 243" ) === -1, "La ligne éteinte ne devrait plus porter le fond bleu global RUNNING (#93D5F3), obtenu : " + getComputedStyle( _rows[ 0 ] ).backgroundColor );
+            }
+            let _toggle = _rows[ i ].querySelector( ".level-up-row-toggle" );
+            TEST.ASSERT.notNull( _toggle, "Chaque ligne devrait porter le toggle (interrupteur Progression)" );
+            TEST.ASSERT.ok( ( _toggle.getAttribute( "onclick" ) || "" ).indexOf( "event__cantrip__toggle" ) !== -1, "Le toggle devrait router event__cantrip__toggle" );
+        }
+        // On allume 5 tours de magie par les vrais clics de toggle
+        let _to_click = _area.querySelectorAll( ".spells-cantrip-row" );
+        for ( let i = 0; i < 5; i++ ) {
+            _to_click[ i ].querySelector( ".level-up-row-toggle" ).click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        let _area = TEST_prepPane().querySelector( ".spells-cantrips" );
+        TEST.ASSERT.equal( _area.querySelector( ".spells-cantrips-count" ).textContent, "5 / 5", "Le compte devrait etre 5 / 5, obtenu : [" + _area.querySelector( ".spells-cantrips-count" ).textContent + "]" );
+        TEST.ASSERT.equal( _character.getCantrips().getSize(), 5, "Le domaine devrait compter 5 tours de magie actifs" );
+        let _rows = _area.querySelectorAll( ".spells-cantrip-row" );
+        for ( let i = 0; i < 5; i++ ) {
+            TEST.ASSERT.equal( _rows[ i ].getAttribute( "data-current-phase" ), "SELECTED", "La ligne " + i + " devrait etre allumée (dorée)" );
+        }
+        // Le 6e toggle est refusé (max atteint)
+        _rows[ 5 ].querySelector( ".level-up-row-toggle" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _area = TEST_prepPane().querySelector( ".spells-cantrips" );
+        let _rows = _area.querySelectorAll( ".spells-cantrip-row" );
+        TEST.ASSERT.equal( _rows[ 5 ].getAttribute( "data-current-phase" ), "RUNNING", "Le 6e tour de magie devrait rester éteint (max 5)" );
+        TEST.ASSERT.equal( _character.getCantrips().getSize(), 5, "Le domaine devrait rester à 5" );
+        // Re-cliquer le 1er l'éteint
+        _rows[ 0 ].querySelector( ".level-up-row-toggle" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _area = TEST_prepPane().querySelector( ".spells-cantrips" );
+        TEST.ASSERT.equal( _area.querySelector( ".spells-cantrips-count" ).textContent, "4 / 5", "Le compte devrait revenir à 4 / 5, obtenu : [" + _area.querySelector( ".spells-cantrips-count" ).textContent + "]" );
+        TEST.ASSERT.equal( _character.getCantrips().getSize(), 4, "Le domaine devrait compter 4 actifs" );
+        // save → load en mémoire : les tours de magie actifs sont relus
+        let _saved = _character.getDataToSave();
+        TEST.ASSERT.ok( _saved.cantrips && _saved.cantrips.length === 4, "Le save devrait porter les 4 tours de magie actifs, obtenu : " + JSON.stringify( _saved.cantrips ) );
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        TEST.ASSERT.equal( _reloaded.getCantrips().getSize(), 4, "La relecture devrait rendre les 4 tours de magie actifs" );
+        TEST.ASSERT.ok( _reloaded.getCantrips().isActive( "Bouclier" ), "Bouclier devrait etre relu actif" );
+        // La feuille est laissée propre pour la suite
+        TEST.RESET.sheet();
+    } );
+} );
+
+TEST.RUNNER.register( "[PREPARATION] ajustement « tour de magie supplémentaire » = max de choix +N", function () {
+    TEST.RESET.sheet();
+    let _character = CONTROLLER.Character.current_character;
+    TEST_openClassPopup();
+    return TEST.clickTab( "body > .popup", "Magicien" ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+        let _names = [ "Allumage", "Arc électrique", "Bouclier", "Connaître le chemin", "Détection de la magie", "Projectile télékinésique" ];
+        for ( let i = 0, _size_i = _names.length; i < _size_i; i++ ) {
+            CONTROLLER.Character.doActionAfter( "event__spell__add", { "param__spell__value": _names[ i ] } );
+        }
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.SpellsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( _character.getCantrips().getMax( _character ), 5, "Le max devrait etre 5 sans ajustement, obtenu : " + _character.getCantrips().getMax( _character ) );
+        let _area = TEST_prepPane().querySelector( ".spells-cantrips" );
+        TEST.ASSERT.equal( _area.querySelector( ".spells-cantrips-count" ).textContent, "0 / 5", "Le compte devrait etre 0 / 5" );
+        // Ajout de l'ajustement par le plat (geste de l'onglet Ajustements)
+        CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "extra_cantrip", "param__adjustment__value": "1", "param__adjustment__explanation": "Don : tour de magie supplémentaire" } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( _character.getCantrips().getMax( _character ), 6, "Le max devrait passer à 6 avec l'ajustement, obtenu : " + _character.getCantrips().getMax( _character ) );
+        let _area = TEST_prepPane().querySelector( ".spells-cantrips" );
+        TEST.ASSERT.equal( _area.querySelector( ".spells-cantrips-count" ).textContent, "0 / 6", "Le compte devrait suivre à 0 / 6, obtenu : [" + _area.querySelector( ".spells-cantrips-count" ).textContent + "]" );
+        // Les 6 tours de magie peuvent maintenant etre tous choisis
+        let _rows = _area.querySelectorAll( ".spells-cantrip-row" );
+        for ( let i = 0; i < 6; i++ ) {
+            _rows[ i ].querySelector( ".level-up-row-toggle" ).click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( _character.getCantrips().getSize(), 6, "Les 6 tours de magie devraient etre actifs, obtenu : " + _character.getCantrips().getSize() );
+        let _area = TEST_prepPane().querySelector( ".spells-cantrips" );
+        TEST.ASSERT.equal( _area.querySelector( ".spells-cantrips-count" ).textContent, "6 / 6", "Le compte devrait etre 6 / 6, obtenu : [" + _area.querySelector( ".spells-cantrips-count" ).textContent + "]" );
+        // Retrait de l'ajustement : le max retombe à 5 (les actifs restent,
+        // à désélectionner à la main)
+        CONTROLLER.Character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "extra_cantrip", "param__adjustment__value": "1" } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( _character.getCantrips().getMax( _character ), 5, "Le max devrait retomber à 5, obtenu : " + _character.getCantrips().getMax( _character ) );
+        let _area = TEST_prepPane().querySelector( ".spells-cantrips" );
+        TEST.ASSERT.equal( _area.querySelector( ".spells-cantrips-count" ).textContent, "6 / 5", "Le compte devrait lire 6 / 5, obtenu : [" + _area.querySelector( ".spells-cantrips-count" ).textContent + "]" );
+        // save → load : l'ajustement est parti, les actifs sont relus
+        let _saved = _character.getDataToSave();
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        TEST.ASSERT.equal( _reloaded.getCantrips().getMax( _reloaded ), 5, "La relecture devrait rendre max 5" );
+        TEST.ASSERT.equal( _reloaded.getCantrips().getSize(), 6, "La relecture devrait rendre les 6 actifs" );
+        // La feuille est laissée propre pour la suite
+        TEST.RESET.sheet();
+    } );
+} );
