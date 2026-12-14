@@ -10,12 +10,18 @@
       - cleanup must never go by image name: only the process tree carrying
         the dedicated --user-data-dir profile of this run gets killed.
 
-    Usage : powershell -NoProfile -ExecutionPolicy Bypass -File run_headless_tests.ps1
+    Usage : powershell -NoProfile -ExecutionPolicy Bypass -File run_headless_tests.ps1 [-Page tests.html|admin-tests.html]
+      -Page tests.html (default) : full character-sheet suite (tests.html)
+      -Page admin-tests.html     : admin suite ONLY (admin.js + LOOT + identify
+        requests) — use it when only admin.html / admin.js changed, no need
+        to re-run the whole sheet suite.
     The parsed report title is written to the standard output, the raw dump
-    stays in .tests_dom_dump.html (removed at the start of the next run).
+    stays in .<page>_dom_dump.html (removed at the start of the next run of
+    the same page).
 #>
 param(
     [string] $ProjectDir    = "C:\dev\workspace\Perso\Pathfinder",
+    [string] $Page          = "tests.html",
     [int]    $MaxWaitSeconds = 220,
     [int]    $PollMs         = 1000,
     [int]    $VirtualTimeBudgetMs = 180000,
@@ -25,10 +31,11 @@ param(
 $ErrorActionPreference = "Stop"
 
 $edgeExe    = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-$dumpFile   = Join-Path $ProjectDir ".tests_dom_dump.html"
-$errFile    = Join-Path $ProjectDir ".tests_dom_err.txt"
-$profileDir = Join-Path $ProjectDir ".tests_edge_profile"
-$testsUrl   = "file:///" + $ProjectDir.Replace( "\", "/" ) + "/tests.html"
+$pageKey    = $Page -replace '\.html$', ''
+$dumpFile   = Join-Path $ProjectDir ( "." + $pageKey + "_dom_dump.html" )
+$errFile    = Join-Path $ProjectDir ( "." + $pageKey + "_dom_err.txt" )
+$profileDir = Join-Path $ProjectDir ( "." + $pageKey + "_edge_profile" )
+$testsUrl   = "file:///" + $ProjectDir.Replace( "\", "/" ) + "/" + $Page
 
 # Kill a leftover tree of a previous run FIRST : it still holds the dump
 # file open, and a fresh run on the same profile would conflict with it.

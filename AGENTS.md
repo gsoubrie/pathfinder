@@ -2,7 +2,8 @@
 
 Feuille de personnage Pathfinder 2 en JavaScript vanilla (ES2020), sans build,
 sans bundler, sans npm : tout est chargé par des balises `<script>` ordonnées
-dans `index.html`. Les tests vivent dans `tests.html` + `sheet/js/tests/`.
+dans `index.html`. Les tests vivent dans `tests.html` (feuille) +
+`admin-tests.html` (admin) + `sheet/js/tests/` (scénarios partagés ou dédiés).
 
 ## Règles à lire avant de toucher au code
 
@@ -25,9 +26,12 @@ Le workflow de validation est toujours le même : on code + on adapte le
 scenario, **l'utilisateur lance `tests.html` dans son navigateur et colle le
 rapport**, on corrige d'après le rapport. Une décision par run.
 Pré-vérification côté agent (Round 106) : `powershell -NoProfile
--ExecutionPolicy Bypass -File sheet/tools/run_headless_tests.ps1` (Edge
-headless isolé, profil dédié — jamais de kill par nom d'image) imprime
-`REPORT: TESTS : N OK / M ECHECS` ; vert = DEUX runs consécutifs. Audit
+-ExecutionPolicy Bypass -File sheet/tools/run_headless_tests.ps1 [-Page tests.html|admin-tests.html]`
+(Edge headless isolé, profil dédié par page — jamais de kill par nom
+d'image) imprime `REPORT: TESTS : N OK / M ECHECS` ; vert = DEUX runs
+consécutifs. `-Page admin-tests.html` ne lance QUE la suite admin (admin.js,
+templates de loot, demandes d'identification) : à utiliser quand seul
+admin.html / admin.js a changé, sans relancer toute la feuille. Audit
 responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
 
 ## Règles d'affichage et de nommage (décisions utilisateur, non négociables)
@@ -36,7 +40,9 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   racine du repo (URL prod `https://gsoubrie.github.io/pathfinder/admin.html`),
   NON chargée par `index.html` ni par `tests.html` (elle charge elle-même les 3
   CDN Firebase 9.23.0 compat + `firebase-config.js` + `firebase-remote.js` +
-  `admin.js`). Rôle : onglet « Administration » (liste de tous les documents
+  `admin.js` ; sa propre page de tests est `admin-tests.html`, même markup sans
+  les CDN + `test_runner.js` + `scenario_admin.js`, lancée via
+  `run_headless_tests.ps1 -Page admin-tests.html`). Rôle : onglet « Administration » (liste de tous les documents
   Firestore `characters` : nom, niv, classe, ascendance, propriétaire, maj) + un
   onglet par personnage (iframe lazy `index.html?id=<uuid>`, src posée seulement
   à l'ouverture de l'onglet). Pas de login/mdp requis côté front : panneau 🔑

@@ -4,6 +4,9 @@
 .tests_dom_dump_index.html
 .tests_dom_err_index.txt
 .tests_edge_profile/
+.admin-tests_dom_dump.html
+.admin-tests_dom_err.txt
+.admin-tests_edge_profile/
 sheet/tools/.scrap_cache/
 .preview_tmp/
 # Artefacts de l'audit responsive (sheet/tools/check_responsive.ps1)
