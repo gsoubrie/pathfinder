@@ -216,3 +216,24 @@
     font-size : 13px;
     white-space: pre-wrap;
 }
+
+.notif-info-actions {
+    display    : flex;
+    gap        : var(--s-sm);
+    margin-left: auto;
+}
+
+.notif-info-transfer {
+    border-radius: var(--r-sm);
+    color        : var(--c-text-muted);
+    cursor       : pointer;
+    flex         : 0 0 auto;
+    font-size    : 12px;
+    line-height  : 1;
+    padding      : 2px 4px;
+}
+
+.notif-info-transfer:hover {
+    background: var(--c-bg-card);
+    color     : var(--c-gold-light);
+}

@@ -380,6 +380,38 @@ OBJECT.SaveBonusPopupRenderer.prototype = {
 };
 SERVICE.CLASS.addPrototype( OBJECT.SaveBonusPopupRenderer, OBJECT.BasePopupRenderer );
 
+/**
+ * @class OBJECT.HeroismPopupRenderer
+ * @extends OBJECT.BasePopupRenderer
+ * Popup « à quoi servent les points d'héroïsme » (clic sur le champ) : la
+ * valeur courante (X / max) puis la liste des utilisations (règles PF2 lues
+ * dans HEROISM, données par CHARACTER.Current.getHeroismInformationData).
+ */
+OBJECT.HeroismPopupRenderer = function ( object_data ) {
+    this.init( object_data );
+};
+OBJECT.HeroismPopupRenderer.prototype = {
+    computeHtml: function () {
+        const object_data = this.object_data;
+        const uses        = object_data.uses || [];
+        let uses_html     = "";
+        for ( let i = 0, _size_i = uses.length; i < _size_i; i++ ) {
+            uses_html += `<div class="popup-heroism-use">
+              <div class="popup-heroism-use-title">${uses[ i ].title}</div>
+              <div class="popup-heroism-use-text">${uses[ i ].text}</div>
+            </div>`;
+        }
+        this.dom_element  = SERVICE.DOM.createElement( "div", {}, `
+          <div class="popup-header popup-header--default">
+            <h2 class="popup-title">${object_data.title || ""}</h2>
+          </div>
+          <div class="popup-heroism-total">${object_data.current} / ${object_data.max}</div>
+          <div class="popup-description">${object_data.intro || ""}</div>
+          <div class="popup-heroism-uses">${uses_html}</div>` );
+    }
+};
+SERVICE.CLASS.addPrototype( OBJECT.HeroismPopupRenderer, OBJECT.BasePopupRenderer );
+
 
 /**
  * @class OBJECT.ActionPopupRenderer

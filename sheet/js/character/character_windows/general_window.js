@@ -530,8 +530,9 @@ CHARACTER.GeneralWindow.prototype = {
 
     // Ligne Points d'héroïsme de la zone combat du Général (grid-area
     // combat) : lecture seule (édition −/+ dans l'onglet Aventure), le
-    // clic bascule sur l'onglet Aventure comme le PV. La zone combat est
-    // vidée puis reconstruite à chaque rendu : la ligne y est re-posée
+    // clic ouvre la popup d'information « à quoi servent les points
+    // d'héroïsme ». La zone combat est vidée puis reconstruite à chaque
+    // rendu : la ligne y est re-posée
     _appendHeroismLine: function ( character_object ) {
         let heroism_line = SERVICE.DOM.addElementTo(
             SERVICE.DOM.createElement( "div", { class: "combat-line", "data-name": "heroism" } ),
@@ -541,8 +542,8 @@ CHARACTER.GeneralWindow.prototype = {
         this.dom_element_heroism = SERVICE.DOM.addElementTo(
             SERVICE.DOM.createElement( "span", {
                 class   : "combat-value heroism-link",
-                title   : "Ouvrir l'onglet Aventure",
-                onclick : "CHARACTER.LibraryWindow.goToSheet('" + CHARACTER.CombatWindow.NAME + "')"
+                title   : "À quoi servent les points d'héroïsme ?",
+                onclick : "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__heroism')"
             } ),
             heroism_line
         );

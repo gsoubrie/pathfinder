@@ -129,8 +129,8 @@
     cursor : pointer;
 }
 
-/* Le champ Points d'héroïsme est une ligne de lecture : le clic bascule
-   sur l'onglet Aventure, la ou vivent les boutons −/+ */
+/* Le champ Points d'héroïsme est une ligne de lecture : le clic ouvre la
+   popup d'information « à quoi servent les points d'héroïsme » */
 .property-tab-pane[data-name="general_sheet"] .area-combat .heroism-link {
     cursor : pointer;
 }

@@ -42,3 +42,5 @@ NOTES.RELOAD_FEEDBACK_ERROR    = "Lecture Firestore refusée ou réseau coupé";
 NOTES.INFOS_SECTION_TITLE      = "Infos";
 NOTES.INFOS_EMPTY              = "Aucune info reçue du serveur pour le moment.";
 NOTES.NOTIFICATIONS_EMPTY      = "Aucune notification pour le moment.";
+NOTES.TRANSFER_LABEL           = "→ Notes";
+NOTES.TRANSFER_TITLE           = "Transférer dans mes notes (l'info quitte les notifications)";

@@ -472,6 +472,44 @@
     color: var(--pf-text-muted);
 }
 
+/* Popup « Points d'héroïsme » : total courant puis une carte par utilisation
+   (règles PF2) */
+.popup-heroism-total {
+    color      : var(--pf-gold-bright);
+    font-size  : 16px;
+    font-weight: bold;
+    margin     : 6px 0 12px;
+    padding    : 0 20px;
+    text-align : center;
+}
+
+.popup-heroism-uses {
+    padding: 0 20px 6px;
+}
+
+.popup-heroism-use {
+    border        : 1px solid var(--pf-border-subtle);
+    border-left   : 4px solid var(--pf-border-gold);
+    border-radius : var(--r-md, 6px);
+    font-size     : 13px;
+    margin-bottom : 8px;
+    padding       : 8px 12px;
+}
+
+.popup-heroism-use:last-child {
+    margin-bottom: 0;
+}
+
+.popup-heroism-use-title {
+    color        : var(--pf-gold);
+    font-weight  : bold;
+    margin-bottom: 2px;
+}
+
+.popup-heroism-use-text {
+    color: var(--pf-text-muted);
+}
+
 /* Tableau du calcul PAR NIVEAU (popup PV) : une ligne par niveau actif,
    colonnes Niveau / Classe / PV classe / Mod CON / Dons / Total */
 .popup-health-table {

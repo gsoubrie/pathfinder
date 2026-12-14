@@ -167,6 +167,15 @@
     text-align  : center;
 }
 
+/* Libellé et valeur cliquables : la popup explique les utilisations */
+.combat-heroism .heroism-link {
+    cursor : pointer;
+}
+
+.combat-heroism .heroism-link:hover {
+    color : var( --c-gold-light, #F0D060 );
+}
+
 .combat-heroism-button {
     padding       : 2px 10px;
     border        : var( --b-thin, 1px ) solid var( --c-gold-dark, #8B6914 );

@@ -242,6 +242,24 @@ OBJECT.PopupRenderers.prototype = {
                 }
                 return;
             }
+            // Les points d'héroïsme sont un état du personnage : la popup
+            // est reconstruite à chaque ouverture, jamais servie du cache
+            // (patron health / armor_class)
+            case "event__show_information__heroism": {
+                let heroism_character = CONTROLLER.Character.current_character;
+                let heroism_data      = heroism_character ? heroism_character.getHeroismInformationData() : null;
+                if ( !heroism_data ) {
+                    return;
+                }
+                if ( this.getContentByUUID( heroism_data[ "id" ] ) ) {
+                    this.removeContent( heroism_data[ "id" ], null, true );
+                }
+                let heroism_popup = this._openPopup( heroism_data );
+                if ( heroism_popup ) {
+                    heroism_popup.doActionAfter( "event__show_information", params );
+                }
+                return;
+            }
             case "event__popup__close":
                 this.getContentByUUID( params[ "param__popup__uuid" ] ).doActionAfter( event_name, params );
                 return;

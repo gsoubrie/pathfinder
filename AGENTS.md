@@ -255,7 +255,11 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   pré-condition, 2026-12-10) : tout ce qui vient du SERVEUR, en deux
   sections — « Infos » = les notes `from_server` (lecture seule :
   catégorie + titre + aperçu, le clic déplie le texte complet, pas de roue
-  ni de croix) et « Notifications du serveur » = la section loot (fouille
+  ni de croix ; chaque info porte un bouton « → Notes »,
+  `event__note__transfer`, qui pose `from_server=false` : la note quitte
+  Notifications, rejoint l'onglet Notes et est poussée telle quelle au
+  prochain save — le bus stoppe la propagation, le clic ne déplie pas
+  l'entrée) et « Notifications du serveur » = la section loot (fouille
   ligne par ligne, voir Loot de PNJ ci-dessus). Fenêtre
   `notifications_window.js` (NAME `notifications_sheet`), CSS
   `sheet_notifications.css` (le bloc loot y vit, plus la section Infos).
@@ -3632,12 +3636,14 @@ Run : 265 OK / 0 ECHEC ×2.
 - Jamais de commit ni de push par l'agent : la gestion des commits et des
   pushes (`git commit`, `git push`, remotes) appartient à l'utilisateur —
   l'agent livre du code modifié dans la copie de travail, rien d'autre.
-- Format de message de commit exigé par l'utilisateur (2026-12-10) : quand
-  l'utilisateur demande « message commit », l'agent fournit UNIQUEMENT une
-  liste de bullets courtes (style `• sujet : ce qui change`), copiable telle
-  quelle dans PyCharm — PAS de paragraphe introductif, PAS de bloc de code
-  markdown, PAS de phrase de conclusion. Un bullet par feature, pas par
-  fichier.
+- Format de message de commit exigé par l'utilisateur (2026-12-10, précisé
+  le 2026-12-14) : quand l'utilisateur demande « message commit », l'agent
+  fournit UNIQUEMENT une liste de bullets points (`• sujet : ce qui change`)
+  avec des explications courtes, copiable telle quelle dans PyCharm — PAS de
+  paragraphe introductif, PAS de bloc de code markdown, PAS de phrase de
+  conclusion. Un bullet par feature, pas par fichier. Les modifications
+  d'AGENTS.md lui-même et les scénarios de test (`sheet/js/tests/`) ne
+  figurent JAMAIS dans le message de commit.
 - Le test de la partie la plus avancée appartient à l'UTILISATEUR : les
   scénarios verrouillent le comportement déjà vérifié, l'utilisateur explore
   la frontière lui-même dans la vraie feuille (ses retours manuels — fond du

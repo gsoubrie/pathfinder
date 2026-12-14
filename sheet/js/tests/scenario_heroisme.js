@@ -2,9 +2,10 @@
 /**
  * [HEROISME] parcours indépendant (RESET) : points d'héroïsme (PF2 : 1 à la
  * création, max 3, save clé "point_heroism"). Champ lecture seule dans le
- * Général (clic → onglet Aventure), édition −/+ dans la bande PV de l'Aventure.
+ * Général (clic → popup d'info « à quoi servent les points »), édition −/+
+ * dans la bande PV de l'Aventure (libellé/valeur cliquables → même popup).
  *  1. Page vide : champ Général « 1 / 3 » dans la zone combat (area-combat),
- *     lecture seule (span), clic câblé vers l'onglet Aventure ; bande Aventure
+ *     lecture seule (span), clic câblé vers la popup d'info ; bande Aventure
  *     « 1 / 3 », boutons −/+ actifs, domaine = 1, save = 1.
  *  2. Gestes réels +/− : domaine clampé 0..3, save, champ Général et bande
  *     suivent en place ; + grisé à 3, − grisé à 0.
@@ -37,7 +38,7 @@ TEST.RUNNER.register( "[HEROISME] page vide = champ Général 1/3 ancré, readOn
         TEST.ASSERT.ok( _area.contains( _input ), "La ligne heroism devrait etre rendue DANS la zone combat" );
         TEST.ASSERT.equal( _input.textContent, "1 / 3", "Le champ Général devrait afficher 1 / 3, obtenu : " + _input.textContent );
         TEST.ASSERT.equal( _input.tagName, "SPAN", "Le champ Général devrait etre un texte en lecture seule (span), obtenu : " + _input.tagName );
-        TEST.ASSERT.ok( _input.getAttribute( "onclick" ).indexOf( "goToSheet" ) !== -1 && _input.getAttribute( "onclick" ).indexOf( CHARACTER.CombatWindow.NAME ) !== -1, "Le clic devrait basculer sur l'onglet Aventure, obtenu : " + _input.getAttribute( "onclick" ) );
+        TEST.ASSERT.ok( _input.getAttribute( "onclick" ).indexOf( "event__show_information__heroism" ) !== -1, "Le clic devrait ouvrir la popup d'info héroïsme, obtenu : " + _input.getAttribute( "onclick" ) );
         TEST.ASSERT.equal( _area.querySelector( ".combat-line[data-name='heroism'] .combat-key" ).textContent, HEROISM.label_element + " : ", "Le libellé de la ligne" );
         TEST.ASSERT.equal( getComputedStyle( _area ).gridArea, "combat", "La zone devrait etre ancrée sur grid-area combat, obtenu : " + getComputedStyle( _area ).gridArea );
         // Bande de l'onglet Aventure
@@ -124,4 +125,49 @@ TEST.RUNNER.register( "[HEROISME] save → load en mémoire restaure la valeur",
     _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
     TEST.ASSERT.equal( _reloaded.getPointHeroism(), 2, "La valeur 2 devrait etre restaurée après relecture, obtenu : " + _reloaded.getPointHeroism() );
     TEST.ASSERT.equal( _reloaded.getDataToSave().point_heroism, 2, "Le re-save devrait porter 2" );
+} );
+
+TEST.RUNNER.register( "[HEROISME] clic sur les points = popup « à quoi servent les points d'héroïsme » (Général + bande Aventure)", function () {
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _input = TEST_heroismGeneralInput();
+        TEST.ASSERT.notNull( _input, "Pre-condition : champ heroism du Général rendu" );
+        if ( !_input ) { return; }
+        _input.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _overlay = document.querySelector( ".popup-overlay[data-popup-uuid='character__heroism'][data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _overlay, "Le clic sur le champ du Général devrait ouvrir la popup héroïsme (overlay RUNNING, uuid character__heroism)" );
+        if ( !_overlay ) { return; }
+        TEST.ASSERT.equal( _overlay.querySelector( ".popup-title" ).textContent, HEROISM.info_title, "Le titre de la popup, obtenu : [" + _overlay.querySelector( ".popup-title" ).textContent + "]" );
+        let _current = CONTROLLER.Character.current_character.getPointHeroism();
+        TEST.ASSERT.equal( _overlay.querySelector( ".popup-heroism-total" ).textContent, _current + " / " + HEROISM.max, "Le total X / max, obtenu : [" + _overlay.querySelector( ".popup-heroism-total" ).textContent + "]" );
+        TEST.ASSERT.equal( _overlay.querySelectorAll( ".popup-heroism-use" ).length, HEROISM.info_uses.length, "Une carte par utilisation, obtenu : " + _overlay.querySelectorAll( ".popup-heroism-use" ).length );
+        TEST.ASSERT.equal( _overlay.querySelectorAll( ".popup-heroism-use-title" )[ 0 ].textContent, HEROISM.info_uses[ 0 ].title, "Le premier titre d'utilisation, obtenu : [" + _overlay.querySelectorAll( ".popup-heroism-use-title" )[ 0 ].textContent + "]" );
+        CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "character__heroism" } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( document.querySelector( ".popup-overlay[data-popup-uuid='character__heroism'][data-current-phase='RUNNING']" ), "La popup devrait etre refermée par son uuid" );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.CombatWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _band  = TEST_heroismBand();
+        let _value = _band ? _band.querySelector( ".combat-heroism-value" ) : null;
+        TEST.ASSERT.notNull( _value, "Pre-condition : valeur de la bande rendue" );
+        if ( !_value ) { return; }
+        TEST.ASSERT.ok( _value.getAttribute( "onclick" ) && _value.getAttribute( "onclick" ).indexOf( "event__show_information__heroism" ) !== -1, "La valeur de la bande devrait être cliquable vers la popup, obtenu : " + _value.getAttribute( "onclick" ) );
+        _value.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _overlay = document.querySelector( ".popup-overlay[data-popup-uuid='character__heroism'][data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _overlay, "Le clic sur la valeur de la bande devrait rouvrir la popup héroïsme" );
+        if ( _overlay ) {
+            CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "character__heroism" } );
+        }
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( document.querySelector( ".popup-overlay[data-popup-uuid='character__heroism'][data-current-phase='RUNNING']" ), "La popup devrait etre refermée (depuis la bande)" );
+    } );
 } );

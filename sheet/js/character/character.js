@@ -304,6 +304,7 @@ CHARACTER.Current.prototype = {
             case "event__note__add":
             case "event__note__remove":
             case "event__note__edit":
+            case "event__note__transfer":
                 this.notes.doActionAfter( event_name, params );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
@@ -941,6 +942,20 @@ CHARACTER.Current.prototype = {
      */
     getPointHeroism: function () {
         return this.point_heroism;
+    },
+    // Données de la popup d'information « à quoi servent les points
+    // d'héroïsme » (catégorie "heroism") : l'état courant + les règles PF2
+    // lues dans HEROISM (texte unique, pas de recalcul ici)
+    getHeroismInformationData: function () {
+        return {
+            "id"      : "character__heroism",
+            "category": "heroism",
+            "title"   : HEROISM.info_title,
+            "current" : this.point_heroism,
+            "max"     : HEROISM.max,
+            "intro"   : HEROISM.info_intro,
+            "uses"    : HEROISM.info_uses
+        };
     },
     /**
      * @returns {Legacy}

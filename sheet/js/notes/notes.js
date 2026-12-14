@@ -41,6 +41,18 @@ CHARACTER.Notes.prototype = {
                 }
                 return;
             }
+            // Transfert d'une info serveur vers les notes perso (bouton
+            // « → Notes » de l'onglet Notifications) : le flag tombe, la note
+            // quitte Notifications et rejoint l'onglet Notes, poussée telle
+            // quelle au prochain save
+            case "event__note__transfer": {
+                let note = this.getContentByUUID( params[ "param__note__uuid" ] );
+                if ( !note ) {
+                    return;
+                }
+                note.setData( "from_server", false );
+                return;
+            }
         }
     },
     //********************************************  GETTER SETTER  **************************************************//

@@ -491,7 +491,21 @@ var HEROISM = {
     key_element  : "point_heroism",
     label_element: "Points d'héroïsme",
     start        : 1,
-    max          : 3
+    max          : 3,
+    // Texte de la popup d'information (clic sur les points d'héroïsme,
+    // catégorie "heroism") : un seul endroit pour les règles PF2
+    info_title   : "Points d'héroïsme",
+    info_intro   : "<p>Vous gagnez 1 point d'héroïsme au début de chaque session (maximum 3). Vous pouvez en dépenser 1 pour :</p>",
+    info_uses    : [
+        {
+            "title": "Relancer un dé",
+            "text" : "Lorsque vous lancez un dé (jet d'attaque, de sauvegarde, test de compétence, dégâts…), relancez-le et gardez le nouveau résultat, qu'il soit meilleur ou pire. Une seule relance par jet."
+        },
+        {
+            "title": "Éviter la mort",
+            "text" : "Lorsque vous devriez mourir, vous pouvez à la place tomber à 0 PV et gagner la condition mourant 1."
+        }
+    ]
 };
 
 COMBAT.DAMAGE_TYPES = [

@@ -173,13 +173,23 @@ CHARACTER.CombatWindow.prototype = {
         // Points d'héroïsme : édition −/+ en jeu (max 3), la valeur vit sur
         // le personnage (save "point_heroism") ; le champ du Général suit
         let heroism = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-heroism" } ), this.band_element );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-health-label" }, HEROISM.label_element ), heroism );
+        // Libellé et valeur cliquables : popup « à quoi servent les points
+        // d'héroïsme » (les boutons −/+ restent les seuls gestes d'édition)
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+            class   : "combat-health-label heroism-link",
+            title   : "À quoi servent les points d'héroïsme ?",
+            onclick : "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__heroism')"
+        }, HEROISM.label_element ), heroism );
         this.dom_element_heroism_less = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
             class  : "combat-heroism-button combat-heroism-button--less",
             title  : "Dépenser un point d'héroïsme",
             onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__heroism__less')"
         }, "−" ), heroism );
-        this.dom_element_heroism_value = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-heroism-value" } ), heroism );
+        this.dom_element_heroism_value = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+            class   : "combat-heroism-value heroism-link",
+            title   : "À quoi servent les points d'héroïsme ?",
+            onclick : "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__heroism')"
+        } ), heroism );
         this.dom_element_heroism_more = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
             class  : "combat-heroism-button combat-heroism-button--more",
             title  : "Gagner un point d'héroïsme",

@@ -29,10 +29,12 @@ CHARACTER.NotificationsWindow.prototype = {
     //********************************************  EVENT LISTENER  **************************************************//
     doActionAfter: function ( event_name, params ) {
         switch ( event_name ) {
-            // Une note du serveur arrive/part/change (🔄, event commun admin)
+            // Une note du serveur arrive/part/change/se transfère en note
+            // perso (🔄, event commun admin, bouton « → Notes »)
             case "event__note__add":
             case "event__note__remove":
             case "event__note__edit":
+            case "event__note__transfer":
             case "event__notes__reloaded":
                 this._refreshContent();
                 break;
@@ -124,7 +126,9 @@ CHARACTER.NotificationsWindow.prototype = {
     },
 
     // Une info reçue du serveur : catégorie + titre, le texte se déplie au
-    // clic. Lecture seule : pas de roue crantée, pas de croix
+    // clic. Lecture seule (pas de roue crantée, pas de croix) : seul le
+    // bouton « → Notes » transfère l'info dans l'onglet Notes — le bus
+    // stoppe la propagation, le clic ne déplie pas l'entrée
     _buildInfoEntry: function ( parent, note ) {
         let is_open = this.open_info_uuid === note.getUUID();
         let entry   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-info-entry" + ( is_open ? " open" : "" ), "data-uuid": note.getUUID() } ), parent );
@@ -136,6 +140,13 @@ CHARACTER.NotificationsWindow.prototype = {
         else {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-info-preview", title: note.getText() }, note.getText() ), entry );
         }
+        // L'uuid est lu sur l'entrée au clic, jamais embarqué inline
+        let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-info-actions" } ), entry );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+            class  : "notif-info-transfer",
+            title  : NOTES.TRANSFER_TITLE,
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__transfer',{'param__note__uuid':this.closest('.notif-info-entry').getAttribute('data-uuid')})"
+        }, NOTES.TRANSFER_LABEL ), actions );
     },
 
     //********************************************  LOOT (notifications du serveur)  **************************************************//

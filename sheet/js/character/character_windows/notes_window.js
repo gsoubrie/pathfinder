@@ -39,6 +39,7 @@ CHARACTER.NotesWindow.prototype = {
             case "event__note__add":
             case "event__note__remove":
             case "event__note__edit":
+            case "event__note__transfer":
                 this._refreshContent();
                 break;
             // Résultat du rechargement Firestore (bouton 🔄) : le statut est

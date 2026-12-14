@@ -10,6 +10,9 @@
  *     seule, dépliable au clic), PAS dans Notes ; note perso : dans Notes,
  *     pas dans Infos.
  *  3. Save → load : from_server conservé (getServerNotes / getLocalNotes).
+ *  4. Bouton « → Notes » sur une info : transfert en note perso (domaine,
+ *     DOM des deux onglets, save + relecture), le clic ne déplie pas l'entrée.
+ *  5. Firestore configuré = la section loot reste visible (bouton 🔄).
  */
 
 function TEST_notifPane() {
@@ -113,6 +116,73 @@ TEST.RUNNER.register( "[NOTIFICATIONS] save → load conserve from_server (sépa
     TEST.ASSERT.equal( _reloaded2.getNotes().getLocalNotes().length, 1, "Sans flag = note perso (vieux saves)" );
     TEST.ASSERT.equal( _reloaded2.getNotes().getServerNotes().length, 0, "Sans flag = pas une info serveur" );
     return Promise.resolve();
+} );
+
+TEST.RUNNER.register( "[NOTIFICATIONS] « → Notes » transfère l'info serveur en note perso (sans déplier l'entrée)", function () {
+    return Promise.resolve().then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.notNull( _character, "Pre-condition : personnage chargé" );
+        if ( !_character ) {
+            return;
+        }
+        // Une deuxième info serveur, posée comme sendEvent (from_server: true)
+        _character.getNotes().updateData( [ { "category": "Lieux", "title": "Pont de pierre", "text": "Garde du côté est.", "from_server": true } ] );
+        _character.doActionAfter( "event__notes__reloaded", { "param__notes__status": "ok", "param__notes__count": 2 } );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _win       = _character.windows.getActiveWindow();
+        TEST.ASSERT.equal( _win.getName(), CHARACTER.NotificationsWindow.NAME, "L'onglet Notifications est actif" );
+        // Replier l'info laissée ouverte par le test précédent
+        let _old = TEST_notifPane().querySelector( ".notif-info-entry[data-uuid='PNJ__Gobelin chef']" );
+        if ( _old && _old.classList.contains( "open" ) ) {
+            _old.click();
+        }
+        let _entry = TEST_notifPane().querySelector( ".notif-info-entry[data-uuid='Lieux__Pont de pierre']" );
+        TEST.ASSERT.notNull( _entry, "La nouvelle info serveur est rendue" );
+        if ( !_entry ) {
+            return;
+        }
+        let _button = _entry.querySelector( ".notif-info-transfer" );
+        TEST.ASSERT.notNull( _button, "Le bouton « → Notes » est présent sur l'info" );
+        TEST.ASSERT.equal( _win.open_info_uuid, null, "Aucune info dépliée avant le clic" );
+        if ( _button ) {
+            _button.click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _win       = _character.windows.getActiveWindow();
+        // Le bus stoppe la propagation : le clic sur le bouton n'a pas déplié l'entrée
+        TEST.ASSERT.equal( _win.open_info_uuid, null, "Le clic sur « → Notes » ne déplie pas l'entrée, open_info_uuid : " + _win.open_info_uuid );
+        // Domaine : l'info est devenue une note perso
+        TEST.ASSERT.equal( _character.getNotes().getServerNotes().length, 1, "Il reste une info serveur, obtenue : " + _character.getNotes().getServerNotes().length );
+        TEST.ASSERT.equal( _character.getNotes().getLocalNotes().length, 2, "Deux notes perso (1 du test 2 + le transfert), obtenues : " + _character.getNotes().getLocalNotes().length );
+        let _transferred = _character.getNotes().getContentByUUID( "Lieux__Pont de pierre" );
+        TEST.ASSERT.notNull( _transferred, "La note transférée existe" );
+        TEST.ASSERT.ok( _transferred && !_transferred.isFromServer(), "from_server est tombé sur la note transférée" );
+        // DOM Notifications : l'entrée a quitté la section Infos
+        TEST.ASSERT.isNull( TEST_notifPane().querySelector( ".notif-info-entry[data-uuid='Lieux__Pont de pierre']" ), "L'info transférée n'est plus dans Notifications" );
+        TEST.ASSERT.ok( TEST_notifPane().querySelector( ".notif-infos-title" ).textContent.indexOf( "Infos (1)" ) !== -1, "Le compte Infos passe à 1, obtenu : " + TEST_notifPane().querySelector( ".notif-infos-title" ).textContent );
+        // DOM Notes : la note transférée est rendue dans l'onglet Notes
+        TEST.ASSERT.notNull( TEST_notesPane().querySelector( ".notes-entry[data-uuid='Lieux__Pont de pierre']" ), "La note transférée est dans l'onglet Notes" );
+        // Save : from_server=false persisté
+        let _saved = _character.getDataToSave();
+        let _saved_note = null;
+        for ( let i = 0; i < _saved.notes.length; i++ ) {
+            if ( _saved.notes[ i ].title === "Pont de pierre" ) {
+                _saved_note = _saved.notes[ i ];
+            }
+        }
+        TEST.ASSERT.ok( _saved_note && _saved_note.from_server === false, "Le save pousse from_server=false sur la note transférée" );
+        // Relecture : la note transférée reste perso
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
+        TEST.ASSERT.equal( _reloaded.getNotes().getServerNotes().length, 1, "Après relecture : une seule info serveur" );
+        let _reloaded_note = _reloaded.getNotes().getContentByUUID( "Lieux__Pont de pierre" );
+        TEST.ASSERT.ok( _reloaded_note && !_reloaded_note.isFromServer(), "La note transférée reste perso après relecture" );
+    } );
 } );
 
 TEST.RUNNER.register( "[NOTIFICATIONS] Firestore configuré = la section loot reste visible (bouton 🔄) même sans loot", function () {

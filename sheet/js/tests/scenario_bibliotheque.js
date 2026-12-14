@@ -1802,3 +1802,49 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] clic sur un tag trait d'une carte = le fi
         TEST.ASSERT.equal( TEST_libraryCards().length, _all, "Retrait du tag = tous les dons (" + _all + "), obtenu : " + TEST_libraryCards().length );
     } );
 } );
+
+TEST.RUNNER.register( "[BIBLIOTHÈQUE] option « Titre seul » : cochée, les filtres posés ne s'appliquent qu'au titre des cartes", function () {
+    let _window_dom = TEST_libraryWindowDom();
+    TEST.ASSERT.notNull( _window_dom, "Pre-condition : fenêtre Bibliothèque rendue" );
+    if ( !_window_dom ) { return; }
+    // retour au sujet Dons pour un état connu (les filtres y sont reset)
+    let _dons_chip = null;
+    let _chips     = _window_dom.querySelectorAll( ".library-subject-btn" );
+    for ( let i = 0, _size_i = _chips.length; i < _size_i; i++ ) {
+        if ( _chips[ i ].textContent === "Dons" ) { _dons_chip = _chips[ i ]; }
+    }
+    if ( _dons_chip ) { _dons_chip.click(); }
+    return TEST.wait().then( function () {
+        _window_dom = TEST_libraryWindowDom();
+        let _cb = _window_dom.querySelector( ".library-search-title-only input[type='checkbox']" );
+        TEST.ASSERT.notNull( _cb, "La case « Titre seul » devrait être rendue dans la zone de filtre" );
+        TEST.ASSERT.ok( _cb && !_cb.checked, "La case devrait être décochée par défaut, obtenu : [" + ( _cb && _cb.checked ) + "]" );
+        // Filtre « jet de » : matche de nombreux contenus de descriptions, AUCUN titre
+        TEST_libraryCommitFilterByEnter( "jet de" );
+        TEST_libraryLoadAll();
+        let _with_content = TEST_libraryCards().length;
+        TEST.ASSERT.ok( _with_content > 0, "Sans l'option, « jet de » devrait matcher des contenus de cartes (hors titres), obtenu : " + _with_content );
+        // coche « Titre seul » : plus aucune carte (aucun titre ne contient « jet de »
+        _cb = _window_dom.querySelector( ".library-search-title-only input[type='checkbox']" );
+        _cb.checked = true;
+        _cb.dispatchEvent( new Event( "change" ) );
+        TEST_libraryLoadAll();
+        let _title_only = TEST_libraryCards().length;
+        TEST.ASSERT.equal( _title_only, 0, "Avec « Titre seul », le filtre « jet de » ne matche aucun titre, obtenu : " + _title_only );
+        // un filtre sur un TITRE marche avec l'option cochée
+        TEST_libraryRemoveTag( "jet de" );
+        TEST_libraryCommitFilterByEnter( "assurance" );
+        TEST_libraryLoadAll();
+        let _title_hit = TEST_libraryCards().length;
+        TEST.ASSERT.ok( _title_hit > 0, "Le filtre « assurance » devrait matcher des titres même avec l'option cochée, obtenu : " + _title_hit );
+        // décoche : le filtre matche à nouveau aussi le contenu (>= titres seuls)
+        _cb = _window_dom.querySelector( ".library-search-title-only input[type='checkbox']" );
+        _cb.checked = false;
+        _cb.dispatchEvent( new Event( "change" ) );
+        TEST_libraryLoadAll();
+        let _full = TEST_libraryCards().length;
+        TEST.ASSERT.ok( _full >= _title_hit, "Sans l'option, le filtre matche au moins autant (titre + contenu), obtenu : " + _full + " contre " + _title_hit );
+        // nettoyage pour la suite
+        TEST_libraryRemoveTag( "assurance" );
+    } );
+} );
