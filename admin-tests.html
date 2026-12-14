@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pathfinder - Tests Admin</title>
+<link rel="stylesheet" href="./sheet/css/_variables.css">
+<link rel="stylesheet" href="./sheet/css/admin.css">
+
+	<style>
+		#test-report {
+			position        : fixed;
+			top             : 0;
+			right           : 0;
+			width           : 520px;
+			max-height      : 80vh;
+			overflow-y      : auto;
+			background      : #1e1e1e;
+			color           : #d4d4d4;
+			font-family     : monospace;
+			font-size       : 12px;
+			padding         : 8px;
+			z-index         : 99999;
+			border          : 1px solid #555;
+		}
+		#test-report .test-report-title {
+			display      : flex;
+			align-items  : center;
+			font-weight  : bold;
+			margin       : 4px 0 8px 0;
+		}
+		#test-report .test-report-close {
+			margin-left    : auto;
+			cursor         : pointer;
+			color          : #d4d4d4;
+			background     : #333;
+			border         : 1px solid #555;
+			border-radius  : 3px;
+			padding        : 2px 8px;
+			font-size      : 11px;
+			font-family    : monospace;
+		}
+		#test-report .test-report-close:hover {
+			background : #444;
+		}
+		#test-report .test-pass {
+			color  : #7ee787;
+		}
+		#test-report .test-fail {
+			color  : #ff7b72;
+		}
+		#test-report .test-message {
+			margin-left : 12px;
+			color       : #ffb86c;
+		}
+	</style>
+</head>
+<body>
+<div id="test-report"></div>
+<div class="admin-window">
+    <header>
+        <h1>Administration des personnages</h1>
+        <div class="field header-search">
+            <input id="search-input" type="text" placeholder=" " oninput="ADMIN.Main.onSearch()">
+            <label for="search-input">Rechercher un personnage</label>
+            <span class="broom" data-clear="search-input" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+        </div>
+        <button id="login-toggle" class="btn btn-ghost" onclick="ADMIN.Main.toggleLogin()" title="Connexion Firebase">&#128273;</button>
+    </header>
+
+    <div id="tabs-bar" class="tabs-bar">
+        <button class="tab active" data-tab="admin" onclick="ADMIN.Main.activateTabByEl(this)">Administration</button>
+        <button class="tab" data-tab="preparations" onclick="ADMIN.Main.activateTabByEl(this)">Préparations</button>
+        <button class="tab" data-tab="loot" onclick="ADMIN.Main.activateTabByEl(this)">Loot</button>
+        <button class="tab" data-tab="identify" onclick="ADMIN.Main.activateTabByEl(this)">Identification</button>
+        <button id="reopen-all" class="btn btn-ghost tab-reopen" hidden onclick="ADMIN.Main.reopenAll()">Tout réafficher</button>
+    </div>
+
+    <div id="tab-panes">
+        <section id="pane-admin" class="tab-pane active">
+
+            <div id="login-panel" class="login-panel" hidden>
+                <span id="login-status">Non connecté.</span>
+                <div class="field">
+                    <input id="login-email" type="email" placeholder=" " autocomplete="username">
+                    <label for="login-email">E-mail</label>
+                </div>
+                <div class="field">
+                    <input id="login-pass" type="password" placeholder=" " autocomplete="current-password">
+                    <label for="login-pass">Mot de passe</label>
+                </div>
+                <button id="login-btn" class="btn" onclick="ADMIN.Main.login()">Se connecter</button>
+                <button id="load-btn" class="btn" disabled onclick="ADMIN.Main.loadBase()">Charger la base</button>
+                <pre id="rule-hint" class="rule-hint" hidden></pre>
+            </div>
+
+            <div class="event-panel">
+                <h2>Event commun — ajouté en note dans l'onglet Notes des personnages cochés</h2>
+                <div id="checked-preps-row" class="checked-preps" hidden>
+                    <span class="checked-preps-label">Préparations cochées à envoyer (<span id="checked-preps-count">0</span>) :</span>
+                    <span id="checked-preps-list" class="checked-preps-list"></span>
+                </div>
+                <div class="event-row">
+                    <div class="field">
+                        <input id="event-category" type="text" placeholder=" ">
+                        <label for="event-category">Catégorie</label>
+                        <span class="broom" data-clear="event-category" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <div class="field">
+                        <input id="event-title" type="text" placeholder=" ">
+                        <label for="event-title">Titre</label>
+                        <span class="broom" data-clear="event-title" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <div class="field">
+                        <textarea id="event-text" placeholder=" " rows="1"></textarea>
+                        <label for="event-text">Texte</label>
+                        <span class="broom" data-clear="event-text" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
+                <div class="event-actions">
+                    <span id="selection-count" class="selection-count">0 / 0 cochés</span>
+                    <button id="send-btn" class="btn" disabled onclick="ADMIN.Main.sendEvent()">Envoyer la note</button>
+                    <span id="feedback" class="feedback"></span>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th><input id="check-all" type="checkbox" onchange="ADMIN.Main.toggleAll()" title="Tout cocher / tout décocher"></th>
+                        <th>Personnage</th>
+                        <th>Niv.</th>
+                        <th>Classe</th>
+                        <th>Ascendance</th>
+                        <th>Propriétaire</th>
+                        <th>Dernière maj</th>
+                    </tr>
+                </thead>
+                <tbody id="characters-body"></tbody>
+            </table>
+
+            <div class="journal">
+                <h2>Journal des envois</h2>
+                <div id="journal-body"><div class="journal-empty">Aucun envoi pour le moment.</div></div>
+            </div>
+
+        </section>
+
+        <section id="pane-preparations" class="tab-pane">
+            <div class="event-panel">
+                <h2>Préparer une note — elle sera proposée à l'envoi dans l'onglet Administration</h2>
+                <div class="event-row">
+                    <div class="field" style="flex:1">
+                        <input id="prep-name" type="text" placeholder=" ">
+                        <label for="prep-name">Nom interne (rangement admin — non transmis aux joueurs)</label>
+                        <span class="broom" data-clear="prep-name" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
+                <div class="event-row">
+                    <div class="field">
+                        <input id="prep-category" type="text" placeholder=" " list="prep-category-datalist">
+                        <label for="prep-category">Catégorie</label>
+                        <datalist id="prep-category-datalist">
+                            <option value="PNJ"></option>
+                            <option value="Lieux"></option>
+                            <option value="Info"></option>
+                        </datalist>
+                        <span class="broom" data-clear="prep-category" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <div class="field">
+                        <input id="prep-title" type="text" placeholder=" ">
+                        <label for="prep-title">Titre</label>
+                        <span class="broom" data-clear="prep-title" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <div class="field">
+                        <textarea id="prep-text" placeholder=" " rows="1"></textarea>
+                        <label for="prep-text">Texte</label>
+                        <span class="broom" data-clear="prep-text" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
+                <div class="event-actions">
+                    <button id="prep-save-btn" class="btn" onclick="ADMIN.Main.savePreparation()">Enregistrer la préparation</button>
+                    <button id="prep-cancel-btn" class="btn btn-ghost" hidden onclick="ADMIN.Main.cancelEditPreparation()">Annuler</button>
+                    <span id="preps-feedback" class="feedback"></span>
+                </div>
+            </div>
+
+            <pre id="preps-rule-hint" class="rule-hint" hidden></pre>
+
+            <div class="journal">
+                <h2>Préparations enregistrées (<span id="preps-count">0</span>) — cochez celles à envoyer avec le prochain event commun</h2>
+                <div id="preps-list"></div>
+                <div id="preps-empty" class="journal-empty">Aucune préparation pour le moment.</div>
+            </div>
+        </section>
+
+        <section id="pane-loot" class="tab-pane">
+            <div class="event-panel">
+                <h2>Nouveau template de loot — ce que porte le PNJ / le coffre à fouiller</h2>
+                <div class="event-row">
+                    <div class="field" style="min-width:240px">
+                        <input id="loot-tpl-name" type="text" placeholder=" ">
+                        <label for="loot-tpl-name">Nom du PNJ / du coffre</label>
+                        <span class="broom" data-clear="loot-tpl-name" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
+                <div class="event-row">
+                    <div class="loot-inherit-row">
+                        <div class="field" style="min-width:240px">
+                            <select id="loot-tpl-inherit"></select>
+                            <label for="loot-tpl-inherit">Hérite de (cumulatif)</label>
+                        </div>
+                        <button class="btn btn-ghost" onclick="ADMIN.Main.addLootInherit()" title="Ajouter ce template aux hérités">+</button>
+                    </div>
+                </div>
+                <div id="loot-tpl-inherits" class="loot-inherit-chips"></div>
+                <h3 class="loot-section-title">Contenu</h3>
+                <div id="loot-tpl-lines"></div>
+                <div class="event-row">
+                    <button class="btn btn-ghost" onclick="ADMIN.Main.addLootLine()">+ Ajouter une ligne</button>
+                </div>
+
+                <h3 class="loot-section-title">Objets de valeur (bijoux, gemmes, objets d'art…)</h3>
+                <div id="loot-tpl-values"></div>
+                <div class="event-row">
+                    <button class="btn btn-ghost" onclick="ADMIN.Main.addLootValue()">+ Ajouter un objet de valeur</button>
+                </div>
+
+                <h3 class="loot-section-title">Argent porté</h3>
+                <div id="loot-tpl-coins"></div>
+                <div class="event-row">
+                    <button class="btn btn-ghost" onclick="ADMIN.Main.addLootCoin()">+ Ajouter une monnaie</button>
+                </div>
+
+                <datalist id="loot-datalist-all"></datalist>
+                <datalist id="loot-datalist-treasure"></datalist>
+                <datalist id="loot-datalist-runes"></datalist>
+                <div class="event-row">
+                    <div class="field" style="flex:1">
+                        <input id="loot-tpl-note" type="text" placeholder=" ">
+                        <label for="loot-tpl-note">Note texte (ex. « aussi une clé rouillée »)</label>
+                        <span class="broom" data-clear="loot-tpl-note" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
+                <div class="event-actions">
+                    <button id="loot-tpl-save-btn" class="btn" onclick="ADMIN.Main.saveLootTemplate()">Enregistrer le template</button>
+                    <button id="loot-tpl-cancel-btn" class="btn btn-ghost" hidden onclick="ADMIN.Main.cancelLootTemplateEdit()">Annuler</button>
+                    <span id="loot-tpl-feedback" class="feedback"></span>
+                </div>
+            </div>
+
+            <pre id="loot-rule-hint" class="rule-hint" hidden></pre>
+
+            <div class="journal">
+                <h2>Templates enregistrés (<span id="loot-tpl-count">0</span>) — cochez ceux à envoyer (×N = N tirages indépendants à l'envoi)</h2>
+                <div id="loot-tpl-list"></div>
+                <div id="loot-tpl-empty" class="journal-empty">Aucun template pour le moment.</div>
+            </div>
+
+            <div class="event-panel">
+                <h2>Envoyer le loot aux personnages cochés de l'onglet Administration</h2>
+                <div class="event-actions">
+                    <span id="loot-sel-count" class="selection-count">0 / 0 cochés</span>
+                    <button id="loot-send-btn" class="btn" onclick="ADMIN.Main.sendLoot()">Envoyer le loot</button>
+                    <span id="loot-feedback" class="feedback"></span>
+                </div>
+            </div>
+
+            <div class="journal">
+                <h2>Derniers tirages — faits UNE FOIS à l'envoi, partagés par tous les destinataires</h2>
+                <div id="loot-journal-body"><div class="journal-empty">Aucun envoi pour le moment.</div></div>
+            </div>
+        </section>
+
+        <section id="pane-identify" class="tab-pane">
+            <div class="event-panel">
+                <h2>Demandes d'identification — objets « À identifier »</h2>
+                <p class="identify-hint">PF2 « Identifier une magie » : un joueur au moins entraîné dans la compétence de la tradition de l'objet (Arcanique → Arcanes, Divine → Religion, Occulte → Occultisme, Primale → Nature) demande la révélation via la puce « À identifier » de sa fiche. La demande porte tradition + compétence + rang pour votre test secret contre votre DD. « Révéler » = succès (l'objet réel réapparaît côté joueur au prochain rechargement) ; « Échec » = test raté (rien révélé, 1 jour sans réessai — à gérer à l'oral).</p>
+                <div id="identify-list" class="identify-list"><div class="journal-empty">Aucune demande en attente.</div></div>
+                <div class="event-actions"><span id="identify-feedback" class="feedback"></span></div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script src="./sheet/js/remote/firebase-config.js"></script>
+<script src="./sheet/js/remote/firebase-remote.js"></script>
+<script src="./sheet/js/loot/constant-loot.js"></script>
+<script src="./sheet/js/stuffs/constant_stuffs.js"></script>
+<script src="./sheet/js/stuffs/constant-stuff.js"></script>
+<script src="./sheet/js/remote/constant-admin-items.js"></script>
+<script src="./sheet/js/remote/admin.js"></script>
+<script src="./sheet/js/tests/test_runner.js"></script>
+<script src="./sheet/js/tests/scenario_admin.js"></script>
+<script>
+	window.addEventListener( "load", function () {
+		TEST.RUNNER.run();
+	} );
+</script>
+</body>
+</html>
