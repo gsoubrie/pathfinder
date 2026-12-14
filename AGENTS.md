@@ -121,6 +121,10 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `LOOT.rollTemplate` reçoit le template résolu et cite les hérités en tête du
   journal (`hérite de …`) ; le nom de l'entrée envoyée reste celui du template
   coché. Le badge de la liste affiche « + hérite de … ».
+  Un template purement hérité (aucune ligne/monnaie propre) est VALIDE à
+  l'enregistrement : la validation du formulaire (`_readLootForm`) n'exige
+  une ligne ou de l'argent que si « Hérite de » est vide (2026-12-14,
+  `LOOT.ERROR_EMPTY_TEMPLATE`) ; ses lignes viennent des hérités à l'envoi.
   **Formulaire guidé (2026-12-09, POC `C:\dev\poc\loot-edition` validé)** :
   admin.html onglet Loot ne saisit PLUS la syntaxe — 3 sections (Contenu /
   Objets de valeur / Argent porté), chaque ligne = sélecteur de mode
@@ -133,6 +137,35 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `LOOT.parseLineForForm` re-parse chaque ligne (round-trip stable,
   `LOOT.splitBonusSuffix` ne découpe que les vraies runes). Liste des templates
   en badges lisibles (`LOOT.lineBadge`, syntaxe brute en infobulle).
+  **Formulaire en tableau (2026-12-15, maquette ASCII validée)** :
+  admin.html onglet Loot saisit désormais UNE table (colonnes % | Objet |
+  Qté | Magique | ×) pour le contenu — l'ancienne saisie libre / sections
+  Contenu / Objets de valeur est remplacée. Case « Magique » = préfixe « ! »
+  (à identifier) ET fait apparaître une sous-ligne « runes » sous la ligne
+  (plusieurs chips de bonus, champ + datalist des runes, bouton +) ;
+  plusieurs runes rendent UNE parenthèse :
+  « Dague (Puissance d'arme +1, Enflammée) ». Si % < 100, une sous-liste
+  « OU » apparaît sous la ligne : chaque OU a les MÊMES colonnes que la
+  ligne principale (% + objet + qté + Magique(!) + ×, alignées sous
+  l'en-tête du tableau), avec sa propre sous-ligne de runes si son Magique
+  est coché (+ ajouter un OU, qui démarre à 50 %) ; aucun OU quand % = 100
+  (toujours présent). Même règle un cran plus bas : une ligne OU à 100 %
+  n'est pas affichée et est exclue de la syntaxe générée.
+  Un « ! » en tête de segment OU marque CE repli « à identifier » ; un « ! »
+  en tête de ligne couvre toute la ligne (main + replis, compat). Tirage en
+  chaîne (`LOOT.rollTemplate`) : jet du % de la ligne ; si raté, les OU
+  sont essayés DANS L'ORDRE, le premier dont le % réussit gagne (un OU à
+  100% ne consomme pas de jet aléatoire, compat tests existants) ; aucun
+  ne réussit = rien. Syntaxe générée :
+  « 25% Épée longue (r1, r2) / 50% Dague / 10% 2 Potion de soins » — « / »
+  sépare les OU. La quantité n'est émise en syntaxe que pour les modes %
+  (avec ou sans repli), pas en mode qty. Les monnaies restent dans leur
+  propre section. Les anciens templates avec lignes en dés (NdF)
+  s'affichent en lecture seule (`.loot-form-line--legacy`). Édition :
+  `LOOT.parseLineForForm` remplit `bonuses[]` et `alternatives[]` (ordre des
+  modes dice → pct → pct_fallback → qty → always) ; `LOOT.splitBonusSuffix`
+  renvoie `{ item, bonus, bonuses }`. Un template purement hérité reste
+  valide (`LOOT.ERROR_EMPTY_TEMPLATE`).
   **Base commune** : admin.html charge le MÊME dataset équipement que
   index.html (`sheet/js/stuffs/constant_stuffs.js` + `constant-stuff.js`) ;
   les datalists du formulaire sont dérivées de STUFFS via

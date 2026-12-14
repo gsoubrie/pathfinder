@@ -215,16 +215,20 @@
                 </div>
                 <div id="loot-tpl-inherits" class="loot-inherit-chips"></div>
                 <h3 class="loot-section-title">Contenu</h3>
-                <div id="loot-tpl-lines"></div>
+                <div class="loot-table">
+                    <div class="loot-thead">
+                        <span class="loot-th loot-th-pct" title="Chance % d'obtenir la ligne à l'envoi (100 = toujours présent)">%</span>
+                        <span class="loot-th loot-th-item">Objet</span>
+                        <span class="loot-th loot-th-qty" title="Quantité">Qté</span>
+                        <span class="loot-th loot-th-magic" title="Objet magique : envoyé « À identifier » (!) côté joueur, runes en dessous (plusieurs possibles)">Magique</span>
+                        <span class="loot-th loot-th-x"></span>
+                    </div>
+                    <div id="loot-tpl-lines"></div>
+                </div>
                 <div class="event-row">
                     <button class="btn btn-ghost" onclick="ADMIN.Main.addLootLine()">+ Ajouter une ligne</button>
                 </div>
-
-                <h3 class="loot-section-title">Objets de valeur (bijoux, gemmes, objets d'art…)</h3>
-                <div id="loot-tpl-values"></div>
-                <div class="event-row">
-                    <button class="btn btn-ghost" onclick="ADMIN.Main.addLootValue()">+ Ajouter un objet de valeur</button>
-                </div>
+                <div class="loot-syntax-row">Syntaxe générée : <span id="loot-tpl-syntax" class="loot-line-syntax"></span></div>
 
                 <h3 class="loot-section-title">Argent porté</h3>
                 <div id="loot-tpl-coins"></div>
@@ -238,7 +242,7 @@
                 <div class="event-row">
                     <div class="field" style="flex:1">
                         <input id="loot-tpl-note" type="text" placeholder=" ">
-                        <label for="loot-tpl-note">Note texte (ex. « aussi une clé rouillée »)</label>
+                        <label for="loot-tpl-note">Note texte (ex. « clé rouillée »)</label>
                         <span class="broom" data-clear="loot-tpl-note" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
                     </div>
                 </div>

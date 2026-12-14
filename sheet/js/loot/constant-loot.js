@@ -25,7 +25,7 @@ LOOT.COIN_KEYS = [ "pp", "po", "pa", "pc" ];
 // The name is FREE TEXT (the admin can write anything); " / " inside a line
 // now means "fallback", it can no longer appear in an item name.
 LOOT.parseLootLine = function ( text ) {
-    let to_return = { "pct": 0, "dice": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false };
+    let to_return = { "pct": 0, "dice": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "alternatives": [] };
     let rest      = String( text || "" ).trim();
     // "!" prefix: the item is sent UNIDENTIFIED (« À identifier » on the player
     // side — the magic stays hidden until the MJ reveals the real object)
@@ -51,13 +51,45 @@ LOOT.parseLootLine = function ( text ) {
             rest          = m[ 2 ];
         }
     }
-    let sep_index = rest.indexOf( " / " );
-    if ( sep_index !== -1 ) {
-        let fallback_name = rest.slice( sep_index + 3 ).trim();
-        rest              = rest.slice( 0, sep_index ).trim();
-        if ( fallback_name ) {
-            to_return.fallback = { "name": fallback_name, "coin": LOOT.COIN_KEYS.indexOf( fallback_name ) !== -1 ? fallback_name : null };
+    // « / » sépare les replis « OU » (plusieurs possibles) : chaque segment
+    // a son propre % / quantité / objet, essayé dans l'ordre si le % échoue
+    let parts              = rest.split( " / " );
+    to_return.name         = parts[ 0 ].trim();
+    for ( let s_i = 1; s_i < parts.length; s_i++ ) {
+        let alt = LOOT._parseAltSegment( parts[ s_i ] );
+        if ( alt.name ) {
+            to_return.alternatives.push( alt );
         }
+    }
+    if ( to_return.alternatives.length ) {
+        // compat : l'ancien champ fallback = le premier repli
+        to_return.fallback = { "name": to_return.alternatives[ 0 ].name, "coin": to_return.alternatives[ 0 ].coin };
+    }
+    if ( LOOT.COIN_KEYS.indexOf( to_return.name ) !== -1 ) {
+        to_return.coin = to_return.name;
+    }
+    return to_return;
+};
+
+// Parse un segment de repli « OU » : [!] [pct%] [qty] nom  (pct 0 = toujours)
+// Un « ! » en tête de segment marque CE repli comme « à identifier »
+LOOT._parseAltSegment = function ( segment ) {
+    let to_return = { "pct": 0, "qty": 0, "dice": null, "name": "", "coin": null, "unidentified": false };
+    let rest      = String( segment || "" ).trim();
+    let m         = rest.match( /^!\s*(.+)$/ );
+    if ( m ) {
+        to_return.unidentified = true;
+        rest                  = m[ 1 ];
+    }
+    m             = rest.match( /^(\d+)\s*%\s*(.+)$/ );
+    if ( m ) {
+        to_return.pct = parseInt( m[ 1 ], 10 );
+        rest          = m[ 2 ];
+    }
+    m = rest.match( /^(\d+)\s+(.+)$/ );
+    if ( m ) {
+        to_return.qty = parseInt( m[ 1 ], 10 );
+        rest          = m[ 2 ];
     }
     to_return.name = rest.trim();
     if ( LOOT.COIN_KEYS.indexOf( to_return.name ) !== -1 ) {
@@ -113,41 +145,75 @@ LOOT.bonusSuffix = function ( bonus_text ) {
     return b;
 };
 
+// Plusieurs bonus (runes) sur un objet magique : " (runeA, runeB)" ; un bonus
+// libre (sans suffixe " (rune)") est ajouté tel quel à la suite
+LOOT.bonusesSuffix = function ( bonuses ) {
+    let rune_parts = [], free_parts = [];
+    ( bonuses || [] ).forEach( function ( b ) {
+        let m = String( b || "" ).trim().match( /^(.+) \(rune\)$/ );
+        if ( m ) {
+            rune_parts.push( m[ 1 ] );
+        }
+        else if ( b ) {
+            free_parts.push( String( b ).trim() );
+        }
+    } );
+    let out = "";
+    if ( rune_parts.length ) {
+        out = "(" + rune_parts.join( ", " ) + ")";
+    }
+    if ( free_parts.length ) {
+        out += ( out ? " " : "" ) + free_parts.join( " " );
+    }
+    return out;
+};
+
 // Inverse of bonusSuffix, for reloading an existing line into the form : a final
 // "(X)" is a rune suffix only when "X (rune)" is a known rune
 LOOT.splitBonusSuffix = function ( name, known_runes ) {
     let m = String( name || "" ).match( /^(.*) \(([^()]+)\)$/ );
     if ( m && m[ 1 ].trim() ) {
-        let rune = m[ 2 ].trim() + " (rune)";
-        if ( !known_runes || known_runes.indexOf( rune ) !== -1 ) {
-            return { "item": m[ 1 ].trim(), "bonus": rune };
+        let parts = m[ 2 ].split( ", " ).map( function ( x ) { return x.trim(); } ).filter( function ( x ) { return !!x; } );
+        let runes = parts.map( function ( x ) { return x + " (rune)"; } );
+        if ( !known_runes || runes.every( function ( r ) { return known_runes.indexOf( r ) !== -1; } ) ) {
+            return { "item": m[ 1 ].trim(), "bonus": runes.join( ", " ), "bonuses": runes };
         }
     }
-    return { "item": String( name || "" ), "bonus": "" };
+    return { "item": String( name || "" ), "bonus": "", "bonuses": [] };
 };
 
 LOOT.buildLineText = function ( line ) {
-    let suffix = LOOT.bonusSuffix( line.bonus );
-    let name   = line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" );
+    let bonuses = ( line.bonuses && line.bonuses.length ) ? line.bonuses : ( line.bonus ? [ line.bonus ] : [] );
+    let suffix  = LOOT.bonusesSuffix( bonuses );
+    let name    = line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" );
+    let qty_txt = ( line.qty || 1 ) > 1 ? line.qty + " " : "";
     let text;
     switch ( line.mode ) {
         case "qty":  text = ( line.qty || 1 ) + " " + name; break;
         case "dice": text = ( line.diceN || 1 ) + "d" + ( line.diceF || 6 ) + " " + name; break;
-        case "pct":  text = ( line.pct || 100 ) + "% " + name; break;
-        case "pct_fallback":
-            if ( line.fallback && line.fallback !== "__none" ) {
-                let fb_suffix = LOOT.bonusSuffix( line.fallback_bonus );
-                text = ( line.pct || 100 ) + "% " + name + " / " + line.fallback + ( fb_suffix ? " " + fb_suffix : "" );
-            }
-            else {
-                text = ( line.pct || 100 ) + "% " + name;
-            }
+        case "pct":  text = ( line.pct || 100 ) + "% " + qty_txt + name; break;
+        case "pct_fallback": {
+            let alts = ( line.alternatives && line.alternatives.length ) ? line.alternatives
+                : ( line.fallback && line.fallback !== "__none" ? [ { "pct": 0, "qty": 1, "item": line.fallback, "bonus": line.fallback_bonus } ] : [] );
+            text = ( line.pct || 100 ) + "% " + qty_txt + name
+                + ( alts.length ? " / " + alts.map( LOOT._altText ).join( " / " ) : "" );
             break;
+        }
         case "free": text = line.free || ""; break;
         default:     text = name;
     }
     // "!" = objet envoyé non identifié (« À identifier » côté joueur)
     return ( line.unidentified ? "! " : "" ) + text;
+};
+
+// Un repli « OU » en texte : [!] [pct%] [qty] objet (+runes, une parenthèse)
+LOOT._altText = function ( alt ) {
+    let bonuses = ( alt.bonuses && alt.bonuses.length ) ? alt.bonuses : ( alt.bonus ? [ alt.bonus ] : [] );
+    let suffix  = LOOT.bonusesSuffix( bonuses );
+    return ( alt.unidentified ? "! " : "" )
+        + ( alt.pct && alt.pct < 100 ? alt.pct + "% " : "" )
+        + ( ( alt.qty || 1 ) > 1 ? alt.qty + " " : "" )
+        + alt.item + ( suffix ? " " + suffix : "" );
 };
 
 LOOT.buildValueText = function ( value_item ) {
@@ -186,30 +252,32 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
         return { "coin_line": coin_line };
     }
     let line = {
-        "mode": "always", "item": p.name, "bonus": "", "free": "", "unidentified": !!p.unidentified,
+        "mode": "always", "item": p.name, "bonus": "", "bonuses": [], "free": "", "unidentified": !!p.unidentified,
         "qty": p.qty || 1, "pct": p.pct || 50,
         "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6,
-        "fallback": "__none", "fallback_bonus": ""
+        "fallback": "__none", "fallback_bonus": "", "alternatives": []
     };
     if ( p.dice ) {
         line.mode = "dice";
     }
+    else if ( p.pct ) {
+        line.mode = ( p.alternatives && p.alternatives.length ) ? "pct_fallback" : "pct";
+        line.pct  = p.pct;
+    }
     else if ( p.qty ) {
         line.mode = "qty";
     }
-    else if ( p.pct && p.fallback ) {
-        line.mode = "pct_fallback";
-    }
-    else if ( p.pct ) {
-        line.mode = "pct";
-    }
     let split = LOOT.splitBonusSuffix( p.name, known_runes );
-    line.item  = split.item;
-    line.bonus = split.bonus;
-    if ( p.fallback ) {
-        let fb_split          = LOOT.splitBonusSuffix( p.fallback.name, known_runes );
-        line.fallback       = fb_split.item;
-        line.fallback_bonus = fb_split.bonus;
+    line.item    = split.item;
+    line.bonus   = split.bonus;
+    line.bonuses = split.bonuses;
+    ( p.alternatives || [] ).forEach( function ( a ) {
+        let asplit = LOOT.splitBonusSuffix( a.name, known_runes );
+        line.alternatives.push( { "pct": a.pct || 0, "qty": a.qty || 1, "item": asplit.item, "bonus": asplit.bonus, "bonuses": asplit.bonuses, "unidentified": !!a.unidentified } );
+    } );
+    if ( line.alternatives.length ) {
+        line.fallback       = line.alternatives[ 0 ].item;
+        line.fallback_bonus = line.alternatives[ 0 ].bonus;
     }
     return { "line": line };
 };
@@ -268,7 +336,12 @@ LOOT.lineBadge = function ( text ) {
     else if ( !p.dice && !p.qty ) {
         core = "toujours · " + core;
     }
-    if ( p.fallback ) {
+    if ( p.alternatives && p.alternatives.length ) {
+        core += "  sinon  " + p.alternatives.map( function ( a ) {
+            return ( a.unidentified ? "à identifier · " : "" ) + ( a.pct ? a.pct + "% " : "" ) + ( a.qty > 1 ? "\\u00d7" + a.qty + " " : "" ) + a.name;
+        } ).join( " / " );
+    }
+    else if ( p.fallback ) {
         core += "  sinon  " + p.fallback.name;
     }
     if ( p.unidentified ) {
@@ -362,13 +435,37 @@ LOOT.rollTemplate = function ( template ) {
             if ( jet <= p.pct ) {
                 result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✓ OBTENU" );
             }
-            else if ( p.fallback ) {
-                result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté → repli « " + p.fallback.name + " »" );
-                active = { "pct": 0, "dice": null, "qty": 1, "name": p.fallback.name, "coin": p.fallback.coin, "fallback": null };
-            }
             else {
-                result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté" );
-                continue;
+                // replis « OU » essayés dans l'ordre, chacun avec son propre %
+                let alts   = p.alternatives && p.alternatives.length ? p.alternatives
+                    : ( p.fallback ? [ { "pct": 100, "qty": 1, "name": p.fallback.name, "coin": p.fallback.coin } ] : [] );
+                let chosen = null;
+                for ( let a = 0; a < alts.length; a++ ) {
+                    let alt  = alts[ a ];
+                    let apct = alt.pct || 100;
+                    if ( apct >= 100 ) {
+                        // repli « toujours » (héritage de l'ancien « / X ») : pas de jet consommé
+                        chosen = alt;
+                        result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté → repli « " + alt.name + " » ✓ OBTENU" );
+                        break;
+                    }
+                    let aj   = 1 + Math.floor( Math.random() * 100 );
+                    if ( aj <= apct ) {
+                        chosen = alt;
+                        result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté → repli " + ( apct < 100 ? apct + "% " : "" ) + "« " + alt.name + " » → jet " + aj + " ✓ OBTENU" );
+                        break;
+                    }
+                    result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté → repli " + ( apct < 100 ? apct + "% " : "" ) + "« " + alt.name + " » → jet " + aj + " ✗" );
+                }
+                if ( chosen ) {
+                    // le « ! » du repli choisi s'applique au résultat ; un « ! » en
+                    // tête de ligne couvre toute la ligne (main + replis, compat)
+                    active = { "pct": 0, "dice": chosen.dice || null, "qty": chosen.qty || 1, "name": chosen.name, "coin": chosen.coin || null, "fallback": null, "unidentified": !!chosen.unidentified };
+                }
+                else {
+                    result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté, aucun repli" );
+                    continue;
+                }
             }
         }
         let qty = 1;
@@ -383,7 +480,7 @@ LOOT.rollTemplate = function ( template ) {
             result.coins[ active.coin ] += qty;
         }
         else if ( qty > 0 ) {
-            result.lines.push( { "item": active.name, "qty": qty, "unidentified": !!p.unidentified } );
+            result.lines.push( { "item": active.name, "qty": qty, "unidentified": !!( p.unidentified || active.unidentified ) } );
         }
     }
     return result;
@@ -586,7 +683,7 @@ LOOT.TEMPLATE_NAME_PLACEHOLDER  = "Nom du PNJ / du coffre…";
 LOOT.LINE_PLACEHOLDER            = "ex. 3% épée longue — 2d6 pa — 3 arbalète — potion de guérison";
 LOOT.LINE_SYNTAX_HINT            = "Syntaxe : « épée +1 » toujours · « 3 arbalète » qty fixe · « 2d6 potion » qty en dés · « 3% épée +1 » chance · « 3d6 pa » argent en dés · « 50% 10 po » chance + montant fixe · « 50% 3d6 pa » chance + argent en dés · « 25% épée +1 / épée longue » repli si le jet est raté — saisie libre, n'importe quel texte";
 LOOT.ADD_LINE_LABEL              = "+ Ajouter une ligne de loot";
-LOOT.NOTE_PLACEHOLDER            = "Note texte (ex. « aussi une clé rouillée »)";
+LOOT.NOTE_PLACEHOLDER            = "Note texte (ex. « clé rouillée »)";
 LOOT.SAVE_TEMPLATE_LABEL         = "Enregistrer le template";
 LOOT.EDIT_TEMPLATE_LABEL         = "Enregistrer les modifications";
 LOOT.CANCEL_LABEL                = "Annuler";
@@ -602,6 +699,7 @@ LOOT.ERROR_NO_TEMPLATE           = "Cochez au moins un template.";
 LOOT.ERROR_NO_CHAR               = "Cochez au moins un personnage dans l'onglet Administration.";
 LOOT.ERROR_NO_FIREBASE           = "Firebase non initialisé — connectez-vous et chargez la base d'abord.";
 LOOT.ERROR_NAME_REQUIRED         = "Le nom du template est requis.";
+LOOT.ERROR_EMPTY_TEMPLATE        = "Ajoutez au moins une ligne de contenu, un objet de valeur, de l'argent — ou faites hériter ce template d'un autre (« Hérite de »).";
 LOOT.FEEDBACK_SAVED              = "Template enregistré.";
 LOOT.FEEDBACK_EDITED             = "Template modifié.";
 LOOT.SEND_FEEDBACK               = " loot envoyé";   // "N loot envoyés (R tirages × P persos)"

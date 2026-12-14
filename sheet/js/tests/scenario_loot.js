@@ -709,6 +709,87 @@ TEST.RUNNER.register( "[LOOT] formulaire guidé : génération de syntaxe, runes
     return Promise.resolve();
 } );
 
+// Chaîne de replis « OU » (chacun avec son %/objet/qté), multi-runes sur objet
+// magique, qté en mode %, et tirage en chaîne (premier OU gagnant)
+TEST.RUNNER.register( "[LOOT] syntaxe avancée : chaîne de OU, multi-runes, % + qté, tirage en chaîne", function () {
+    let _runes = [ "Puissance d'arme +1 (rune)", "Enflammée (rune)" ];
+    // parse : la chaîne « / » produit une liste de replis
+    let _chain = LOOT.parseLootLine( "25% Épée longue / 50% Dague / 10% 2 Potion de soins" );
+    TEST.ASSERT.equal( _chain.pct, 25, "chaîne : pct principal" );
+    TEST.ASSERT.equal( _chain.name, "Épée longue", "chaîne : objet principal" );
+    TEST.ASSERT.equal( _chain.alternatives.length, 2, "chaîne : 2 replis, obtenu : " + _chain.alternatives.length );
+    TEST.ASSERT.equal( _chain.alternatives[ 0 ].pct, 50, "repli 1 : 50 %" );
+    TEST.ASSERT.equal( _chain.alternatives[ 0 ].name, "Dague", "repli 1 : objet" );
+    TEST.ASSERT.equal( _chain.alternatives[ 1 ].pct, 10, "repli 2 : 10 %" );
+    TEST.ASSERT.equal( _chain.alternatives[ 1 ].qty, 2, "repli 2 : qté 2" );
+    TEST.ASSERT.equal( _chain.alternatives[ 1 ].name, "Potion de soins", "repli 2 : objet" );
+    TEST.ASSERT.equal( _chain.fallback.name, "Dague", "compat : fallback = 1er repli" );
+    // round-trip édition stable
+    let _rt = LOOT.parseLineForForm( "25% Épée longue / 50% Dague / 10% 2 Potion de soins", _runes );
+    TEST.ASSERT.equal( _rt.line.mode, "pct_fallback", "mode repli (chaîne)" );
+    TEST.ASSERT.equal( _rt.line.alternatives.length, 2, "2 OU relus" );
+    TEST.ASSERT.equal( LOOT.buildLineText( _rt.line ), "25% Épée longue / 50% Dague / 10% 2 Potion de soins", "round-trip chaîne de OU stable, obtenu : " + LOOT.buildLineText( _rt.line ) );
+    // % + quantité
+    let _pq = LOOT.parseLineForForm( "50% 2 Potion de soins", _runes );
+    TEST.ASSERT.equal( _pq.line.mode, "pct", "50% 2 X = mode pct avec qté, obtenu : " + _pq.line.mode );
+    TEST.ASSERT.equal( _pq.line.qty, 2, "qté relue" );
+    TEST.ASSERT.equal( LOOT.buildLineText( _pq.line ), "50% 2 Potion de soins", "round-trip % + qté stable, obtenu : " + LOOT.buildLineText( _pq.line ) );
+    // multi-runes sur un objet magique : UNE parenthèse, runes séparées par ", "
+    let _mb = LOOT.buildLineText( { "mode": "always", "item": "Dague", "bonuses": [ "Puissance d'arme +1 (rune)", "Enflammée (rune)" ] } );
+    TEST.ASSERT.equal( _mb, "Dague (Puissance d'arme +1, Enflammée)", "multi-runes dans UNE parenthèse, obtenu : " + _mb );
+    let _mbp = LOOT.parseLineForForm( _mb, _runes );
+    TEST.ASSERT.equal( _mbp.line.bonuses.length, 2, "2 runes relues, obtenu : " + JSON.stringify( _mbp.line.bonuses ) );
+    TEST.ASSERT.equal( LOOT.buildLineText( _mbp.line ), _mb, "round-trip multi-runes stable" );
+    // badge avec chaîne de replis
+    TEST.ASSERT.equal( LOOT.lineBadge( "25% Épée longue / 50% Dague" ), "25% de chance · Épée longue  sinon  50% Dague", "lineBadge chaîne de OU, obtenu : " + LOOT.lineBadge( "25% Épée longue / 50% Dague" ) );
+    // un OU a les mêmes attributs qu'une ligne : « ! » (magique), runes, qté
+    let _am = LOOT.parseLootLine( "25% Épée longue / ! 50% 2 Dague (Enflammée)" );
+    TEST.ASSERT.equal( _am.alternatives.length, 1, "OU magique : 1 repli" );
+    TEST.ASSERT.equal( _am.alternatives[ 0 ].unidentified, true, "OU magique : « ! » lu sur le repli" );
+    TEST.ASSERT.equal( _am.alternatives[ 0 ].qty, 2, "OU magique : qté 2" );
+    TEST.ASSERT.equal( _am.alternatives[ 0 ].name, "Dague (Enflammée)", "OU magique : nom + rune, obtenu : " + _am.alternatives[ 0 ].name );
+    let _am_rt = LOOT.parseLineForForm( "25% Épée longue / ! 50% 2 Dague (Enflammée)", _runes );
+    TEST.ASSERT.equal( _am_rt.line.alternatives[ 0 ].unidentified, true, "édition : « ! » du OU relu" );
+    TEST.ASSERT.equal( _am_rt.line.alternatives[ 0 ].bonuses.length, 1, "édition : rune du OU relue, obtenu : " + JSON.stringify( _am_rt.line.alternatives[ 0 ].bonuses ) );
+    TEST.ASSERT.equal( LOOT.buildLineText( _am_rt.line ), "25% Épée longue / ! 50% 2 Dague (Enflammée)", "round-trip OU magique stable, obtenu : " + LOOT.buildLineText( _am_rt.line ) );
+    TEST.ASSERT.equal( LOOT.lineBadge( "25% Épée longue / ! 50% Dague" ), "25% de chance · Épée longue  sinon  à identifier · 50% Dague", "lineBadge OU magique, obtenu : " + LOOT.lineBadge( "25% Épée longue / ! 50% Dague" ) );
+    // tirage en chaîne (Math.random stubbé)
+    let _real_random = Math.random;
+    let _promise     = Promise.resolve().then( function () {
+        // jets 41 : main 25 ✗, OU1 50 ✓ -> Dague (le 1er OU gagnant)
+        Math.random = function () { return 0.40; };
+        let _r1 = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "25% Épée longue / 50% Dague / 10% 2 Potion de soins" } ], "coins": {} } );
+        TEST.ASSERT.equal( _r1.lines.length, 1, "chaîne : un seul objet obtenu" );
+        TEST.ASSERT.equal( _r1.lines[ 0 ].item, "Dague", "le 1er OU dont le % réussit gagne, obtenu : " + _r1.lines[ 0 ].item );
+        // jets 100 : tout échoue -> rien
+        Math.random = function () { return 0.99; };
+        let _r2 = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "25% Épée longue / 50% Dague" } ], "coins": {} } );
+        TEST.ASSERT.equal( _r2.lines.length, 0, "tous les % échouent -> aucune ligne" );
+        // jet 11 : main 25 ✓ -> objet principal avec sa quantité
+        Math.random = function () { return 0.10; };
+        let _r3 = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "25% 3 Épée longue / 50% Dague" } ], "coins": {} } );
+        TEST.ASSERT.equal( _r3.lines[ 0 ].item, "Épée longue", "main réussi -> objet principal" );
+        TEST.ASSERT.equal( _r3.lines[ 0 ].qty, 3, "la qté s'applique au résultat, obtenu : " + _r3.lines[ 0 ].qty );
+        // repli à 100 % (ancien « / X ») : toujours donné si le main échoue
+        Math.random = function () { return 0.99; };
+        let _r4 = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "25% Épée longue +1 / Épée longue" } ], "coins": {} } );
+        TEST.ASSERT.equal( _r4.lines.length, 1, "repli toujours : 1 ligne" );
+        TEST.ASSERT.equal( _r4.lines[ 0 ].item, "Épée longue", "repli toujours = objet de base, obtenu : " + _r4.lines[ 0 ].item );
+        // OU magique : le « ! » du repli gagnant est transmis à la ligne envoyée
+        Math.random = function () { return 0.40; };
+        let _r5 = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "25% Épée longue / ! 50% Dague" } ], "coins": {} } );
+        TEST.ASSERT.equal( _r5.lines.length, 1, "OU magique : 1 ligne obtenue" );
+        TEST.ASSERT.equal( _r5.lines[ 0 ].item, "Dague", "OU magique : le repli gagne, obtenu : " + _r5.lines[ 0 ].item );
+        TEST.ASSERT.equal( _r5.lines[ 0 ].unidentified, true, "OU magique : « ! » du repli transmis, obtenu : " + _r5.lines[ 0 ].unidentified );
+        // « ! » en tête de ligne couvre aussi les replis (compat)
+        Math.random = function () { return 0.40; };
+        let _r6 = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "! 25% Épée longue / 50% Dague" } ], "coins": {} } );
+        TEST.ASSERT.equal( _r6.lines[ 0 ].item, "Dague", "« ! » de ligne : repli obtenu" );
+        TEST.ASSERT.equal( _r6.lines[ 0 ].unidentified, true, "« ! » de ligne couvre le repli, obtenu : " + _r6.lines[ 0 ].unidentified );
+    } );
+    return TEST.withCleanup( _promise, function () { Math.random = _real_random; } );
+} );
+
 TEST.RUNNER.register( "[LOOT] corrélation à l'envoi : chaque ligne de l'entrée envoyée porte son kind résolu dans STUFFS", function () {
     let _res   = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "2 Épée longue" }, { "text": "1 Bidule inventé" } ], "coins": {} } );
     let _entry = LOOT.buildLootEntry( _res );

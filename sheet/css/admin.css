@@ -519,3 +519,81 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 .loot-inherit-remove:hover {
     color : var(--c-gold-light, #F0D060);
 }
+
+/* Tableau du formulaire de loot (admin) : % | Objet | Qté | Magique | × */
+.loot-table {
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-md);
+    overflow      : hidden;
+}
+.loot-thead {
+    align-items   : center;
+    background    : var(--c-bg-inset);
+    border-bottom : 1px solid var(--c-border-dark);
+    color         : var(--c-text-muted);
+    display       : flex;
+    font-size     : 11px;
+    gap           : var(--s-sm);
+    padding       : 4px 8px;
+}
+.loot-th-pct   { width: 56px; }
+.loot-th-item  { flex: 1 1 200px; }
+.loot-th-qty   { width: 56px; }
+.loot-th-magic { width: 64px; text-align: center; }
+.loot-th-x     { width: 30px; }
+.loot-line-pct { width: 56px; }
+.loot-line-qty { width: 56px; }
+.loot-line-magic {
+    align-items : center;
+    cursor      : pointer;
+    display     : flex;
+    gap         : 4px;
+    width       : 64px;
+}
+.loot-subrow {
+    align-items  : center;
+    display      : flex;
+    flex-basis   : 100%;
+    flex-wrap    : wrap;
+    gap          : var(--s-sm);
+    padding-left : 24px;
+}
+.loot-subrow-label {
+    color     : var(--c-text-muted);
+    font-size : 11px;
+}
+.loot-bonus-chip {
+    background    : var(--c-bg-inset);
+    border        : 1px solid var(--c-gold);
+    border-radius : var(--r-md);
+    color         : var(--c-gold);
+    font-size     : 11px;
+    padding       : 2px 8px;
+}
+.loot-bonus-remove {
+    color   : var(--c-text-muted);
+    cursor  : pointer;
+}
+.loot-bonus-remove:hover { color: var(--c-text); }
+.loot-bonus-input { width: 200px; }
+.loot-alts {
+    display     : flex;
+    gap         : var(--s-sm);
+    padding-left : 0;   /* les lignes OU s'alignent exactement sous les colonnes principales */
+}
+.loot-alts-title {
+    color     : var(--c-text-muted);
+    font-size : 11px;
+}
+.loot-alt-row {
+    align-items : center;
+    display     : flex;
+    gap         : var(--s-sm);
+}
+.loot-alt-add { align-self: flex-start; }
+.loot-syntax-row {
+    color      : var(--c-text-muted);
+    font-size  : 11px;
+    margin-top : var(--s-sm);
+}
+.loot-form-line--legacy .loot-line-syntax { font-style: italic; }
