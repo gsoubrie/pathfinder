@@ -107,7 +107,8 @@ var SCRIPT_RACES = (function ( self ) {
                                     break;
                                 case "Vitesse":
                                     to_return[ "speed" ] = self.replaceAll( dom_descriptions[ i ].innerText, "Vitesse ", "" );
-                                    to_return[ "speed" ] = parseInt( self.replaceAll( to_return[ "speed" ], "mètres", "" ) );
+                                    // "7,5 mètres" : parseFloat après virgule→point (parseInt tronquait à 7)
+                                    to_return[ "speed" ] = parseFloat( self.replaceAll( to_return[ "speed" ], "mètres", "" ).trim().replace( ",", "." ) );
                                     break;
                                 case "Primes d'attributs":
                                     to_return[ "characteristics_bonus" ] = self.replaceAll( dom_descriptions[ i ].innerText, "Primes d'attributs ", "" );

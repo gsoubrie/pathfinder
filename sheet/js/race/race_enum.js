@@ -62,7 +62,7 @@ RACES.ENUM = {
         "society_desc" : [
             "Les anadis vivent dans une société communautaire, partageant des vies paisibles en cultivant des champignons ou en tissant des couvertures chaudes. Leur culture accorde une grande valeur à la coopération et au respect mutuel. En raison de cette éducation culturelle, les anadis ont souvent des problèmes pour faire face à des conflits sévères et passent souvent pour très timides aux yeux des autres ascendances. Leur histoire de gestion de l'arachnophobie chez d'autres peuples - dont les anadis comprennent qu'elle est souvent instinctive et très difficile à contrôler - signifie également que les anadis font de leur mieux pour être accommodants et réconfortants, même dans des situations qui ne sont pas nécessairement justes pour eux."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Anadi",
         "traits" : [
@@ -132,7 +132,7 @@ RACES.ENUM = {
             "L'histoire des androïdes est marquée par leur exploitation, leur asservissement et leur destruction par leurs voisins numériens, de sorte qu'ils se cachent pour assurer leur survie. La plupart choisissent de garder secrète leur ascendance en s'intégrant à la société humaine ou en adoptant un style de vie nomade. Certains androïdes évitent l'humanité pour vivre parmi les leurs. De tels groupes restent souvent en nombre réduit par nécessité. Si une paire d'androïdes peut éviter le danger en gardant soigneusement leur secret, des groupes importants attirent trop l'attention.",
             "Les communautés androïdes sont efficaces et hautement organisées. Chaque citoyen comprend son rôle et tire fierté de le remplir efficacement. Des débats et des lectures ont fréquemment lieu car les androïdes cherchent à se connaître eux-mêmes ainsi que leur monde grâce à l'éducation et l'investigation. Ces enclaves insulaires et secrètes se relocalisent lorsqu'elles sont découvertes."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Androïde",
         "traits" : [
@@ -203,7 +203,7 @@ RACES.ENUM = {
             "Il y a aussi des rumeurs sur une ville remplie d'animaux éveillés en Iobarie, nommée Roam. La plupart des animaux éveillés en entendent parler à un moment ou à un autre de leur vie. Certains pensent qu'il s'agit d'un rêve fantaisiste, mais beaucoup tentent de la trouver. On dit que Roam est le véritable foyer de tous les animaux éveillés, un endroit où leur intelligence et leurs esprits sauvages sont également les bienvenus.",
             "Les animaux utilisent leurs sens pour identifier les autres plutôt que des noms, et leur relation avec la manière dont ils sont identifiés tend donc à refléter cela. Ils peuvent donner à leurs amis des surnoms qui correspondent à des sentiments vifs et à des informations sensorielles. Ils font souvent de même pour eux-mêmes, ne s'écartant de ces conventions que s'ils utilisent un nom qui leur a été donné en tant qu'animal de compagnie ou compagnon ou s'ils essaient de suivre les conventions de la société qui les entoure. Parfois, ils combinent leur approche instinctive avec un nom plus conventionnel pour créer quelque chose de pompeux et d'orgueilleux."
         ],
-        "speed" : 1,
+        "speed" : 1.5,
         "start_life" : 6,
         "text" : "Animal éveillé",
         "traits" : [
@@ -362,7 +362,7 @@ RACES.ENUM = {
             "En raison des destins disparates des automates, beaucoup d'entre eux mènent une vie solitaire. Il existe quelques cas d'automates conçus à l'origine pour travailler ensemble, comme les groupes de guerriers, qui restent en équipe et vivent ensemble dans des cachettes ou voyagent ensemble comme des vagabonds. Ces groupes sont cependant rares et les colonies d'automates le sont encore davantage. Les seules poches d'automates qui ressemblent à des colonies se cachent généralement dans les ruines du Jistka. Ces groupes peuvent contenir des dizaines d'automates mais toute tentative pour les contacter ou leur rendre visite est généralement infructueuse. Ces rassemblements sont particulièrement secrets et les automates qui y résident protègent leurs maisons à tout prix.",
             "Les automates sont beaucoup plus susceptibles de rencontrer d'autres ascendances. Selon la personnalité de l'automate, cette rencontre peut prendre plusieurs formes, allant de l'extrême discrétion à la visite ouverte. L'apparence unique d'un automate le fait remarquer, quel que soit l'endroit où il se trouve mais la plupart des gens le regardent avec crainte ou curiosité plutôt qu'avec peur. Les créatures artificielles magiques ne sont pas un concept étranger à Golarion mais beaucoup d'entre elles sont dénuées d'intelligence. Une fois passé le choc initial d'une créature artificielle pensante, il n'est pas difficile pour la plupart des gens de comprendre comment se comporter avec un automate. Cependant, les automates ont plus de chances de trouver un semblant de vie quotidienne dans les grandes villes comme Absalom, Azir ou Quantium. Où qu'il aille, un automate doit rester à l'affût de ceux qui tenteraient de s'emparer de son corps pour l'étudier ou accéder à son noyau."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Automate",
         "traits" : [
@@ -596,7 +596,7 @@ RACES.ENUM = {
             "Il existe trois types distincts de conrasus. Les intendants s'occupent des autres et croient qu'ils doivent cultiver un bon équilibre entre les différentes forces. Les façonneurs construisent et dirigent ceux qui les entourent et estiment que la balance est maintenue par ceux qui s'efforcent de préserver l'équilibre du monde. Enfin, les correcteurs règlent les problèmes de toutes sortes, agissant souvent comme de solides bastions de la loi et qui perçoivent le monde dans l'absolu, avec peu voire aucune nuance. Le véritable équilibre ne peut être atteint que lorsqu'une pression ou la force ont été appliquées pour apporter les changements nécessaires.",
             "En de rares occasions, un conrasu peut entendre l'appel d'une autre forme d'être extraplanaire. L'un peut servir un psychopompe, un autre un archonte et encore un autre peut devenir un sorcier et adopter une figure inconnue comme patron."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 10,
         "text" : "Conrasu",
         "traits" : [
@@ -667,7 +667,7 @@ RACES.ENUM = {
             "Les distordus sont si peu nombreux que leurs rassemblements sont rares. Ils vivent le plus souvent de leur côté, avec un petit groupe familial ou dans les bas quartiers d'une communauté. Certains prospèrent dans les villes, quoi qu'il en soit, où ils peuvent rester anonymes parmi les foules tandis qu'ils poursuivent des carrières qui leur permettent d'éviter les contacts directs avec les gens qui pourraient prendre peur ou les persécuter.",
             "Les distordus donnent de la valeur à l'endurance et sont rapides à apprendre des autres. Ainsi ceux qui se portent au contact avec d'autres de leur genre partagent habituellement des histoires qui aident l'autre à survivre, à se cacher ou à prospérer plus efficacement. La manière dont un distordu a été formé peut être un sujet douloureux ou horrifique, un de ceux qu'ils considèrent comme insultant d'en discuter avec quiconque n'est ni un ami proche, ni un être cher."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 10,
         "text" : "Distordu",
         "traits" : [
@@ -882,7 +882,7 @@ RACES.ENUM = {
         "society_desc" : [
             "La plupart des fetchelins restent proches de Golarion soit dans l'Univers, soit sur le Nébulmonde, soit en formant des communautés majoritairement fetchelines ou en se forgeant un destin solitaire. Les deux groupes planaires ont tendance à être insulaires. Nombre de cultures fetchelines préservent les souvenirs de leurs premiers jours périlleux à se confronter à l'hostile Nébulmonde ou à ses habitants séduisants. Leur prédilection pour former des liens étroits communs et pour s'adapter aux coutumes locales s'est répandu pour devenir une part d'une culture fetcheline plus large, renforcée par deux groupes fetchelins majeurs — les Estlaris et les Sharedars — qui vivent dans l'ombre de plus puissantes entités."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Fetchelin",
         "traits" : [
@@ -951,7 +951,7 @@ RACES.ENUM = {
             "Entre eux, les ghorans coopèrent facilement et instinctivement, sans avoir besoin d'un gouvernement officiel. Le travail est réparti selon un consensus silencieux issu de milliers d'années d'expérience, chacun faisant ce qu'il sait faire de mieux pour accomplir les tâches indispensables. Ce consensus silencieux a déjà permis de s'habituer à déterminer comment s'ajuster et s'adapter lorsqu'un ghoran tombe malade ou qu'il change d'incarnation. L'arrivée de nouveaux ghorans venant de loin ou de membres d'autres ascendances peut parfois perturber ce rythme naturel. Le nouvel arrivant étant une variable inconnue, toute la communauté l'observe, dans une mesure potentiellement inquiétante pendant une brève période d'analyse. Cette pratique n'est pas due à de la méfiance ou à un désir de lui nuire mais plutôt à la curiosité et au besoin de comprendre ce que les nouveaux arrivants font de mieux et dans quel domaine ils ont besoin d'aide. Une fois que la communauté ghorane a tiré une conclusion, elle adapte ses actions en conséquence - tout le monde commence simplement à effectuer les tâches différemment pour permettre aux nouveaux arrivants de s'intégrer et de contribuer à l'effort, sans réunion, ni déclaration officielle. Dans la plupart des cas, l'un des membres de la communauté se rend compte qu'il doit dire aux nouveaux arrivants non ghorans ce que la communauté attend d'eux mais, parfois, personne ne se rend compte qu'il est nécessaire de le leur dire. Dans ce cas, la communauté ghorane et les nouveaux arrivants peuvent être perplexes quant aux actions et aux choix des autres car la communauté s'attend à ce que les nouveaux arrivants se contentent de participer et de répondre à ses besoins tandis que les nouveaux arrivants attendent qu'on leur dise ce que la communauté attend d'eux.",
             "Les communautés ghoranes, qui fonctionnent sur la base de cet ancien consensus, n'ont généralement rien qui ressemble à des chefs. Néanmoins, il arrive qu'une communauté désigne un unique ghoran comme émissaire vers l'extérieur et lui donne même un titre pour que les \"animaux\" soient plus à l'aise lorsqu'ils reçoivent un message de toute la communauté."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Ghoran",
         "traits" : [
@@ -1031,7 +1031,7 @@ RACES.ENUM = {
             "Bien que la plupart des gnomes adoptent certaines des pratiques culturelles de la région dans laquelle ils vivent, ils ont tendance à choisir et à adapter leurs communautés à leur propre logique de fée. Cela conduit souvent à ce que les communautés gnomes majoritaires finissent par ne plus compter que des gnomes, car d'autres personnes, déconcertées par les décisions politiques gnomes, choisissent d'aller vivre ailleurs. Les gnomes ont peu de culture qu'ils considèrent comme étant la leur. Il existe exceptionnellement peu de royaumes ou de nations gnomes à la surface de Golarion et la plupart des gnomes ne sauraient pas quoi faire d'un tel état s'ils en avaient un.",
             "Par nécessité, peu de gnomes se marient pour la vie, permettant plutôt à leurs relations de suivre leur cours avant de passer à autre chose et de se séparer à l'amiable, pour mieux repousser l'Affadissement grâce à de nouvelles expériences. Bien que les familles gnomes aient tendance à être petites, de nombreuses communautés gnomes élèvent leurs enfants en commun, avec des frontières familiales floues. Les noms gnomes peuvent être complexes et polysyllabiques. Les gnomes se soucient rarement de la facilité de prononciation de leur nom et utilisent souvent des surnoms plus courts. Chez les gnomes, plus le nom est court, plus il est considéré comme féminin."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Gnome",
         "traits" : [
@@ -1111,7 +1111,7 @@ RACES.ENUM = {
             "Les gobelins ont tendance à se regrouper autour de chefs forts, formant de petites tribus. Ces tribus comptent rarement plus d'une centaine d'individus, mais plus une tribu est nombreuse, plus le chef doit faire dépenser de l'énergie à maintenir l'ordre, une tâche notoirement difficile. Le jeu et la créativité comptent plus pour les gobelins que la productivité ou l'étude et leurs campements débordent de chants et de rires.",
             "Les gobelins forment des liens étroits avec leurs alliés et protègent férocement leurs compagnons qui les ont déjà protégés ou leur ont offert une oreille attentive. Pour leur propre sécurité, les gobelins partent généralement du principe que les membres des grands peuples, qu'ils surnomment les « grandes guibolles », vont mal les traiter. Ils ont du mal à faire confiance aux grandes guibolles, d'autant que ce n'est que dans un passé récent que des relations de confiance entre ces peuples sont devenues envisageables. Les gobelins choisissent des noms simples. Un bon nom doit pouvoir se prononcer facilement, être assez court pour qu'on le crie sans s'essouffler et être plaisant à prononcer. Celui qui choisit le nom décide souvent de donner un nom qui rime avec quelque chose qu'il aime, ce qui facilitera la composition des chants."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Gobelin",
         "traits" : [
@@ -1258,7 +1258,7 @@ RACES.ENUM = {
         "society_desc" : [
             "Malgré leur nature joviale et amicale, les halfelins n'ont pas tendance à se regrouper. Ils ont peu de centres culturels dans la région de la Mer Intérieure et ont plutôt tendance à se mélanger aux sociétés du monde entier. Les halfelins se débrouillent comme ils peuvent pour gagner leur vie, beaucoup d'entre eux se contentant d'accomplir des travaux subalternes ou d'occuper des emplois de service simples. Certains halfelins rejettent la vie urbaine, préférant prendre la route et voyager d'un endroit à l'autre à la recherche de la fortune et de la célébrité. Ces halflings nomades voyagent souvent en petits groupes, partageant les difficultés et les plaisirs simples avec leurs amis proches et leur famille. Les noms des halfelins sont généralement composés de deux ou trois syllabes, avec une sonorité douce qui évite les consonnes dures. Préférant que leurs noms soient humbles, les halfelins considèrent les noms trop longs ou trop complexes comme un signe d'arrogance de la part de leur peuple. Ils comprennent toutefois que les elfes et les humains puissent avoir des noms plus longs pour satisfaire leur propre esthétique."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Halfelin",
         "traits" : [
@@ -1337,7 +1337,7 @@ RACES.ENUM = {
             "Les hobgobelins structurent leur société en suivant la hiérarchie militaire. Même les groupes civils, comme les coopératives agricoles ou les maisons de marchands, sont organisés en régiments, compagnies et divisions. Les vétérans hobgobelins tiennent une place importante dans la société, devenant le plus souvent chefs ou conseillers. La magie est très rarement pratiquée et souvent tournée en ridicule, car la plupart des hobgobelins ne lui font pas confiance et préfèrent la force de leur bras armé. Leurs arts sont tournés vers tout ce qui touche au militaire. De nombreux hobgobelins considèrent les défilés exaltants et la fabrication d'armes comme les seules pratiques artistiques dignes d'intérêt.",
             "Comme pour les gobelins, les noms des hobgobelins ont tendance à être simples, quoiqu'ils possèdent des sonorités plus gutturales et percutantes. En de rares occasions, les hobgobelins modifient leur nom, en conservant la partie principale, mais en y ajoutant certains aspects, souvent suite à un violent traumatisme ou à un événement qui aura changé leur vie. Les hobgobelins n'ont pas de nom de famille, les considérant à la fois inutiles et présomptueux. Le mérite ou le démérite d'un individu doit être acquis par ses actes et non grâce à ses liens avec une lignée particulière."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Hobgobelin",
         "traits" : [
@@ -1421,7 +1421,7 @@ RACES.ENUM = {
             "Les sociétés d'hommes-félins sont souvent dirigées par un chef attitré qui parle au nom de la communauté et sert de médiateur aux disputes. Les hommes-félins préfèrent régler leurs sujets de plaintes en faisant une démonstration élaborée de désintérêt ou même en quittant une communauté pour un moment de manière à ce que le problème puisse disparaître de lui-même.",
             "Les hommes-félins se voient donner des noms courts durant leur jeunesse. Les hommes-félins adolescents sont libres de se donner un nom différent lorsqu'ils quittentleur foyer pour la première fois."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Homme-félin (félide)",
         "traits" : [
@@ -1507,7 +1507,7 @@ RACES.ENUM = {
             "Les véritables colonies d'hommes-lézards passent souvent inaperçues comme elles sont le plus souvent partiellement, ou presque en totalité, immergées. Les ossements d'hommes-lézards décorent souvent les murs, car nombre d'entre eux sont convaincus que ces restes pourraient être animés par des esprits ancestraux si les habitants se retrouvaient en danger.",
             "Les noms des hommes-lézards sont généralement choisis par l'astrologue du clan, en accord avec les prédictions et les signes astrologiques ascendants au moment de l'éclosion de l'œuf."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Homme-lézard",
         "traits" : [
@@ -1586,7 +1586,7 @@ RACES.ENUM = {
             "Les hommes-poissons accordent une grande importance à la magie et tout homme-poisson qui souhaite accéder à un poste de dirigeant doit maîtriser la sorcellerie du vent, des vagues et des chants. Les rois et reines hommes-poissons ne sont pas nécessairement les mages les plus puissants de leur territoire, mais ils n'en sont généralement pas loin, car ils ont accès à une multitude d'enseignements et d'artefacts transmis d'une génération à l'autre.",
             "Les schémas pour donner un nom aux hommes-poissons sont aussi nombreux qu'il existe de cultures hommes-poissons, mais quelques tendances prédominent. Des clics semblables à ceux des dauphins et des gémissements semblables à ceux des baleines ponctuent les noms mélodieux des hommes-poissons et les variations de hauteur et de ton permettent de distinguer les noms similaires les uns des autres. Les hommes-poissons qui traitent régulièrement avec les habitants de la surface adoptent souvent des noms empruntés aux cultures locales de la surface, d'autant plus que les noms des hommes-poissons ont tendance à sonner étrangement et maladroitement à leurs propres oreilles lorsqu'ils sont prononcés dans l'air plutôt que dans l'eau."
         ],
-        "speed" : 1,
+        "speed" : 1.5,
         "start_life" : 8,
         "text" : "Homme-poisson",
         "traits" : [
@@ -1674,7 +1674,7 @@ RACES.ENUM = {
             "La culture ysokie met l'accent sur la coopération et la communauté. Chaque ysoki apprend — à travers des jeux communautaires, des évènements sociaux et les sports — à se forger rapidement des amitiés et des relations avec les ysokis étrangers à leurs familles. Avec une longue tradition de marchands et de bricoleurs, les ysokis voyagent fréquemment d'une ville à une autre. Leurs chariots sont habituellement regroupés en caravanes comptant jusqu'à une demi-douzaine de véhicules. Les chariots ysokis sont tirés par des rats géants exceptionnellement grands et de nombreux hommes-rats peuvent parler à de tels animaux.",
             "Chaque famille ysokie possède peut-être deux douzaines de noms qui sont transmis de génération en génération, quelques fois avec des altérations mineures ou des surnoms alternatifs. Les hommes-rats se voient souvent affublés de surnoms et de sobriquets par les humanoïdes avec lesquels ils interagissent, mais la plupart des hommes-rats trouvent ces noms détestables et ne les supportent qu'à l'extérieur de leurs communautés."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Homme-rat",
         "traits" : [
@@ -1739,7 +1739,7 @@ RACES.ENUM = {
             "Physiquement, les caractéristiques des humains sont aussi différentes que le nombre de climats dans le monde. Les humains présentent une grande variété de couleur de peau et de cheveux, de types de corpulence et de traits faciaux. Généralement parlant, leur peau a une teinte plus sombre lorsqu'ils vivent ou leurs ancêtres ont vécu près de l'équateur.",
             "Les humains atteignent l'âge adulte autour de 15 ans, bien qu'ils n'atteignent une maturité mentale que quelques après. Un humain typique peut vivre environ 90 ans. Les humains présentent des caractéristiques physiques exceptionnellement variables par rapport à d'autres ascendances, avec une plus grande variabilité en taille, en poids et d'autres paramètres physiques."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Humain",
         "traits" : [
@@ -1798,7 +1798,7 @@ RACES.ENUM = {
         "physical_desc" : [],
         "sens" : "Vision nocturne",
         "society_desc" : [],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 10,
         "text" : "Jotunborn",
         "traits" : [
@@ -1871,7 +1871,7 @@ RACES.ENUM = {
             "Les kashrishis se trouvent en petits groupes sur l'île de Jalmeray et en communautés plus importantes sur les nombreuses petites îles qui l'entourent. Les kashrishis de la région de la Mer Intérieure s'aventurent rarement au-delà des Terres impossibles, bien que certaines de leurs histoires les plus anciennes parlent d'un voyage éprouvant à travers l'océan Obari lorsque leur espèce a fui une catastrophe passée.",
             "Les kashrishis n'ont pas d'ennemis naturels. Ils offrent l'hospitalité de la même manière aux pirates et aux marchands, à condition que celle-ci soit respectée par leurs hôtes. Bien que les kashrishis soient exceptionnellement tolérants à l'égard des bizarreries et des travers des autres espèces, ils s'opposent fermement à toute personne qui introduit des conflits extérieurs dans leur communauté. Plus d'un capitaine pirate astucieux fait accoster son navire sur une île kashrishie après un conflit particulièrement vif, sachant que les chasseurs de pirates et les navires militaires qui les recherchent n'empiéteront pas sur les terres kashrishies. Les criminels en fuite qui espèrent trouver une nouvelle vie peuvent également se cacher dans une communauté kashrishie, faisant tout ce qu'ils peuvent pour aider leurs hôtes jusqu'à ce que ceux qui les chassent abandonnent la poursuite."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Kashrishi",
         "traits" : [
@@ -1955,7 +1955,7 @@ RACES.ENUM = {
             "Les gardiens des os se concentrent sur le respect des souhaits des ancêtres kholos et des dieux - ils tirent leur nom des ossements ancestraux qui ornent leurs vêtements et leurs maisons. Les conteurs servent d'enseignants et de sages et sont censés avoir une connaissance encyclopédique de l'histoire du clan, de la région et de tout ce qui concerne le clan.",
             "Les nouveaux-nés kholos se voient donner un nom racine, typiquement celle d'un os, d'une plante ou d'un animal (mais jamais d'une hyène car cela est considéré comme narcissique). Lorsqu'un kholo atteint certaines étapes de sa vie, il ajoute des descripteurs à son nom."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Kholo",
         "traits" : [
@@ -2026,7 +2026,7 @@ RACES.ENUM = {
             "Les kitsunes sont rarement majoritaires dans une communauté qu'ils habitent et nombre d'entre eux vivent sans même jamais rencontrer un autre kitsune étranger à leur famille. Leur société, si tant est qu'elle existe, se centre principalement autour des points communs que les kitsunes se trouvent lorsqu'ils se mélangent aux autres peuples. La même perspective sociale qui les aide à imiter les autres les rend prompts à remarquer les signes que quelqu'un pourrait avoir besoin d'aide ou d'un mot gentil. À cause de ça, les kitsunes forment souvent des liens interpersonnels forts et tendent à s'attacher à leurs cercles sociaux.",
             "Lorsque deux kitsunes se rencontrent, ils peuvent se retrouver à échanger des réparties verbales légères, se réjouissant du jeu qui consiste à tenter de se surpasser l'un l'autre. Bien que révéler la nature métamorphe d'un autre kitsune soit considéré comme une grave injure, les kitsunes se délectent du plaisir de forcer subrepticement un autre à “casser le personnage” et à choquer les autres en interrompant leur transformation par un commentaire bien troussé."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Kitsune",
         "traits" : [
@@ -2112,7 +2112,7 @@ RACES.ENUM = {
             "Les kobolds font preuve d'une prudence atavique qui leur permet de rester en vie. Ils sont mystérieux ou serviles à proximité de puissantes créatures pour éviter d'en devenir les victimes. Cette soumission disparaît une fois que les kobolds ont obtenu un formidable bienfaiteur (comme un dragon) ou une source puissante de pouvoir surnaturel (comme un artefact ou un dirigeant ensorceleur). Ils adoptent régulièrement les lois et les normes culturelles inspirées par la personnalité de leur modèle. Quoi qu'il en soit, les kobolds sont proverbialement réputés pour sentir que le bateau va couler et, une fois que la source de leur pouvoir manque ou semble condamnée, leur moral se brise rapidement.",
             "Le nom donné à un jeune kobold comporte rarement plus d'une ou deux syllabes. Lorsqu'ils vieillissent, que leur statut progresse ou qu'ils accomplissent des faits glorieux, ils peuvent ajouter davantage de syllabes à leurs noms. Les kobolds portent rarement des patronymes sauf lorsqu'ils font cet effort pour mieux se fondre dans une communauté, auquel cas, ils adoptent typiquement le patronyme d'une importante personnalité de ce groupe."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Kobold",
         "traits" : [
@@ -2196,7 +2196,7 @@ RACES.ENUM = {
         "society_desc" : [
             "Pour la plupart des léchis, le concept de famille n'a aucun lien avec la naissance, mais est plutôt déterminé par les liens de loyauté et d'amitié. Les léchis sont des alliés fidèles, mais ne sont que peu tolérants envers ceux qui dégradent la nature. Autant ils sont heureux d'accepter dans leur famille quelqu'un qui gagne leur confiance, autant ils attendent des membres de leur famille qu'ils prennent soin d'eux et de leurs protégés naturels en retour. Les léchis sont regroupés au sein de catégories semblables à des ethnies, mais ces dernières ne sont pas définies par des traits physiques. Elles regroupent davantage de grandes catégories des caractéristiques de leurs esprits. Certains esprits vont avoir tendance à s'intéresser à certains corps physiques, bien qu'une telle prédisposition ne soit pas absolue. Le genre d'un léchi est déterminé par l'esprit qui habite son corps. Certains léchis sont exclusivement mâles ou femelles, alors que la grande majorité se considère comme appartenant aux deux genres. D'autres, et en particulier les léchis fongiques, tendent vers une expression plus complexe du genre, quand ils n'y renoncent pas totalement. Les léchis choisissent et changent de noms plusieurs fois au cours de leurs vies."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Léchi",
         "traits" : [
@@ -2275,7 +2275,7 @@ RACES.ENUM = {
             "Les minotaures ont tendance à être francs et directs, s'engageant rarement dans des jeux de mots, des sarcasmes ou de l'ironie. Les narines qui s'ouvrent et les yeux qui roulent peuvent être des expressions intimidantes pour les non-minotaures, mais pour un minotaure, ils peuvent transmettre une histoire complexe avec des éléments émotionnels et même spirituels. Les minotaures qui souhaitent souligner une certaine émotion utilisent parfois des piercings et des tatouages, bien que les minotaures qui s'appuient trop sur ces ornements pour paraître féroces passent souvent pour des imbéciles aux yeux de leurs pairs. Le dicton du minotaure « un taureau en colère frappe une fois et ronge deux fois » est à la fois un avertissement contre les manifestations trop agressives et un rappel que la créature qu'il faut vraiment craindre est celle qui parle avec ses actes.",
             "Les minotaurs Iblydiens portent souvent des noms similaires à ceux des humains de cet archipel. Les noms de famille des minotaures changent constamment et reflètent généralement l'accomplissement le plus mémorable d'un individu. Jusqu'à l'âge adulte, un minotaure iblydien porte le nom de Tavdrinos (d'après le premier minotaure). Une fois qu'il a atteint la maturité, ses amis d'enfance et ses alliés lui attribuent collectivement un nom de famille approprié. Les minotaures des groupes d'aventuriers peuvent être renommés plusieurs fois par leurs alliés."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 10,
         "text" : "Minotaure",
         "traits" : [
@@ -2348,7 +2348,7 @@ RACES.ENUM = {
             "Les nagajis sont originaires de la région de Nagajor au Tian Xia. Bien qu'ils se soient depuis répandus à travers tout Golarion dans des régions telles que le Vudra et Jalmeray, beaucoup d'entre eux conservent les traditions de leur patrie ancestrale. Les concepts tianais et vudranais des éléments, de la médecine et de la spiritualité sont très répandus chez les nagajis, notamment en raison de leur tendance à se considérer comme des êtres très pieux. Les nagajis évitent pour la plupart le concept humain de castes, au-delà de la vague vision d'un \"ordre naturel\" qui voit les nagas comme des guides saints pour les nagajis mortels mais ils peuvent voir l'attrait du concept de karma et la justesse de remplir le rôle qui leur revient dans l'univers. Bien qu'ils n'aient que peu de besoin physique de vêtements puisqu'ils se cantonnent aux environnements chauds et humides, les nagajis les portent avec fierté et les traitent comme des éléments décoratifs au même titre que des bijoux.",
             "Comme les nagas sont généralement des sociétés matriarcales, les nagajis éprouvent un grand respect pour les femmes qui occupent des postes de responsabilité. Tous les nagajis ne suivent pas l'exemple des sociétés matriarcales mais ils ont tendance à retracer leur lignée par leur mère et presque aucune société nagajie n'est strictement patriarcale."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 10,
         "text" : "Nagaji",
         "traits" : [
@@ -2500,7 +2500,7 @@ RACES.ENUM = {
         "society_desc" : [
             "La plupart des communautés orques - connues sous le nom de forteresse - se définissent elles-mêmes au travers de deux choses : la douleur et la gloire. Chacune leur accorde le respect dans une mesure égale, tant que la douleur est supportée avec stoïcisme. Un orc portant de nombreuses blessures qui marche sans se plaindre avec une jambe cassée mérite l'admiration au même titre que celui qui obtient une grande victoire sur le champ de bataille. De plus, la puissance définit les dynamiques parmi les familles et au sein des forteresses. Les plus faibles des orcs travaillent au service des plus forts, le pouvoir changeant constamment entre les orcs qui ont prouvé leur puissance. Les orcs ont tendance à partager les tâches familiales, à élever les enfants en communauté et à répartir les responsabilités entre tous les membres de la forteresse."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 10,
         "text" : "Orc",
         "traits" : [
@@ -2568,7 +2568,7 @@ RACES.ENUM = {
         "society_desc" : [
             "Les poupées libres sont si rares que presque aucune d'entre elles n'en a rencontré une autre. Les poupées vivent normalement avec des créatures plus grandes, mais pas toujours avec leurs créateurs et elles ont tendance à bien s'adapter dans des sociétés dimensionnées pour les créatures plus grandes. La plupart d'entre elles vivent dans les villes car c'est là que les fabricants de jouets, d'horloges et autres spécialistes ont leurs boutiques, mais les poupées créées par des ermites solitaires ou des inventeurs reclus peuvent préférer une vie dans la nature. Les poupées sont souvent à l'affût d'autres créatures qui, comme elles, ont acquis une conscience de soi. Elles peuvent avoir des conversations régulières avec des objets animés, des golems, des plantes d'intérieur, des statues ou des jouets, envers lesquelles elles sont profondément polies par désir de laisser une bonne impression pour le moment où l'objet se \"réveillera\"."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Poupée",
         "traits" : [
@@ -2654,7 +2654,7 @@ RACES.ENUM = {
             "Pour les samsarans, le voyage est la destination. Ils ne se précipitent donc pas au cours de leur vie en essayant d'atteindre l'illumination le plus rapidement possible. À chaque incarnation, un samsaran se concentre généralement sur un objectif qui lui permettra d'approfondir sa compréhension du monde. Toutefois, si l'objectif n'est pas atteint au cours d'une vie, il est reporté sur le cycle de réincarnation suivant, certains objectifs pouvant durer plusieurs centaines d'années. Le mélange des vies, combiné au fait que le cycle de réincarnation se poursuit indéfiniment jusqu'à ce que l'illumination soit atteinte - ou soit un échec -, donne aux samsarans une notion du temps faussée. Avec autant de vies que nécessaire pour accomplir ou défaire tout ce qu'ils veulent, l'urgence n'est pas un concept courant pour les samsarans.",
             "Les noms des samsarans sont façonnés à la fois à partir de leurs précédentes incarnations et de la présente. Leurs prénom leurs sont donnés par les parents qui les ont élevés au cours de leur cycle de vie présent et reflètent la région et la culture où ils sont nés de nouveau. En atteignant l'âge adulte, les samsarans se donnent un second nom qui reflète ce qu'ils ont appris au cours de leur précédente incarnation ou représente leur but dans ce cycle de vie, tels que les vertus qu'ils espèrent incarner ou des concepts qu'ils souhaitent mieux comprendre. La plupart des samsarans n'utilisent pas des surnoms traditionnels, mais s'ils souhaitent en avoir un, ils combinenet souvent les nomes de leurs deux dernières incarnations."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Samsaran",
         "traits" : [
@@ -2734,7 +2734,7 @@ RACES.ENUM = {
             "Les sarangays tiennent en haute estime les pierres précieuses qui brillent sur leur tête, car on dit qu'elles contiennent leur âme et tous leurs souvenirs. Si la gemme d'un sarangay est détruite, elle peut repousser grâce au rituel d'un chaman, mais le sarangay sans gemme tombe dans un état de stupeur sans rêve jusqu'à ce que ce soit fait. Des bandes armées entières sont formées dans les villages pour se protéger contre les braconniers et les aventuriers qui voudraient voler les pierres précieuses de la tête pour obtenir des richesses inouïes.",
             "Les sarangays ont habituellement des noms composés de deux ou trois syllables et sont habituellement de un ou deux mots, en fonction de la cadence. Ils ont tendance à associer des consonnes pour créer des sons durs mais royaux qui exaltent la langue ancienne et les noms de leurs ancêtres."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Sarangay",
         "traits" : [
@@ -2810,7 +2810,7 @@ RACES.ENUM = {
             "Les shisks sont si paranoïaques que l'on sait que différentes communautés de shisks s'affrontent pour des secrets. Les guerres ne sont pas menées pour des territoires ou des ressources mais pour des informations convoitées. En quelques occasions, lorsque des sages ou des diplomates shisks ont convaincu différents groupes de shisks de mettre de côté leurs différences pour collaborer, de grandes énigmes et de grands mystères de Golarion ont été résolus en quelques heures.",
             "Les vêtements des shisks sont amples et respirants et souvent minimalistes pour ne pas s'accrocher à leurs plumes osseuses. En raison du mépris de leur société pour le matérialisme, les shisks vivent en grande harmonie avec la nature qui les entoure, ne prenant que ce dont ils ont besoin. Les shisks s'adonnent souvent à des passe-temps simples, comme les bains de soleil."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Shisk",
         "traits" : [
@@ -2878,7 +2878,7 @@ RACES.ENUM = {
             "En dépit de la propension des shounis à la vie en communauté, la plupart des implantations de shounis sont des villages de fermiers avec des populations qui n'excèdent pas une centaine de membres. Les shounis travaillent dur pour rendre leurs terres généreuses et savent que les importantes populations denses peuvent affecter l'écosystème de manière négative. Les attaques de monstres, les désastres naturels et l'exploitation de cultures plus fortes ont aussi limité l'expansion des shounis au sein de la région de la Mer Intérieure.",
             "En dépit de leur courte espérance de vie, les shounis sont des gens insouciants avec un amour irrépresible pour la terre et leurs camarades shounis et ils restent optimistes même dans les pires circonstances. Le simple plaisir de vivre dans ce monde merveilleux, de s'engager dans un travail difficile et d'être environné de ceux que l'on aime motive les shounis à surmonter les difficultés qui trop souvent font chuter les autres peuples."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Shouni",
         "traits" : [
@@ -3010,7 +3010,7 @@ RACES.ENUM = {
             "Sur Golarion, les squelettes intelligents se regroupent rarement en nombre important pour constituer une forme de communauté. Même en Geb, où leur nombre est le plus élevé, ils se mélangent typiquement avec d'autres morts-vivants plutôt que de se regrouper ensemble. Nombre de squelettes préfèreront tenir compagnie à ceux qui se souviennent d'eux lors de leur vie antérieure (bien que de tels souvenirs puissent les conduire aussi facilement à de la révulsion consécutivement à l'énergie de vide qui les a imprégné). Les squelettes du Geb sont habituellement considérés comme des membres de la classe des serviteurs et parviennent rarement à se hisser vers des positions sociales plus enviables.",
             "En dehors du Geb, les squelettes dont beaucoup plus souvent solitaires. Certains peuvent se cacher dans les marges de la société ou se déplacer en son sein en se déguisant, mais il leur est difficile de se faire accepter parmi les vivants. Lorsqu'ils ne sont pas craints dans les lieux comme le Nidal ou la Sékamine, ils ne sont pas non plus près d'être respectés."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Squelette",
         "traits" : [
@@ -3080,7 +3080,7 @@ RACES.ENUM = {
             "Les strix sont un peuple rare et reclus qui s'accroche à son territoire ancestral. Ils vivent dans des tribus de taille modeste mais certains résident en plus petites bandes d'individus très unis. Les plus grandes communautés de strix résident sur le Perchoir du diable mais un petit nombre de leur ascendance a voyagé au travers de Golarion. Les strix ressentent une intense empathie et un attachement à leur famille et aux autres membres de la communauté. Ils priorisent les besoins de leur communauté sur leurs désirs individuels et leurs bandes et leurs tribus bénéficient d'une division du travail organisée facilement et de manière experte. Les tribus strix sont conduites par un rokoa, un chef tribal féminin.",
             "Une longue histoire de conflits avec la proche nation du Chéliax a nourri en la plupart des strix une profonde peur et une suspicion des humains — qu'ils appellent kotaara. Les strix se sont battus pour conserver leur emprise sur leurs territoires et pour maintenir leur nombre face à de constants conflits avec ces ennemis qui, en plus d'essayer de détruire ce qu'ils estiment être des diables ailés, les surpassent largement en nombre. Du fait de leur forts liens dans un groupe, la perte d'un unique membre de la tribu a un effet dévastateur."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Strix",
         "traits" : [
@@ -3160,7 +3160,7 @@ RACES.ENUM = {
             "La vie familiale diffère largement pour les surkis. Les œufs déposés en dehors d'un creusement de génération sont soignés par le \"parent\" surki jusqu'à ce que la larve émerge. Les nouvelles larves blanches du village sont généralement livrées à elles-mêmes, autorisées à s'aventurer en dehors du village ou même à quitter la communauté. Souvent, les larves du village trouvent leur première maison dans le sol des fermes communautaires, où elles se nourrissent de la magie naturelle du sol et de la vie végétale. Ces jardins servent également d'école pour ces larves, car les surkis adultes et évolués qui s'occupent des jardins conversent régulièrement avec les larves, leur racontant les histoires de leur jeunesse et les leçons qu'ils ont apprises des autres. Les surkis nés prématurément ou ceux dont les ganglions ne fonctionnent pas bien sont souvent liés à des ostillis, de petits symbiotes amorphes qui augmentent leur capacité à absorber les nutriments de la magie.",
             "Les surkis choisissent leur nom à l'adolescence. Chaque surki possède un nom appelé \"racine\" ou \"larvaire\" qui ne peut être produit que par leurs membres antérieurs. Les adultes incorporent généralement tout ou partie de leur nom racine avant le nom qu'ils ont choisi, bien que l'on ne s'attende pas à ce qu'il soit répété, en particulier par ceux d'autres ascendances qui ne possèdent pas l'exosquelette qui est nécessaire pour \"prononcer\" le nom. Le nom racine, bien qu'il soit montré avec fierté, est considéré comme la propriété personnelle du surki qui le possède et la répétition de la partie racine du nom d'un surki est considérée comme une impolitesse par la plupart des gens, équivalant à un vol. Les noms choisis par les surkis représentent généralement une qualité personnelle qu'ils admirent le plus ou une réalisation dont ils sont fiers. En vieillissant, les surkis peuvent changer le nom qu'ils ont choisi pour mieux correspondre à ce qu'ils pensent être devenus. Lorsque les surkis meurent, tous les verbes au présent utilisés dans leur nom deviennent des verbes au passé."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Surki",
         "traits" : [
@@ -3238,7 +3238,7 @@ RACES.ENUM = {
             "Les tanukis aiment les réjouissances et organisent toutes sortes de fêtes, même pour les plus modestes de leurs réalisations - un projet tel que la construction d'un nouveau pont peut faire l'objet d'une cérémonie de lancement, d'un toast lorsque les plans sont arrêtés, d'un déjeuner de cohésion lorsque les ouvriers se sont rassemblés, d'un banquet lorsque le pont est terminé et d'un festival pour danser sur le pont lorsqu'il est ouvert au public. Cette inclination est parfois invoquée pour expliquer pourquoi les projets des tanukis ont tendance à prendre un temps interminable (certains échouant de façon spectaculaire en cours de route), mais les tanukis estiment qu'il est important de célébrer les petites victoires qu'ils peuvent remporter. En outre, les liens communautaires tissés entre les participants font autant partie du projet que la construction elle-même.",
             "Les tanukis ont tendance à porter des noms peu élégants avec des significations fonctionnelles, comme ceux qui décrivent l'ordre de naissance d'un tanuki dans sa fratrie ou le temps ou la saison du jour de celle-ci. Les noms de famille des tanukis ont tendance à être similaires, décrivant soit la profession de leur famille, soit leur localisation dans une ville. Ces conventions font que les noms des tanukis semblent relativement désuets, bien que certains tanukis avant-gardistes donnent à leurs enfants (ou à eux-mêmes) un nom grandiose au mépris de leur position traditionnelle."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 10,
         "text" : "Tanuki",
         "traits" : [
@@ -3311,7 +3311,7 @@ RACES.ENUM = {
             "La plus importante division de la société tengu est entre les tengus qui sont restés dans leur foyer ancestral et ceux qui se sont dispersés à travers le monde. Les tengus se réfèrent à ces deux groupes, respectivement, comme ceux restés 'sur le perchoir' et les 'migrateurs'. Les tengus sur le perchoir tendent à être les plus traditionalistes et conservateurs et sont concentrés sur la préservation de leur culture face à des années d'érosion liée à l'oppression. Les tengus migrateurs, à l'inverse, absorbent voracement la culture des nations variées et des implantations qu'ils considèrent désormais comme leur foyer.",
             "Les tengus sur le perchoir tendent à garder des noms plus traditionnels alors que les migrateurs sont prêts à absorber et à intégrer la culture de ceux qui les entourent"
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Tengu",
         "traits" : [
@@ -3392,7 +3392,7 @@ RACES.ENUM = {
         "society_desc" : [
             "Les tripkees mènent un mode de vie sophistiqué de chasseur-cueilleur grâce auquel ils remodèlent le paysage en fonction de leurs besoins : construction de déversoirs pour piéger les poissons, ensemencement d'arbres fruitiers, semis d'une couverture de feuillus pour les chasses futures et d'autres techniques qui échappent souvent à l'œil de l'agriculteur. Ces stratégies reposent sur la coopération communautaire ainsi que sur la dispersion des populations, de sorte que les tripkees vivent généralement dans de petits villages, chacun faisant partie d'un réseau complexe d'alliances et de relations. L'isolement a préservé la vie et le mode de vie des tripkees pendant des millénaires mais ils se trouvent de plus en plus menacés par des maux anciens comme par de nouveaux explorateurs."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Tripkee",
         "traits" : [
@@ -3460,7 +3460,7 @@ RACES.ENUM = {
             "Bien qu'ils aient été créés par Ragdya, les vanaras se sentent différents de lui d'une manière que certains trouvent inconfortable. Ragdya est l'éternel arnaqueur avec une surpême imprudence, pourtant inchangé dans sa permanence immortelle. Même si la plupart des vanaras apprécient l'espièglerie et les folies de Ragdya lors des fêtes religieuses, ils savent aussi qu'il ne disparaîtra jamais de ce monde et qu'il ne se réincarnera jamais dans des formes autres que celles à partir desquelles les vanaras ont été façonnés. Pourtant les vanaras ne sont pas tout à fait immuables. Un vanara doit réfléchir à sa nature changeante et considérer les effets sur son âme et son chemin de vie pour l'illumination de son âme. Malgré toutes les espiègleries et les audaces dont Ragdya peut jouir sans conséquence, les vanaras savent que l'imprudence et les farces nuisibles peuvent entraver leur quête personnelle d'illumination. La tendance à l'espièglerie et à la spontanéité qui leur a été inculquée par leur créateur est difficile à surmonter pour de nombreux vanaras et peut créer toute une vie de troubles intérieurs. Cette source de conflit a influencé leur développement en tant que peuple à la recherche de l'équilibre et de la vertu.",
             "Les vanaras sont influencés par les légendes des vanaras héroïques du passé pour y apprendre les leçons sur la manière de diriger leur vie. L'exploit le plus remarquable et le plus loué de ces vanaras légendaires, celui qui les a fait connaître même dans l'ashram le plus éloigné des montagnes frontalières enneigées du Vudra, fut leur grand exploit de ruse contre Ravana, le plus grand de tous les immortels rakshasas. Ravana avait tyranniquement forcé de nombreuses âmes nobles, vanaras et humaines, à construire un resplendissant pont de pierres azur qui traverserait les plans du Vudra jusqu'au royaume des rakshasas. Ravana exigea que chaque pierre soit sculptée de manière à afficher le visage grimaçant du mortel qui avait peiné pour la tailler et la façonner. Par la malice et l'artifice, les vanaras modifièrent les sculptures de sorte que, une fois assemblées, elles affichaient subtilement les éléments d'une prière à tout le panthéon Vudrain. Lorsque le pont fut enfin terminé et que Ravana l'emprunta avec son armée de monstres lors d'une parade prodigue, le frémissement des pierres sous leurs pas imita les mouvements de la prière commune. Les divinités attirées par ce spectacle ont renversé l'immortel maharadjah qui considère encore que les vanaras malveillants sont responsables de cette humiliation. De nombreux vanaras considèrent donc qu'il est de leur devoir de faire honte aux méchants et aux puissants par le biais de ruses astucieuses et d'un effort collectif."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 6,
         "text" : "Vanara",
         "traits" : [
@@ -3530,7 +3530,7 @@ RACES.ENUM = {
             "Les Vishkanyas vivent en petites communautés soudées de 50 à 100 individus qui s'assimilent discrètement dans des communautés plus importantes avec de nombreux groupes de ce type dispersés dans une zone plus vaste. À la tête de ces groupes se trouve une sélection de femmes choisies pour leur sagesse et leur savoir. Les vishkanyas possèdent souvent plusieurs partenaires, ont des naissances multiples et adhèrent à l'héritage maternel. Les enfants sont généralement libres de choisir leur profession et la nature de leur contribution à la communauté et nombre de vishkanyas s'adonnent à une forme d'artisanat ou d'art. Certains rôles se voient toutefois confier la responsabilité de conserver les archives culturelles et historiques et ces tâches importantes se poursuivent à travers les générations. Traditionnellement, ces vishkanyas soucieux de leur culture se réunissent régulièrement en congrégations secrètes, dans le but de partager des histoires, des informations et des ressources, de fournir un soutien aux jeunes et de créer des organes consultatifs pour aider à prendre des décisions à grande échelle pour les vishkanyas d'une région donnée. Le désir de préserver la culture vishkanya a maintenu cette pratique pendant des siècles, mais récemment, certains ont appelé à interagir plus ouvertement avec le monde dans une tentative de partager fièrement la culture vishkanya.",
             "Les vishkanyas sont souvent décrits à tort comme étant indistinctement venimeux ou foncièrement malveillants par les autres ascendances, ce qui les a conduits à avoir des concepts très forts de leur propre ethnie et de leur séparation de ceux qu'ils considèrent comme des \"étrangers\". Bien que la plupart des vishkanyas soient gracieux et hospitaliers envers les visiteurs non-vishkanyas, une grande agitation se produit souvent autour du concept d'autoriser ces personnes à entrer dans leurs communautés en tant que membres plus impliqués. Les parents surveillent attentivement les enfants qui semblent trop attachés à des amis non-vishkanyas et les discussions sur la romance et le mariage avec une autre ascendance provoquent inévitablement de longues discussions familiales, mais pas nécessairement hostiles."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Vishkanya",
         "traits" : [
@@ -3610,7 +3610,7 @@ RACES.ENUM = {
             "Les interactions entre les wayangs et les autres communautés se font généralement sous la forme de visites d'artisans apportant des objets artisanaux fabriqués à partir de matériaux précieux et d'une qualité exquise. Au-delà de leur attrait esthétique, ces objets offrent également une puissante protection surnaturelle contre les démons et les morts-vivants. Malgré la forte demande, les wayangs ne les vendent pas, mais les offrent gratuitement à ceux qui sont bénis par les ombres, comme certains lignages d'ensorceleurs. Les émissaires wayangs utilisent ces dons pour aider leurs alliés potentiels et les renforcer contre d'autres forces des ténèbres. Avec le temps, beaucoup espèrent également enseigner à leurs nouveaux amis les secrets de la Dissolution et faire appel à leur force pour vaincre la Profanation.",
             "Les noms des wayangs combinent des éléments tian-Sing, minatiens et vudranais, des indices des longs voyages qu'ils ont parcouru. Les noms ont également tendance à être allégoriquement évocateurs, faisant allusion à des noms de lieux, de dieux, d'ancêtres et de lignées. Cependant, peu de wayangs portant le nom d'un dieu adhèrent aux enseignements de ce dernier, ce qui exaspère les étymologistes et les théologiens. Ces noms surnaturels sont plutôt choisis pour leur prestige et leur pouvoir et non comme signe de leur piété - une décision pratique pour les étrangers en quête de protection et de pouvoir dans un pays inhabituel."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Wayang",
         "traits" : [
@@ -3691,7 +3691,7 @@ RACES.ENUM = {
             "La plupart des yakshas évitent le faste et ignorent les excès de la civilisation. Ils se regroupent en sectes provinciales ou s'assimilent parmi les peuples frontaliers. Alors que certains yakshas du Premier Monde régnaient depuis des cités-temples royales, les yakshas du Tian Xia découragent ce genre de démesure. Les yakshas contemporains attribuent à l'amour du lucre et du prestige les tentations qui ont conduit certains d'entre eux à rejoindre le Grand Abandon. Le fait de se rassembler en grand nombre a également attiré la colère des cruels. Lorsque les yakshas du Premier Monde ont abrité les fées les plus faibles dans leurs cités-temples, la noblesse fée offensée leur a livré guerre sur guerre. C'est pourquoi la plupart des yakshas se tiennent aujourd'hui en marge de la société et font ce qu'ils peuvent pour aider le monde qui les entoure. Là où se trouvent des pauvres et des humbles, les yakshas peuvent aussi s'installer pour servir de protecteurs ou de vengeurs, imprégnés des espoirs déçus et des souhaits désespérés des humbles.",
             "Les yakshas choisissent des noms qui reflètent les influences culturelles des communautés voisines. Ils choisissent souvent des épithètes personnelles lorsqu'ils prononcent leurs vœux primordiaux, représentant des qualités ou des phénomènes naturels qu'ils aspirent à incarner. Par exemple, un guerrier pacifiste de la jungle de Valashmai peut choisir Ahimsaka, un nom qui signifie la non-violence. Un ensorceleur du Minkaï peut se nommer Osugi en l'honneur d'un arbre splendide. Les noms inspirés d'expressions traditionnelles sont également populaires. Les yakshas tronquent souvent ces formules pour créer des noms laconiques et denses sur le plan allégorique."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Yaksha",
         "traits" : [
@@ -3767,7 +3767,7 @@ RACES.ENUM = {
             "Les yaoguais qui s'immergent dans d'autres cultures sont souvent des farceurs qui jouent des tours aux communautés qu'ils fréquentent. Comme les activités gênantes et malveillantes attirent l'attention, la plupart des groupes de yaoguais ont la sagesse de garder leurs farces utiles ou de bon goût pour assurer leur longévité. Dans ce cas, les farces peuvent consister à accomplir des tâches ou à faire la nique à un despote local. Malheureusement, il existe toujours des entités puissantes prêtes à parrainer des yaoguais mal intentionnés, ce que ces yaoguais considèrent comme une permission de voler et d'attaquer des agglomérations sans relâche. C'est à cause de ces histoires tristement célèbres que les primes pour la chasse aux yaoguais constituent une industrie en plein essor au Tian Xia et que les yaoguais qui vivent dans des communautés non yaoguais se donnent beaucoup de mal pour rester discrets. Souvent, ces yaoguais vivent seuls, par deux ou trois tout au plus car ils craignent que leur nombre ne compromette leur sécurité.",
             "Les yaoguai qui apparaissent spontanément choisissent généralement leur propre nom, qui peut faire référence à leur forme naturelle. D'autres yaoguais acquièrent par le biais du surnom que les autres leur donnent, souvent un surnom qui découle d'une capacité spécifique, d'un trait physique ou d'un événement ou d'une action particulière qui les a fait connaître. Pour de nombreux yaoguais, ce type de nom peut s'avérer un piège, car il met l'accent sur leur nature de yaoguai plutôt que sur leur expérience ou leur personnalité. Le fait de se voir attribuer un nom qui n'a rien à voir avec le fait d'être yaoguai ou qui leur est propre, les identifie en tant qu'individu et constitue pour beaucoup un honneur considérable, plus encore que les titres ou la richesse. Pour certains, restaurer un nom perdu ou déshonoré est l'équivalent souhaité."
         ],
-        "speed" : 7,
+        "speed" : 7.5,
         "start_life" : 8,
         "text" : "Yaoguai",
         "traits" : [

@@ -202,8 +202,8 @@ TEST.RUNNER.register( "[EFFETS] Combat = section effets + CA/vitesse modifiées 
         }
         let _speed_cell   = _pane.querySelector( ".combat-reference-cell[data-name='speed'] .combat-reference-value" );
         let _race         = _character.getRace();
-        let _speed_expect = EFFECT.formatNumber( _race.speed - 1.5 ) + " mètres";
-        TEST.ASSERT.ok( _speed_cell.textContent.indexOf( _speed_expect ) === 0, "La vitesse affichée devrait être " + _speed_expect + " (décimale en virgule), obtenu : " + _speed_cell.textContent );
+        let _speed_expect = RACES.formatSpeed( _race.speed - 1.5 );
+        TEST.ASSERT.ok( _speed_cell.textContent.indexOf( _speed_expect ) === 0, "La vitesse affichée devrait être " + _speed_expect + " (décimale en virgule, mètres + cases), obtenu : " + _speed_cell.textContent );
         let _speed_marker = _speed_cell.querySelector( ".effect-marker" );
         TEST.ASSERT.notNull( _speed_marker, "Un marqueur devrait accompagner la vitesse modifiée" );
         if ( _speed_marker ) {
@@ -236,7 +236,7 @@ TEST.RUNNER.register( "[EFFETS] toggle = valeurs et marqueurs suivent, phase de 
         TEST.ASSERT.ok( _ca_cell.textContent.indexOf( "" + ( _ca_before - 4 ) ) === 0, "La CA affichée devrait être " + ( _ca_before - 4 ) + ", obtenu : " + _ca_cell.textContent );
         TEST.ASSERT.isNull( _ca_cell.querySelector( ".effect-marker" ), "Le marqueur CA devrait disparaître à la désactivation" );
         let _speed_cell = _pane.querySelector( ".combat-reference-cell[data-name='speed'] .combat-reference-value" );
-        TEST.ASSERT.ok( _speed_cell.textContent.indexOf( _character.getRace().speed + " mètres" ) === 0, "La vitesse affichée devrait revenir à la base, obtenu : " + _speed_cell.textContent );
+        TEST.ASSERT.ok( _speed_cell.textContent.indexOf( RACES.formatSpeed( _character.getRace().speed ) ) === 0, "La vitesse affichée devrait revenir à la base (mètres + cases), obtenu : " + _speed_cell.textContent );
         TEST.ASSERT.isNull( _speed_cell.querySelector( ".effect-marker" ), "Le marqueur vitesse devrait disparaître" );
         // L'entrée d'Ajustements suit en place (même objet, phase sur son DOM)
         return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME );

@@ -178,7 +178,7 @@ TEST.RUNNER.register( "[COMBAT] zone référence = vitesse, initiative, classe d
         }
         let _race         = _character.getRace();
         let _speed_cell   = _pane.querySelector( ".combat-reference-cell[data-name='speed'] .combat-reference-value" );
-        TEST.ASSERT.equal( _speed_cell.textContent, _race.speed + " mètres", "La vitesse devrait lire la course de l'ascendance, obtenu : [" + _speed_cell.textContent + "]" );
+        TEST.ASSERT.equal( _speed_cell.textContent, RACES.formatSpeed( _race.speed ), "La vitesse devrait lire la course de l'ascendance (mètres + cases), obtenu : [" + _speed_cell.textContent + "]" );
         let _masteries        = _character.getMasteries();
         let _initiative_cell  = _pane.querySelector( ".combat-reference-cell[data-name='initiative'] .combat-reference-value" );
         TEST.ASSERT.equal( _initiative_cell.textContent, COMBAT.formatRoll( _masteries.getRollModifier( _character, COMBAT.INITIATIVE_ROLL ) ), "L'initiative devrait valoir le jet de perception du domaine (signe + si positif), obtenu : [" + _initiative_cell.textContent + "]" );

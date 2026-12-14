@@ -265,6 +265,16 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `sheet_notifications.css` (le bloc loot y vit, plus la section Infos).
   État vide global « Aucune notification pour le moment. » quand les deux
   sections sont vides. Tests : `scenario_notifications.js`.
+- Vitesse de déplacement : affichée en mètres (virgule décimale) suivis des
+  cases, format collé « 7,5m (5c) » — 1 case = 1,5 m (PF2,
+  `RACES.METERS_PER_CASE`), formatage unique `RACES.formatSpeed` (nombre) /
+  `RACES.formatSpeedValue` (valeur d'ajustement « Vol : 12 mètres ») dans
+  `race_constant.js`, consommé par le Général, le Combat et la popup
+  ascendance (décision utilisateur 2026-12-14). Les vitesses de
+  `race_enum.js` sont des nombres décimaux : le fichier n'est plus re-scrapé
+  (seulement re-trié par `sort-races`), 25 ft = 7.5 et 5 ft = 1.5 y sont
+  posés à la main — l'ancien scrap `script_races.js` tronquait via
+  `parseInt("7,5")` = 7, corrigé en `parseFloat` après virgule→point.
 - Pas de gras ni de majuscules à tout va dans l'interface : `font-weight: bold`
   et `text-transform: uppercase` ne se posent QUE sur l'élément qui le mérite
   (la valeur clé d'une ligne, l'onglet actif), jamais par défaut sur les

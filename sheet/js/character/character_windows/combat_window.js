@@ -550,7 +550,7 @@ CHARACTER.CombatWindow.prototype = {
         let effects     = character_object.getEffects();
         let speed_base  = race.isSet() && race.speed !== undefined ? race.speed : null;
         let speed_bonus = effects.getActiveBonusByField( "vitesse" );
-        this._setZoneValue( this.dom_element_speed, speed_base !== null ? EFFECT.formatNumber( speed_base + speed_bonus.value ) + " mètres" : "—", speed_bonus );
+        this._setZoneValue( this.dom_element_speed, speed_base !== null ? RACES.formatSpeed( speed_base + speed_bonus.value ) : "—", speed_bonus );
         let masteries        = character_object.getMasteries();
         let initiative_bonus = effects.getActiveBonusByField( "initiative" );
         this._setZoneValue( this.dom_element_initiative, COMBAT.formatRoll( masteries.getRollModifier( character_object, COMBAT.INITIATIVE_ROLL ) + initiative_bonus.value ), initiative_bonus );

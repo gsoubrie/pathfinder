@@ -258,7 +258,7 @@ CHARACTER.GeneralWindow.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-key" }, "Classe d'armure : " ), ca_line );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-value" }, "" + armor_class ), ca_line );
         // Vitesse : la marche vient de la race, les autres modes des
-        // ajustements (deja au format "mode : N mètres")
+        // ajustements (stockés "mode : N mètres", affichés avec les cases)
         let race            = character_object.getRace();
         let speed_modes     = character_object.getAdjustments().getValuesByKind( "speed" );
         let has_speed_line  = false;
@@ -270,12 +270,12 @@ CHARACTER.GeneralWindow.prototype = {
                 this.area_combat
             );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-key" }, "Vitesse : " ), speed_line );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-value" }, race.speed + " m" ), speed_line );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-value" }, RACES.formatSpeed( race.speed ) ), speed_line );
         }
         for ( let m = 0, _size_m = speed_modes.length; m < _size_m; m++ ) {
 
             has_speed_line = true;
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-line", "data-name": "speed" }, speed_modes[ m ] ), this.area_combat );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-line", "data-name": "speed" }, RACES.formatSpeedValue( speed_modes[ m ] ) ), this.area_combat );
         }
         if ( !has_speed_line ) {
 
