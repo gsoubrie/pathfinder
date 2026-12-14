@@ -316,6 +316,10 @@ TEST.computedStyleInstant                   = function ( dom_element, property_n
  */
 TEST.RESET                                  = TEST.RESET || {};
 TEST.RESET.sheet                            = function ( character_uuid ) {
+    // Un ?id= laissé dans l'URL par un test précédent (création Firestore)
+    // ferait planter le init() du reset (loadDataByUUID eval un save
+    // inexistant) : le reset repart d'une URL propre, sans paramètre
+    history.replaceState( null, "", location.pathname );
     let _empty                             = function ( dom_element ) {
         while ( dom_element && dom_element.firstChild ) {
             dom_element.removeChild( dom_element.firstChild );

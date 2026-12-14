@@ -16,6 +16,7 @@
  */
 CHARACTER.NotificationsWindow = function ( parent_name ) {
     this.open_info_uuid        = null;
+    this.notes_status          = null;
     this.loot_status           = null;
     this.loot_error            = {};
     this.loot_success          = {};
@@ -35,7 +36,11 @@ CHARACTER.NotificationsWindow.prototype = {
             case "event__note__remove":
             case "event__note__edit":
             case "event__note__transfer":
+                this._refreshContent();
+                break;
+            // Résultat du 🔄 de la page : relit notes (infos) + loot + claims
             case "event__notes__reloaded":
+                this.notes_status = { "status": params[ "param__notes__status" ], "count": params[ "param__notes__count" ] || 0, "kept": params[ "param__notes__kept" ] || 0 };
                 this._refreshContent();
                 break;
             // Le loot se ramasse ligne par ligne (bouton « Tout » / raccourci) :
@@ -84,6 +89,7 @@ CHARACTER.NotificationsWindow.prototype = {
     },
 
     _buildContent: function () {
+        this._buildHeader( this.content_dom_element_target );
         this._buildInfosSection( this.content_dom_element_target );
         this._buildLootSection( this.content_dom_element_target );
         // Les deux sections vides : un seul état vide pour l'onglet (recréé à
@@ -92,6 +98,39 @@ CHARACTER.NotificationsWindow.prototype = {
         let has_loot  = CONTROLLER.Character.current_character.getLoot().getSize() > 0 || this.loot_status || this.loot_cleaned || REMOTE.Save.isConfigured();
         this.notif_empty_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-empty hidden" }, NOTES.NOTIFICATIONS_EMPTY ), this.content_dom_element_target );
         this.notif_empty_dom_element.classList.toggle( "hidden", has_infos || has_loot );
+    },
+
+    // En-tête de la page : le 🔄 relit TOUTES les notifications non
+    // récupérées (infos + loot + claims, via event__notes__reload_remote),
+    // toujours visible dès que Firestore est configuré — même liste vide
+    _buildHeader: function ( parent ) {
+        let self = this;
+        this.header_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-header" } ), parent );
+        this.header_dom_element.addEventListener( "click", function ( event ) {
+            if ( event.target.closest( ".notif-refresh" ) ) {
+                CONTROLLER.Character.current_character.doActionAfter( "event__notes__reload_remote", {} );
+            }
+        } );
+        if ( this.notes_status ) {
+            let _cls = this.notes_status.status === "ok" ? "notif-feedback" : "notif-feedback error";
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: _cls }, this._notesFeedbackText() ), this.header_dom_element );
+        }
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-header-spacer" } ), this.header_dom_element );
+        if ( REMOTE.Save.isConfigured() ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-refresh notes-loot-icon-btn", title: NOTES.RELOAD_ALL_TITLE }, "🔄" ), this.header_dom_element );
+        }
+    },
+
+    _notesFeedbackText: function () {
+        if ( !this.notes_status ) {
+            return "";
+        }
+        switch ( this.notes_status.status ) {
+            case "ok":       return NOTES.RELOAD_FEEDBACK_OK + " (" + this.notes_status.count + ")";
+            case "offline":  return NOTES.RELOAD_FEEDBACK_OFFLINE;
+            case "notfound": return NOTES.RELOAD_FEEDBACK_NOTFOUND;
+            default:         return NOTES.RELOAD_FEEDBACK_ERROR;
+        }
     },
 
     //********************************************  INFOS (notes du serveur, lecture seule)  **************************************************//
@@ -173,9 +212,7 @@ CHARACTER.NotificationsWindow.prototype = {
                 CONTROLLER.Character.current_character.doActionAfter( "event__loot__clean", {} );
                 return;
             }
-            if ( event.target.closest( ".notes-loot-refresh" ) ) {
-                CONTROLLER.Character.current_character.doActionAfter( "event__loot__reload_remote", {} );
-            }
+            // le 🔄 vit en tête de page (notif-header) : il relit infos + loot
         } );
         this._renderLootSection();
     },
@@ -196,9 +233,6 @@ CHARACTER.NotificationsWindow.prototype = {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-feedback" }, LOOT.CLEANED_FEEDBACK ), title );
         }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-title-spacer" } ), title );
-        if ( remote ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-icon-btn notes-loot-refresh", title: LOOT.RELOAD_TITLE }, "🔄" ), title );
-        }
         if ( has_loot ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-icon-btn notes-loot-clean", title: LOOT.CLEAN_TITLE }, "✕" ), title );
         }

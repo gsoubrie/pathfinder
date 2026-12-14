@@ -197,11 +197,53 @@ TEST.RUNNER.register( "[NOTIFICATIONS] Firestore configuré = la section loot re
         let _section = _pane.querySelector( ".notes-loot-section" );
         TEST.ASSERT.notNull( _section, "La section loot devrait exister" );
         TEST.ASSERT.ok( _section && !_section.classList.contains( "hidden" ), "La section loot devrait être visible avec Firestore configuré, obtenu : " + ( _section && _section.className ) );
-        TEST.ASSERT.notNull( _section.querySelector( ".notes-loot-refresh" ), "Le bouton 🔄 devrait être présent même sans loot" );
+        TEST.ASSERT.isNull( _section.querySelector( ".notes-loot-refresh" ), "Plus de 🔄 dans la section loot (déplacé en tête de page)" );
+        TEST.ASSERT.notNull( _pane.querySelector( ".notif-header .notif-refresh" ), "Le bouton 🔄 devrait être présent en tête de page même sans loot" );
         TEST.ASSERT.notNull( _section.querySelector( ".notes-loot-empty" ), "Le label « aucun loot » devrait être affiché" );
         TEST.ASSERT.isNull( _section.querySelector( ".notes-loot-clean" ), "Pas de bouton ✕ sans loot" );
         let _empty = _pane.querySelector( ".notif-empty" );
         TEST.ASSERT.ok( _empty && _empty.classList.contains( "hidden" ), "L'état vide global est masqué (la section loot occupe l'onglet)" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[NOTIFICATIONS] 🔄 en tête de page, liste vide = relit infos + loot distants sans F5", function () {
+    let _store    = {};
+    let _restore  = TEST_stubRemoteSave( _store, { "uid": "test-uid" } );
+    let _promise  = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        let _uuid = CONTROLLER.Character.current_character.getUUID();
+        // Le serveur a poussé une info (from_server) + un loot depuis : rien
+        // n'est encore en local (liste vide)
+        _store[ _uuid ] = {
+            "save": {
+                "notes": [ { "category": "PNJ", "title": "Gobelin chef", "text": "Il dort près du pont.", "from_server": true } ],
+                "loot" : [ { "uuid": "loot__srv", "name": "Gobelin", "lines": [ { "item": "Dague", "qty": 1, "qty_total": 1, "kind": "weapon" } ], "coins": { "pp": 0, "po": 0, "pa": 2, "pc": 0 }, "coins_total": { "pp": 0, "po": 0, "pa": 2, "pc": 0 }, "note": "", "rolls": [], "found": false } ]
+            },
+            "name": _uuid,
+            "owner": "test-uid"
+        };
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+            return TEST.wait();
+        } ).then( function () {
+            let _pane = TEST_notifPane();
+            TEST.ASSERT.isNull( _pane.querySelector( ".notif-info-entry" ), "Pre-condition : aucune info en local" );
+            TEST.ASSERT.isNull( _pane.querySelector( ".notes-loot-card" ), "Pre-condition : aucun loot en local" );
+            let _refresh = _pane.querySelector( ".notif-header .notif-refresh" );
+            TEST.ASSERT.notNull( _refresh, "Le 🔄 en tête de page devrait être rendu même liste vide (stub Firestore)" );
+            if ( _refresh ) {
+                _refresh.click();
+            }
+            return TEST.wait( 250 );
+        } ).then( function () {
+            let _pane      = TEST_notifPane();
+            let _character = CONTROLLER.Character.current_character;
+            TEST.ASSERT.equal( _character.getNotes().getServerNotes().length, 1, "L'info distante devrait être fusionnée, obtenue : " + _character.getNotes().getServerNotes().length );
+            TEST.ASSERT.equal( _character.getLoot().getSize(), 1, "Le loot distant devrait être fusionné, obtenu : " + _character.getLoot().getSize() );
+            TEST.ASSERT.notNull( _pane.querySelector( ".notif-info-entry[data-uuid='PNJ__Gobelin chef']" ), "L'info apparaît dans la page SANS F5" );
+            TEST.ASSERT.notNull( _pane.querySelector( ".notes-loot-card[data-uuid='loot__srv']" ), "La carte de loot apparaît dans la page SANS F5" );
+            TEST.ASSERT.notNull( _pane.querySelector( ".notif-header .notif-feedback" ), "Le feedback du refresh s'affiche en tête de page" );
+        } );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
 } );

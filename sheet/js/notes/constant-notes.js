@@ -44,3 +44,4 @@ NOTES.INFOS_EMPTY              = "Aucune info reçue du serveur pour le moment."
 NOTES.NOTIFICATIONS_EMPTY      = "Aucune notification pour le moment.";
 NOTES.TRANSFER_LABEL           = "→ Notes";
 NOTES.TRANSFER_TITLE           = "Transférer dans mes notes (l'info quitte les notifications)";
+NOTES.RELOAD_ALL_TITLE         = "Relire les notifications (infos + loot) depuis le serveur";

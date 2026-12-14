@@ -31,7 +31,9 @@ CHARACTER.Loot.prototype = {
             if ( saved_lines[ i ].taken ) {
                 qty = 0;
             }
-            this.lines.push( { "item": saved_lines[ i ].item || "", "qty": qty, "qty_total": qty_total, "unidentified": !!saved_lines[ i ].unidentified } );
+            // kind posé à l'envoi (LOOT.correlateLine) ; les vieux saves sans
+            // kind le résolvent ici via la base (même repli qu'à la prise)
+            this.lines.push( { "item": saved_lines[ i ].item || "", "qty": qty, "qty_total": qty_total, "unidentified": !!saved_lines[ i ].unidentified, "kind": saved_lines[ i ].kind || LOOT.getKindOfName( saved_lines[ i ].item || "" ) } );
         }
         this.coins       = {};
         this.coins_total = {};
@@ -65,6 +67,12 @@ CHARACTER.Loot.prototype = {
     },
     getLine: function ( index ) {
         return this.lines[ index ] || null;
+    },
+    // Kind résolu dans STUFFS à l'envoi (LOOT.correlateLine) ; résolu à la
+    // relecture pour les vieux saves sans kind
+    getLineKind: function ( index ) {
+        let line = this.lines[ index ];
+        return line ? line.kind : null;
     },
     // Remaining (still pickable) quantity of a line
     getLineRemaining: function ( index ) {

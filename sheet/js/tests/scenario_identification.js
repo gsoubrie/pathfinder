@@ -4,10 +4,15 @@
  *  1. Affichage : un objet non identifié montre son nom de base (suffixe de
  *     rune masqué), la puce « À identifier », et cache le trait « Magique » +
  *     la fiche « ? » ; le marqueur est persisté dans le save.
- *  2. Puce inactive sans le sort ni le rôle owner ; active avec le sort
- *     « Identification » (détection par /identif/i sur le nom du sort connu).
- *  3. Clic avec le sort = demande envoyée au MJ (collection identify_requests,
- *     stub) — l'objet reste non identifié, feedback « envoyée ».
+ *  2. Puce inactive sans maîtrise d'identification ; active si le personnage
+ *     est au moins qualifié (rang Q+) dans Arcanes, Religion, Occultisme ou
+ *     Nature (canIdentifyAny).
+ *  3. Clic = popup « Identifier une magie » : une ligne par tradition de
+ *     l'objet (Arcanique → Arcanes, Divine → Religion, Occulte → Occultisme,
+ *     Primale → Nature), désactivée si la compétence n'est pas qualifiée ; le
+ *     choix envoie la demande au MJ (collection identify_requests, stub) avec
+ *     tradition + compétence + rang — l'objet reste non identifié, feedback
+ *     « envoyée ».
  *  4. Clic en owner (admin depuis la page du joueur) = révélation directe :
  *     marqueur retiré, save poussé, nom réel réaffiché.
  *  5. Loot « ! » : parse/build/round-trip du formulaire, le tirage et la prise
@@ -75,7 +80,7 @@ TEST.RUNNER.register( "[IDENTIFY] affichage : objet non identifié = nom de base
     } );
 } );
 
-TEST.RUNNER.register( "[IDENTIFY] puce inactive sans sort ni owner, active avec le sort « Identification »", function () {
+TEST.RUNNER.register( "[IDENTIFY] puce inactive sans maîtrise, active avec Arcanes qualifié (Q)", function () {
     TEST.RESET.sheet();
     return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
         return TEST.wait();
@@ -85,26 +90,30 @@ TEST.RUNNER.register( "[IDENTIFY] puce inactive sans sort ni owner, active avec 
         return TEST.wait();
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
-        TEST.ASSERT.equal( _character.hasIdentifySpell(), false, "Sans sort, hasIdentifySpell() = false" );
+        TEST.ASSERT.equal( _character.canIdentifyAny(), false, "Sans maîtrise, canIdentifyAny() = false" );
+        TEST.ASSERT.equal( _character.getIdentifyInfo( "arcane" ).rank, null, "Arcanes : rang null (non qualifié)" );
         TEST.ASSERT.equal( CONTROLLER.Character.remote_access, "local", "remote_access local après RESET, obtenu : " + CONTROLLER.Character.remote_access );
         let _chip = TEST_identifyCard( "Dague (Puissance d'arme +1)" ).querySelector( ".stuffs-entry-trait--unidentified" );
         TEST.ASSERT.ok( _chip.classList.contains( "disabled" ), "La puce devrait etre désactivée (classe disabled)" );
         TEST.ASSERT.isNull( _chip.getAttribute( "onclick" ), "Pas de onclick sur une puce désactivée" );
-        // Le personnage apprend le sort « Identification »
-        _character.getSpells().addSpell( "Identification", null );
-        TEST.ASSERT.equal( _character.hasIdentifySpell(), true, "hasIdentifySpell() = true avec « Identification » connu" );
+        // Le personnage devient qualifié en Arcanes (ajustement de maîtrise)
+        CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "mastery", "param__adjustment__value": "Arcanes — Qualifié (Q)", "param__adjustment__explanation": "test identification" } );
+        TEST.ASSERT.equal( _character.canIdentifyAny(), true, "canIdentifyAny() = true avec Arcanes qualifié" );
+        TEST.ASSERT.equal( _character.getIdentifyInfo( "arcane" ).skill_label, "Arcanes", "La tradition arcanique requiert Arcanes" );
+        TEST.ASSERT.equal( _character.getIdentifyInfo( "arcane" ).rank, "Q", "Le rang lu pour la tradition arcanique est Q" );
+        TEST.ASSERT.equal( _character.getIdentifyInfo( "divine" ).rank, null, "Religion reste non qualifié" );
         // re-rendu de l'onglet (événement de navigation)
         _character.doActionAfter( "click_on__window_navigation__done", { "window_name": CHARACTER.StuffsWindow.NAME } );
         return TEST.wait();
     } ).then( function () {
         let _chip = TEST_identifyCard( "Dague (Puissance d'arme +1)" ).querySelector( ".stuffs-entry-trait--unidentified" );
-        TEST.ASSERT.ok( !_chip.classList.contains( "disabled" ), "La puce devrait etre active avec le sort" );
+        TEST.ASSERT.ok( !_chip.classList.contains( "disabled" ), "La puce devrait etre active avec Arcanes qualifié" );
         TEST.ASSERT.notNull( _chip.getAttribute( "onclick" ), "La puce active porte son onclick (event__stuff__identify)" );
         TEST.ASSERT.ok( ( _chip.getAttribute( "onclick" ) || "" ).indexOf( "event__stuff__identify" ) !== -1, "Le onclick route event__stuff__identify" );
     } );
 } );
 
-TEST.RUNNER.register( "[IDENTIFY] clic avec le sort = demande envoyée au MJ (identify_requests), objet toujours non identifié", function () {
+TEST.RUNNER.register( "[IDENTIFY] clic puce = popup des traditions, choix arcanique = demande envoyée au MJ (tradition/compétence/rang)", function () {
     let _store   = {};
     let _restore = TEST_stubRemoteSave( _store, { "uid": "player-uid" } );
     let _promise = Promise.resolve().then( function () {
@@ -117,13 +126,29 @@ TEST.RUNNER.register( "[IDENTIFY] clic avec le sort = demande envoyée au MJ (id
         return TEST.wait();
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
-        _character.getSpells().addSpell( "Identification", null );
+        CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "mastery", "param__adjustment__value": "Arcanes — Qualifié (Q)", "param__adjustment__explanation": "test identification" } );
         CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": "Dague (Puissance d'arme +1)", "param__stuff__unidentified": true } );
         return TEST.wait();
     } ).then( function () {
         let _chip = TEST_identifyCard( "Dague (Puissance d'arme +1)" ).querySelector( ".stuffs-entry-trait--unidentified" );
-        TEST.ASSERT.notNull( _chip.getAttribute( "onclick" ), "La puce devrait etre cliquable (sort connu)" );
+        TEST.ASSERT.notNull( _chip.getAttribute( "onclick" ), "La puce devrait etre cliquable (Arcanes qualifié)" );
         _chip.click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        // la popup « Identifier une magie » s'ouvre : 4 traditions, arcanique
+        // active (Arcanes Q), divine désactivée (Religion non qualifié)
+        let _popup = document.querySelector( "body > .popup .stuffs-identify-popup" );
+        TEST.ASSERT.notNull( _popup, "La popup de choix de tradition devrait etre ouverte" );
+        let _rows = _popup ? _popup.querySelectorAll( ".stuffs-identify-tradition" ) : [];
+        TEST.ASSERT.equal( _rows.length, 4, "4 traditions proposées, obtenu : " + _rows.length );
+        let _arcane_pick = _popup ? _popup.querySelector( ".stuffs-identify-pick[data-tradition='arcane']" ) : null;
+        let _divine_pick = _popup ? _popup.querySelector( ".stuffs-identify-pick[data-tradition='divine']" ) : null;
+        TEST.ASSERT.notNull( _arcane_pick, "Le bouton de la tradition arcanique existe" );
+        TEST.ASSERT.ok( _arcane_pick && !_arcane_pick.classList.contains( "disabled" ), "Tradition arcanique active (Arcanes Q)" );
+        TEST.ASSERT.ok( _divine_pick && _divine_pick.classList.contains( "disabled" ), "Tradition divine désactivée (Religion non qualifié)" );
+        let _arcane_rank = _arcane_pick ? _arcane_pick.parentNode.querySelector( ".stuffs-identify-tradition-rank" ) : null;
+        TEST.ASSERT.ok( _arcane_rank && _arcane_rank.textContent.indexOf( "Q" ) !== -1, "Le rang Q est affiché sur la ligne arcanique, obtenu : " + ( _arcane_rank && _arcane_rank.textContent ) );
+        _arcane_pick.click();
         return TEST.wait( 150 );
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
@@ -134,7 +159,11 @@ TEST.RUNNER.register( "[IDENTIFY] clic avec le sort = demande envoyée au MJ (id
             TEST.ASSERT.equal( _call.stuff_uuid, "weapon__Dague (Puissance d'arme +1)", "La demande porte le uuid de l'objet, obtenu : " + _call.stuff_uuid );
             TEST.ASSERT.equal( _call.item, "Dague", "La demande porte le nom affiché (base), obtenu : " + _call.item );
             TEST.ASSERT.equal( _call.uid, "player-uid", "La demande porte l'uid du demandeur" );
+            TEST.ASSERT.equal( _call.tradition, "arcane", "La demande porte la tradition choisie, obtenu : " + _call.tradition );
+            TEST.ASSERT.equal( _call.skill_label, "Arcanes", "La demande porte la compétence requise, obtenu : " + _call.skill_label );
+            TEST.ASSERT.equal( _call.rank, "Q", "La demande porte le rang du personnage, obtenu : " + _call.rank );
         }
+        TEST.ASSERT.isNull( document.querySelector( "body > .popup .stuffs-identify-popup" ), "La popup devrait etre refermée après le choix" );
         let _st = _character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1)" );
         TEST.ASSERT.ok( _st && _st.isUnidentified(), "L'objet reste non identifié tant que le MJ ne révèle pas" );
         let _feedback = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-identify-feedback" );
@@ -160,7 +189,7 @@ TEST.RUNNER.register( "[IDENTIFY] clic en owner (admin depuis la page du joueur)
         return TEST.wait();
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
-        TEST.ASSERT.equal( _character.hasIdentifySpell(), false, "Pas de sort ici : c'est le rôle owner qui agit" );
+        TEST.ASSERT.equal( _character.canIdentifyAny(), false, "Pas de maîtrise ici : c'est le rôle owner qui agit" );
         let _chip = TEST_identifyCard( "Dague (Puissance d'arme +1)" ).querySelector( ".stuffs-entry-trait--unidentified" );
         TEST.ASSERT.notNull( _chip.getAttribute( "onclick" ), "La puce devrait etre cliquable en owner" );
         _chip.click();

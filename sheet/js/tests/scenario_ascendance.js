@@ -293,7 +293,7 @@ TEST.RUNNER.register( "[ASCENDANCE] infos Général = traits, vitesse, sens, lan
         let _speed_line                    = _pane.querySelector( ".area-combat .combat-line[data-name='speed']" );
         TEST.ASSERT.notNull( _speed_line, "La ligne Vitesse devrait etre rendue dans la zone combat (.area-combat .combat-line)" );
         if ( _speed_line ) {
-            TEST.ASSERT.equal( _speed_line.textContent, "Vitesse : 9 m", "La vitesse de marche d'Elfe devrait etre affichee en ligne cle : valeur, obtenu : " + _speed_line.textContent );
+            TEST.ASSERT.equal( _speed_line.textContent, "Vitesse : " + RACES.formatSpeed( CONTROLLER.Character.current_character.getRace().speed ), "La vitesse de marche devrait etre affichee en ligne cle : valeur avec les cases, obtenu : " + _speed_line.textContent );
         }
         TEST.ASSERT.isNull( _area.querySelector( ".property[data-name='speed']" ), "La zone informations ne devrait plus porter la Vitesse (déplacée en zone combat)" );
         // Sens et langues : listes — entrées gérées non retirables
@@ -339,8 +339,41 @@ TEST.RUNNER.register( "[ASCENDANCE] zone combat du Général (colonne 5) = CA et
         let _speed_line                    = _combat_area.querySelector( ".combat-line[data-name='speed']" );
         TEST.ASSERT.notNull( _speed_line, "La ligne Vitesse devrait etre rendue" );
         if ( _speed_line ) {
-            TEST.ASSERT.equal( _speed_line.textContent, "Vitesse : " + _expected_speed + " m", "La vitesse affichée devrait venir de la race, attendu : Vitesse : " + _expected_speed + " m, obtenu : " + _speed_line.textContent );
+            TEST.ASSERT.equal( _speed_line.textContent, "Vitesse : " + RACES.formatSpeed( _expected_speed ), "La vitesse affichée devrait venir de la race (mètres + cases), attendu : Vitesse : " + RACES.formatSpeed( _expected_speed ) + ", obtenu : " + _speed_line.textContent );
         }
+    } );
+} );
+
+TEST.RUNNER.register( "[ASCENDANCE] vitesse en demi-mètres = 7,5m (5c) (Humain 25 ft)", function () {
+    // Humain = 25 ft = 7,5 m : l'ancien scrap tronquait à 7 (parseInt sur
+    // "7,5 mètres"), la donnée vaut 7.5 et l'affichage ajoute les cases
+    TEST_openRacePopup();
+    return TEST.clickTab( "body > .popup", "Humain" ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+        return TEST.wait();
+    } ).then( function () {
+        let _character                  = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getRace().getValue(), "Humain", "La race devrait etre Humain" );
+        TEST.ASSERT.equal( _character.getRace().speed, 7.5, "La vitesse de Humain devrait valoir 7,5 (25 ft), obtenu : " + _character.getRace().speed );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane                       = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
+        let _speed_line                 = _pane ? _pane.querySelector( ".area-combat .combat-line[data-name='speed']" ) : null;
+        TEST.ASSERT.notNull( _speed_line, "La ligne Vitesse devrait etre rendue" );
+        if ( _speed_line ) {
+            TEST.ASSERT.equal( _speed_line.textContent, "Vitesse : 7,5m (5c)", "Affichage « 7,5m (5c) » (virgule + cases), obtenu : " + _speed_line.textContent );
+        }
+        // Nettoyage : retour à Elfe pour laisser la suite propre
+        TEST_openRacePopup();
+        return TEST.clickTab( "body > .popup", "Elfe" );
+    } ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+        return TEST.wait();
+    } ).then( function () {
+        let _character                  = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getRace().getValue(), "Elfe", "Nettoyage : retour à Elfe, obtenu : " + _character.getRace().getValue() );
     } );
 } );
 

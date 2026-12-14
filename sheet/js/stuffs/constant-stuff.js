@@ -93,9 +93,16 @@ STUFF.CONSUMABLE_TRAIT = "Consommable";
 // (nom de base affiché, trait « Magique » masqué) tant qu'il n'est pas identifié
 STUFF.UNIDENTIFIED_TRAIT = "À identifier";
 STUFF.MAGIC_TRAIT        = "Magique";
-// Le sort d'identification PF2e (« Identification ») : toute orthographe
-// contenant « identif » est acceptée
-STUFF.IDENTIFY_SPELL_RE  = /identif/i;
+// PF2 « Identifier une magie » : la compétence d'identification dépend de
+// la TRADITION de l'objet (le dataset ne la porte pas — elle est choisie au
+// clic dans la popup) ; il faut au moins être entraîné (rang I) dans cette
+// compétence. Le test est secret, contre un DD fixé par le MJ
+STUFF.IDENTIFY_TRADITIONS = [
+    { "key": "arcane",  "label": "Arcanique", "skill_label": "Arcanes" },
+    { "key": "divine",  "label": "Divine",    "skill_label": "Religion" },
+    { "key": "occulte", "label": "Occulte",   "skill_label": "Occultisme" },
+    { "key": "primale", "label": "Primale",   "skill_label": "Nature" }
+];
 
 // The storage locations of the inventory (PF2 : the character wears
 // the equipped stuff, carries the backpack, leaves the rest somewhere

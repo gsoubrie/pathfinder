@@ -43,7 +43,7 @@ body {
 /* Libellé flottant + balai rouge d'effacement */
 .field { position: relative; }
 
-.field input, .field textarea {
+.field input, .field textarea, .field select {
     width         : 100%;
     background    : var(--c-bg-inset);
     border        : 1px solid var(--c-border-dark);
@@ -56,7 +56,7 @@ body {
 }
 
 .field textarea { resize: vertical; min-height: 32px; }
-.field input:focus, .field textarea:focus { border-color: var(--c-gold); }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--c-gold); }
 
 .field label {
     position       : absolute;
@@ -71,7 +71,8 @@ body {
 .field input:focus ~ label,
 .field input:not(:placeholder-shown) ~ label,
 .field textarea:focus ~ label,
-.field textarea:not(:placeholder-shown) ~ label {
+.field textarea:not(:placeholder-shown) ~ label,
+.field select ~ label {
     top          : -7px;
     font-size    : 10px;
     font-style   : normal;
@@ -480,4 +481,41 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 .identify-hint {
     color     : var(--c-text-muted);
     font-size : 12px;
+}
+
+.loot-inherit-row {
+    align-items   : flex-end;
+    display       : flex;
+    gap           : var(--s-md);
+    grid-column   : 1 / -1;
+}
+
+.loot-inherit-chips {
+    display : flex;
+    flex-wrap: wrap;
+    gap     : var(--s-xs, 4px);
+    margin  : var(--s-xs, 4px) 0 var(--s-sm);
+}
+
+.loot-inherit-chips:empty {
+    display : none;
+}
+
+.loot-inherit-chip {
+    background    : var(--c-bg-card);
+    border        : var(--b-thin, 1px) solid var(--c-gold-dark, #8B6914);
+    border-radius : var(--r-sm);
+    font-size     : 12px;
+    padding       : 2px 4px 2px 8px;
+}
+
+.loot-inherit-remove {
+    color      : var(--c-text-muted);
+    cursor     : pointer;
+    font-weight: bold;
+    padding    : 0 4px;
+}
+
+.loot-inherit-remove:hover {
+    color : var(--c-gold-light, #F0D060);
 }

@@ -31,6 +31,17 @@ MASTERY.getHigherRank = function ( rank_a, rank_b ) {
 };
 
 /**
+ * PF2 "trained" gate: the rank must be at least "Q" (Qualifié) — "I"
+ * (Inexperimenté) and null do not count as trained.
+ *
+ * @param {string|null} rank  Rank short letter, ex: "Q"
+ * @returns {boolean}
+ */
+MASTERY.isTrainedOrMore = function ( rank ) {
+    return !!rank && MASTERY.ORDER[ rank ] !== undefined && MASTERY.ORDER[ rank ] >= MASTERY.ORDER[ "Q" ];
+};
+
+/**
  * Rank right above the given one, "Q" when the skill is not trained yet.
  *
  * @param {string|null} rank  Rank short letter, ex: "Q"

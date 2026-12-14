@@ -31,8 +31,9 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
     REMOTE.Save.isConfigured = function () { return true; };
     REMOTE.Save.whenAuth     = function () { return Promise.resolve( user ); };
     REMOTE.Save._pushAs      = function ( u, uuid, data, name ) {
+        let _created  = !store[ uuid ];
         store[ uuid ] = { "save": data, "name": name, "owner": u.uid };
-        return Promise.resolve( true );
+        return Promise.resolve( { "ok": true, "created": _created } );
     };
     REMOTE.Save.push         = function ( uuid, data, name ) {
         return REMOTE.Save.whenAuth().then( function ( u ) {
@@ -92,8 +93,18 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
     };
     // Stub des demandes d'identification : enregistrées en mémoire
     REMOTE.Save.__identify_calls = [];
-    REMOTE.Save.createIdentifyRequest = function ( character_uuid, character_name, stuff_uuid, item_label, user ) {
-        REMOTE.Save.__identify_calls.push( { "character": character_uuid, "character_name": character_name, "stuff_uuid": stuff_uuid, "item": item_label, "uid": user ? user.uid : null } );
+    REMOTE.Save.createIdentifyRequest = function ( character_uuid, character_name, stuff_uuid, item_label, user, identify ) {
+        REMOTE.Save.__identify_calls.push( {
+            "character"      : character_uuid,
+            "character_name" : character_name,
+            "stuff_uuid"     : stuff_uuid,
+            "item"           : item_label,
+            "uid"            : user ? user.uid : null,
+            "tradition"      : identify ? identify.tradition : null,
+            "tradition_label": identify ? identify.tradition_label : null,
+            "skill_label"    : identify ? identify.skill_label : null,
+            "rank"           : identify ? identify.rank : null
+        } );
         return Promise.resolve( true );
     };
     return function () {
@@ -239,4 +250,26 @@ TEST.RUNNER.register( "[SAVE FIRESTORE] init avec uuid en casse différente (?id
         TEST.ASSERT.equal( CONTROLLER.Character.current_character.getUUID(), "CaseTest", "Le personnage booté devrait porter l'uuid canonique, obtenu : " + CONTROLLER.Character.current_character.getUUID() );
         TEST.ASSERT.equal( CONTROLLER.Character.current_character.getRace().getValue(), "Elfe", "La race devrait venir du save remote (fixture Elfe), obtenue : " + CONTROLLER.Character.current_character.getRace().getValue() );
     } ), function () { _restore(); _script.remove(); TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[SAVE FIRESTORE] création d'un doc (feuille sans ?id=) = ?id=<uuid> posé dans l'URL au save", function () {
+    let _store    = {};
+    let _restore  = TEST_stubRemoteSave( _store, { "uid": "test-uid" } );
+    TEST.RESET.sheet();
+    let _uuid     = CONTROLLER.Character.current_character.getUUID();
+    TEST.ASSERT.isNull( new URLSearchParams( location.search ).get( "id" ), "Pre-condition : pas de ?id= dans l'URL, obtenu : " + new URLSearchParams( location.search ).get( "id" ) );
+    CONTROLLER.Character.save( "base", null );
+    return TEST.withCleanup( TEST.wait().then( function () {
+        TEST.ASSERT.ok( _store[ _uuid ], "Le doc devrait avoir été créé dans le store avec l'uuid " + _uuid );
+        TEST.ASSERT.equal( new URLSearchParams( location.search ).get( "id" ), _uuid, "Après création Firestore, l'URL devrait porter ?id=<uuid> (un rechargement retombe sur ce perso), obtenu : " + new URLSearchParams( location.search ).get( "id" ) );
+        let _before = location.search;
+        CONTROLLER.Character.save( "base", null );
+        return TEST.wait().then( function () {
+            TEST.ASSERT.equal( location.search, _before, "Second save (doc existant, created=false) : l'URL ne bouge pas, obtenue : " + location.search );
+        } );
+    } ), function () {
+        history.replaceState( null, "", location.pathname );
+        _restore();
+        TEST.RESET.sheet();
+    } );
 } );

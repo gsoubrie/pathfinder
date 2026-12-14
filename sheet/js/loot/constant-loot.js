@@ -278,6 +278,56 @@ LOOT.lineBadge = function ( text ) {
 };
 
 //********************************************  ROLL  **************************************************//
+// Cumulative templates: resolves the EFFECTIVE template at send time — the
+// inherited lines first (in inherits order, recursively), then the own
+// lines ; fixed coins are summed, notes are joined with " — ". Dedup by
+// template name, cycles ignored, a template never inherits itself (the admin
+// selector excludes it). Templates without "inherits" resolve to themselves.
+// Returns a rollable template { name, lines, coins, note } + inherited_names
+LOOT.resolveTemplate = function ( template, all_templates ) {
+    let visited         = {};
+    let lines           = [];
+    let coins           = {};
+    let notes           = [];
+    let inherited_names = [];
+    let collect         = function ( tpl ) {
+        if ( !tpl || visited[ tpl.name ] ) {
+            return;
+        }
+        visited[ tpl.name ] = true;
+        ( tpl.inherits || [] ).forEach( function ( name ) {
+            let parent = null;
+            ( all_templates || [] ).forEach( function ( t ) {
+                if ( t.name === name ) {
+                    parent = t;
+                }
+            } );
+            if ( parent && !visited[ parent.name ] ) {
+                inherited_names.push( name );
+            }
+            collect( parent );
+        } );
+        ( tpl.lines || [] ).forEach( function ( l ) {
+            lines.push( l );
+        } );
+        let tpl_coins = tpl.coins || {};
+        for ( let c in tpl_coins ) {
+            coins[ c ] = ( coins[ c ] || 0 ) + tpl_coins[ c ];
+        }
+        if ( tpl.note ) {
+            notes.push( tpl.note );
+        }
+    };
+    collect( template );
+    return {
+        "name"            : template.name,
+        "lines"           : lines,
+        "coins"           : coins,
+        "note"            : notes.join( " — " ),
+        "inherited_names" : inherited_names
+    };
+};
+
 // Rolls ONE template, ONCE, at send time (never at template creation):
 // every USE of a template is rolled independently, and the result of a roll
 // is shared as-is by every checked character.
@@ -291,6 +341,9 @@ LOOT.rollTemplate = function ( template ) {
         "note" : template.note || "",
         "rolls": []
     };
+    if ( template.inherited_names && template.inherited_names.length ) {
+        result.rolls.push( "hérite de " + template.inherited_names.join( ", " ) );
+    }
     for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
         let coin_key = LOOT.COIN_KEYS[ c ];
         result.coins[ coin_key ] = parseInt( template.coins && template.coins[ coin_key ], 10 ) || 0;
@@ -336,13 +389,25 @@ LOOT.rollTemplate = function ( template ) {
     return result;
 };
 
+// Correlation of a loot line with the stuffs dataset, resolved AT SEND time
+// (admin.html loads the same STUFFS dataset): the pick on the player side
+// then creates a proper equipment entry (kind__value uuid). Without the
+// dataset loaded the kind stays undefined and the player falls back to
+// LOOT.getKindOfName at pick time (old saves)
+LOOT.correlateLine = function ( line ) {
+    if ( typeof STUFFS !== "undefined" && STUFFS.getByName ) {
+        line.kind = STUFFS.getKindKeyOfData( STUFFS.getByName( line.item ) );
+    }
+    return line;
+};
+
 // The entry pushed into save.loot of each checked character: one entry per
 // roll, the uuid makes it unique (no dedup — each send is a new corpse).
 // qty = remaining (pickable), qty_total = rolled total; same for the coins.
 LOOT.buildLootEntry = function ( result ) {
     let lines = [];
     for ( let i = 0, _size_i = result.lines.length; i < _size_i; i++ ) {
-        lines.push( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": !!result.lines[ i ].unidentified } );
+        lines.push( LOOT.correlateLine( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": !!result.lines[ i ].unidentified } ) );
     }
     let coins = {}, coins_total = {};
     for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {

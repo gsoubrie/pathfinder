@@ -409,53 +409,89 @@ CHARACTER.Current.prototype = {
             case "event__loot__reloaded":
                 this.windows.doActionAfterContentChildren( event_name, params );
                 return;
-            // « À identifier » : demande d'identification d'un objet magique.
-            // Le propriétaire (admin depuis la page du joueur) révèle direct ;
-            // sinon le sort « Identification » est requis et la demande part
-            // au MJ (collection identify_requests, onglet admin « Identification »)
+            // « À identifier » (owner seulement — le contrôleur ouvre la popup
+            // de choix de tradition sinon) : révélation directe par le
+            // propriétaire (admin depuis la page du joueur)
             case "event__stuff__identify": {
                 let stuff = this.stuffs.getContentByUUID( params[ "param__stuff__kind" ] + "__" + params[ "param__stuff__value" ] );
                 if ( !stuff || !stuff.isUnidentified() ) {
                     return;
                 }
-                let self           = this;
-                let notify         = function ( status ) {
+                let self   = this;
+                let notify = function ( status ) {
                     self.windows.doActionAfterContentChildren( "event__stuff__identified", {
                         "param__stuff__kind"  : stuff.getKind(),
                         "param__stuff__value" : stuff.value,
                         "param__stuff__status": status
                     } );
                 };
-                let reveal_locally = function () {
-                    stuff.setData( "unidentified", false );
-                    self.stuffs.pushBulkCounters( self );
-                    if ( REMOTE.Save.isConfigured() ) {
-                        REMOTE.Save.push( self.uuid, self.getDataToSave(), self.getNameObject().getValue() );
-                    }
-                    notify( "revealed" );
-                };
-                if ( this.hasIdentifySpell() ) {
-                    if ( REMOTE.Save.isConfigured() ) {
-                        REMOTE.Save.whenAuth().then( function ( user ) {
-                            REMOTE.Save.createIdentifyRequest( self.uuid, self.getNameObject().getValue(), stuff.getUUID(), stuff.getDisplayName(), user ).then( function ( ok ) {
-                                notify( ok ? "sent" : "error" );
-                            } );
-                        } );
-                    }
-                    else {
-                        notify( "error" );
-                    }
-                    return;
-                }
                 REMOTE.Save.fetchDoc( this.uuid ).then( function ( doc ) {
                     let user = REMOTE.Save.user;
                     if ( doc && user && doc.owner === user.uid ) {
-                        reveal_locally();
+                        stuff.setData( "unidentified", false );
+                        self.stuffs.pushBulkCounters( self );
+                        if ( REMOTE.Save.isConfigured() ) {
+                            REMOTE.Save.push( self.uuid, self.getDataToSave(), self.getNameObject().getValue() );
+                        }
+                        notify( "revealed" );
                     }
                     else {
                         notify( "denied" );
                     }
                 } );
+                return;
+            }
+            // « Identifier une magie » (PF2) : la popup de choix de tradition a
+            // validé une tradition. Si le personnage est au moins qualifié
+            // (rang Q ou plus) dans la compétence de cette tradition, la demande part
+            // au MJ avec tradition + compétence + rang (son jet est secret,
+            // contre son DD) ; en owner, révélation directe
+            case "event__stuff__identify_commit": {
+                let stuff = this.stuffs.getContentByUUID( params[ "param__stuff__kind" ] + "__" + params[ "param__stuff__value" ] );
+                if ( !stuff || !stuff.isUnidentified() ) {
+                    return;
+                }
+                let info = this.getIdentifyInfo( params[ "param__tradition__key" ] );
+                let self = this;
+                let notify = function ( status, extra ) {
+                    self.windows.doActionAfterContentChildren( "event__stuff__identified", {
+                        "param__stuff__kind"    : stuff.getKind(),
+                        "param__stuff__value"   : stuff.value,
+                        "param__stuff__status"  : status,
+                        "param__stuff__skill"   : extra || ""
+                    } );
+                };
+                if ( !info || !MASTERY.isTrainedOrMore( info.rank ) ) {
+                    notify( "untrained", info ? info.skill_label : "" );
+                    return;
+                }
+                if ( CONTROLLER.Character.remote_access === "owner" ) {
+                    REMOTE.Save.fetchDoc( this.uuid ).then( function ( doc ) {
+                        let user = REMOTE.Save.user;
+                        if ( doc && user && doc.owner === user.uid ) {
+                            stuff.setData( "unidentified", false );
+                            self.stuffs.pushBulkCounters( self );
+                            if ( REMOTE.Save.isConfigured() ) {
+                                REMOTE.Save.push( self.uuid, self.getDataToSave(), self.getNameObject().getValue() );
+                            }
+                            notify( "revealed" );
+                        }
+                        else {
+                            notify( "denied" );
+                        }
+                    } );
+                    return;
+                }
+                if ( REMOTE.Save.isConfigured() ) {
+                    REMOTE.Save.whenAuth().then( function ( user ) {
+                        REMOTE.Save.createIdentifyRequest( self.uuid, self.getNameObject().getValue(), stuff.getUUID(), stuff.getDisplayName(), user, info ).then( function ( ok ) {
+                            notify( ok ? "sent" : "error" );
+                        } );
+                    } );
+                }
+                else {
+                    notify( "error" );
+                }
                 return;
             }
             case "event__stuff__add":
@@ -1148,7 +1184,7 @@ CHARACTER.Current.prototype = {
             let line  = entry.getLine( index );
             if ( line ) {
                 entry.takeLine( index, qty );
-                this.stuffs.addStuffQuantity( LOOT.getKindOfName( line.item ), line.item, qty, STUFF.DEFAULT_LOCATION, line.unidentified );
+                this.stuffs.addStuffQuantity( line.kind, line.item, qty, STUFF.DEFAULT_LOCATION, line.unidentified );
             }
         }
         this.stuffs.pushBulkCounters( this );
@@ -1177,11 +1213,30 @@ CHARACTER.Current.prototype = {
     getCantrips: function () {
         return this.cantrips;
     },
-    // The character knows the Identify spell (« Identification ») : any known
-    // spell whose name matches /identif/i counts
-    hasIdentifySpell: function () {
-        for ( let i = 0, _size_i = this.spells.getSize(); i < _size_i; i++ ) {
-            if ( STUFF.IDENTIFY_SPELL_RE.test( this.spells.getContent( i ).value ) ) {
+    // PF2 « Identifier une magie » : compétence selon la tradition de l'objet
+    // (choisie dans la popup), avec le rang actuel du personnage (null = non
+    // qualifié — il faut au moins le rang Q, Qualifié)
+    getIdentifyInfo: function ( tradition_key ) {
+        for ( let i = 0, _size_i = STUFF.IDENTIFY_TRADITIONS.length; i < _size_i; i++ ) {
+            let trad = STUFF.IDENTIFY_TRADITIONS[ i ];
+            if ( trad.key === tradition_key ) {
+                let slot = MASTERY.getSkillSlot( trad.skill_label );
+                return {
+                    "tradition"      : trad.key,
+                    "tradition_label": trad.label,
+                    "skill_label"    : trad.skill_label,
+                    "rank"           : this.getMasteries().getFinalRank( this, slot )
+                };
+            }
+        }
+        return null;
+    },
+    // Au moins une tradition identifiable = qualifié (rang Q ou plus) dans
+    // la compétence d'au moins une des quatre traditions
+    canIdentifyAny: function () {
+        for ( let i = 0, _size_i = STUFF.IDENTIFY_TRADITIONS.length; i < _size_i; i++ ) {
+            let info = this.getIdentifyInfo( STUFF.IDENTIFY_TRADITIONS[ i ].key );
+            if ( info && MASTERY.isTrainedOrMore( info.rank ) ) {
                 return true;
             }
         }

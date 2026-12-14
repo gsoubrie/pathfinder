@@ -277,7 +277,7 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__stuff__equip":
 
-            case "event__stuff__identify":
+            case "event__stuff__identify_commit":
 
 
             case "event__coins__operation":
@@ -443,6 +443,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__coins__commit_operation":
 
+            case "event__stuff__identify_pick":
+
                 this.edition_popup.doActionAfter( event_name, params );
 
                 break;
@@ -536,6 +538,24 @@ CONTROLLER.Character = (function ( self ) {
             case "event__stuff__open_edit_popup":
 
                 this.edition_popup = new CHARACTER.StuffEditPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ] );
+
+                break;
+
+            // « À identifier » : en owner le personnage révèle direct, sinon
+            // la popup de choix de la tradition s'ouvre (compétence selon la
+            // tradition, au moins entraîné requis — PF2 « Identifier une magie »)
+            case "event__stuff__identify":
+
+                if ( this.remote_access === "owner" ) {
+
+                    this.current_character.doActionAfter( event_name, params );
+
+                }
+                else {
+
+                    this.edition_popup = new CHARACTER.StuffIdentifyPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ] );
+
+                }
 
                 break;
 
@@ -705,17 +725,24 @@ CONTROLLER.Character = (function ( self ) {
             if ( _button ) {
                 _button.setAttribute( "title", pushed ? "Sauvegardé sur Firestore" : "Firestore injoignable — export fichier local" );
             }
+            // Création Firestore (feuille ouverte sans ?id=, uuid généré au
+            // boot) : l'URL gagne ?id=<uuid> pour qu'un rechargement retombe
+            // sur ce personnage au lieu d'une feuille vide neuve
+            let _created = !!( pushed && pushed.created );
+            if ( _created && !new URLSearchParams( location.search ).get( "id" ) ) {
+                history.replaceState( null, "", location.pathname + "?id=" + uuid );
+            }
             if ( save_mode === "json" ) {
                 let _json_name = file_name || CHARACTER.SavePopup.getDefaultJsonFileName( self.current_character );
                 if ( _json_name.slice( -5 ).toLowerCase() !== ".json" ) {
                     _json_name += ".json";
                 }
                 self._downloadFile( self.getJsonFileContent(), _json_name, "application/json" );
-                self._showSaveToast( "Backup téléchargé : " + _json_name );
+                self._showSaveToast( "Backup téléchargé : " + _json_name + ( _created ? " — aussi créé sur Firestore (?id= posé dans l'URL)" : "" ) );
                 return;
             }
             if ( pushed ) {
-                self._showSaveToast( "Sauvegardé sur Firestore" );
+                self._showSaveToast( _created ? "Créé sur Firestore — ?id=" + uuid + " posé dans l'URL" : "Sauvegardé sur Firestore" );
                 return;
             }
             self._downloadFile( self.getSaveFileContent(), uuid + ".js", "application/javascript" );

@@ -99,6 +99,22 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   résultat d'un tirage est poussé tel quel dans `save.loot` de CHAQUE
   personnage coché (une entrée `LOOT.buildLootEntry` par tirage, uuid unique,
   pas de dédup) ; journal = une ligne par tirage avec le détail des jets.
+  **Corrélation à l'envoi** (2026-12-14) : chaque ligne de l'entrée envoyée
+  porte son `kind` résolu dans la base STUFFS (`LOOT.correlateLine`, appelé par
+  `LOOT.buildLootEntry` — admin.html charge le même dataset, la garde
+  `typeof STUFFS` garde `constant-loot.js` pur sans dataset) ; la prise côté
+  joueur lit `line.kind` (uuid d'équipement `kind__value`), et les vieux saves
+  sans kind le résolvent à la relecture via `LOOT.getKindOfName`.
+  **Templates cumulatifs** (2026-12-14) : champ optionnel `inherits`
+  (tableau de noms de templates) sur chaque template de loot — formulaire
+  admin « Hérite de » (select des autres templates + chips retirables,
+  dédup, le template en édition exclu). À l'envoi, `LOOT.resolveTemplate(
+  tpl, loot_templates )` fusionne AVANT le tirage : lignes des hérités
+  d'abord (ordre des inherits, récursif), puis lignes propres ; coins fixes
+  sommés ; notes jointes « — » ; dédup par nom et cycles ignorés (visited).
+  `LOOT.rollTemplate` reçoit le template résolu et cite les hérités en tête du
+  journal (`hérite de …`) ; le nom de l'entrée envoyée reste celui du template
+  coché. Le badge de la liste affiche « + hérite de … ».
   **Formulaire guidé (2026-12-09, POC `C:\dev\poc\loot-edition` validé)** :
   admin.html onglet Loot ne saisit PLUS la syntaxe — 3 sections (Contenu /
   Objets de valeur / Argent porté), chaque ligne = sélecteur de mode
@@ -160,8 +176,11 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   Hors ligne = prise locale directe. La fenêtre Équipement écoute
   `event__loot__taken` (soldes, journal « Fouille : … », sac à dos re-rendus)
   et se recalcule aussi à l'activation de son onglet.
-  En tête de section : 🔄 (`event__loot__reload_remote` = relit save.loot +
-  claims, `event__loot__reloaded`) et ✕ « tout nettoyer »
+  En tête de PAGE (`.notif-header`, rendu dès que Firestore est configuré,
+  même liste vide — 2026-12-14) : 🔄 qui lance `event__notes__reload_remote`
+  = relit save.notes (infos) + save.loot + claims en une fois, donc toutes
+  les notifications non récupérées sans F5 ; feedback en tête
+  (`.notif-feedback`). Dans la section loot ne reste que ✕ « tout nettoyer »
   (`event__loot__clean` : `removeAllLoot()` + push immédiat pour que le 🔄
   ne les remette pas). Les claims lus sont posés sur l'entrée
   (`event__loot__claims` → `entry.setClaims`) et les lignes prises par les
@@ -190,6 +209,22 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   (`event__stuff__identified` : revealed / sent / denied / error, feedback
   `.stuffs-identify-feedback`). `STUFFS.getByName` retombe sur le nom de
   base pour reconnaître l'objet. Tests : `scenario_identification.js`.
+- **Identification PF2 « Identifier une magie »** (2026-12-14) : la règle
+  ne passe plus par un sort mais par la TRADITION de l'objet (le dataset ne
+  la porte pas, elle est choisie au clic). `STUFF.IDENTIFY_TRADITIONS` =
+  Arcanique→Arcanes, Divine→Religion, Occulte→Occultisme, Primale→Nature.
+  Il faut au moins être qualifié (rang Q+, `MASTERY.isTrainedOrMore` — « I »
+  = Inexpérimenté ne compte PAS) dans la compétence de la tradition choisie.
+  Clic sur la puce (active si `character.canIdentifyAny()` ou owner) =
+  `event__stuff__identify` : en owner, révélation directe ; sinon le
+  contrôleur ouvre `CHARACTER.StuffIdentifyPopup` (slot `edition_popup`, une
+  ligne par tradition avec compétence + rang, désactivée si non qualifié) ;
+  le choix émet `event__stuff__identify_pick` → `event__stuff__identify_commit`
+  (personnage) qui pousse la demande dans `identify_requests` avec
+  `tradition`/`tradition_label`/`skill_label`/`rank` (test SECRET du MJ
+  contre son DD). L'admin voit ces champs et peut répondre « Révéler » ou
+  « Échec » (supprime la demande). Statuts notifiés : revealed / sent /
+  untrained / denied / error. Tests : `scenario_identification.js`.
 - Sujet « Divinités » de la Bibliothèque (puce en dernier, 2026-12-03) :
   liste alphabétique des entrées `deity` du compendium (`OBJECT.getKnownDeities`),
   carte = tag Divinité + key line « Domaines : … — Arme : … — Font : … —
@@ -3340,7 +3375,13 @@ fermeture de l'overlay ou fetch null → `_boot` local synchrone
 (`sheet/save/*.js`, inchangé). `save()` (bouton 💾 existant) :
 `REMOTE.Save.push(...)` avec `owner: uid` (relance après login si pas
 connecté) ; si push false (pas configuré/réseau/règles) → fallback
-inchangé (console.log + téléchargement Blob). Logs `[REMOTE]` en console
+inchangé (console.log + téléchargement Blob). `_pushAs` retourne
+`{ ok, created }` : à la CRÉATION d'un doc (feuille ouverte sans `?id=`,
+uuid généré au boot), `save()` pose `?id=<uuid>` dans l'URL
+(`history.replaceState`) — sinon chaque rechargement générait un nouvel
+uuid et retombait sur une feuille vide (2026-12-14). `TEST.RESET.sheet()`
+nettoie l'URL (replaceState sans paramètre) pour ne pas hériter d'un ?id=
+posé par un test. Logs `[REMOTE]` en console
 (prêt / auth / push OK / push refusé). Tests : `scenario_save_firestore.js`
 (stub en mémoire de isConfigured/whenAuth/_pushAs/fetch/askLogin, zéro
 réseau) : push avec uuid + owner + contenu, init depuis le remote, fallback

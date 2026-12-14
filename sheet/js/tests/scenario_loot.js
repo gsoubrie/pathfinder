@@ -108,7 +108,8 @@ TEST.RUNNER.register( "[LOOT] réception = boutons Tout + raccourcis, croix ✕ 
         TEST.ASSERT.ok( !_section.classList.contains( "hidden" ), "La section loot devrait etre visible" );
         TEST.ASSERT.equal( _section.querySelector( ".notes-loot-title" ).textContent.indexOf( "Loot à fouiller (1)" ) !== -1, true, "Le titre devrait porter le compte, obtenu : " + _section.querySelector( ".notes-loot-title" ).textContent );
         TEST.ASSERT.notNull( _section.querySelector( ".notes-loot-clean" ), "La croix ✕ « tout nettoyer » devrait etre en tête de section" );
-        TEST.ASSERT.isNull( _section.querySelector( ".notes-loot-refresh" ), "Pas de 🔄 sans Firestore configuré" );
+        TEST.ASSERT.isNull( _section.querySelector( ".notes-loot-refresh" ), "Pas de 🔄 dans la section loot (il vit en tête de page)" );
+        TEST.ASSERT.isNull( TEST_lootPane().querySelector( ".notif-refresh" ), "Pas de 🔄 en tête sans Firestore configuré" );
         let _card      = _section.querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
         TEST.ASSERT.notNull( _card, "La carte du loot devrait etre rendue avec son data-uuid" );
         if ( !_card ) {
@@ -385,6 +386,8 @@ TEST.RUNNER.register( "[LOOT] claim serveur : « pris par Milo » affiché, « D
         TEST.ASSERT.notNull( _fleche, "Les flèches sont au sac" );
         if ( _fleche ) {
             TEST.ASSERT.equal( _fleche.quantity, 5, "5 flèches au sac, obtenues : " + _fleche.quantity );
+            TEST.ASSERT.equal( _fleche.getKind(), LOOT.getKindOfName( "Flèche" ), "Le kind de l'entrée d'équipement vient de la corrélation de la ligne, attendu : " + LOOT.getKindOfName( "Flèche" ) + ", obtenu : " + _fleche.getKind() );
+            TEST.ASSERT.equal( _fleche.getUUID(), LOOT.getKindOfName( "Flèche" ) + "__Flèche", "L'uuid de l'entrée est kind__value, obtenu : " + _fleche.getUUID() );
         }
         TEST.ASSERT.equal( _entry.getLineRemaining( 2 ), 5, "Restante 5, obtenue : " + _entry.getLineRemaining( 2 ) );
         TEST.ASSERT.equal( REMOTE.Save.__claim_calls.length, 2, "Deux claims envoyés au total" );
@@ -427,8 +430,8 @@ TEST.RUNNER.register( "[LOOT] 🔄 de la section = fusion save.loot + claims lus
         _store[ _uuid ] = { "save": { "loot": [ _remote_gobelin, _remote_new ] }, "name": _uuid, "owner": "test-uid" };
         return TEST.wait( 150 );
     } ).then( function () {
-        let _refresh = TEST_lootPane().querySelector( ".notes-loot-refresh" );
-        TEST.ASSERT.notNull( _refresh, "Le bouton 🔄 de la section devrait etre rendu (stub Firestore)" );
+        let _refresh = TEST_lootPane().querySelector( ".notif-header .notif-refresh" );
+        TEST.ASSERT.notNull( _refresh, "Le bouton 🔄 en tête de page devrait etre rendu (stub Firestore)" );
         _refresh.click();
         return TEST.wait( 200 );
     } ).then( function () {
@@ -703,5 +706,65 @@ TEST.RUNNER.register( "[LOOT] formulaire guidé : génération de syntaxe, runes
     TEST.ASSERT.equal( LOOT.lineBadge( "25% Épée longue / Dague" ), "25% de chance · Épée longue  sinon  Dague", "lineBadge repli, obtenu : " + LOOT.lineBadge( "25% Épée longue / Dague" ) );
     TEST.ASSERT.equal( LOOT.lineBadge( "3d6 pa" ), "3d6 pa", "lineBadge dés monnaie, obtenu : " + LOOT.lineBadge( "3d6 pa" ) );
     TEST.ASSERT.equal( LOOT.lineBadge( "2 Ration de voyage" ), "×2 Ration de voyage", "lineBadge qty, obtenu : " + LOOT.lineBadge( "2 Ration de voyage" ) );
+    return Promise.resolve();
+} );
+
+TEST.RUNNER.register( "[LOOT] corrélation à l'envoi : chaque ligne de l'entrée envoyée porte son kind résolu dans STUFFS", function () {
+    let _res   = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "2 Épée longue" }, { "text": "1 Bidule inventé" } ], "coins": {} } );
+    let _entry = LOOT.buildLootEntry( _res );
+    TEST.ASSERT.equal( _entry.lines.length, 2, "Deux lignes tirées, obtenues : " + _entry.lines.length );
+    if ( _entry.lines.length === 2 ) {
+        TEST.ASSERT.equal( _entry.lines[ 0 ].kind, LOOT.getKindOfName( "Épée longue" ), "La ligne « Épée longue » porte le kind résolu dans STUFFS, attendu : " + LOOT.getKindOfName( "Épée longue" ) + ", obtenu : " + _entry.lines[ 0 ].kind );
+        TEST.ASSERT.equal( _entry.lines[ 1 ].kind, "other", "Un nom hors dataset retombe sur « other », obtenu : " + _entry.lines[ 1 ].kind );
+    }
+    // Relecture côté joueur : le kind posé à l'envoi est conservé, et un vieux
+    // save sans kind le résout à la relecture (même repli que la prise)
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) { return Promise.resolve(); }
+    _character.getLoot().updateData( [ _entry, { "uuid": "loot__corr_old", "name": "vieux save", "lines": [ { "item": "Cotte de mailles", "qty": 1, "qty_total": 1 } ], "coins": {}, "coins_total": {}, "note": "", "rolls": [], "found": false } ] );
+    let _new_entry = _character.getLoot().getContentByUUID( _entry.uuid );
+    TEST.ASSERT.notNull( _new_entry, "L'entrée envoyée est relue" );
+    if ( _new_entry ) {
+        TEST.ASSERT.equal( _new_entry.getLineKind( 0 ), LOOT.getKindOfName( "Épée longue" ), "Ligne envoyée avec kind : conservé à la relecture, obtenu : " + _new_entry.getLineKind( 0 ) );
+    }
+    let _old_entry = _character.getLoot().getContentByUUID( "loot__corr_old" );
+    TEST.ASSERT.notNull( _old_entry, "L'entrée de vieux save est relue" );
+    if ( _old_entry ) {
+        TEST.ASSERT.equal( _old_entry.getLineKind( 0 ), LOOT.getKindOfName( "Cotte de mailles" ), "Vieux save sans kind : résolu à la relecture via STUFFS, obtenu : " + _old_entry.getLineKind( 0 ) );
+    }
+    // Nettoyage pour laisser la suite propre
+    _character.getLoot().removeAllLoot();
+    _character.doActionAfter( "event__loot__reloaded", { "param__loot__status": "ok", "param__loot__count": 0, "param__loot__kept": 0 } );
+    return TEST.wait();
+} );
+
+TEST.RUNNER.register( "[LOOT] templates cumulatifs : resolveTemplate fusionne lignes/coins/notes (hérités d'abord, récursif, dédup, cycles ignorés)", function () {
+    let _templates = [
+        { "name": "Voleur", "lines": [ { "text": "2d6 pa" }, { "text": "Dague" } ], "coins": { "pa": 5 }, "note": "note voleur" },
+        { "name": "Garde", "inherits": [ "Voleur" ], "lines": [ { "text": "Épée longue" } ], "coins": { "pa": 2, "po": 1 }, "note": "" },
+        { "name": "Assassin", "inherits": [ "Garde", "Voleur" ], "lines": [ { "text": "Potion de soins" } ], "coins": { "po": 3 }, "note": "note assassin" },
+        { "name": "CycleA", "inherits": [ "CycleB" ], "lines": [ { "text": "A" } ], "coins": {}, "note": "" },
+        { "name": "CycleB", "inherits": [ "CycleA" ], "lines": [ { "text": "B" } ], "coins": {}, "note": "" }
+    ];
+    // Assassin hérite de Garde (qui hérite de Voleur) + Voleur directement :
+    // Voleur n'est cumulé qu'une seule fois (dédup par nom)
+    let _res = LOOT.resolveTemplate( _templates[ 2 ], _templates );
+    TEST.ASSERT.equal( _res.name, "Assassin", "Le nom de l'entrée résolue = celui du template coché, obtenu : " + _res.name );
+    TEST.ASSERT.deepEqual( _res.lines.map( function ( l ) { return l.text; } ), [ "2d6 pa", "Dague", "Épée longue", "Potion de soins" ], "Lignes : hérités d'abord (récursif), puis propres, Voleur une seule fois, obtenus : " + _res.lines.map( function ( l ) { return l.text; } ).join( " | " ) );
+    TEST.ASSERT.equal( _res.coins.pa, 7, "Coins fixes pa sommés (5+2), obtenu : " + _res.coins.pa );
+    TEST.ASSERT.equal( _res.coins.po, 4, "Coins fixes po sommés (1+3), obtenu : " + _res.coins.po );
+    TEST.ASSERT.equal( _res.note, "note voleur — note assassin", "Notes jointes « — », obtenu : [" + _res.note + "]" );
+    TEST.ASSERT.deepEqual( _res.inherited_names, [ "Garde", "Voleur" ], "inherited_names (Garde hérite déjà de Voleur, pas de doublon dans la liste aplatie des directs+indirects nommés), obtenu : " + _res.inherited_names.join( "," ) );
+    // cycle A↔B : termine, 2 lignes (B puis A)
+    let _cyc = LOOT.resolveTemplate( _templates[ 3 ], _templates );
+    TEST.ASSERT.equal( _cyc.lines.length, 2, "Cycle A↔B ignoré : 2 lignes, obtenues : " + _cyc.lines.length );
+    // vieux template sans inherits = lui-même
+    let _plain = LOOT.resolveTemplate( _templates[ 0 ], _templates );
+    TEST.ASSERT.equal( _plain.lines.length, 2, "Template sans inherits : résolu tel quel, obtenu : " + _plain.lines.length );
+    TEST.ASSERT.equal( _plain.inherited_names.length, 0, "Pas d'héritage, obtenu : " + _plain.inherited_names.length );
+    // le tirage d'un template résolu cite l'héritage dans le journal des jets
+    let _rolled = LOOT.rollTemplate( _res );
+    TEST.ASSERT.ok( _rolled.rolls[ 0 ] === "hérite de Garde, Voleur", "Le journal du tirage cite les hérités en tête, obtenu : [" + _rolled.rolls[ 0 ] + "]" );
     return Promise.resolve();
 } );

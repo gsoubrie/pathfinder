@@ -170,24 +170,27 @@ REMOTE.Save = (function ( self ) {
         // Un document existant garde son propriétaire : un membre pousse
         // save/name/updatedAt par update() SANS owner (la règle Firestore
         // exige owner inchangé — un set() avec owner = uid du membre serait
-        // refusé, et la sauvegarde retomberait sur le fichier .js local)
+        // refusé, et la sauvegarde retomberait sur le fichier .js local).
+        // Retourne { ok, created } : created = le doc n'existait pas (création),
+        // pour que l'appelant pose ?id=<uuid> dans l'URL (feuille ouverte sans id)
         return _doc_ref.get().then( function ( snap ) {
-            let _data = {
+            let _created = !snap.exists;
+            let _data    = {
                 "save"     : save_data,
                 "name"     : name || uuid,
                 "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
             };
-            if ( !snap.exists ) {
+            if ( _created ) {
                 _data.owner = user.uid;
-                return _doc_ref.set( _data );
+                return _doc_ref.set( _data ).then( function () { return { "ok": true, "created": true }; } );
             }
-            return _doc_ref.update( _data );
-        } ).then( function () {
-            console.log( "[REMOTE] push OK:", uuid );
-            return true;
+            return _doc_ref.update( _data ).then( function () { return { "ok": true, "created": false }; } );
+        } ).then( function ( res ) {
+            console.log( "[REMOTE] push OK:", uuid, res.created ? "(créé)" : "" );
+            return res;
         } ).catch( function ( err ) {
             console.warn( "[REMOTE] push refusé:", uuid, err && err.message ? err.message : err );
-            return false;
+            return { "ok": false, "created": false };
         } );
     };
 
@@ -549,21 +552,27 @@ REMOTE.Save = (function ( self ) {
     };
 
     //********************************************  IDENTIFY REQUESTS  **************************************************//
-    // Collection identify_requests : une demande par clic sur « À identifier »
-    // (sort « Identification » connu), lue et traitée par l'admin (onglet
+    // Collection identify_requests : une demande par choix de tradition dans
+    // la popup « Identifier une magie » (PF2 : compétence selon la tradition,
+    // au moins entraîné requis). La demande porte tradition + compétence +
+    // rang pour le jet secret du MJ. Lue et traitée par l'admin (onglet
     // « Identification » d'admin.html).
-    self.createIdentifyRequest = function ( character_uuid, character_name, stuff_uuid, item_label, user ) {
+    self.createIdentifyRequest = function ( character_uuid, character_name, stuff_uuid, item_label, user, identify ) {
         self._ensure();
         if ( !self.ready ) {
             return Promise.resolve( false );
         }
         return self.db.collection( "identify_requests" ).add( {
-            "character"     : character_uuid,
-            "character_name": character_name || "",
-            "stuff_uuid"    : stuff_uuid,
-            "item"          : item_label,
-            "uid"           : user ? user.uid : null,
-            "createdAt"     : firebase.firestore.FieldValue.serverTimestamp()
+            "character"      : character_uuid,
+            "character_name" : character_name || "",
+            "stuff_uuid"     : stuff_uuid,
+            "item"           : item_label,
+            "uid"            : user ? user.uid : null,
+            "tradition"      : identify ? identify.tradition : null,
+            "tradition_label": identify ? identify.tradition_label : null,
+            "skill_label"    : identify ? identify.skill_label : null,
+            "rank"           : identify ? identify.rank : null,
+            "createdAt"      : firebase.firestore.FieldValue.serverTimestamp()
         } ).then( function () {
             return true;
         } ).catch( function () {

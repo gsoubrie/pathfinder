@@ -138,8 +138,11 @@ CHARACTER.StuffsWindow.prototype = {
                 else if ( status === "sent" ) {
                     this._identify_feedback = "Demande d'identification envoyée au MJ pour « " + STUFFS.baseNameOf( item ) + " ».";
                 }
+                else if ( status === "untrained" ) {
+                    this._identify_feedback = "Il faut être au moins qualifié en " + ( params[ "param__stuff__skill" ] || "la compétence requise" ) + " pour identifier cet objet.";
+                }
                 else if ( status === "denied" ) {
-                    this._identify_feedback = "Identification réservée au MJ (depuis la page du joueur) ou au sort « Identification ».";
+                    this._identify_feedback = "Identification réservée au MJ (depuis la page du joueur).";
                 }
                 else {
                     this._identify_feedback = "Demande non envoyée (hors ligne ou refusée).";
@@ -605,18 +608,18 @@ CHARACTER.StuffsWindow.prototype = {
         }
     },
 
-    // The « À identifier » chip : clicked, it asks the MJ to reveal the real
-    // object (the character needs the Identify spell) — or reveals at once
+    // The « À identifier » chip : clicked, it opens the « Identifier une magie »
+    // popup (PF2 : tradition de l'objet → compétence, au moins qualifié requis) — or reveals at once
     // when the current user owns the character (admin from the player page).
     // Otherwise the chip is inert, the reason in the tooltip.
     _addUnidentifiedChip: function ( parent, stuff ) {
         let character    = CONTROLLER.Character.current_character;
-        let can_identify = character.hasIdentifySpell() || CONTROLLER.Character.remote_access === "owner";
+        let can_identify = character.canIdentifyAny() || CONTROLLER.Character.remote_access === "owner";
         let chip         = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class: "stuffs-entry-trait stuffs-entry-trait--unidentified" + ( can_identify ? "" : " disabled" ),
             title: can_identify
-                ? "Identifier l'objet (sort « Identification », ou le MJ depuis la page du joueur)"
-                : "Identification impossible ici — il faut le sort « Identification » (ou le MJ depuis la page du joueur)"
+                ? "Identifier l'objet (compétence selon la tradition de l'objet, au moins qualifié requis, ou le MJ depuis la page du joueur)"
+                : "Identification impossible ici — il faut être au moins qualifié dans Arcanes, Religion, Occultisme ou Nature (ou le MJ depuis la page du joueur)"
         }, STUFF.UNIDENTIFIED_TRAIT ), parent );
         if ( can_identify ) {
             chip.setAttribute( "onclick", "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value')})" );

@@ -237,3 +237,24 @@
     background: var(--c-bg-card);
     color     : var(--c-gold-light);
 }
+
+.notif-header {
+    align-items   : center;
+    display       : flex;
+    gap           : var(--s-sm);
+    margin-bottom : var(--s-sm);
+    min-height    : 20px;
+}
+
+.notif-header-spacer {
+    flex : 1;
+}
+
+.notif-feedback {
+    color     : var(--c-text-muted);
+    font-size : 12px;
+}
+
+.notif-feedback.error {
+    color : var(--c-bulk-error, #E86A5E);
+}
