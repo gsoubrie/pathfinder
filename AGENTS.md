@@ -146,8 +146,12 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   plusieurs runes rendent UNE parenthèse :
   « Dague (Puissance d'arme +1, Enflammée) ». Si % < 100, une sous-liste
   « OU » apparaît sous la ligne : chaque OU a les MÊMES colonnes que la
-  ligne principale (% + objet + qté + Magique(!) + ×, alignées sous
-  l'en-tête du tableau), avec sa propre sous-ligne de runes si son Magique
+  ligne principale (% + objet + qté + Magique + ×, alignées sur la ligne
+  principale — plus d'en-tête de colonnes depuis le 2026-12-15, la seule
+  info gardée est le libellé « Magique » posé à côté de la case à cocher ;
+  chaque ligne OU fait la même largeur que la ligne principale
+  (`.loot-alt-row { width: 100% }`, mêmes cellules donc colonnes alignées)),
+  avec sa propre sous-ligne de runes si son Magique
   est coché (+ ajouter un OU, qui démarre à 50 %) ; aucun OU quand % = 100
   (toujours présent). Même règle un cran plus bas : une ligne OU à 100 %
   n'est pas affichée et est exclue de la syntaxe générée.
@@ -166,6 +170,26 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   modes dice → pct → pct_fallback → qty → always) ; `LOOT.splitBonusSuffix`
   renvoie `{ item, bonus, bonuses }`. Un template purement hérité reste
   valide (`LOOT.ERROR_EMPTY_TEMPLATE`).
+  **Sélecteur d'objets (2026-12-15, POC `C:\dev\poc\loot-selection` validé)** :
+  chaque ligne du tableau garde son champ texte (saisie libre + datalist),
+  plus un bouton « Choisir… » qui ouvre la popup `LOOTPICKER`
+  (`sheet/js/remote/loot-picker.js`, chargé par admin.html et
+  admin-tests.html, vanilla pur — admin.html ne charge pas la lib GS) : puces
+  de type avec comptes (Tous = transportable seul, les 6 kinds, Trésors =
+  `ADMIN_ITEMS.treasure` intersecté, Runes = suffixe « (rune) » à part),
+  filtres texte en tags (Entrée ou « + », × retirable, ET entre tags, matche
+  nom/trait/prix/ligne clé/contenu complet de la description — les
+  descriptions ne sont aplaties en cache que si un tag est posé), cases
+  Magique/Consommable, selects Niveau/Prix/Tri, liste de cartes rendue par
+  lots de 60 (sentinel « Afficher plus » + auto au scroll), description
+  clampée 4 lignes dépliable au clic. Le « + » d'une carte pose le nom dans
+  l'input de la ligne et ferme ; si l'objet porte le trait « Magique » (`STUFFS.hasTrait`,
+  `STUFF.MAGIC_TRAIT`) la case « ! » de la ligne se coche toute seule. La
+  sous-ligne « Runes : » a aussi son bouton « choisir… » : même popup en mode
+  rune (puce Runes forcée, reste ouverte pour plusieurs runes), le « + » y
+  pousse le nom complet de la rune dans `bonuses[]` (`addLootBonusValue`).
+  CSS dans `sheet/css/admin.css` (bloc `.loot-picker-*` / `.lp-*`).
+  Test : groupe « [ADMIN] loot : picker d'objets… » dans `scenario_admin.js`.
   **Base commune** : admin.html charge le MÊME dataset équipement que
   index.html (`sheet/js/stuffs/constant_stuffs.js` + `constant-stuff.js`) ;
   les datalists du formulaire sont dérivées de STUFFS via
@@ -3727,11 +3751,12 @@ Run : 265 OK / 0 ECHEC ×2.
   pushes (`git commit`, `git push`, remotes) appartient à l'utilisateur —
   l'agent livre du code modifié dans la copie de travail, rien d'autre.
 - Format de message de commit exigé par l'utilisateur (2026-12-10, précisé
-  le 2026-12-14) : quand l'utilisateur demande « message commit », l'agent
+  le 2026-12-14, le 2026-12-15) : quand l'utilisateur demande « message commit », l'agent
   fournit UNIQUEMENT une liste de bullets points (`• sujet : ce qui change`)
   avec des explications courtes, copiable telle quelle dans PyCharm — PAS de
   paragraphe introductif, PAS de bloc de code markdown, PAS de phrase de
-  conclusion. Un bullet par feature, pas par fichier. Les modifications
+  conclusion. Un bullet par feature, pas par fichier, le plus court possible :
+  UN SEUL sujet par ligne, jamais de retour à la ligne dans un bullet. Les modifications
   d'AGENTS.md lui-même et les scénarios de test (`sheet/js/tests/`) ne
   figurent JAMAIS dans le message de commit.
 - Le test de la partie la plus avancée appartient à l'UTILISATEUR : les

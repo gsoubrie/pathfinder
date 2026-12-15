@@ -636,13 +636,16 @@ ADMIN.Main = (function () {
         line.alternatives.splice( j, 1 );
         _renderLootLines();
     }
-    function addLootBonus( line, input ) {
-        let v = input.value.trim();
+    function addLootBonusValue( line, value ) {
+        let v = String( value || "" ).trim();
         if ( v && line.bonuses.indexOf( v ) === -1 ) {
             line.bonuses.push( v );
+            _renderLootLines();
         }
+    }
+    function addLootBonus( line, input ) {
+        addLootBonusValue( line, input.value );
         input.value = "";
-        _renderLootLines();
     }
     function removeLootBonus( line, j ) {
         line.bonuses.splice( j, 1 );
@@ -700,10 +703,30 @@ ADMIN.Main = (function () {
         return pct;
     }
     function _lootItemInput( row, obj, placeholder ) {
-        return _lootTextInput( row, "loot-line-item", placeholder || "Objet…", "loot-datalist-all", obj.item, function ( v ) {
+        // the text input stays (free names outside the dataset), the "Choisir…"
+        // button opens the object picker (type chips, filters, content search)
+        let cell  = _lootEl( "span", "loot-item-cell", row );
+        let input = _lootTextInput( cell, "loot-line-item", placeholder || "Objet…", "loot-datalist-all", obj.item, function ( v ) {
             obj.item = v;
             _renderLootSyntax();
         } );
+        let pick  = _lootEl( "button", "btn btn-ghost loot-item-pick", cell, "Choisir…" );
+        pick.title = "Choisir l\"objet dans la liste (type, coût, magique, contenu…)";
+        pick.onclick = function () {
+            LOOTPICKER.open( {
+                "mode": "item",
+                "onPick": function ( entry ) {
+                    obj.item    = entry.name;
+                    input.value = entry.name;
+                    // an object carrying the Magique trait ticks the line\"s Magique box
+                    if ( STUFFS.hasTrait( entry.name, STUFF.MAGIC_TRAIT ) ) {
+                        obj.unidentified = true;
+                    }
+                    _renderLootLines();
+                }
+            } );
+        };
+        return input;
     }
     function _lootQtyInput( row, obj ) {
         let qty = _lootNumInput( row, "loot-line-qty", "1", obj.qty, function ( v ) {
@@ -723,7 +746,7 @@ ADMIN.Main = (function () {
             obj.unidentified = mag_in.checked;
             _renderLootLines();
         };
-        _lootEl( "span", null, mag, "!" );
+        _lootEl( "span", "loot-line-magic-label", mag, "Magique" );
         mag.title = "Objet magique : envoyé « À identifier » (!) côté joueur — ses runes sont listées en dessous";
         return mag;
     }
@@ -753,6 +776,15 @@ ADMIN.Main = (function () {
         let badd   = _lootEl( "button", "btn btn-ghost loot-bonus-add", brow, "+" );
         badd.title   = "Ajouter cette rune (plusieurs possibles)";
         badd.onclick = function () { addLootBonus( obj, binput ); };
+        // the rune picker : same popup as the objects, forced on the rune chip
+        let bpick  = _lootEl( "button", "btn btn-ghost loot-bonus-pick", brow, "choisir…" );
+        bpick.title  = "Choisir la rune dans la liste des runes";
+        bpick.onclick = function () {
+            LOOTPICKER.open( {
+                "mode": "rune",
+                "onPick": function ( entry ) { addLootBonusValue( obj, entry.name ); }
+            } );
+        };
         return brow;
     }
 

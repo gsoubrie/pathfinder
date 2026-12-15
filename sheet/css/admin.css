@@ -520,27 +520,12 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     color : var(--c-gold-light, #F0D060);
 }
 
-/* Tableau du formulaire de loot (admin) : % | Objet | Qté | Magique | × */
+/* Tableau du formulaire de loot (admin) : % | Objet | Qté | [x] Magique | × — sans en-tête de colonnes */
 .loot-table {
     border        : 1px solid var(--c-border-dark);
     border-radius : var(--r-md);
     overflow      : hidden;
 }
-.loot-thead {
-    align-items   : center;
-    background    : var(--c-bg-inset);
-    border-bottom : 1px solid var(--c-border-dark);
-    color         : var(--c-text-muted);
-    display       : flex;
-    font-size     : 11px;
-    gap           : var(--s-sm);
-    padding       : 4px 8px;
-}
-.loot-th-pct   { width: 56px; }
-.loot-th-item  { flex: 1 1 200px; }
-.loot-th-qty   { width: 56px; }
-.loot-th-magic { width: 64px; text-align: center; }
-.loot-th-x     { width: 30px; }
 .loot-line-pct { width: 56px; }
 .loot-line-qty { width: 56px; }
 .loot-line-magic {
@@ -548,8 +533,10 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     cursor      : pointer;
     display     : flex;
     gap         : 4px;
-    width       : 64px;
+    width       : auto;
+    min-width   : 64px;
 }
+.loot-line-magic-label { color: var(--c-text-muted); font-size: 11px; }
 .loot-subrow {
     align-items  : center;
     display      : flex;
@@ -589,6 +576,7 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     align-items : center;
     display     : flex;
     gap         : var(--s-sm);
+    width       : 100%;   /* même longueur que la ligne principale (mêmes cellules, colonnes alignées) */
 }
 .loot-alt-add { align-self: flex-start; }
 .loot-syntax-row {
@@ -597,3 +585,153 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     margin-top : var(--s-sm);
 }
 .loot-form-line--legacy .loot-line-syntax { font-style: italic; }
+
+/* ============================ LOOT PICKER (selecteur d'objets du loot) ============================ */
+.loot-picker-overlay {
+    position         : fixed;
+    inset            : 0;
+    z-index          : 1000;
+    background       : rgba(13, 6, 4, 0.82);
+    display          : flex;
+    align-items      : center;
+    justify-content  : center;
+}
+.loot-picker {
+    width          : min(880px, 94vw);
+    height         : min(660px, 90vh);
+    background     : var(--g-card);
+    border         : 1px solid var(--c-gold-dark);
+    border-radius  : var(--r-lg);
+    display        : flex;
+    flex-direction : column;
+    overflow       : hidden;
+}
+.loot-picker-head {
+    display       : flex;
+    align-items   : center;
+    gap           : var(--s-md);
+    padding       : var(--s-md) var(--s-lg);
+    border-bottom : 1px solid var(--c-border-dark);
+}
+.loot-picker-title { color: var(--c-gold); font-size: 13px; font-weight: normal; margin: 0; white-space: nowrap; }
+.loot-picker-field { flex: 0 1 300px; min-width: 180px; }
+.lp-spacer { flex: 1; }
+.lp-kinds, .lp-filters {
+    display       : flex;
+    flex-wrap     : wrap;
+    align-items   : center;
+    gap           : var(--s-sm);
+    padding       : var(--s-sm) var(--s-lg);
+    border-bottom : 1px solid var(--c-border-dark);
+}
+.lp-chip {
+    border        : 1px solid var(--c-border-dark);
+    border-radius : 999px;
+    background    : transparent;
+    color         : var(--c-text-muted);
+    padding       : 3px 12px;
+    cursor        : pointer;
+    font-size     : 11px;
+    font-family   : inherit;
+}
+.lp-chip:hover { border-color: var(--c-gold); color: var(--c-text-gold); }
+.lp-chip.active { background: var(--c-bg-inset); border-color: var(--c-gold); color: var(--c-gold-light); }
+.lp-chip-count { color: var(--c-text-muted); margin-left: 4px; }
+.lp-chip.active .lp-chip-count { color: var(--c-gold-light); }
+.lp-check { display: flex; align-items: center; gap: 4px; color: var(--c-text-muted); cursor: pointer; font-size: 11px; }
+.lp-check input { accent-color: var(--c-gold); cursor: pointer; }
+.lp-select { display: flex; align-items: center; gap: 4px; color: var(--c-text-muted); font-size: 11px; }
+.lp-select select {
+    background    : var(--c-bg-inset);
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-sm);
+    color         : var(--c-text);
+    font          : inherit;
+    font-size     : 11px;
+    padding       : 3px 6px;
+    cursor        : pointer;
+}
+.lp-af {
+    display       : flex;
+    flex-wrap     : wrap;
+    align-items   : center;
+    gap           : var(--s-sm);
+    padding       : var(--s-sm) var(--s-lg);
+    border-bottom : 1px solid var(--c-border-dark);
+}
+.lp-af:empty { display: none; }
+.lp-af-label { color: var(--c-text-muted); font-size: 11px; }
+.lp-af-tag {
+    display       : inline-flex;
+    align-items   : center;
+    gap           : 6px;
+    background    : var(--c-bg-inset);
+    border        : 1px solid var(--c-gold-dark);
+    color         : var(--c-text-gold);
+    border-radius : 999px;
+    padding       : 2px 6px 2px 10px;
+    font-size     : 11px;
+}
+.lp-af-x { background: none; border: none; color: var(--c-text-muted); cursor: pointer; padding: 0 4px; font-size: 12px; font-family: inherit; }
+.lp-af-x:hover { color: var(--c-error); }
+.lp-list { flex: 1; overflow-y: auto; padding: var(--s-md) var(--s-lg); display: flex; flex-direction: column; gap: var(--s-sm); }
+.lp-empty { color: var(--c-text-muted); text-align: center; padding: var(--s-2xl); }
+.lp-card {
+    display       : flex;
+    align-items   : flex-start;
+    gap           : var(--s-md);
+    background    : var(--c-bg-inset);
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-md);
+    padding       : var(--s-sm) var(--s-md);
+}
+.lp-card:hover { background: var(--c-bg-card-light); }
+.lp-glyph { font-size: 15px; width: 20px; text-align: center; flex: 0 0 auto; margin-top: 1px; }
+.lp-body { flex: 1; min-width: 0; }
+.lp-name { color: var(--c-text-gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-magic-tag { color: var(--c-gold); font-size: 10px; margin-left: 6px; }
+.lp-key { color: var(--c-text-muted); font-size: 11px; }
+.lp-tags { display: flex; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
+.lp-tag { font-size: 10px; color: var(--c-text-muted); border: 1px solid var(--c-border-dark); border-radius: 999px; padding: 0 8px; }
+.lp-tag--magic { color: var(--c-gold-light); border-color: var(--c-gold-dark); }
+.lp-desc {
+    color               : var(--c-text-muted);
+    font-size           : 11px;
+    margin-top          : 3px;
+    display             : -webkit-box;
+    -webkit-line-clamp : 4;
+    -webkit-box-orient : vertical;
+    overflow            : hidden;
+}
+.lp-card.expanded .lp-desc { display: block; -webkit-line-clamp: unset; }
+.lp-more { display: none; color: var(--c-gold); font-size: 10px; margin-top: 2px; cursor: pointer; }
+.lp-card.clamped .lp-more { display: inline; }
+.lp-add { flex: 0 0 auto; margin-top: 1px; }
+.lp-sentinel {
+    align-self     : center;
+    margin        : var(--s-sm) 0;
+    background    : none;
+    border        : 1px dashed var(--c-border-dark);
+    border-radius : var(--r-md);
+    color         : var(--c-text-muted);
+    padding       : 4px 14px;
+    cursor        : pointer;
+    font          : inherit;
+    font-size     : 11px;
+}
+.lp-sentinel:hover { color: var(--c-gold-light); border-color: var(--c-gold); }
+.lp-sentinel--done { border: none; cursor: default; }
+.lp-sentinel--done:hover { color: var(--c-text-muted); border: none; }
+.loot-picker-foot {
+    display     : flex;
+    align-items : center;
+    gap         : var(--s-md);
+    padding     : var(--s-sm) var(--s-lg);
+    border-top  : 1px solid var(--c-border-dark);
+    color       : var(--c-text-muted);
+    font-size   : 11px;
+}
+/* item cell of a loot line : input + Choisir button */
+.loot-item-cell { display: flex; align-items: center; gap: var(--s-sm); flex: 1 1 200px; min-width: 160px; }
+.loot-item-pick { flex: 0 0 auto; white-space: nowrap; }
+.loot-bonus-pick { white-space: nowrap; }

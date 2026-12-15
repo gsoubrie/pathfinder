@@ -207,6 +207,9 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
         TEST_setInputValue( _alt.querySelector( ".loot-line-pct" ), "50" );
         TEST.ASSERT.notNull( _alt.querySelector( ".loot-line-magic input" ), "Le OU a la même colonne Magique (!) que la ligne principale" );
         TEST.ASSERT.notNull( _alt.querySelector( ".loot-line-qty" ), "Le OU a la même colonne Qté" );
+        let _main_w = document.querySelector( "#loot-tpl-lines .loot-form-line" ).getBoundingClientRect().width;
+        let _alt_w  = _alt.getBoundingClientRect().width;
+        TEST.ASSERT.ok( Math.abs( _main_w - _alt_w ) < 2, "La ligne OU fait la même largeur que la ligne principale, obtenu : " + _main_w + " vs " + _alt_w );
         // magique (!) -> la rangée de runes apparaît, on en ajoute 2
         TEST_setChecked( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-magic input" ), true );
         let _brow = document.querySelector( "#loot-tpl-lines .loot-form-line .loot-bonus-row" );
@@ -356,4 +359,122 @@ TEST.RUNNER.register( "[ADMIN] identification : liste pending (tradition/compét
         TEST.ASSERT.equal( document.querySelectorAll( "#identify-list .identify-row" ).length, 0, "Plus aucune demande en attente" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : picker d'objets (puces type, filtres tags, tresors, runes)", function () {
+    let _store = { "characters": {}, "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } } };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _sword = null;
+    function _overlay() { return document.querySelector( ".loot-picker-overlay" ); }
+    function _plain( d ) { return String( d || "" ).replace( /<[^>]+>/g, " " ).replace( /\s+/g, " " ).toLowerCase(); }
+    function _sentinel() { return _overlay().querySelector( ".lp-sentinel:not(.lp-sentinel--done)" ); }
+    function _drain() {
+        let guard = 0;
+        while ( _sentinel() && guard++ < 300 ) { _sentinel().click(); }
+    }
+    function _cardByName( name ) {
+        let cards = _overlay().querySelectorAll( ".lp-card" );
+        for ( let i = 0; i < cards.length; i++ ) {
+            let n = cards[ i ].querySelector( ".lp-name" );
+            if ( n && n.childNodes[ 0 ] && n.childNodes[ 0 ].textContent === name ) { return cards[ i ]; }
+        }
+        return null;
+    }
+    function _pickCard( name ) {
+        let card  = _cardByName( name );
+        let guard = 0;
+        while ( !card && _sentinel() && guard++ < 300 ) {
+            _sentinel().click();
+            card = _cardByName( name );
+        }
+        TEST.ASSERT.notNull( card, "La carte « " + name + " » devrait etre rendue" );
+        card.querySelector( ".lp-add" ).click();
+    }
+    function _setFilter( text ) {
+        let q = _overlay().querySelector( ".lp-q" );
+        TEST_setInputValue( q, text );
+        q.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter", "bubbles": true } ) );
+    }
+    function _count() { return parseInt( _overlay().querySelector( ".lp-count" ).textContent, 10 ) || 0; }
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        document.getElementById( "loot-tpl-name" ).value = "Picker";
+        // ouvre le picker depuis la ligne 1
+        document.querySelector( "#loot-tpl-lines .loot-form-line .loot-item-pick" ).click();
+        TEST.ASSERT.equal( _overlay().style.display, "flex", "Le picker s'ouvre" );
+        TEST.ASSERT.equal( _overlay().querySelectorAll( ".lp-chip" ).length, 9, "9 puces de type (Tous + 6 kinds + Trésors + Runes), obtenu : " + _overlay().querySelectorAll( ".lp-chip" ).length );
+        // puce Armes -> pose la Dague
+        _overlay().querySelector( ".lp-chip[data-kind='weapon']" ).click();
+        TEST.ASSERT.ok( _overlay().querySelectorAll( ".lp-card" ).length > 0, "La puce Armes rend des cartes" );
+        _pickCard( "Dague" );
+        TEST.ASSERT.equal( _overlay().style.display, "none", "Le picker se ferme apres le + (mode item)" );
+        let _input = document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" );
+        TEST.ASSERT.equal( _input.value, "Dague", "L'input de la ligne recoit le nom choisi, obtenu : " + _input.value );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-syntax" ).textContent, "Dague", "La syntaxe suit, obtenu : " + document.getElementById( "loot-tpl-syntax" ).textContent );
+        // filtre tag contenu + case Magique : compte calcule depuis STUFFS
+        document.querySelector( "#loot-tpl-lines .loot-form-line .loot-item-pick" ).click();
+        _setFilter( "venin" );
+        TEST.ASSERT.equal( _overlay().querySelectorAll( ".lp-af-tag" ).length, 1, "Le tag de filtre est pose" );
+        TEST_setChecked( _overlay().querySelector( "#lp-f-magic" ), true );
+        let _expected = STUFFS.filter( function ( e ) {
+            if ( / \(rune\)$/.test( e.name || "" ) ) { return false; }
+            if ( ( e.traits || [] ).indexOf( "Magique" ) === -1 ) { return false; }
+            let hay = ( ( e.name || "" ) + " " + ( e.traits || [] ).join( " " ) + " " + ( e.price || "" ) + " " + STUFFS.getKeyLineText( e ) + " " + _plain( e.description ) ).toLowerCase();
+            return hay.indexOf( "venin" ) !== -1;
+        } ).length;
+        _drain();
+        TEST.ASSERT.equal( _count(), _expected, "Filtre tag contenu + Magique : attendu calcule sur STUFFS = " + _expected + ", obtenu : " + _count() );
+        // le x du tag retire le filtre
+        _overlay().querySelector( ".lp-af-x" ).click();
+        TEST.ASSERT.equal( _overlay().querySelectorAll( ".lp-af-tag" ).length, 0, "Le tag est retire" );
+        TEST_setChecked( _overlay().querySelector( "#lp-f-magic" ), false );
+        // puce Trésors : que des noms de ADMIN_ITEMS.treasure
+        _overlay().querySelector( ".lp-chip[data-kind='treasure']" ).click();
+        _drain();
+        let _tset = {}; ( ADMIN_ITEMS.treasure || [] ).forEach( function ( n ) { _tset[ n ] = true; } );
+        let _cards = _overlay().querySelectorAll( ".lp-card" );
+        TEST.ASSERT.ok( _cards.length > 0, "La puce Trésors rend des cartes, obtenu : " + _cards.length );
+        let _all_treasure = true;
+        for ( let i = 0; i < _cards.length; i++ ) {
+            let n = _cards[ i ].querySelector( ".lp-name" ).childNodes[ 0 ].textContent;
+            if ( !_tset[ n ] ) { _all_treasure = false; }
+        }
+        TEST.ASSERT.ok( _all_treasure, "Toutes les cartes Trésors sont dans ADMIN_ITEMS.treasure" );
+        // pose un objet MAGIQUE : la case ! se coche toute seule + la sous-ligne runes apparait
+        _overlay().querySelector( ".lp-chip[data-kind='all']" ).click();
+        // une arme magique du dataset, au nom sans apostrophe (filtre tag fiable)
+        _sword = STUFFS.find( function ( e ) { return e[ "Dégâts" ] !== undefined && ( e.traits || [] ).indexOf( "Magique" ) !== -1 && ( e.name || "" ).indexOf( String.fromCharCode(39) ) === -1; } );
+        TEST.ASSERT.notNull( _sword, "Une arme magique 'épée longue' existe dans STUFFS" );
+        _setFilter( _sword.name.toLowerCase() );
+        _pickCard( _sword.name );
+        let _row = document.querySelector( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-item" ).value, _sword.name, "L'objet magique remplit la ligne, obtenu : " + _row.querySelector( ".loot-line-item" ).value );
+        TEST.ASSERT.ok( _row.querySelector( ".loot-line-magic input" ).checked, "La case Magique (!) est cochee automatiquement" );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-bonus-row" ), "La sous-ligne des runes apparait" );
+        let _syn = document.getElementById( "loot-tpl-syntax" ).textContent;
+        TEST.ASSERT.equal( _syn, "! " + _sword.name, "La syntaxe porte le ! magique, obtenu : " + _syn );
+        // picker de runes depuis la sous-ligne : pose "Puissance d'arme +1 (rune)"
+        _row.querySelector( ".loot-bonus-pick" ).click();
+        TEST.ASSERT.equal( _overlay().style.display, "flex", "Le picker de runes s'ouvre" );
+        TEST.ASSERT.ok( _overlay().querySelector( ".loot-picker-title" ).textContent.indexOf( "rune" ) !== -1, "Le titre dit 'Choisir une rune'" );
+        TEST.ASSERT.ok( _overlay().querySelector( ".lp-chip[data-kind='rune']" ).classList.contains( "active" ), "La puce Runes est forcee active" );
+        _setFilter( "puissance d'arme +1" );
+        _pickCard( "Puissance d'arme +1 (rune)" );
+        TEST.ASSERT.equal( _overlay().style.display, "flex", "Le picker reste ouvert en mode rune (plusieurs runes possibles)" );
+        _overlay().querySelector( ".lp-close" ).click();
+        let _chip = document.querySelector( "#loot-tpl-lines .loot-form-line .loot-bonus-chip" );
+        TEST.ASSERT.notNull( _chip, "La chip de rune est posee" );
+        TEST.ASSERT.equal( _chip.childNodes[ 0 ].textContent, "(Puissance d" + String.fromCharCode(39) + "arme +1)", "Le suffixe rune est strippe sur la chip, obtenu : " + ( _chip && _chip.childNodes[ 0 ].textContent ) );
+        _syn = document.getElementById( "loot-tpl-syntax" ).textContent;
+        TEST.ASSERT.equal( _syn, "! " + _sword.name + " (Puissance d'arme +1)", "Syntaxe finale objet magique + rune, obtenu : " + _syn );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
+        TEST.ASSERT.notNull( _tpl, "Le template est enregistre" );
+        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "! " + _sword.name + " (Puissance d'arme +1)", "La ligne sauvegardee porte ! + objet + rune, obtenu : " + _tpl.lines[ 0 ].text );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); LOOTPICKER.close(); } );
 } );
