@@ -442,7 +442,16 @@ TEST.RUNNER.register( "[ADMIN] loot : picker d'objets (puces type, filtres tags,
             if ( !_tset[ n ] ) { _all_treasure = false; }
         }
         TEST.ASSERT.ok( _all_treasure, "Toutes les cartes Trésors sont dans ADMIN_ITEMS.treasure" );
-        // pose un objet MAGIQUE : la case ! se coche toute seule + la sous-ligne runes apparait
+        // les objets maison (STUFFS_CUSTOM) sont dans le picker, filtrables par le tag home_made
+        _overlay().querySelector( ".lp-chip[data-kind='all']" ).click();
+        _setFilter( "home_made" );
+        _drain();
+        let _home = _cardByName( "Billes de fronde (x10)" );
+        TEST.ASSERT.notNull( _home, "L'objet maison « Billes de fronde (x10) » est listé via le tag home_made" );
+        TEST.ASSERT.notNull( _cardByName( "Flèches (x10)" ), "L'objet maison « Flèches (x10) » est listé via le tag home_made" );
+        TEST.ASSERT.ok( _count() >= 2, "Au moins 2 objets maison, obtenu : " + _count() );
+        _overlay().querySelector( ".lp-af-x" ).click();
+                // pose un objet MAGIQUE : la case ! se coche toute seule + la sous-ligne runes apparait
         _overlay().querySelector( ".lp-chip[data-kind='all']" ).click();
         // une arme magique du dataset, au nom sans apostrophe (filtre tag fiable)
         _sword = STUFFS.find( function ( e ) { return e[ "Dégâts" ] !== undefined && ( e.traits || [] ).indexOf( "Magique" ) !== -1 && ( e.name || "" ).indexOf( String.fromCharCode(39) ) === -1; } );

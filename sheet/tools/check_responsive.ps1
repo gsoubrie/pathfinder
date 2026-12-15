@@ -61,7 +61,7 @@ foreach ( $size in $Sizes.Split( "," ) ) {
     Stop-ResponsiveTree
     if ( Test-Path $profileDir ) { Remove-Item $profileDir -Recurse -Force -ErrorAction SilentlyContinue }
 
-    $edgeArguments = "--headless=new --disable-gpu --window-size=$($dims[0]),$($dims[1]) --user-data-dir=`"$profileDir`" --virtual-time-budget=120000 --timeout=150000 --dump-dom `"$pageUrl`""
+    $edgeArguments = "--headless=new --disable-gpu --window-size=$($dims[0]),$($dims[1]) --user-data-dir=`"$profileDir`" --profile-directory=HeadlessTests --js-flags=--max-old-space-size=6144 --virtual-time-budget=120000 --timeout=150000 --dump-dom `"$pageUrl`""
     $cmdArguments  = "/c start `"`" /b `"$edgeExe`" $edgeArguments > `"$dumpFile`" 2> `"$errFile`""
     Start-Process -FilePath "cmd.exe" -ArgumentList $cmdArguments -WindowStyle Hidden
 

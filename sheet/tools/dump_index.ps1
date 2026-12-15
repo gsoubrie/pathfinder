@@ -29,7 +29,7 @@ if ( Test-Path $errFile )  { Remove-Item $errFile  -Force -ErrorAction SilentlyC
 
 $loggingArguments = ""
 if ( $LogLevel ) { $loggingArguments = " --enable-logging=stderr --v=0" }
-$edgeArguments = "--headless=new --disable-gpu --window-size=$WindowSize --user-data-dir=`"$profileDir`" --virtual-time-budget=$BudgetMs$loggingArguments --dump-dom `"$PageUrl`""
+$edgeArguments = "--headless=new --disable-gpu --window-size=$WindowSize --user-data-dir=`"$profileDir`" --profile-directory=HeadlessTests --js-flags=--max-old-space-size=6144 --virtual-time-budget=$BudgetMs$loggingArguments --dump-dom `"$PageUrl`""
 $cmdArguments  = "/c start `"`" /b `"$edgeExe`" $edgeArguments > `"$dumpFile`" 2> `"$errFile`""
 Start-Process -FilePath "cmd.exe" -ArgumentList $cmdArguments -WindowStyle Hidden
 

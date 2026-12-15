@@ -276,7 +276,7 @@ TEST.RUNNER.register( "[STUFFS] onglet = + en tête + filtres catégories + Bibl
                 let _active_subject = _window_dom.querySelector( ".library-subject-btn.active" );
                 TEST.ASSERT.notNull( _active_subject, "Un sujet devrait etre actif" );
                 TEST.ASSERT.equal( _active_subject ? _active_subject.textContent : null, "Équipement", "Le sujet actif devrait etre Équipement, obtenu : [" + ( _active_subject ? _active_subject.textContent : "null" ) + "]" );
-                let _chips          = _window_dom.querySelectorAll( ".library-filter-btn" );
+                let _chips          = _window_dom.querySelectorAll( ".library-subject-types .library-filter-btn" );
                 TEST.ASSERT.equal( _chips.length, STUFF.KINDS.length + 1, "Les chips devraient porter Tous + une par catégorie (" + ( STUFF.KINDS.length + 1 ) + "), obtenu : " + _chips.length );
                 let _expected       = 0;
                 for ( let _i = 0, _size_i = STUFFS.length; _i < _size_i; _i++ ) {
@@ -1091,4 +1091,39 @@ TEST.RUNNER.register( "[TRAITS] traits scrapés traduits en FR (« Two-hand » -
             return TEST.wait();
         }
     } );
+} );
+
+TEST.RUNNER.register( "[STUFFS] objets maison (STUFFS_CUSTOM : merge dans STUFFS, custom gagne, tag home_made)", function () {
+    // l'exemple du fichier custom est présent dans STUFFS (merge au chargement)
+    let _billes = STUFFS.getByName( "Billes de fronde (x10)" );
+    TEST.ASSERT.notNull( _billes, "L'objet maison « Billes de fronde (x10) » est dans STUFFS" );
+    if ( _billes ) {
+        TEST.ASSERT.equal( STUFFS.getKindKeyOfData( _billes ), "other", "Classé « Autres objets », obtenu : " + STUFFS.getKindKeyOfData( _billes ) );
+        TEST.ASSERT.ok( STUFFS.hasTrait( "Billes de fronde (x10)", "home_made" ), "Le tag home_made est posé" );
+        TEST.ASSERT.ok( STUFFS.hasTrait( "Billes de fronde (x10)", "Consommable" ), "Le trait Consommable est posé (empilable)" );
+    }
+    // idem pour les flèches (munitions d’arc/arbalète)
+    let _fleches = STUFFS.getByName( "Flèches (x10)" );
+    TEST.ASSERT.notNull( _fleches, "L’objet maison « Flèches (x10) » est dans STUFFS" );
+    if ( _fleches ) {
+        TEST.ASSERT.equal( STUFFS.getKindKeyOfData( _fleches ), "other", "Flèches classées « Autres objets », obtenu : " + STUFFS.getKindKeyOfData( _fleches ) );
+        TEST.ASSERT.ok( STUFFS.hasTrait( "Flèches (x10)", "home_made" ), "Le tag home_made est posé sur les flèches" );
+        TEST.ASSERT.ok( STUFFS.hasTrait( "Flèches (x10)", "Consommable" ), "Le trait Consommable est posé sur les flèches (empilable)" );
+        TEST.ASSERT.equal( STUFFS.priceToPc( _fleches ), 10, "1 pa = 10 pc, obtenu : " + STUFFS.priceToPc( _fleches ) );
+    }
+    // collision de nom : le custom écrase l'entrée scrapée, sans doublon
+    let _snapshot = JSON.parse( JSON.stringify( STUFFS.getByName( "Dague" ) ) );
+    STUFFS_CUSTOM.push( { "name": "Dague", "price": "999 po", "traits": [ "home_made" ] } );
+    STUFFS_APPLY_CUSTOM();
+    let _dague = STUFFS.getByName( "Dague" );
+    TEST.ASSERT.equal( _dague.price, "999 po", "Le custom gagne sur la collision de nom, obtenu : " + _dague.price );
+    TEST.ASSERT.equal( STUFFS.filter( function ( e ) { return e && e.name === "Dague"; } ).length, 1, "Pas de doublon après le merge" );
+    // restauration de l'entrée scrapée pour la suite des scénarios
+    STUFFS_CUSTOM.pop();
+    for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
+        if ( STUFFS[ i ] && STUFFS[ i ].name === "Dague" ) {
+            STUFFS[ i ] = _snapshot;
+        }
+    }
+    TEST.ASSERT.equal( STUFFS.getByName( "Dague" ).price, _snapshot.price, "Restauration de l'entrée scrapée, obtenu : " + STUFFS.getByName( "Dague" ).price );
 } );

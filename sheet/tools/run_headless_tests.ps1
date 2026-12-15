@@ -22,7 +22,7 @@
 param(
     [string] $ProjectDir    = "C:\dev\workspace\Perso\Pathfinder",
     [string] $Page          = "tests.html",
-    [int]    $MaxWaitSeconds = 220,
+    [int]    $MaxWaitSeconds = 300,
     [int]    $PollMs         = 1000,
     [int]    $VirtualTimeBudgetMs = 180000,
     [int]    $EdgeTimeoutMs       = 240000
@@ -66,7 +66,9 @@ if ( Test-Path $profileDir ) { Remove-Item $profileDir -Recurse -Force -ErrorAct
 # --window-size pins a desktop viewport : the responsive breakpoints of style.css
 # must NOT apply during the scenario run (the default headless viewport is narrower
 # than the sheet, 1240px)
-$edgeArguments = "--headless=new --disable-gpu --window-size=1400,2400 --user-data-dir=`"$profileDir`" --virtual-time-budget=$VirtualTimeBudgetMs --timeout=$EdgeTimeoutMs --dump-dom $testsUrl"
+# Height capped at 1000 : 2400 crashed the renderer under memory pressure
+# (PyCharm/VBox/WSL on the same box) with a 0-byte dump
+$edgeArguments = "--headless=new --disable-gpu --window-size=1400,1000 --user-data-dir=`"$profileDir`" --profile-directory=HeadlessTests --js-flags=--max-old-space-size=6144 --virtual-time-budget=$VirtualTimeBudgetMs --timeout=$EdgeTimeoutMs --dump-dom $testsUrl"
 $cmdArguments  = "/c start `"`" /b `"$edgeExe`" $edgeArguments > `"$dumpFile`" 2> `"$errFile`""
 Start-Process -FilePath "cmd.exe" -ArgumentList $cmdArguments -WindowStyle Hidden
 

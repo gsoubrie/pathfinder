@@ -585,9 +585,9 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Sorts = chips Tradition/Rang crois�
         return;
     }
     // Les deux rangées n'existent que sur le sujet Sorts
-    let _rows       = _window_dom.querySelectorAll( ".library-spell-filter-row" );
+    let _rows       = _window_dom.querySelectorAll( ".library-filter-row" );
     TEST.ASSERT.equal( _rows.length, 2, "Le sujet Sorts devrait porter 2 rangées de chips (Tradition, Rang), obtenu : " + _rows.length );
-    let _row_labels = _window_dom.querySelectorAll( ".library-spell-filter-label" );
+    let _row_labels = _window_dom.querySelectorAll( ".library-filter-row-label" );
     TEST.ASSERT.equal( _row_labels.length >= 2 ? _row_labels[ 0 ].textContent : null, "Tradition :", "La première rangée devrait s'appeler « Tradition : »" );
     TEST.ASSERT.equal( _row_labels.length >= 2 ? _row_labels[ 1 ].textContent : null, "Rang :", "La seconde rangée devrait s'appeler « Rang : »" );
     // Chips Tradition = Tous + les SPELL.TRADITIONS, chips Rang = Tous + 1..10
@@ -660,11 +660,11 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Sorts = chips Tradition/Rang crois�
     let _dons_subject = TEST_librarySubjectChip( "Dons" );
     if ( _dons_subject ) {
         _dons_subject.click();
-        TEST.ASSERT.equal( TEST_libraryWindowDom() ? TEST_libraryWindowDom().querySelectorAll( ".library-spell-filter-row" ).length : null, 0, "Les rangées Tradition/Rang ne devraient exister que sur le sujet Sorts" );
+        TEST.ASSERT.equal( TEST_libraryWindowDom() ? TEST_libraryWindowDom().querySelectorAll( ".library-filter-row" ).length : null, 0, "Les rangées Tradition/Rang ne devraient exister que sur le sujet Sorts" );
         let _back = TEST_librarySubjectChip( "Sorts" );
         if ( _back ) {
             _back.click();
-            let _active = TEST_libraryWindowDom().querySelectorAll( ".library-spell-filter-row .library-filter-btn.active" );
+            let _active = TEST_libraryWindowDom().querySelectorAll( ".library-filter-row .library-filter-btn.active" );
             TEST.ASSERT.equal( _active.length, 2, "De retour sur Sorts, seuls les deux « Tous » devraient être actifs, obtenu : " + _active.length );
         }
     }
@@ -682,7 +682,7 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Équipement = chips + tags par nom 
     if ( !_window_dom ) {
         return;
     }
-    let _filter_chips   = _window_dom.querySelectorAll( ".library-filter-btn" );
+    let _filter_chips   = _window_dom.querySelectorAll( ".library-subject-types .library-filter-btn" );
     TEST.ASSERT.equal( _filter_chips.length, STUFF.KINDS.length + 1, "Le sujet Équipement devrait porter la chip Tous plus les " + STUFF.KINDS.length + " types de la scrap, obtenu : " + _filter_chips.length );
     let _expected_all   = 0;
     for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
@@ -1847,4 +1847,74 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] option « Titre seul » : cochée, les fi
         // nettoyage pour la suite
         TEST_libraryRemoveTag( "assurance" );
     } );
+} );
+
+TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Équipement = filtre Prix en tranches (mêmes tranches que le picker loot admin)", function () {
+    let _stuffs_subject = TEST_librarySubjectChip( "Équipement" );
+    TEST.ASSERT.notNull( _stuffs_subject, "Pre-condition : puce sujet Équipement rendue" );
+    if ( !_stuffs_subject ) {
+        return;
+    }
+    _stuffs_subject.click();
+    let _window_dom = TEST_libraryWindowDom();
+    TEST.ASSERT.notNull( _window_dom, "Pre-condition : fenêtre Bibliothèque rendue" );
+    if ( !_window_dom ) {
+        return;
+    }
+    // la rangée Prix n'existe que sur le sujet Équipement
+    let _price_row = _window_dom.querySelector( ".library-stuff-filters" );
+    TEST.ASSERT.notNull( _price_row, "La rangée de filtre Prix est rendue sur le sujet Équipement" );
+    if ( !_price_row ) {
+        return;
+    }
+    let _price_btns = _price_row.querySelectorAll( ".library-filter-btn" );
+    TEST.ASSERT.equal( _price_btns.length, LIBRARY.PRICE_FILTERS.length, "Toutes les tranches de prix sont posées, obtenu : " + _price_btns.length );
+    function _priceBtn( label ) {
+        for ( let i = 0; i < _price_btns.length; i++ ) {
+            if ( _price_btns[ i ].textContent === label ) {
+                return _price_btns[ i ];
+            }
+        }
+        return null;
+    }
+    function _expectedCount( filter_key ) {
+        let count = 0;
+        for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
+            if ( STUFFS[ i ] && STUFFS[ i ].name && LIBRARY.matchesPriceFilter( STUFFS[ i ], filter_key ) ) {
+                count++;
+            }
+        }
+        return count;
+    }
+    // tranche « 200 po et + » : compte calculé depuis STUFFS via le matcher partagé
+    let _btn200 = _priceBtn( "200 po et +" );
+    TEST.ASSERT.notNull( _btn200, "La tranche « 200 po et + » existe" );
+    _btn200.click();
+    let _expected200 = _expectedCount( "200+" );
+    TEST.ASSERT.ok( _expected200 > 0, "La tranche 200 po et + ne devrait pas être vide, obtenu : " + _expected200 );
+    let _cards = TEST_libraryCards();
+    TEST.ASSERT.equal( _cards.length, _expected200, "Filtre « 200 po et + » : attendu calculé = " + _expected200 + ", obtenu : " + _cards.length );
+    // tranche « moins de 1 po » : croisée avec la chip type (AND)
+    _priceBtn( "moins de 1 po" ).click();
+    let _expectedLt1 = _expectedCount( "lt1" );
+    _cards = TEST_libraryCards();
+    TEST.ASSERT.equal( _cards.length, _expectedLt1, "Filtre « moins de 1 po » : attendu calculé = " + _expectedLt1 + ", obtenu : " + _cards.length );
+    // retour à « Tous » : toutes les entrées nommées du dataset
+    _priceBtn( "Tous" ).click();
+    let _all = 0;
+    for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
+        if ( STUFFS[ i ] && STUFFS[ i ].name ) {
+            _all++;
+        }
+    }
+    _cards = TEST_libraryCards();
+    TEST.ASSERT.equal( _cards.length, _all, "Retour à « Tous » : toutes les entrées nommées, attendu = " + _all + ", obtenu : " + _cards.length );
+    // la rangée Prix disparaît sur un autre sujet
+    let _dons = TEST_librarySubjectChip( "Dons" );
+    TEST.ASSERT.notNull( _dons, "Puce Dons rendue" );
+    _dons.click();
+    TEST.ASSERT.isNull( TEST_libraryWindowDom().querySelector( ".library-stuff-filters" ), "Pas de rangée Prix sur le sujet Dons" );
+    // retour sur Équipement pour laisser la suite propre
+    TEST_librarySubjectChip( "Équipement" ).click();
+    TEST.ASSERT.notNull( TEST_libraryWindowDom().querySelector( ".library-stuff-filters" ), "La rangée Prix réapparaît sur le sujet Équipement (reset au changement de sujet)" );
 } );

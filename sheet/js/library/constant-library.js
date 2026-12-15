@@ -56,6 +56,32 @@ LIBRARY.DEFAULT_SUBJECT_KEY = "feats";
 LIBRARY.FILTER_ALL_KEY      = "all";
 LIBRARY.FILTER_ALL_LABEL    = "Tous";
 
+// Price filter chips of the Équipement subject (same tranches as the
+// admin loot picker) : the key matches the entry price in copper (STUFFS.priceToPc)
+LIBRARY.PRICE_FILTERS = [
+    { "key": LIBRARY.FILTER_ALL_KEY, "label": "Tous" },
+    { "key": "lt1",    "label": "moins de 1 po" },
+    { "key": "1-10",   "label": "1 – 10 po" },
+    { "key": "10-50",  "label": "10 – 50 po" },
+    { "key": "50-200", "label": "50 – 200 po" },
+    { "key": "200+",   "label": "200 po et +" }
+];
+LIBRARY.matchesPriceFilter = function ( entry, filter_key ) {
+    let pc = STUFFS.priceToPc( entry );
+    if ( pc === null ) {
+        return false;
+    }
+    let po = pc / 100;
+    switch ( filter_key ) {
+        case "lt1":    return po < 1;
+        case "1-10":   return po >= 1 && po < 10;
+        case "10-50":  return po >= 10 && po < 50;
+        case "50-200": return po >= 50 && po < 200;
+        case "200+":   return po >= 200;
+    }
+    return true;
+};
+
 // The cost sections of the Actions subject : the scraped cost key
 // ("1"/"2"/"3"/"r"/"f") with its French label, the array order drives the
 // sections of the list (the costless entries close it)

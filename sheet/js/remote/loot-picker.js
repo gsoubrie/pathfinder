@@ -66,15 +66,8 @@ var LOOTPICKER = (function () {
         }
         return "";
     }
-    // price "140 po" -> copper (1pp=1000, 1po=100, 1pa=10, 1pc=1)
-    function _pricePc( entry ) {
-        let m = /(\d[\d ]*)\s*(pp|po|pa|pc)\b/.exec( entry.price || "" );
-        if ( !m ) {
-            return null;
-        }
-        let n = parseFloat( m[ 1 ].replace( /\s/g, "" ).replace( ",", "." ) );
-        return n * { "pp": 1000, "po": 100, "pa": 10, "pc": 1 }[ m[ 2 ] ];
-    }
+    // shared with the Bibliothèque price filter (STUFFS.priceToPc)
+    function _pricePc( entry ) { return STUFFS.priceToPc( entry ); }
     // plain-text description, computed once per entry and only when a text
     // filter is posed (the full dataset is ~30 Mo of scraped HTML)
     function _plainDesc( entry ) {

@@ -512,6 +512,18 @@ STUFFS.getKeyLineText = function ( entry ) {
     return parts.join( " — " );
 };
 
+// The scraped price "140 po" converted to copper pieces (1pp=1000,
+// 1po=100, 1pa=10, 1pc=1), null when the entry carries no price. Shared by
+// the Bibliothèque price filter and the admin loot picker
+STUFFS.priceToPc = function ( entry ) {
+    let m = /(\d[\d ]*)\s*(pp|po|pa|pc)\b/.exec( ( entry && entry.price ) || "" );
+    if ( !m ) {
+        return null;
+    }
+    let n = parseFloat( m[ 1 ].replace( /\s/g, "" ).replace( ",", "." ) );
+    return n * { "pp": 1000, "po": 100, "pa": 10, "pc": 1 }[ m[ 2 ] ];
+};
+
 //********************************************  KIND CLASSIFIER  **************************************************//
 
 /**

@@ -11,6 +11,7 @@ CHARACTER.LibraryWindow = function ( parent_name ) {
     this.owned_only             = false;
     this.spell_tradition_filter = LIBRARY.FILTER_ALL_KEY;
     this.spell_rank_filter      = LIBRARY.FILTER_ALL_KEY;
+    this.stuff_price_filter     = LIBRARY.FILTER_ALL_KEY;
     this.initSpecific( CHARACTER.LibraryWindow.NAME, parent_name, "Bibliothèque" );
 };
 CHARACTER.LibraryWindow.prototype = {
@@ -53,6 +54,7 @@ CHARACTER.LibraryWindow.prototype = {
             this.owned_only             = false;
             this.spell_tradition_filter = LIBRARY.FILTER_ALL_KEY;
             this.spell_rank_filter      = LIBRARY.FILTER_ALL_KEY;
+            this.stuff_price_filter     = LIBRARY.FILTER_ALL_KEY;
             CHARACTER.LibraryWindow.pending_subject_key = null;
             CHARACTER.LibraryWindow.pending_filters      = null;
         }
@@ -61,6 +63,7 @@ CHARACTER.LibraryWindow.prototype = {
         let filters_container = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-filters" } ), this.content_dom_element_target );
         this._buildFilterChips( filters_container );
         this._buildSpellFilterRows( filters_container );
+        this._buildStuffPriceRow( filters_container );
         this._buildSearchZone( filters_container );
         // The row of the posed filters : the container only lives in the
         // flow while it carries tags (the CSS hides it once empty)
@@ -212,6 +215,7 @@ CHARACTER.LibraryWindow.prototype = {
                 self.current_subject        = subject_key;
                 self.filter_type            = LIBRARY.FILTER_ALL_KEY;
                 self.search_filters         = [];
+                self.stuff_price_filter     = LIBRARY.FILTER_ALL_KEY;
                 self.search_title_only      = false;
                 self.owned_only             = false;
                 self.spell_tradition_filter = LIBRARY.FILTER_ALL_KEY;
@@ -234,7 +238,7 @@ CHARACTER.LibraryWindow.prototype = {
         for ( let t = 0, _size_t = SPELL.TRADITIONS.length; t < _size_t; t++ ) {
             tradition_chips.push( { "key": SPELL.TRADITIONS[ t ].key, "label": SPELL.TRADITIONS[ t ].label } );
         }
-        this._buildSpellFilterRow( rows, "Tradition :", tradition_chips, this.spell_tradition_filter, function ( chip_key ) {
+        this._buildFilterChipRow( rows, "Tradition :", tradition_chips, this.spell_tradition_filter, function ( chip_key ) {
             self.spell_tradition_filter = chip_key;
             self._renderList( self.list_dom_element, CONTROLLER.Character.current_character );
         } );
@@ -242,15 +246,15 @@ CHARACTER.LibraryWindow.prototype = {
         for ( let rank = 1; rank <= 10; rank++ ) {
             rank_chips.push( { "key": String( rank ), "label": String( rank ) } );
         }
-        this._buildSpellFilterRow( rows, "Rang :", rank_chips, this.spell_rank_filter, function ( chip_key ) {
+        this._buildFilterChipRow( rows, "Rang :", rank_chips, this.spell_rank_filter, function ( chip_key ) {
             self.spell_rank_filter = chip_key;
             self._renderList( self.list_dom_element, CONTROLLER.Character.current_character );
         } );
     },
 
-    _buildSpellFilterRow: function ( parent, row_label, chips, current_key, on_pick ) {
-        let row_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-spell-filter-row" } ), parent );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "library-spell-filter-label" }, row_label ), row_dom );
+    _buildFilterChipRow: function ( parent, row_label, chips, current_key, on_pick ) {
+        let row_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-filter-row" } ), parent );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "library-filter-row-label" }, row_label ), row_dom );
         let chips_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-filter-types" } ), row_dom );
         for ( let c = 0, _size_c = chips.length; c < _size_c; c++ ) {
             let chip_key = chips[ c ][ "key" ];
@@ -270,13 +274,27 @@ CHARACTER.LibraryWindow.prototype = {
         }
     },
 
+    // The Price chip row of the Équipement subject (same tranches as the
+    // admin loot picker) : crosses (AND) with the type chip and the tags
+    _buildStuffPriceRow: function ( parent ) {
+        if ( this.current_subject !== "stuffs" ) {
+            return;
+        }
+        let self = this;
+        let rows = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-stuff-filters" } ), parent );
+        this._buildFilterChipRow( rows, "Prix :", LIBRARY.PRICE_FILTERS, this.stuff_price_filter, function ( chip_key ) {
+            self.stuff_price_filter = chip_key;
+            self._renderList( self.list_dom_element, CONTROLLER.Character.current_character );
+        } );
+    },
+
     _buildFilterChips: function ( parent ) {
         let self  = this;
         let chips = this._getFilterChipsData();
         if ( !chips.length ) {
             return;
         }
-        let chips_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-filter-types" } ), parent );
+        let chips_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-filter-types library-subject-types" } ), parent );
         for ( let c = 0, _size_c = chips.length; c < _size_c; c++ ) {
             let chip_key = chips[ c ][ "key" ];
             let btn      = SERVICE.DOM.addElementTo(
@@ -1003,6 +1021,9 @@ CHARACTER.LibraryWindow.prototype = {
                 continue;
             }
             if ( this.filter_type !== LIBRARY.FILTER_ALL_KEY && STUFFS.getKindKeyOfData( entry ) !== this.filter_type ) {
+                continue;
+            }
+            if ( this.stuff_price_filter !== LIBRARY.FILTER_ALL_KEY && !LIBRARY.matchesPriceFilter( entry, this.stuff_price_filter ) ) {
                 continue;
             }
             let stats_search = this._getStuffStats( entry ).map( function ( stat ) { return stat.label + " " + stat.value; } ).join( " " );

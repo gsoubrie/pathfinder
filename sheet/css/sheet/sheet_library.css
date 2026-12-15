@@ -119,20 +119,21 @@
 
 /* Rangées de chips Tradition / Rang du sujet Sorts : elles occupent toute
    la largeur de la barre de filtres et passent à la ligne au besoin */
-.library-window .library-spell-filters {
+.library-window .library-spell-filters,
+.library-window .library-stuff-filters {
     display        : flex;
     flex-direction : column;
     gap            : 6px;
     flex-basis     : 100%;
 }
 
-.library-window .library-spell-filter-row {
+.library-window .library-filter-row {
     align-items : center;
     display     : flex;
     gap         : 8px;
 }
 
-.library-window .library-spell-filter-label {
+.library-window .library-filter-row-label {
     color      : #c8b090;
     font-size  : 12px;
     font-weight: 600;

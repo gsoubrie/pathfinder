@@ -190,6 +190,18 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   pousse le nom complet de la rune dans `bonuses[]` (`addLootBonusValue`).
   CSS dans `sheet/css/admin.css` (bloc `.loot-picker-*` / `.lp-*`).
   Test : groupe « [ADMIN] loot : picker d'objets… » dans `scenario_admin.js`.
+  **Objets maison (2026-12-15)** : `sheet/js/stuffs/constant-stuffs-custom.js`,
+  chargé juste APRÈS `constant_stuffs.js` dans index.html, tests.html,
+  admin.html et admin-tests.html, déclare `STUFFS_CUSTOM` et pousse les entrées
+  dans `STUFFS` via `STUFFS_APPLY_CUSTOM()` — MÊMES champs qu'une entrée scrapée,
+  donc visibles partout sans code (getByName, classifieur, Bibliothèque,
+  datalists admin, picker de loot). Sur collision de nom, LE CUSTOM GAGNE
+  (écrase l'entrée scrapée, aucun doublon). Tag « home_made » pour les marquer
+  (cherchable dans les filtres texte). Pas de « / » dans un nom. Le re-scrap
+  ne touche pas ce fichier. Check avant commit :
+  `node sheet/tools/check_custom_items.js`. Exemples : « Billes de fronde (x10) »,
+  « Flèches (x10) » (munitions de base absentes du scrap, 1 pa le paquet de 10,
+  trait Consommable + home_made, Encomb. L).
   **Base commune** : admin.html charge le MÊME dataset équipement que
   index.html (`sheet/js/stuffs/constant_stuffs.js` + `constant-stuff.js`) ;
   les datalists du formulaire sont dérivées de STUFFS via
@@ -307,6 +319,17 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   recherche (`data-value` lu au clic, jamais inline) — le filtre matche
   déjà les traits (Round 71). CSS : `.library-tag--trait` cursor pointer +
   hover doré. Tests : 2 groupes dans scenario_bibliotheque.js.
+  **Filtre Prix du sujet Équipement (2026-12-15)** : rangée de chips
+  « Prix : » sous les chips de type, mêmes tranches que le picker de loot
+  admin (`LIBRARY.PRICE_FILTERS` : Tous / moins de 1 po / 1–10 / 10–50 /
+  50–200 / 200 po et +), croisée en ET avec la chip de type et les tags.
+  État `stuff_price_filter` sur la fenêtre, reset au changement de sujet ;
+  le prix se convertit en cuivre via `STUFFS.priceToPc` (helper partagé avec
+  le picker admin, `loot-picker.js`), le match est `LIBRARY.matchesPriceFilter`.
+  La méthode générique de rangée de chips s'appelle `_buildFilterChipRow`
+  (classes neutres `.library-filter-row` / `.library-filter-row-label`) ; les
+  chips de TYPE du sujet portent le conteneur `.library-subject-types` pour
+  pouvoir les compter à part des rangées de filtres.
   **Popup trait (2026-12-09)** : hors Bibliothèque, un clic sur une chip de
   trait fait comme le « ? » — popup d'information du trait, PAS de filtre :
   `event__show_information__trait` (`param__trait__name`, déclaration liste
