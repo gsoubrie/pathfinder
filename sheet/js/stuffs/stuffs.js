@@ -22,7 +22,7 @@ CHARACTER.Stuffs.prototype = {
                 return;
             }
             case "event__stuff__remove": {
-                let removed_stuff = this.getContentByUUID( params[ "param__stuff__kind" ] + "__" + params[ "param__stuff__value" ] );
+                let removed_stuff = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( removed_stuff ) {
                     this.removeContent( removed_stuff.getUUID(), null, true );
                 }
@@ -38,7 +38,7 @@ CHARACTER.Stuffs.prototype = {
             // the piece on the same case, a two-handed weapon takes both
             // hands and sends the shield back)
             case "event__stuff__equip": {
-                this.equipStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ] );
+                this.equipStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 return;
             }
             case "event__stuff__set_location":
@@ -48,7 +48,7 @@ CHARACTER.Stuffs.prototype = {
             case "event__stuff__edit_quantity":
             case "event__stuff__set_slot":
             case "event__stuff__edit_current_hp": {
-                let entry = this.getContentByUUID( params[ "param__stuff__kind" ] + "__" + params[ "param__stuff__value" ] );
+                let entry = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( entry ) {
                     if ( event_name === "event__stuff__set_location" ) {
                         entry.setData( "location", params[ "param__stuff__location" ] );
@@ -101,10 +101,65 @@ CHARACTER.Stuffs.prototype = {
         return to_return;
     },
     //********************************************  DATA   **************************************************//
+    // The uuid of an entry address : kind__value for the canonical entry,
+    // kind__value__<serial> for a DISTINCT duplicate (non-stackable item)
+    stuffUUID: function ( kind, value, serial ) {
+        if ( serial === null || serial === undefined || serial === "" ) {
+            return kind + "__" + value;
+        }
+        return kind + "__" + value + "__" + serial;
+    },
+    // The entry an event addresses : the exact uuid when a serial rides the
+    // plat, else the canonical entry, else the first duplicate (a lone
+    // duplicate still answers the kind+value-only gestures)
+    getStuffByAddress: function ( kind, value, serial ) {
+        if ( serial !== null && serial !== undefined && serial !== "" ) {
+            return this.getContentByUUID( this.stuffUUID( kind, value, serial ) );
+        }
+        let canonical = this.getContentByUUID( kind + "__" + value );
+        if ( canonical ) {
+            return canonical;
+        }
+        let prefix = kind + "__" + value + "__";
+        for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            let entry = this.getContent( i );
+            if ( entry.getUUID().indexOf( prefix ) === 0 ) {
+                return entry;
+            }
+        }
+        return null;
+    },
+    // The first entry of a kind+value that can still hold a quantity
+    // (light, not equipped) : the stacking target of an add
+    _findStackable: function ( kind, value ) {
+        let base = kind + "__" + value;
+        for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            let entry = this.getContent( i );
+            let uuid  = entry.getUUID();
+            if ( ( uuid === base || uuid.indexOf( base + "__" ) === 0 ) && entry.hasQuantity() ) {
+                return entry;
+            }
+        }
+        return null;
+    },
+    // The serial of the NEXT distinct entry of a kind+value : null when
+    // none exists yet (the new entry becomes the canonical one), else the
+    // current count of entries sharing the base
+    _nextSerialFor: function ( kind, value ) {
+        let count = 0;
+        let base  = kind + "__" + value;
+        for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            let uuid = this.getContent( i ).getUUID();
+            if ( uuid === base || uuid.indexOf( base + "__" ) === 0 ) {
+                count++;
+            }
+        }
+        return count === 0 ? null : count;
+    },
     // The equip gesture : the entry lands equipped, then the schema case
     // rules apply (see _resolveEquipConflicts)
-    equipStuff: function ( kind, value ) {
-        let entry = this.getContentByUUID( kind + "__" + value );
+    equipStuff: function ( kind, value, serial ) {
+        let entry = this.getStuffByAddress( kind, value, serial );
         if ( !entry ) {
             return;
         }
@@ -177,17 +232,17 @@ CHARACTER.Stuffs.prototype = {
         if ( !value ) {
             return;
         }
-        let existing = this.getContentByUUID( kind + "__" + value );
-        if ( existing ) {
-            // The consumables stack, the rest stays alone : picking the +
-            // on an owned sword does nothing, on a potion it counts one
-            // — the entry keeps its location, stacking does not move it
-            if ( existing.isConsumable() ) {
-                existing.setData( "quantity", existing.quantity + 1 );
-            }
+        // A stackable consumable counts one more unit on its entry — the
+        // entry keeps its location, stacking does not move it
+        let stackable = this._findStackable( kind, value );
+        if ( stackable && stackable.isConsumable() ) {
+            stackable.setData( "quantity", stackable.quantity + 1 );
             return;
         }
-        let added_stuff = this.add( new CHARACTER.Stuff( kind, value, 1, location || STUFF.DEFAULT_LOCATION, comment, place, null, null, null, unidentified ) );
+        // Anything else lands as a DISTINCT entry with its own serial
+        // (retour utilisateur 2026-12-16 : un objet porté ou d'encombrement
+        // >= 1 n'a pas de quantité, deux exemplaires = deux entrées)
+        let added_stuff = this.add( new CHARACTER.Stuff( kind, value, 1, location || STUFF.DEFAULT_LOCATION, comment, place, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
         if ( added_stuff && added_stuff.location === "equipped" ) {
             this._resolveEquipConflicts( added_stuff );
         }
@@ -202,12 +257,22 @@ CHARACTER.Stuffs.prototype = {
         if ( isNaN( parsed ) || parsed <= 0 ) {
             return;
         }
-        let existing = this.getContentByUUID( kind + "__" + value );
-        if ( existing ) {
-            existing.setData( "quantity", existing.quantity + parsed );
+        let target_location = location || STUFF.DEFAULT_LOCATION;
+        // A light (bulk < 1), non-equipped item stacks its whole quantity
+        // on a single entry ; anything else lands as N DISTINCT entries,
+        // one per unit, each quantity 1 (retour utilisateur 2026-12-16)
+        if ( STUFFS.hasQuantity( value, target_location ) ) {
+            let existing = this._findStackable( kind, value );
+            if ( existing ) {
+                existing.setData( "quantity", existing.quantity + parsed );
+                return;
+            }
+            this.add( new CHARACTER.Stuff( kind, value, parsed, target_location, null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
             return;
         }
-        this.add( new CHARACTER.Stuff( kind, value, parsed, location || STUFF.DEFAULT_LOCATION, null, null, null, null, null, unidentified ) );
+        for ( let q = 0; q < parsed; q++ ) {
+            this.add( new CHARACTER.Stuff( kind, value, 1, target_location, null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
+        }
     },
     // The bulk of the asked locations only : the bar counts the carried
     // stuff (STUFF.CARRIED_LOCATIONS), the stored section carries its own
@@ -269,25 +334,37 @@ CHARACTER.Stuffs.prototype = {
             // The saves of the worn era carry no location : worn reads
             // back equipped, the rest lands in the backpack
             let location = data[ i ][ "location" ] !== undefined ? data[ i ][ "location" ] : ( data[ i ][ "worn" ] ? "equipped" : STUFF.DEFAULT_LOCATION );
-            let current  = this.getContentByUUID( data[ i ][ "kind" ] + "__" + data[ i ][ "value" ] );
-            if ( !current ) {
-                current = this.add( new CHARACTER.Stuff( data[ i ][ "kind" ], data[ i ][ "value" ], data[ i ][ "quantity" ], location, data[ i ][ "comment" ], data[ i ][ "place" ], data[ i ][ "characteristics" ] ) );
+            let serial   = ( data[ i ][ "serial" ] === undefined || data[ i ][ "serial" ] === null || data[ i ][ "serial" ] === "" ) ? null : data[ i ][ "serial" ];
+            let parsed_q  = parseInt( data[ i ][ "quantity" ], 10 );
+            let saved_q   = !isNaN( parsed_q ) && parsed_q > 0 ? parsed_q : 1;
+            // Règle maison (2026-12-16) à la relecture : un objet non
+            // empilable (porté ou encombrement >= 1) se relit comme UN
+            // exemplaire distinct par unité sauvegardée (les vieux saves
+            // loot empilaient la quantité même sur une arme)
+            let stackable = STUFFS.hasQuantity( data[ i ][ "value" ], location );
+            let units     = stackable ? 1 : Math.max( 1, saved_q );
+            for ( let u = 0; u < units; u++ ) {
+                let entry_serial = u === 0 ? serial : this._nextSerialFor( data[ i ][ "kind" ], data[ i ][ "value" ] );
+                let current      = this.getContentByUUID( this.stuffUUID( data[ i ][ "kind" ], data[ i ][ "value" ], entry_serial ) );
+                if ( !current ) {
+                    current = this.add( new CHARACTER.Stuff( data[ i ][ "kind" ], data[ i ][ "value" ], stackable ? saved_q : 1, location, data[ i ][ "comment" ], data[ i ][ "place" ], data[ i ][ "characteristics" ], null, null, undefined, entry_serial ) );
+                }
+                current.setData( "quantity", stackable ? saved_q : 1 );
+                current.setData( "location", location );
+                current.setData( "characteristics", data[ i ][ "characteristics" ] );
+                current.setData( "place", data[ i ][ "place" ] );
+                if ( data[ i ][ "comment" ] !== undefined ) {
+                    current.setData( "comment", data[ i ][ "comment" ] );
+                }
+                if ( data[ i ][ "slot" ] !== undefined ) {
+                    current.setData( "slot", data[ i ][ "slot" ] );
+                }
+                if ( data[ i ][ "current_hp" ] !== undefined ) {
+                    current.setData( "current_hp", data[ i ][ "current_hp" ] );
+                }
+                current.setData( "unidentified", data[ i ][ "unidentified" ] );
+                current.setData( "revealed_parts", data[ i ][ "revealed_parts" ] );
             }
-            current.setData( "quantity", data[ i ][ "quantity" ] );
-            current.setData( "location", location );
-            current.setData( "characteristics", data[ i ][ "characteristics" ] );
-            current.setData( "place", data[ i ][ "place" ] );
-            if ( data[ i ][ "comment" ] !== undefined ) {
-                current.setData( "comment", data[ i ][ "comment" ] );
-            }
-            if ( data[ i ][ "slot" ] !== undefined ) {
-                current.setData( "slot", data[ i ][ "slot" ] );
-            }
-            if ( data[ i ][ "current_hp" ] !== undefined ) {
-                current.setData( "current_hp", data[ i ][ "current_hp" ] );
-            }
-            current.setData( "unidentified", data[ i ][ "unidentified" ] );
-            current.setData( "revealed_parts", data[ i ][ "revealed_parts" ] );
         }
 
         // Vieux saves : deux pièces peuvent partager une case (avant la

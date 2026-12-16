@@ -1469,6 +1469,13 @@ ADMIN.Main = (function () {
     }
 
     //********************************************  IDENTIFICATION (« À identifier »)  **************************************************//
+    // The uuid of a save-side stuff entry : kind__value, plus __<serial> for
+    // a DISTINCT duplicate (matches CHARACTER.Stuff.getUUID — a non-stackable
+    // item exists as several entries, 2026-12-16)
+    function stuffUUIDOfSave( st ) {
+        return st.kind + "__" + st.value + ( st.serial === null || st.serial === undefined || st.serial === "" ? "" : "__" + st.serial );
+    }
+
     // Pending identify requests (collection identify_requests, status pending) :
     // « Révéler » clears the unidentified marker in the character save (the real
     // object reappears on the player side at the next reload) and drops the request.
@@ -1511,7 +1518,7 @@ ADMIN.Main = (function () {
                         let save = char_snap.data().save || {};
                         ( save.stuffs || [] ).forEach( function ( st ) {
 
-                            if ( ( st.kind + "__" + st.value ) === row.data.stuff_uuid ) {
+                            if ( stuffUUIDOfSave( st ) === row.data.stuff_uuid ) {
 
                                 let m = String( st.value || "" ).match( /^(.+) \(([^()]+)\)$/ );
                                 if ( m ) {
@@ -1559,7 +1566,10 @@ ADMIN.Main = (function () {
             + ( req.skill_label ? " → " + req.skill_label : "" )
             + ( req.rank ? " (" + req.rank + ")" : "" )
             + ( req.roll_total !== null && req.roll_total !== undefined
-                ? " · jet envoyé : " + req.roll_total + " (d20 " + ( req.roll_d20 || 0 ) + " + bonus " + ( req.roll_bonus || 0 ) + ")"
+                ? " · jet de compétence envoyé : " + req.roll_total
+                    + ( req.roll_d20 !== null && req.roll_d20 !== undefined
+                        ? " (d20 " + req.roll_d20 + " + bonus " + ( req.roll_bonus || 0 ) + ")"
+                        : " (bonus +" + ( req.roll_bonus || 0 ) + ")" )
                 : "" );
         line.appendChild( label );
         // Révélation partielle : une case par rune du vrai nom de l'objet
@@ -1627,7 +1637,7 @@ ADMIN.Main = (function () {
                 let found = false;
                 ( save.stuffs || [] ).forEach( function ( st ) {
 
-                    if ( ( st.kind + "__" + st.value ) === req.stuff_uuid ) {
+                    if ( stuffUUIDOfSave( st ) === req.stuff_uuid ) {
 
                         found = true;
                         if ( mode === "parts" ) {
@@ -1884,8 +1894,8 @@ ADMIN.Main = (function () {
             lot.entries.forEach( function ( e, ei ) {
                 let entry = e.entry;
                 let lines = entry.lines.map( function ( l ) {
-                    // « à identifier » seulement si l'objet a une rune (parenthèses)
-                    let unid = l.unidentified && /\([^)]+\)$/.test( l.item ) ? " · <span class=\"draft-unidentified\">à identifier</span>" : "";
+                    // « à identifier » seulement si l'objet est magique (rune composée ou trait « Magique »)
+                    let unid = l.unidentified && STUFFS.isMagicName( l.item ) ? " · <span class=\"draft-unidentified\">à identifier</span>" : "";
                     return "<div class=\"draft-line-item\">• " + _esc( l.item ) + " ×" + l.qty + unid + "</div>";
                 } ).join( "" ) || "<div class=\"draft-line-item\">• (rien)</div>";
                 let coins = LOOT.formatCoinsMap( entry.coins );
@@ -2146,7 +2156,8 @@ ADMIN.Main = (function () {
                 _renderTable();
                 _renderCount();
                 _renderGroups();
-                _renderDraftGlobalSel();
+                // la sélection du panneau latéral est re-rendue par _renderCount()
+                // (qui appelle _renderSelList) — pas de _renderDraftGlobalSel ici
                 _renderDrafts();
                 _refreshReopen();
                 _setStatus( characters.length + " personnages chargés — " + ( characters.length - Object.keys( closed_tabs ).filter( function ( k ) { return closed_tabs[ k ]; } ).length ) + " onglets ouverts. Connecté : " + user.email, "ok" );

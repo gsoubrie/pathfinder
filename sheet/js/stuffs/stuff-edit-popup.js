@@ -13,8 +13,8 @@
 // la fenêtre Équipement route au domaine et rafraîchit — l'entrée
 // change de section), le LIEU quand l'emplacement est Entreposé
 // (saisie au commit sur l'input, jamais inline : les textes portent
-// des apostrophes), la QUANTITÉ (toute entrée compte des unités —
-// PF2 : l'encombrement suit), les CARACTÉRISTIQUES DU TYPE (une
+// des apostrophes), la QUANTITÉ (objets légers non équipés seulement —
+// un objet porté ou d'encombrement >= 1 n'en a pas), les CARACTÉRISTIQUES DU TYPE (une
 // SURCHARGE par entrée : la valeur saisie prévaut sur le scrapé, un
 // input vidé RETOMBE sur la valeur scrapée ; un objet hors dataset
 // gagne ainsi SES propres stats), le COMMENTAIRE libre. Valider
@@ -30,13 +30,14 @@
  * @class CHARACTER.StuffEditPopup
  * @extends OBJECT.InterfaceHtml
  */
-CHARACTER.StuffEditPopup = function ( kind, value ) {
-    this.init( kind, value );
+CHARACTER.StuffEditPopup = function ( kind, value, serial ) {
+    this.init( kind, value, serial );
 };
 CHARACTER.StuffEditPopup.prototype = {
-    init: function ( kind, value ) {
+    init: function ( kind, value, serial ) {
         this.kind                    = kind;
         this.value                   = value;
+        this.serial                  = ( serial === null || serial === undefined || serial === "" ) ? null : String( serial );
         this.selector_components     = {};
         this.pending_location        = null;
         this.pending_slot            = null;
@@ -46,7 +47,7 @@ CHARACTER.StuffEditPopup.prototype = {
         this.quantity_input          = null;
         this.current_hp_input        = null;
         this.characteristic_inputs   = {};
-        let entry                    = CONTROLLER.Character.current_character.getStuffs().getContentByUUID( kind + "__" + value );
+        let entry                    = CONTROLLER.Character.current_character.getStuffs().getStuffByAddress( kind, value, this.serial );
         if ( entry ) {
             this.pending_location = entry.location;
             this.pending_slot     = entry.getSlot();
@@ -84,8 +85,9 @@ CHARACTER.StuffEditPopup.prototype = {
                 // it to the domain and refreshes the windows, this popup
                 // only closes
                 CONTROLLER.Character.current_character.doActionAfter( "event__stuff__remove", {
-                    "param__stuff__kind" : this.kind,
-                    "param__stuff__value": this.value
+                    "param__stuff__kind"  : this.kind,
+                    "param__stuff__value" : this.value,
+                    "param__stuff__serial": this.serial || ""
                 } );
                 CONTROLLER.Character.doActionAfter( "event__form__reset" );
                 return;
@@ -100,7 +102,7 @@ CHARACTER.StuffEditPopup.prototype = {
 
         let body     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-body" } ), container );
         this.body_dom_element = body;
-        let entry    = CONTROLLER.Character.current_character.getStuffs().getContentByUUID( this.kind + "__" + this.value );
+        let entry    = CONTROLLER.Character.current_character.getStuffs().getStuffByAddress( this.kind, this.value, this.serial );
 
         // The name stays read-only : it is the identity of the entry, the
         // dataset scrapes its own
@@ -154,18 +156,19 @@ CHARACTER.StuffEditPopup.prototype = {
             this.current_hp_input.value = String( entry.getCurrentHp() );
         }
 
-        // The quantity of every entry : the inline one of the line and
-        // this one read and write the same entry state
-        let quantity_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-row" } ), body );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-label" }, "Quantité" ), quantity_row );
-        this.quantity_input = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
-            "class"     : "stuffs-form-popup-input stuffs-edit-popup-quantity-input",
-            "type"      : "number",
-            "min"       : "1",
-            "title"     : "Nombre d'unités de cet objet, l'encombrement suit"
-        }, "" ), quantity_row );
-        if ( this.quantity_input ) {
-            this.quantity_input.value = entry ? String( entry.quantity ) : "1";
+        // The quantity row lives ONLY on a stackable entry (light, not
+        // equipped — retour utilisateur 2026-12-16 : un objet porté ou
+        // d'encombrement >= 1 est un exemplaire distinct, pas une quantité)
+        if ( entry && entry.hasQuantity() ) {
+            let quantity_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-row" } ), body );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-label" }, "Quantité" ), quantity_row );
+            this.quantity_input = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+                "class"     : "stuffs-form-popup-input stuffs-edit-popup-quantity-input",
+                "type"      : "number",
+                "min"       : "1",
+                "title"     : "Nombre d'unités de cet objet, l'encombrement suit"
+            }, "" ), quantity_row );
+            this.quantity_input.value = String( entry.quantity );
         }
 
         // The place only describes a stored stuff : the row shows on the
@@ -250,8 +253,9 @@ CHARACTER.StuffEditPopup.prototype = {
             return;
         }
         let stuffs_params = {
-            "param__stuff__kind" : this.kind,
-            "param__stuff__value": this.value
+            "param__stuff__kind"  : this.kind,
+            "param__stuff__value" : this.value,
+            "param__stuff__serial": this.serial || ""
         };
         // The quantity lands FIRST (domain only, no rebuild) : the
         // refreshes that follow rebuild from the fresh state

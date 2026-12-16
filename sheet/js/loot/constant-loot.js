@@ -486,6 +486,21 @@ LOOT.rollTemplate = function ( template ) {
     return result;
 };
 
+// « À identifier » ne vaut que pour un objet MAGIQUE (rune composée ou
+// trait « Magique » du dataset) : un « ! » posé sur un objet non magique
+// ("! Dague") ne colle pas, la ligne part identifiée. Sans dataset (hors
+// ligne), repli sur le suffixe « (…) » du nom.
+LOOT.effectiveUnidentified = function ( item, flag ) {
+    if ( !flag ) {
+        return false;
+    }
+    if ( typeof STUFFS !== "undefined" && STUFFS.isMagicName ) {
+        return STUFFS.isMagicName( item );
+    }
+    let _s = String( item || "" );
+    return _s.charAt( _s.length - 1 ) === ")" && _s.indexOf( " (" ) !== -1;
+};
+
 // Correlation of a loot line with the stuffs dataset, resolved AT SEND time
 // (admin.html loads the same STUFFS dataset): the pick on the player side
 // then creates a proper equipment entry (kind__value uuid). Without the
@@ -504,7 +519,7 @@ LOOT.correlateLine = function ( line ) {
 LOOT.buildLootEntry = function ( result ) {
     let lines = [];
     for ( let i = 0, _size_i = result.lines.length; i < _size_i; i++ ) {
-        lines.push( LOOT.correlateLine( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": !!result.lines[ i ].unidentified } ) );
+        lines.push( LOOT.correlateLine( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": LOOT.effectiveUnidentified( result.lines[ i ].item, result.lines[ i ].unidentified ) } ) );
     }
     let coins = {}, coins_total = {};
     for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {

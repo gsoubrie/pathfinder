@@ -4,16 +4,17 @@
  *  1. Affichage : un objet non identifié montre son nom de base (suffixe de
  *     rune masqué), la puce « À identifier », et cache le trait « Magique » +
  *     la fiche « ? » ; le marqueur est persisté dans le save.
- *  2. Puce inactive sans maîtrise d'identification ; active si le personnage
- *     est au moins qualifié (rang Q+) dans Arcanes, Religion, Occultisme ou
- *     Nature (canIdentifyAny).
+ *  2. Puce « À identifier » : active si le personnage est au moins qualifié
+ *     (rang Q+) dans Arcanes, Religion, Occultisme ou Nature (canIdentifyAny) ;
+ *     sans maîtrise elle est « disabled » mais porte quand même son onclick :
+ *     le clic affiche un feedback immédiat « qualifié » (pas de popup).
  *  3. Clic = popup « Identifier une magie » en 2 étapes : une ligne par
- *     tradition de l'objet (Arcanique → Arcanes, Divine → Religion,
- *     Occulte → Occultisme, Primale → Nature), désactivée si la compétence
- *     n'est pas qualifiée ; le choix passe à l'étape « jet » (saisie du d20,
- *     bonus calculé via getIdentifyRollBonus) et « Envoyer la demande »
- *     envoie la demande au MJ (collection identify_requests, stub) avec
- *     tradition + compétence + rang + roll_d20/roll_bonus/roll_total —
+ *     compétence (libellée « Arcanes (tradition arcanique) » etc.), désactivée
+ *     si la compétence n'est pas qualifiée ; le choix passe à l'étape « jet »
+ *     (saisie du TOTAL du jet de compétence, bonus calculé via
+ *     getIdentifyRollBonus) et « Envoyer la demande » envoie la demande au MJ
+ *     (collection identify_requests, stub) avec tradition + compétence + rang
+ *     + roll_total/roll_bonus (roll_d20 = null : le d20 n'est pas transmis) —
  *     l'objet reste non identifié, feedback « envoyée ».
  *  3b. Révélation partielle (revealed_parts, posée par le MJ côté admin) :
  *     affichage « Dague (Puissance d'arme +1, …) », puce « À identifier »
@@ -155,7 +156,13 @@ TEST.RUNNER.register( "[IDENTIFY] puce inactive sans maîtrise, active avec Arca
         TEST.ASSERT.equal( CONTROLLER.Character.remote_access, "local", "remote_access local après RESET, obtenu : " + CONTROLLER.Character.remote_access );
         let _chip = TEST_identifyCard( "Dague (Puissance d'arme +1)" ).querySelector( ".stuffs-entry-trait--unidentified" );
         TEST.ASSERT.ok( _chip.classList.contains( "disabled" ), "La puce devrait etre désactivée (classe disabled)" );
-        TEST.ASSERT.isNull( _chip.getAttribute( "onclick" ), "Pas de onclick sur une puce désactivée" );
+        TEST.ASSERT.notNull( _chip.getAttribute( "onclick" ), "La puce désactivée garde son onclick (feedback au clic)" );
+        // clic sans maîtrise = feedback immédiat « qualifié », pas de popup (dispatch synchrone)
+        _chip.click();
+        TEST.ASSERT.isNull( document.querySelector( "body > .popup .stuffs-identify-popup" ), "Pas de popup ouverte sans maîtrise" );
+        let _fb0 = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-identify-feedback" );
+        TEST.ASSERT.notNull( _fb0, "Un feedback immédiat est affiché au clic sans maîtrise" );
+        TEST.ASSERT.ok( _fb0 && _fb0.textContent.indexOf( "qualifié" ) !== -1, "Le feedback dit « qualifié », obtenu : " + ( _fb0 && _fb0.textContent ) );
         // Le personnage devient qualifié en Arcanes (ajustement de maîtrise)
         CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "mastery", "param__adjustment__value": "Arcanes — Qualifié (Q)", "param__adjustment__explanation": "test identification" } );
         TEST.ASSERT.equal( _character.canIdentifyAny(), true, "canIdentifyAny() = true avec Arcanes qualifié" );
@@ -173,7 +180,7 @@ TEST.RUNNER.register( "[IDENTIFY] puce inactive sans maîtrise, active avec Arca
     } );
 } );
 
-TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : tradition puis jet (d20 saisi, bonus calculé) = demande envoyée au MJ avec roll_d20/bonus/total", function () {
+TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : compétence (tradition entre parenthèses) puis jet (total saisi, bonus calculé) = demande envoyée au MJ avec roll_total/bonus, roll_d20 = null", function () {
     let _store   = {};
     let _restore = TEST_stubRemoteSave( _store, { "uid": "player-uid" } );
     let _promise = Promise.resolve().then( function () {
@@ -208,6 +215,8 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : tradition puis jet (d20 s
         TEST.ASSERT.ok( _divine_pick && _divine_pick.classList.contains( "disabled" ), "Tradition divine désactivée (Religion non qualifié)" );
         let _arcane_rank = _arcane_pick ? _arcane_pick.parentNode.querySelector( ".stuffs-identify-tradition-rank" ) : null;
         TEST.ASSERT.ok( _arcane_rank && _arcane_rank.textContent.indexOf( "Q" ) !== -1, "Le rang Q est affiché sur la ligne arcanique, obtenu : " + ( _arcane_rank && _arcane_rank.textContent ) );
+        let _arcane_label = _arcane_pick ? _arcane_pick.parentNode.querySelector( ".stuffs-identify-tradition-label" ) : null;
+        TEST.ASSERT.ok( _arcane_label && _arcane_label.textContent.indexOf( "Arcanes" ) !== -1 && _arcane_label.textContent.indexOf( "arcanique" ) !== -1, "La ligne est libellée par la compétence (tradition entre parenthèses), obtenu : " + ( _arcane_label && _arcane_label.textContent ) );
         _arcane_pick.click();
         return TEST.wait( 150 );
     } ).then( function () {
@@ -216,19 +225,19 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : tradition puis jet (d20 s
         let _popup2    = document.querySelector( "body > .popup .stuffs-identify-popup" );
         TEST.ASSERT.notNull( _popup2, "La popup reste ouverte après le choix de tradition (étape jet)" );
         TEST.ASSERT.equal( REMOTE.Save.__identify_calls.length, 0, "Aucune demande envoyée à l'étape tradition" );
-        let _d20   = _popup2 ? _popup2.querySelector( ".stuffs-identify-d20" ) : null;
+        let _roll  = _popup2 ? _popup2.querySelector( ".stuffs-identify-roll" ) : null;
         let _total = _popup2 ? _popup2.querySelector( ".stuffs-identify-total" ) : null;
-        TEST.ASSERT.notNull( _d20, "L'input du d20 est rendu à l'étape jet" );
+        TEST.ASSERT.notNull( _roll, "L'input du total du jet est rendu à l'étape jet" );
         let _bonus = _character.getIdentifyRollBonus( "arcane" );
         TEST.ASSERT.ok( typeof _bonus === "number", "getIdentifyRollBonus('arcane') renvoie un nombre, obtenu : " + _bonus );
         let _rank_span = _popup2 ? _popup2.querySelector( ".stuffs-identify-tradition-rank" ) : null;
         TEST.ASSERT.ok( _rank_span && _rank_span.textContent.indexOf( "bonus +" + _bonus ) !== -1, "Le bonus calculé est affiché, obtenu : " + ( _rank_span && _rank_span.textContent ) );
-        TEST.ASSERT.equal( _total.textContent, "total envoyé : " + _bonus, "Le total affiché démarre au bonus, obtenu : " + _total.textContent );
-        // saisie du d20 = 15 : le total live suit
-        _d20.value = "15";
-        _d20.dispatchEvent( new Event( "input", { "bubbles": true } ) );
-        TEST.ASSERT.equal( _total.textContent, "total envoyé : " + ( _bonus + 15 ), "Le total affiché suit la saisie, obtenu : " + _total.textContent );
-        // « Envoyer la demande » : la demande part avec d20 + bonus + total
+        TEST.ASSERT.equal( _total.textContent, "jet envoyé : —", "Le jet envoyé affiché démarre à « — », obtenu : " + _total.textContent );
+        // saisie du total = 17 : le « jet envoyé » live suit
+        _roll.value = "17";
+        _roll.dispatchEvent( new Event( "input", { "bubbles": true } ) );
+        TEST.ASSERT.equal( _total.textContent, "jet envoyé : 17", "Le jet envoyé affiché suit la saisie, obtenu : " + _total.textContent );
+        // « Envoyer la demande » : la demande part avec total + bonus, sans d20
         _popup2.querySelector( ".stuffs-identify-send" ).click();
         return TEST.wait( 200 );
     } ).then( function () {
@@ -243,9 +252,9 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : tradition puis jet (d20 s
             TEST.ASSERT.equal( _call.tradition, "arcane", "La demande porte la tradition choisie, obtenu : " + _call.tradition );
             TEST.ASSERT.equal( _call.skill_label, "Arcanes", "La demande porte la compétence requise, obtenu : " + _call.skill_label );
             TEST.ASSERT.equal( _call.rank, "Q", "La demande porte le rang du personnage, obtenu : " + _call.rank );
-            TEST.ASSERT.equal( _call.roll_d20, 15, "La demande porte le d20 saisi, obtenu : " + _call.roll_d20 );
+            TEST.ASSERT.isNull( _call.roll_d20, "Le d20 n'est pas transmis (roll_d20 = null), obtenu : " + _call.roll_d20 );
             TEST.ASSERT.equal( _call.roll_bonus, _character.getIdentifyRollBonus( "arcane" ), "La demande porte le bonus calculé, obtenu : " + _call.roll_bonus );
-            TEST.ASSERT.equal( _call.roll_total, _character.getIdentifyRollBonus( "arcane" ) + 15, "La demande porte le total du jet, obtenu : " + _call.roll_total );
+            TEST.ASSERT.equal( _call.roll_total, 17, "La demande porte le total du jet saisi, obtenu : " + _call.roll_total );
         }
         TEST.ASSERT.isNull( document.querySelector( "body > .popup .stuffs-identify-popup" ), "La popup devrait etre refermée après le choix" );
         let _st = _character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1)" );
@@ -257,7 +266,7 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : tradition puis jet (d20 s
     return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
 } );
 
-TEST.RUNNER.register( "[IDENTIFY] clic en owner (admin depuis la page du joueur) = révélation directe, save poussé, nom réel affiché", function () {
+TEST.RUNNER.register( "[IDENTIFY] clic en owner SANS compétence d'identification = révélation directe (raccourci MJ), save poussé, nom réel affiché", function () {
     let _store   = {};
     let _restore = TEST_stubRemoteSave( _store, { "uid": "mj-uid" } );
     let _promise = Promise.resolve().then( function () {
@@ -305,6 +314,52 @@ TEST.RUNNER.register( "[IDENTIFY] clic en owner (admin depuis la page du joueur)
     } );
     return TEST.withCleanup( _promise, function () { _restore(); CONTROLLER.Character.remote_access = "local"; TEST.RESET.sheet(); } );
 } );
+TEST.RUNNER.register( "[IDENTIFY] owner AVEC compétence qualifiée : la puce ouvre quand même la popup (compétence + total du jet), la demande part à l'admin — pas de révélation directe", function () {
+    let _store   = {};
+    let _restore = TEST_stubRemoteSave( _store, { "uid": "player-uid" } );
+    let _promise = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        let _uuid = CONTROLLER.Character.current_character.getUUID();
+        _store[ _uuid ] = { "save": { "uuid": _uuid }, "name": _uuid, "owner": "player-uid" };
+        CONTROLLER.Character.remote_access = "owner";
+        CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "mastery", "param__adjustment__value": "Arcanes — Qualifié (Q)", "param__adjustment__explanation": "test owner" } );
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": "Dague (Puissance d'arme +1)", "param__stuff__unidentified": true } );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.canIdentifyAny(), true, "Arcanes Q : canIdentifyAny() = true" );
+        let _chip = TEST_identifyCard( "Dague (Puissance d'arme +1)" ).querySelector( ".stuffs-entry-trait--unidentified" );
+        TEST.ASSERT.notNull( _chip.getAttribute( "onclick" ), "La puce est cliquable" );
+        _chip.click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        // en owner AVEC compétence : la popup s'ouvre (pas de révélation directe au clic)
+        let _popup = document.querySelector( "body > .popup .stuffs-identify-popup" );
+        TEST.ASSERT.notNull( _popup, "En owner avec compétence, la popup s'ouvre (pas de révélation directe)" );
+        let _st = CONTROLLER.Character.current_character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1)" );
+        TEST.ASSERT.ok( _st && _st.isUnidentified(), "L'objet est toujours non identifié après le clic" );
+        _popup.querySelector( ".stuffs-identify-pick[data-tradition='arcane']" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _popup2 = document.querySelector( "body > .popup .stuffs-identify-popup" );
+        let _roll   = _popup2.querySelector( ".stuffs-identify-roll" );
+        _roll.value = "17";
+        _roll.dispatchEvent( new Event( "input", { "bubbles": true } ) );
+        _popup2.querySelector( ".stuffs-identify-send" ).click();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( REMOTE.Save.__identify_calls.length, 1, "La demande part bien à l'admin (identify_requests) même en owner, appels : " + REMOTE.Save.__identify_calls.length );
+        TEST.ASSERT.equal( REMOTE.Save.__identify_calls.length ? REMOTE.Save.__identify_calls[ 0 ].roll_total : null, 17, "Le total saisi est transmis, obtenu : " + ( REMOTE.Save.__identify_calls[ 0 ] && REMOTE.Save.__identify_calls[ 0 ].roll_total ) );
+        let _st = _character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1)" );
+        TEST.ASSERT.ok( _st && _st.isUnidentified(), "Toujours non identifié : la révélation attend la validation admin (onglet Identification)" );
+        let _fb = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-identify-feedback" );
+        TEST.ASSERT.ok( _fb && _fb.textContent.indexOf( "envoyée" ) !== -1, "Feedback « envoyée au MJ », obtenu : " + ( _fb && _fb.textContent ) );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); CONTROLLER.Character.remote_access = "local"; TEST.RESET.sheet(); } );
+} );
 
 TEST.RUNNER.register( "[IDENTIFY] loot « ! » : parse/build/round-trip, tirage et prise propagent le marqueur « À identifier »", function () {
     TEST.RESET.sheet();
@@ -327,7 +382,14 @@ TEST.RUNNER.register( "[IDENTIFY] loot « ! » : parse/build/round-trip, tirage 
         let _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": _text } ], "coins": {} } );
         TEST.ASSERT.equal( _res.lines[ 0 ].unidentified, true, "rollTemplate propage unidentified" );
         let _entry = LOOT.buildLootEntry( _res );
-        TEST.ASSERT.equal( _entry.lines[ 0 ].unidentified, true, "buildLootEntry propage unidentified" );
+        TEST.ASSERT.equal( _entry.lines[ 0 ].unidentified, true, "buildLootEntry propage unidentified (objet magique)" );
+        // un « ! » sur un objet NON magique ne colle pas : la ligne part identifiée
+        let _plain = LOOT.buildLootEntry( { "name": "t", "lines": [ { "item": "Dague", "qty": 1, "unidentified": true } ], "coins": {}, "rolls": [] } );
+        TEST.ASSERT.equal( _plain.lines[ 0 ].unidentified, false, "« ! » sur un objet non magique = ligne envoyée identifiée, obtenu : " + _plain.lines[ 0 ].unidentified );
+        let _lm = new CHARACTER.Loot( { "uuid": "loot__m", "name": "t", "lines": [ { "item": "Dague (Puissance d'arme +1)", "qty": 1, "qty_total": 1, "unidentified": true, "kind": "weapon" } ], "coins": {}, "coins_total": {} } );
+        TEST.ASSERT.equal( _lm.isLineUnidentified( 0 ), true, "objet magique : marqueur conservé au load" );
+        let _lp = new CHARACTER.Loot( { "uuid": "loot__p", "name": "t", "lines": [ { "item": "Dague", "qty": 1, "qty_total": 1, "unidentified": true, "kind": "weapon" } ], "coins": {}, "coins_total": {} } );
+        TEST.ASSERT.equal( _lp.isLineUnidentified( 0 ), false, "vieux save « ! Dague » non magique : normalisé identifié au load, obtenu : " + _lp.isLineUnidentified( 0 ) );
         // parcours joueur : la ligne s'affiche « à identifier » (nom de base), la prise marque l'objet
         return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
     } ).then( function () {

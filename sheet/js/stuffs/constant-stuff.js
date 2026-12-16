@@ -453,11 +453,22 @@ STUFFS.parseBulk = function ( name ) {
     return isNaN( parsed ) ? 0 : parsed;
 };
 
-// The bulk of an OWNED entry : the quantity counts by unit for every
-// entry (the quantity owns the whole inventory, the consumable trait
-// only drives the stacking)
+// The bulk of an OWNED entry : the quantity counts by unit only on an
+// entry that CAN hold one (light, not equipped — see STUFFS.hasQuantity)
 STUFFS.getEntryBulk = function ( stuff ) {
     return STUFFS.parseBulk( stuff.value ) * stuff.quantity;
+};
+
+// Règle maison (retour utilisateur 2026-12-16) : seuls les objets LÉGERS
+// (encombrement < 1, ex. « L ») NON ÉQUIPÉS portent une quantité. Un objet
+// porté (equipped) ou d'encombrement >= 1 n'en a JAMAIS : chaque exemplaire
+// est une entrée DISTINCTE de l'équipement (un serial suffixé à l'uuid),
+// pas une quantité qui ne se verrait pas
+STUFFS.hasQuantity = function ( value, location ) {
+    if ( location === STUFF.EQUIPPED_LOCATION ) {
+        return false;
+    }
+    return STUFFS.parseBulk( value ) < 1;
 };
 
 // Règle maison : seul l'équipement porté SUR SOI (equipped) compte pour
@@ -502,6 +513,21 @@ STUFFS.getByName = function ( name ) {
         }
     }
     return null;
+};
+
+// A name is MAGIC (needs PF2 « Identifier une magie ») when its dataset entry
+// carries the « Magique » trait ("Dague empoisonnée") or the name is
+// rune-composed ("Dague (Puissance d'arme +1)" → base "Dague"). A real
+// parenthesized entry ("Huile (1/2 l)", "Flèches (x10)") stays non-magic.
+STUFFS.isMagicName = function ( name ) {
+    let entry = STUFFS.getByName( name );
+    if ( !entry ) {
+        return false;
+    }
+    if ( entry.traits && entry.traits.indexOf( STUFF.MAGIC_TRAIT ) !== -1 ) {
+        return true;
+    }
+    return STUFFS.baseNameOf( name ) !== String( name || "" );
 };
 
 // The key line of an entry card (Bibliothèque) : the level, the bulk and

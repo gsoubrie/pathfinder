@@ -538,23 +538,37 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__stuff__open_edit_popup":
 
-                this.edition_popup = new CHARACTER.StuffEditPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ] );
+                this.edition_popup = new CHARACTER.StuffEditPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
 
                 break;
 
-            // « À identifier » : en owner le personnage révèle direct, sinon
-            // la popup de choix de la tradition s'ouvre (compétence selon la
-            // tradition, au moins entraîné requis — PF2 « Identifier une magie »)
+            // « À identifier » : avec une compétence d'identification qualifiée,
+            // la popup s'ouvre (choix de la compétence selon la tradition, puis
+            // total du jet saisi — PF2 « Identifier une magie ») et la demande
+            // part à l'admin — MÊME en owner (la révélation passe toujours par
+            // la validation admin, pas de raccourci). Owner SANS compétence
+            // qualifiée : raccourci MJ, révélation directe. Sinon le clic ne
+            // fait qu'afficher le feedback « qualifié » (pas de popup).
             case "event__stuff__identify":
 
-                if ( this.remote_access === "owner" ) {
+                if ( this.current_character.canIdentifyAny() ) {
+
+                    this.edition_popup = new CHARACTER.StuffIdentifyPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
+
+                }
+                else if ( this.remote_access === "owner" ) {
 
                     this.current_character.doActionAfter( event_name, params );
 
                 }
                 else {
 
-                    this.edition_popup = new CHARACTER.StuffIdentifyPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ] );
+                    this.current_character.windows.doActionAfterContentChildren( "event__stuff__identified", {
+                        "param__stuff__kind"  : params[ "param__stuff__kind" ],
+                        "param__stuff__value" : params[ "param__stuff__value" ],
+                        "param__stuff__status": "untrained",
+                        "param__stuff__skill" : "Arcanes, Religion, Occultisme ou Nature"
+                    } );
 
                 }
 

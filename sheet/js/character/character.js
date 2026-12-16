@@ -409,11 +409,11 @@ CHARACTER.Current.prototype = {
             case "event__loot__reloaded":
                 this.windows.doActionAfterContentChildren( event_name, params );
                 return;
-            // « À identifier » (owner seulement — le contrôleur ouvre la popup
-            // de choix de tradition sinon) : révélation directe par le
-            // propriétaire (admin depuis la page du joueur)
+            // « À identifier » : atteinte seulement par le raccourci MJ (owner
+            // SANS compétence d'identification qualifiée — sinon le contrôleur
+            // ouvre la popup) : révélation directe par le propriétaire
             case "event__stuff__identify": {
-                let stuff = this.stuffs.getContentByUUID( params[ "param__stuff__kind" ] + "__" + params[ "param__stuff__value" ] );
+                let stuff = this.stuffs.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( !stuff || !stuff.isUnidentified() ) {
                     return;
                 }
@@ -441,19 +441,21 @@ CHARACTER.Current.prototype = {
                 } );
                 return;
             }
-            // « Identifier une magie » (PF2) : la popup de choix de tradition a
-            // validé une tradition. Si le personnage est au moins qualifié
-            // (rang Q ou plus) dans la compétence de cette tradition, la demande part
-            // au MJ avec tradition + compétence + rang (son jet est secret,
-            // contre son DD) ; en owner, révélation directe
+            // « Identifier une magie » (PF2) : la popup a validé une compétence
+            // (selon la tradition). Si le personnage est au moins qualifié
+            // (rang Q ou plus) dans cette compétence, la demande part
+            // au MJ avec tradition + compétence + rang + le TOTAL du jet saisi
+            // (le d20 n'est pas transmis) ; la révélation passe TOUJOURS par la
+            // validation admin (identify_requests), même en owner
             case "event__stuff__identify_commit": {
-                let stuff = this.stuffs.getContentByUUID( params[ "param__stuff__kind" ] + "__" + params[ "param__stuff__value" ] );
+                let stuff = this.stuffs.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( !stuff || !stuff.isUnidentified() ) {
                     return;
                 }
                 let info = this.getIdentifyInfo( params[ "param__tradition__key" ] );
-                // Le joueur a saisi son d20 : la demande part avec d20 + bonus + total
-                info.roll_d20   = parseInt( params[ "param__roll__d20" ], 10 ) || 0;
+                // Le joueur a saisi le total de son jet : la demande part avec
+                // total + bonus (roll_d20 = null, le d20 reste secret côté joueur)
+                info.roll_d20   = ( params[ "param__roll__d20" ] !== undefined && params[ "param__roll__d20" ] !== null ) ? parseInt( params[ "param__roll__d20" ], 10 ) || 0 : null;
                 info.roll_bonus = parseInt( params[ "param__roll__bonus" ], 10 ) || 0;
                 info.roll_total = parseInt( params[ "param__roll__total" ], 10 ) || 0;
                 let self = this;
@@ -467,23 +469,6 @@ CHARACTER.Current.prototype = {
                 };
                 if ( !info || !MASTERY.isTrainedOrMore( info.rank ) ) {
                     notify( "untrained", info ? info.skill_label : "" );
-                    return;
-                }
-                if ( CONTROLLER.Character.remote_access === "owner" ) {
-                    REMOTE.Save.fetchDoc( this.uuid ).then( function ( doc ) {
-                        let user = REMOTE.Save.user;
-                        if ( doc && user && doc.owner === user.uid ) {
-                            stuff.setData( "unidentified", false );
-                            self.stuffs.pushBulkCounters( self );
-                            if ( REMOTE.Save.isConfigured() ) {
-                                REMOTE.Save.push( self.uuid, self.getDataToSave(), self.getNameObject().getValue() );
-                            }
-                            notify( "revealed" );
-                        }
-                        else {
-                            notify( "denied" );
-                        }
-                    } );
                     return;
                 }
                 if ( REMOTE.Save.isConfigured() ) {

@@ -3,21 +3,23 @@
  * @class CHARACTER.Stuff
  * @extends OBJECT.InterfaceHtml
  */
-CHARACTER.Stuff = function ( kind, value, quantity, location, comment, place, characteristics, slot, current_hp, unidentified ) {
-    this.init( kind, value, quantity, location, comment, place, characteristics, slot, current_hp, unidentified );
+CHARACTER.Stuff = function ( kind, value, quantity, location, comment, place, characteristics, slot, current_hp, unidentified, serial ) {
+    this.init( kind, value, quantity, location, comment, place, characteristics, slot, current_hp, unidentified, serial );
 };
 CHARACTER.Stuff.prototype = {
-    init: function ( kind, value, quantity, location, comment, place, characteristics, slot, current_hp, unidentified ) {
+    init: function ( kind, value, quantity, location, comment, place, characteristics, slot, current_hp, unidentified, serial ) {
         this.kind            = STUFF.OBSOLETE_KINDS[ kind ] || kind;
         this.value           = value;
-        let parsed_quantity  = parseInt( quantity, 10 );
-        // The quantity belongs to EVERY entry (retour utilisateur : tout
-        // est éditable) — the consumable trait only drives the stacking
-        this.quantity        = !isNaN( parsed_quantity ) && parsed_quantity > 0 ? parsed_quantity : 1;
         this.location        = STUFF.getLocationData( location ) ? location : STUFF.DEFAULT_LOCATION;
-        // Règle maison : un objet ÉQUIPÉ a toujours quantité 1 (s'il en
-        // reste d'autres au sac à dos, seul 1 est équipé)
-        if ( this.location === "equipped" ) {
+        let parsed_quantity  = parseInt( quantity, 10 );
+        this.quantity        = !isNaN( parsed_quantity ) && parsed_quantity > 0 ? parsed_quantity : 1;
+        // The serial distinguishes the DISTINCT duplicates of a kind+value
+        // (an entry that cannot stack owns none — null = the canonical one)
+        this.serial          = ( serial === null || serial === undefined || serial === "" ) ? null : parseInt( serial, 10 );
+        // Règle maison (2026-12-16) : un objet non empilable — porté OU
+        // encombrement >= 1 — a toujours quantité 1, chaque exemplaire est
+        // une entrée distincte (serial), pas une quantité
+        if ( !this.hasQuantity() ) {
             this.quantity = 1;
         }
         this.place           = place || null;
@@ -39,7 +41,9 @@ CHARACTER.Stuff.prototype = {
     },
     //********************************************  GETTER SETTER  **************************************************//
     getUUID: function () {
-        return this.kind + "__" + this.value;
+        // The canonical entry of a kind+value owns no serial ; its distinct
+        // duplicates (non-stackable items) carry one : kind__value__<serial>
+        return this.kind + "__" + this.value + ( this.serial === null || this.serial === undefined ? "" : "__" + this.serial );
     },
     getKind: function () {
         return this.kind;
@@ -67,6 +71,11 @@ CHARACTER.Stuff.prototype = {
     },
     isConsumable: function () {
         return STUFFS.isConsumable( this.value );
+    },
+    // An entry carries a QUANTITY only when light (bulk < 1) and not
+    // equipped — a worn or heavy piece is always a distinct entry
+    hasQuantity: function () {
+        return STUFFS.hasQuantity( this.value, this.location );
     },
     // The effective value of a kind inline field for THIS entry : the
     // override first (edit popup), the scraped value otherwise, nothing
@@ -131,6 +140,7 @@ CHARACTER.Stuff.prototype = {
             "kind"           : this.kind,
             "value"          : this.value,
             "quantity"       : this.quantity,
+            "serial"         : this.serial,
             "location"       : this.location,
             "place"          : this.place,
             "comment"        : this.comment,
@@ -147,14 +157,16 @@ CHARACTER.Stuff.prototype = {
             case "quantity": {
                 let parsed = parseInt( value, 10 );
                 this.quantity = !isNaN( parsed ) && parsed > 0 ? parsed : 1;
-                if ( this.location === "equipped" ) {
+                // Un objet non empilable (porté ou encombrement >= 1)
+                // reste à quantité 1, même à l'édition
+                if ( !this.hasQuantity() ) {
                     this.quantity = 1;
                 }
                 break;
             }
             case "location":
                 this.location = STUFF.getLocationData( value ) ? value : STUFF.DEFAULT_LOCATION;
-                if ( this.location === "equipped" ) {
+                if ( !this.hasQuantity() ) {
                     this.quantity = 1;
                 }
                 break;

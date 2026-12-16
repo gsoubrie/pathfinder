@@ -1146,14 +1146,14 @@
     cursor  : not-allowed;
     opacity : 0.45;
 }
-/* Étape « jet » de la popup : saisie du d20, bonus affiché, total envoyé au MJ */
+/* Étape « jet » de la popup : saisie du total du jet de compétence, bonus affiché, jet envoyé au MJ */
 .stuffs-identify-roll-row {
     align-items : center;
     display     : flex;
     gap         : var(--s-sm);
 }
 
-.stuffs-identify-d20 {
+.stuffs-identify-roll {
     width : 70px;
 }
 

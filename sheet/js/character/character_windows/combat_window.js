@@ -361,15 +361,17 @@ CHARACTER.CombatWindow.prototype = {
                 class      : "combat-schema-hp-btn",
                 "data-kind": entry.getKind(),
                 "data-value": entry.value,
+                "data-serial": entry.serial === null || entry.serial === undefined ? "" : String( entry.serial ),
                 "data-delta": "-1",
                 title      : "Un dégât de plus (l'objet perd 1 PV au-delà de sa Solidité)",
-                onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__edit_current_hp',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__delta':this.getAttribute('data-delta')})"
+                onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__edit_current_hp',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__stuff__serial':this.getAttribute('data-serial'),'param__delta':this.getAttribute('data-delta')})"
             }, "−" ), hp_buttons );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-schema-hp-value" }, item.hp.current + " / " + item.hp.max ), hp_buttons );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
                 class      : "combat-schema-hp-btn",
                 "data-kind": entry.getKind(),
                 "data-value": entry.value,
+                "data-serial": entry.serial === null || entry.serial === undefined ? "" : String( entry.serial ),
                 "data-delta": "1",
                 title      : "Réparer (1 PV de plus)",
                 onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__edit_current_hp',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__delta':this.getAttribute('data-delta')})"

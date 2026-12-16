@@ -81,8 +81,8 @@ CHARACTER.StuffsWindow.prototype = {
             case "event__stuff__edit_place":
             case "event__stuff__edit_comment": {
                 CONTROLLER.Character.current_character.doActionAfter( event_name, params );
-                let entry_dom           = this._getEntryDomElement( params[ "param__stuff__kind" ], params[ "param__stuff__value" ] );
-                let stuff_edited        = CONTROLLER.Character.current_character.getStuffs().getContentByUUID( params[ "param__stuff__kind" ] + "__" + params[ "param__stuff__value" ] );
+                let entry_dom           = this._getEntryDomElement( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
+                let stuff_edited        = CONTROLLER.Character.current_character.getStuffs().getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( entry_dom && stuff_edited ) {
                     if ( event_name === "event__stuff__edit_place" ) {
                         entry_dom.setAttribute( "title", this._computeEntryTitle( stuff_edited ) );
@@ -440,6 +440,7 @@ CHARACTER.StuffsWindow.prototype = {
                 class        : "stuffs-entry",
                 "data-kind"  : stuff.kind,
                 "data-value" : stuff.value,
+                "data-serial": stuff.serial === null || stuff.serial === undefined ? "" : String( stuff.serial ),
                 "title"      : this._computeEntryTitle( stuff )
             } ),
             section
@@ -528,10 +529,11 @@ CHARACTER.StuffsWindow.prototype = {
             class        : "stuffs-entry stuffs-card" + ( mode === "backpack" ? " stuffs-card--clickable" : "" ),
             "data-kind"  : stuff.kind,
             "data-value" : stuff.value,
+            "data-serial": stuff.serial === null || stuff.serial === undefined ? "" : String( stuff.serial ),
             "title"      : mode === "backpack" ? this._computeEquipTitle( stuff ) : this._computeEntryTitle( stuff )
         } ), parent );
         if ( mode === "backpack" ) {
-            card.setAttribute( "onclick", "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__equip',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value')})" );
+            card.setAttribute( "onclick", "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__equip',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__stuff__serial':this.getAttribute('data-serial')})" );
         }
         let top      = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-card-top" } ), card );
         let slot_key = stuff.getSlot();
@@ -547,7 +549,7 @@ CHARACTER.StuffsWindow.prototype = {
                     "data-slot"   : hand_slot,
                     "data-active" : slot_key === hand_slot ? "true" : "false",
                     "title"       : "Équiper en " + ( hand_data ? hand_data.label.toLowerCase() : hand_slot ),
-                    onclick       : "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__set_slot',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value'),'param__stuff__slot':this.getAttribute('data-slot')})"
+                    onclick       : "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__set_slot',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value'),'param__stuff__serial':this.closest('.stuffs-entry').getAttribute('data-serial'),'param__stuff__slot':this.getAttribute('data-slot')})"
                 }, hand_data ? hand_data.label : hand_slot ), pick );
             }
         }
@@ -565,7 +567,7 @@ CHARACTER.StuffsWindow.prototype = {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
                 class  : "stuffs-entry-unequip",
                 title  : "Déquiper (retour au sac à dos)",
-                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__set_location',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value'),'param__stuff__location':'backpack'})"
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__set_location',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value'),'param__stuff__serial':this.closest('.stuffs-entry').getAttribute('data-serial'),'param__stuff__location':'backpack'})"
             }, "✕" ), actions );
         }
         this._addObjectCell( card, stuff );
@@ -608,22 +610,27 @@ CHARACTER.StuffsWindow.prototype = {
         }
     },
 
-    // The « À identifier » chip : clicked, it opens the « Identifier une magie »
-    // popup (PF2 : tradition de l'objet → compétence, au moins qualifié requis) — or reveals at once
-    // when the current user owns the character (admin from the player page).
-    // Otherwise the chip is inert, the reason in the tooltip.
+    // The « À identifier » chip : clicked WITH a qualifying skill, it opens the
+    // « Identifier une magie » popup (PF2 : compétence selon la tradition, puis
+    // total du jet saisi) and the request goes to the admin — even for the
+    // owner (the reveal always comes from the admin validation). Owner WITHOUT
+    // any qualifying skill : direct reveal (MJ shortcut). No skill and not
+    // owner : the chip stays « disabled » BUT still carries its onclick : the
+    // controller answers with an immediate feedback, no popup.
     _addUnidentifiedChip: function ( parent, stuff ) {
-        let character    = CONTROLLER.Character.current_character;
-        let can_identify = character.canIdentifyAny() || CONTROLLER.Character.remote_access === "owner";
-        let chip         = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+        let character      = CONTROLLER.Character.current_character;
+        let is_owner       = CONTROLLER.Character.remote_access === "owner";
+        let can_identify   = character.canIdentifyAny() || is_owner;
+        let owner_shortcut = is_owner && !character.canIdentifyAny();
+        let chip           = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class: "stuffs-entry-trait stuffs-entry-trait--unidentified" + ( can_identify ? "" : " disabled" ),
-            title: can_identify
-                ? "Identifier l'objet (compétence selon la tradition de l'objet, au moins qualifié requis, ou le MJ depuis la page du joueur)"
-                : "Identification impossible ici — il faut être au moins qualifié dans Arcanes, Religion, Occultisme ou Nature (ou le MJ depuis la page du joueur)"
+            title: !can_identify
+                ? "Identification impossible ici — il faut être au moins qualifié dans Arcanes, Religion, Occultisme ou Nature"
+                : ( owner_shortcut
+                    ? "Révéler l'objet directement (vous êtes le propriétaire du personnage)"
+                    : "Identifier l'objet (compétence selon la tradition de l'objet, au moins qualifié requis, jet envoyé au MJ)" )
         }, STUFF.UNIDENTIFIED_TRAIT ), parent );
-        if ( can_identify ) {
-            chip.setAttribute( "onclick", "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value')})" );
-        }
+        chip.setAttribute( "onclick", "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value'),'param__stuff__serial':this.closest('.stuffs-entry').getAttribute('data-serial')})" );
     },
 
     _addCharsCell: function ( entry, stuff ) {
@@ -658,7 +665,10 @@ CHARACTER.StuffsWindow.prototype = {
     // label ("quantité : X") ; never on an equipped piece (the editing lives
     // in the gear popup)
     _addQuantityCell: function ( entry, stuff ) {
-        if ( stuff.location !== "equipped" && stuff.quantity > 1 ) {
+        // La quantité ne s'affiche que sur un objet EMPILABLE (léger, non
+        // équipé) au-delà de 1 — un objet porté ou d'encombrement >= 1 est
+        // un exemplaire distinct, il n'a pas de quantité (2026-12-16)
+        if ( stuff.hasQuantity() && stuff.quantity > 1 ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-quantity stuffs-col-quantity", "title": "Quantité" }, "quantité : " + stuff.quantity ), entry );
         }
     },
@@ -671,7 +681,7 @@ CHARACTER.StuffsWindow.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
             class  : "stuffs-entry-edit stuffs-col-actions",
             title  : "Modifier",
-            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__open_edit_popup',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value')})"
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__open_edit_popup',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value'),'param__stuff__serial':this.closest('.stuffs-entry').getAttribute('data-serial')})"
         }, "⚙" ), entry );
     },
 
@@ -683,10 +693,10 @@ CHARACTER.StuffsWindow.prototype = {
         return "Équiper « " + stuff.value + " » sur « " + ( slot_data ? slot_data.label : stuff.getSlot() ) + " »";
     },
     //********************************************  DATA   **************************************************//
-    _getEntryDomElement: function ( kind, value ) {
+    _getEntryDomElement: function ( kind, value, serial ) {
         // The stuff names carry apostrophes : the selector by value
         // embeds double quotes (JSON.stringify), never single ones
-        return this.content_dom_element_target.querySelector( ".stuffs-entry[data-kind='" + kind + "'][data-value=" + JSON.stringify( value ) + "]" );
+        return this.content_dom_element_target.querySelector( ".stuffs-entry[data-kind='" + kind + "'][data-value=" + JSON.stringify( value ) + "][data-serial=" + JSON.stringify( serial || "" ) + "]" );
     },
 
     _computeEntryTitle: function ( stuff ) {

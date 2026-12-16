@@ -192,7 +192,6 @@ body {
 #sel-count { margin-left: auto; }
 
 #sel-panel .groups-bar { flex-wrap: wrap; margin-bottom: var(--s-md); }
-#sel-panel .groups-panel { margin-bottom: var(--s-md); }
 
 .sel-list { display: flex; flex-direction: column; gap: var(--s-xs); margin-top: var(--s-md); }
 .sel-item {
@@ -390,7 +389,7 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 .checked-preps-label { color: var(--c-text-gold); }
 .checked-preps-list { color: var(--c-text-muted); }
 
-/* ── Groupes de personnages (chips au-dessus du tableau + panneau Gérer) ── */
+/* ── Groupes : chips dans le panneau latéral (sélection), gestion dans l'onglet Administration ── */
 .groups-bar {
     display     : flex;
     align-items : center;
@@ -399,6 +398,9 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 
 .groups-bar-label { color: var(--c-text-gold); }
+
+.groups-manage { display: flex; align-items: center; margin-bottom: var(--s-md); }
+.groups-manage .btn { margin-left: auto; }
 .groups-chips { display: flex; flex-wrap: wrap; gap: var(--s-sm); flex: 1; }
 
 .group-chip {

@@ -38,26 +38,8 @@
             <div class="groups-bar">
                 <span class="groups-bar-label">Groupes :</span>
                 <span id="groups-chips" class="groups-chips"></span>
-                <button id="groups-toggle" class="btn btn-ghost" onclick="ADMIN.Main.toggleGroupsPanel()" title="Créer / éditer / supprimer les groupes de personnages">Gérer ▾</button>
             </div>
 
-            <div id="groups-panel" class="groups-panel" hidden>
-                <div id="groups-list"></div>
-                <div id="groups-empty" class="journal-empty">Aucun groupe pour le moment.</div>
-                <div class="event-row" style="grid-template-columns: 1fr auto auto">
-                    <div class="field">
-                        <input id="group-name" type="text" placeholder=" ">
-                        <label for="group-name">Nom du groupe (les membres = les personnages cochés)</label>
-                        <span class="broom" data-clear="group-name" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
-                    </div>
-                    <button id="group-save-btn" class="btn" onclick="ADMIN.Main.saveGroup()">Créer avec les cochés (0)</button>
-                    <button id="group-cancel-btn" class="btn btn-ghost" hidden onclick="ADMIN.Main.cancelGroupEdit()">Annuler</button>
-                </div>
-                <div class="event-actions">
-                    <span id="groups-feedback" class="feedback"></span>
-                </div>
-                <pre id="groups-rule-hint" class="rule-hint" hidden></pre>
-            </div>
         <div id="sel-list" class="sel-list"></div>
     </aside>
     <div id="tab-panes">
@@ -108,6 +90,27 @@
                 </div>
             </div>
 
+
+            <div class="groups-manage">
+                <button id="groups-toggle" class="btn btn-ghost" onclick="ADMIN.Main.toggleGroupsPanel()" title="Créer / éditer / supprimer les groupes (les membres = les personnages cochés)">Gérer les groupes ▾</button>
+            </div>
+            <div id="groups-panel" class="groups-panel" hidden>
+                <div id="groups-list"></div>
+                <div id="groups-empty" class="journal-empty">Aucun groupe pour le moment.</div>
+                <div class="event-row" style="grid-template-columns: 1fr auto auto">
+                    <div class="field">
+                        <input id="group-name" type="text" placeholder=" ">
+                        <label for="group-name">Nom du groupe (les membres = les personnages cochés)</label>
+                        <span class="broom" data-clear="group-name" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <button id="group-save-btn" class="btn" onclick="ADMIN.Main.saveGroup()">Créer avec les cochés (0)</button>
+                    <button id="group-cancel-btn" class="btn btn-ghost" hidden onclick="ADMIN.Main.cancelGroupEdit()">Annuler</button>
+                </div>
+                <div class="event-actions">
+                    <span id="groups-feedback" class="feedback"></span>
+                </div>
+                <pre id="groups-rule-hint" class="rule-hint" hidden></pre>
+            </div>
 
             <table>
                 <thead>

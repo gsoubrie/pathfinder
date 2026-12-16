@@ -171,6 +171,9 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
     } ).then( function () {
         let _check = document.querySelector( ".row-check[data-char-id='perso-1']" );
         TEST.ASSERT.notNull( _check, "La ligne du personnage devrait etre rendue" );
+        let _status = document.getElementById( "login-status" );
+        TEST.ASSERT.ok( _status.textContent.indexOf( "Lecture refusée" ) === -1, "loadBase ne doit pas tomber en « Lecture refusée » (régression appel fantôme), obtenu : " + _status.textContent );
+        TEST.ASSERT.ok( _status.textContent.indexOf( "chargés" ) !== -1 && _status.className.indexOf( "ok" ) !== -1, "loadBase se termine sur le statut « chargés » (ok), obtenu : " + _status.className + " / " + _status.textContent );
         TEST_setChecked( _check, true );
         TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "1 / 1 cochés", "Le compteur de sélection suit, obtenu : " + document.getElementById( "selection-count" ).textContent );
         let _opts = document.querySelectorAll( "#loot-datalist-runes option" );
@@ -324,7 +327,7 @@ TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affic
         },
         "identify_requests": {
             "req-1": { "character": "perso-1", "character_name": "Perso 1", "stuff_uuid": "weapon__Dague (Puissance d'arme +1, Enflammée)", "item": "Dague", "uid": "player-uid", "name": "Player", "tradition": "arcane", "tradition_label": "Arcanique", "skill_label": "Arcanes", "rank": "Q", "roll_d20": 15, "roll_bonus": 7, "roll_total": 22, "status": "pending", "createdAt": { "toMillis": function () { return 2; } } },
-            "req-2": { "character": "perso-2", "character_name": "Perso 2", "stuff_uuid": "weapon__Dague empoisonnée", "item": "Dague empoisonnée", "uid": "player-uid", "name": "Player", "tradition": "divine", "tradition_label": "Divine", "skill_label": "Religion", "rank": "E", "roll_d20": 4, "roll_bonus": 9, "roll_total": 13, "status": "pending", "createdAt": { "toMillis": function () { return 1; } } },
+            "req-2": { "character": "perso-2", "character_name": "Perso 2", "stuff_uuid": "weapon__Dague empoisonnée", "item": "Dague empoisonnée", "uid": "player-uid", "name": "Player", "tradition": "divine", "tradition_label": "Divine", "skill_label": "Religion", "rank": "E", "roll_d20": null, "roll_bonus": 9, "roll_total": 13, "status": "pending", "createdAt": { "toMillis": function () { return 1; } } },
             "req-done": { "character": "perso-1", "item": "Vieux", "status": "done" }
         }
     };
@@ -338,7 +341,9 @@ TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affic
         // tri : la plus récente d'abord (req-1, toMillis=2)
         let _label = _rows[ 0 ].querySelector( ".identify-row-label" ).textContent;
         TEST.ASSERT.ok( _label.indexOf( "Perso 1" ) !== -1 && _label.indexOf( "Arcanique → Arcanes (Q)" ) !== -1, "La ligne cite perso + tradition → compétence (rang), obtenu : " + _label );
-        TEST.ASSERT.ok( _label.indexOf( "jet envoyé : 22 (d20 15 + bonus 7)" ) !== -1, "La ligne affiche le jet envoyé par le joueur, obtenu : " + _label );
+        TEST.ASSERT.ok( _label.indexOf( "jet de compétence envoyé : 22 (d20 15 + bonus 7)" ) !== -1, "La ligne affiche le jet envoyé par le joueur (avec d20 si transmis), obtenu : " + _label );
+        let _label2 = _rows[ 1 ].querySelector( ".identify-row-label" ).textContent;
+        TEST.ASSERT.ok( _label2.indexOf( "jet de compétence envoyé : 13 (bonus +9)" ) !== -1, "Sans d20 transmis, la ligne affiche le total + bonus seul, obtenu : " + _label2 );
         // req-1 : une case par rune du vrai nom (lue dans le save du perso)
         let _checks = _rows[ 0 ].querySelectorAll( ".identify-part-check" );
         TEST.ASSERT.equal( _checks.length, 2, "Une case par rune (Dague (Puissance d'arme +1, Enflammée) → 2 runes), obtenu : " + _checks.length );
@@ -418,6 +423,10 @@ TEST.RUNNER.register( "[ADMIN] groupes : seed au premier chargement, chips toggl
         TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 9, "9 personnages dans le panneau latéral, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
         TEST.ASSERT.equal( _chips[ 0 ].textContent, "Vendredi · 0/5", "La chip affiche cochés/total, obtenu : " + _chips[ 0 ].textContent );
         TEST.ASSERT.equal( _chips[ 2 ].textContent, "Test · 0/1", "test2 absent de la base : la chip affiche quand même 0/1, obtenu : " + _chips[ 2 ].textContent );
+        // gestion des groupes DANS l'onglet Administration, chips seules dans le panneau latéral
+        TEST.ASSERT.ok( !!document.getElementById( "groups-panel" ).closest( "#pane-admin" ), "Le panneau Gérer est dans l'onglet Administration" );
+        TEST.ASSERT.isNull( document.getElementById( "groups-toggle" ).closest( "#sel-panel" ), "Le bouton Gérer n'est PAS dans le panneau latéral" );
+        TEST.ASSERT.ok( !!document.getElementById( "groups-chips" ).closest( "#sel-panel" ), "Les chips de groupes restent dans le panneau latéral (sélection)" );
         // panneau Gérer
         ADMIN.Main.toggleGroupsPanel();
         TEST.ASSERT.ok( !document.getElementById( "groups-panel" ).hidden, "Le panneau Gérer s'ouvre" );

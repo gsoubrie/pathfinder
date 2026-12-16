@@ -52,8 +52,10 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   personnages (`.sel-item` = case + nom + « niv X · classe », même sélection
   `selected` que le tableau de l'onglet Administration — synchronisée via
   `_renderTable` / `_renderSelList` / `_renderCount`), case « tout »
-  (`#sel-check-all`, `toggleAll(el)` lit la case cliquée), chips Groupes +
-  panneau Gérer déplacés dedans, compteur « N/M cochés » (`#sel-count`).
+  (`#sel-check-all`, `toggleAll(el)` lit la case cliquée), chips Groupes
+  (sélection rapide uniquement — la gestion des groupes se fait dans
+  l'onglet Administration, voir section Groupes), compteur « N/M cochés »
+  (`#sel-count`).
   La recherche d'en-tête filtre tableau ET panneau latéral (`onSearch` →
   `_renderCount`). Pas de login/mdp requis côté front : panneau 🔑
   caché, connexion Firebase email/mdp via `REMOTE.Save.whenAuth()`. Fermeture
@@ -109,8 +111,11 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   formulaire guidé, le flag traverse `LOOT.parseLootLine` / `buildLineText`
   / `parseLineForForm` / `lineBadge` (« à identifier · »), le tirage
   (`rollTemplate` / `buildLootEntry`) et la prise
-  (`addStuffQuantity(..., unidentified)`). Templates
-  existants valides tels quels. Case ×N = N utilisations. **L'aléa est
+  (`addStuffQuantity(..., unidentified)`). Le flag EFFECTIF ne vaut que pour un
+  objet magique (`LOOT.effectiveUnidentified` + `STUFFS.isMagicName`,
+  2026-12-16) : un « ! » sur un objet non magique part identifié (normalisé à
+  l'envoi `buildLootEntry` et au load `loot.js`, vieux saves compris).
+  Templates existants valides tels quels. Case ×N = N utilisations. **L'aléa est
   fait à l'envoi** (`LOOT.rollTemplate`, une fois par utilisation), le
   résultat d'un tirage est poussé tel quel dans `save.loot` de CHAQUE
   personnage coché (une entrée `LOOT.buildLootEntry` par tirage, uuid unique,
@@ -242,15 +247,21 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   (« pris par … » reste lisible). Une ligne n'est
   « prise » qu'à 0 restant (le save garde `qty` restante + `qty_total`, idem
   `coins`/`coins_total` ; les vieux saves `taken`/`coins_taken` relisent à 0).
-  La prise part au sac à dos (`stuffs.addStuffQuantity`) et à la bourse
+  La prise part au sac à dos (`stuffs.addStuffQuantity` — un objet non
+  empilable y arrive en N entrées distinctes, un objet léger empile sa
+  quantité) et à la bourse
   (`coins.applyOperation` depuis Extérieur), garde-fou d'encombrement côté
   personnage AVANT tout envoi serveur (`getBulkTotal(CARRIED_LOCATIONS) +
   getTakeBulk > getBulkMax` = refus « Trop lourd », rien ne bouge).
-  **Groupes de personnages (2026-12-16)** : panneau latéral commun
-  d'admin.html (`#sel-panel`, visible dans tous les onglets), rangée de chips
-  « Groupes : » — clic sur une chip = cocher/décocher les membres du groupe présents
+  **Groupes de personnages (2026-12-16)** : chips « Groupes : » dans le
+  panneau latéral commun `#sel-panel` (visibles dans tous les onglets) —
+  clic sur une chip = cocher/décocher les membres du groupe présents
   dans la base chargée (la chip affiche « cochés/total », classe `active` quand
-  tous les membres présents sont cochés) ; panneau « Gérer ▾ » repliable :
+  tous les membres présents sont cochés). La GESTION (créer/éditer/supprimer)
+  se fait dans l'onglet Administration : bouton « Gérer les groupes ▾ »
+  (`.groups-manage` / `#groups-toggle`) + panneau `#groups-panel`
+  au-dessus du tableau (PAS dans le panneau latéral étroit — le formulaire
+  n'y tiendrait pas). Panneau « Gérer ▾ » :
   liste des groupes (membres résolus en noms, « (absent de la base) » si l'uuid
   n'est pas chargé), ✎ pré-remplit le formulaire en mode « Mettre à jour avec
   les cochés (N) », × supprime. Création/édition depuis les personnages
@@ -264,7 +275,9 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   compte (doc inexistant), le doc est amorcé avec `default_groups` d'admin.js :
   Vendredi = Soléane / Maitre Splinter / Thorgrim / Torquemada / Tyrane,
   Enfants = Anastasia / Cobalt / Arkus / Aliénor, Test = test2. Tests : groupe
-  « [ADMIN] groupes… » dans `scenario_admin.js`.
+  « [ADMIN] groupes… » dans `scenario_admin.js` (asserts de position :
+  `#groups-panel` dans `#pane-admin`, `#groups-toggle` PAS dans `#sel-panel`,
+  `#groups-chips` dans `#sel-panel`).
   **Suppression d'un personnage depuis admin.html (2026-12-16)** : colonne ×
   à droite du tableau Administration, rendue seulement si le compte connecté est
   `owner` du document (règle `characters` : `allow delete: if request.auth.uid
@@ -292,8 +305,9 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   re-tirage — et le bouton se transforme en badge « loot <n° du tirage> »
   (`.draft-loot-num.sent`, petit, vert, title « envoyé à … · date · uuid ») ;
   le lot porte un badge « envoyé » quand tous ses tirages le sont, × supprime
-  le lot. « à identifier » n'est affiché sur une ligne que si l'objet a une
-  rune (parenthèses dans le nom). Persistance : collection Firestore
+  le lot. « à identifier » n'est affiché sur une ligne que si l'objet est
+  magique (`STUFFS.isMagicName` : rune composée ou trait « Magique »).
+  Persistance : collection Firestore
   `admin_loot_drafts`, UN doc par compte admin (id = uid, champs `owner`,
   `items` = lots `{ name, template_name, createdAt, entries: [{ entry, sent_to, sent_at }] }`),
   même règle que `admin_groups`. Tests : « [ADMIN] tirages anticipés… » dans
@@ -343,9 +357,13 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   dans le save du personnage + supprime la demande ; révisé le 2026-12-16 :
   le joueur envoie son jet, l'admin choisit les runes à révéler — voir
   « Identification PF2 » ci-dessous) ; si l'utilisateur
-  courant EST le propriétaire du doc (`doc.owner === user.uid`, admin
-  depuis la page du joueur), l'objet est révélé direct (save + push) ;
-  sinon la puce est désactivée (pas d'onclick) et le statut est notifié
+  courant EST le propriétaire du doc (`doc.owner === user.uid`) MAIS n'a
+  aucune compétence d'identification qualifiée, l'objet est révélé direct
+  (raccourci MJ, save + push) ; avec une compétence qualifiée la popup
+  s'ouvre comme pour un joueur et la demande part à l'admin (la révélation
+  passe toujours par `identify_requests`, même en owner) ; sinon la puce
+  « disabled » garde quand même son onclick : le clic affiche
+  un feedback « qualifié » sans ouvrir de popup, et le statut est notifié
   (`event__stuff__identified` : revealed / sent / denied / error, feedback
   `.stuffs-identify-feedback`). `STUFFS.getByName` retombe sur le nom de
   base pour reconnaître l'objet. Tests : `scenario_identification.js`.
@@ -356,19 +374,23 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   Occulte→Occultisme, Primale→Nature. Il faut au moins être qualifié (rang
   Q+, `MASTERY.isTrainedOrMore` — « I » = Inexpérimenté ne compte PAS) dans
   la compétence de la tradition choisie. Clic sur la puce (active si
-  `character.canIdentifyAny()` ou owner) = `event__stuff__identify` : en
-  owner, révélation directe ; sinon le contrôleur ouvre
+  `character.canIdentifyAny()` ou owner) = `event__stuff__identify` : avec
+  une compétence qualifiée (même en owner), le contrôleur ouvre
   `CHARACTER.StuffIdentifyPopup` (slot `edition_popup`) en DEUX étapes :
-  1. choix de la tradition (`event__stuff__identify_pick`, une ligne par
-  tradition avec compétence + rang, désactivée si non qualifié) ; 2. le JET
-  — le joueur saisit son d20 (`event__stuff__identify_roll`), le bonus est
-  calculé par `character.getIdentifyRollBonus(tradition_key)` (niveau +
+  1. choix de la COMPÉTENCE (`event__stuff__identify_pick`, une ligne par
+  compétence, libellée « Arcanes (tradition arcanique) » etc., avec rang,
+  désactivée si non qualifiée) ; 2. le JET — le joueur saisit le TOTAL de son
+  jet de compétence (`event__stuff__identify_roll`, input
+  `.stuffs-identify-roll`, le d20 n'est pas demandé), le bonus est calculé
+  par `character.getIdentifyRollBonus(tradition_key)` (niveau +
   caractéristique de la compétence via `SKILLS.LIST` + rang via
-  `MASTERY.getRollModifier`) et la demande part avec `roll_d20` /
-  `roll_bonus` / `roll_total` (`event__stuff__identify_commit` →
-  `REMOTE.Save.createIdentifyRequest`, champs `roll_*` écrits dans
-  `identify_requests`). L'admin voit le jet envoyé sur la ligne (« jet
-  envoyé : 22 (d20 15 + bonus 7) ») et choisit ce qu'il révèle : « Révéler
+  `MASTERY.getRollModifier`) et la demande part avec `roll_total` /
+  `roll_bonus`, SANS `roll_d20` (null — le d20 n'est pas transmis)
+  (`event__stuff__identify_commit` → `REMOTE.Save.createIdentifyRequest`,
+  champs `roll_*` écrits dans `identify_requests`). L'admin voit le jet
+  envoyé sur la ligne (« jet de compétence envoyé : 22 (d20 15 + bonus 7) »,
+  ou « (bonus +7) » quand le d20 n'est pas transmis) et choisit ce qu'il
+  révèle : « Révéler
   tout » pose `unidentified=false` ; « Révéler la sélection » coche les
   runes du vrai nom (lues dans le save du perso via `STUFFS.splitNameParts`,
   une case `.identify-part-check` par rune) et pose `revealed_parts` sur
@@ -504,7 +526,7 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   telle quelle (piste 0 → 2×max, graduations, curseur carré, couleurs
   data-bulk-state) — décision utilisateur (refonte inventaire, 2026-11-22).
   Règle maison (2026-11-23, révisée le 2026-12-07) : dans le total PORTÉ de la barre, seul l'équipement porté SUR SOI (équipé) compte pour moitié moins, arrondi à l'inférieur (STUFFS.getCarriedBulk sur la seule part equipped, appliqué dans getBulkTotal) ; le sac à dos garde son poids plein, l'entreposé aussi et reste hors de la barre.
-  Règle maison (2026-11-23) : un objet ÉQUIPÉ a toujours quantité 1 (clampé dans CHARACTER.Stuff à l'équipement, à l'édition de quantité et à la relecture) — s'il en reste d'autres au sac à dos, seul 1 est équipé.
+  Règle maison (2026-11-23, élargie le 2026-12-16) : un objet NON EMPILABLE — porté (équipé) OU encombrement >= 1 — a toujours quantité 1, clampé dans CHARACTER.Stuff à la pose, à l'édition de quantité et à la relecture (`STUFFS.hasQuantity(value, location)` porte la règle : seuls les objets légers, encombrement < 1 ex. « L », non équipés, portent une quantité). Chaque exemplaire d'un objet non empilable est une ENTRÉE DISTINCTE de l'équipement : un `serial` sauvegardé suffixe l'uuid (`kind__value__<serial>`, le premier exemplaire garde `kind__value` sans serial), les événements d'édition/retrait/équip adressent l'entrée par `param__stuff__serial` (les vignettes portent `data-serial`, `stuffs.getStuffByAddress(kind, value, serial)` retombe sur l'entrée canonique quand le serial est vide). `addStuff`/`addStuffQuantity` posent une entrée distincte par exemplaire (le loot « 3 arbalètes » = 3 entrées, pas une quantité) ; à la relecture un vieux save sans serial dont la quantité > 1 sur un objet non empilable est splitté en autant d'entrées distinctes.
   Règle maison (2026-11-23) : mode mort dans l'onglet Aventure — les dégâts ne bornent plus les PV à 0 (ils peuvent passer négatif), PV < 0 = état mort (Health.isDead, data-health-state=dead + badge « Mort » sur la bande PV) ; un save négatif se relit tel quel.
 - Points d'héroïsme (2026-12-09) : champ simple du personnage `point_heroism` (constante `HEROISM` dans `constant_divers.js` : 1 à la création, max 3, save clé `point_heroism`, clampé 0..max dans `setData`). Affichage dans le Général (cellule de grille `heroism` aux 3 breakpoints, champ lecture seule dont le clic bascule sur l'onglet Aventure, comme PV) et édition par boutons −/+ dans la bande PV de l'onglet Aventure (`event__heroism__more/less` → personnage → broadcast `event__heroism__changed`, les deux onglets suivent en place ; boutons grisés aux bornes). Tests : `scenario_heroisme.js`.
 - Un seul scroll vertical, jamais deux (décision utilisateur, 2026-12-04) :
@@ -1926,10 +1948,12 @@ le câblage, le prochain re-scrap doit l'émettre), `constant-stuff.js`
 `STUFFS.getKindOptions` — les sections se remplissent PAR LE DOMAINE :
 armes = entrées avec « Dégâts », armures = entrées avec « CA bonus »,
 autres = le reste —, `isConsumable` par trait, `getItemInformation`
-pour la popup item), `stuff.js` (entrée : kind, value, quantity, worn —
-uuid `kind__value`, la quantité des non-consommables reste 1), `stuffs.js`
+pour la popup item), `stuff.js` (entrée : kind, value, quantity, serial, worn —
+uuid `kind__value` + `__<serial>` pour les doublons d'objets non empilables,
+quantité réservée aux objets légers non équipés, voir règle maison
+2026-12-16), `stuffs.js`
 (conteneur enfant du personnage, save clé `stuffs`, `addStuff` empile les
-consommables). Fenêtre `StuffsWindow` (NAME `stuffs_sheet`, label
+consommables légers, pose sinon une entrée distincte). Fenêtre `StuffsWindow` (NAME `stuffs_sheet`, label
 « Équipement », actif sur page vide sans pré-condition) : une section
 par kind avec sélecteur + filtre + Entrée (pattern Ajustements), MAIS
 l'Entrée ne valide qu'un nom EXISTANT du dataset — PAS de création hors
