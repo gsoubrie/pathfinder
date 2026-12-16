@@ -46,7 +46,16 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   Firestore `characters` : nom, niv, classe, ascendance, propriétaire, maj) + un
   onglet par personnage (iframe lazy `index.html?id=<uuid>`, src posée seulement
   à l'ouverture de l'onglet). Onglets de la page : Administration, Préparations,
-  Loot, Tirages, Identification (détails dans les sections ci-dessous). Pas de login/mdp requis côté front : panneau 🔑
+  Loot, Tirages, Identification (détails dans les sections ci-dessous).
+  **Panneau latéral gauche fixe** (`#sel-panel`, dans un `.admin-body` flex
+  avant `#tab-panes`, commun à TOUS les onglets) : liste cochable des
+  personnages (`.sel-item` = case + nom + « niv X · classe », même sélection
+  `selected` que le tableau de l'onglet Administration — synchronisée via
+  `_renderTable` / `_renderSelList` / `_renderCount`), case « tout »
+  (`#sel-check-all`, `toggleAll(el)` lit la case cliquée), chips Groupes +
+  panneau Gérer déplacés dedans, compteur « N/M cochés » (`#sel-count`).
+  La recherche d'en-tête filtre tableau ET panneau latéral (`onSearch` →
+  `_renderCount`). Pas de login/mdp requis côté front : panneau 🔑
   caché, connexion Firebase email/mdp via `REMOTE.Save.whenAuth()`. Fermeture
   d'un onglet personnage = UNIQUEMENT interface (sessionStorage
   `pathfinder_admin_closed_tabs`), rien n'est supprimé en base ; « Tout
@@ -237,9 +246,9 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   (`coins.applyOperation` depuis Extérieur), garde-fou d'encombrement côté
   personnage AVANT tout envoi serveur (`getBulkTotal(CARRIED_LOCATIONS) +
   getTakeBulk > getBulkMax` = refus « Trop lourd », rien ne bouge).
-  **Groupes de personnages (2026-12-16)** : onglet « Administration »
-  d'admin.html, rangée de chips « Groupes : » entre le panneau event et le
-  tableau — clic sur une chip = cocher/décocher les membres du groupe présents
+  **Groupes de personnages (2026-12-16)** : panneau latéral commun
+  d'admin.html (`#sel-panel`, visible dans tous les onglets), rangée de chips
+  « Groupes : » — clic sur une chip = cocher/décocher les membres du groupe présents
   dans la base chargée (la chip affiche « cochés/total », classe `active` quand
   tous les membres présents sont cochés) ; panneau « Gérer ▾ » repliable :
   liste des groupes (membres résolus en noms, « (absent de la base) » si l'uuid
@@ -263,28 +272,34 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   Firestore (irréversible), puis retrait de la ligne, purge de la sélection,
   fermeture de l'onglet personnage ouvert. Test : « [ADMIN] suppression d'un
   personnage… » dans `scenario_admin.js`.
-  **Tirages anticipés de loot (2026-12-16)** : 5e onglet « Tirages »
-  d'admin.html (entre Loot et Identification) — générer un lot de loot AVANT le
-  combat (le MJ voit le résultat et applique les bonus), puis l'envoyer tel
-  quel après la mort des PNJ. Panneau « Générer un lot » : sélecteur de
-  template + nombre de tirages (1-20) + nom du lot (défaut « template ×N ») ;
-  le tirage est fait À LA GÉNÉRATION (`LOOT.rollTemplate` ×N) et chaque
-  tirage est figé par `LOOT.buildLootEntry` (uuid + lignes + monnaies + détail
-  des jets), RIEN n'est envoyé aux personnages. Sélection générale en haut de
-  l'onglet (cases à cocher de tous les persos chargés) + une sélection par ligne
-  de tirage ; chaque tirage a deux boutons : « → sélection générale » et
-  « → cochés de la ligne » (destinataires = cochés au moment du clic).
-  L'envoi pousse l'entrée TELLE QUELLE dans `save.loot` des destinataires +
-  doc `loot_claims` + journal loot (`_pushEntryToChars`, factorisé et
-  réutilisé par `sendLoot`) — JAMAIS de re-tirage ; le tirage reste marqué
-  « envoyé à … · date » (boutons désactivés), le lot reste dans la liste avec
-  un badge « envoyé » quand tous ses tirages le sont, × supprime le lot.
-  Persistance : collection Firestore `admin_loot_drafts`, UN doc par compte
-  admin (id = uid, champs `owner`, `items` = lots `{ name, template_name,
-  createdAt, entries: [{ entry, sent_to, sent_at }] }`), même règle que
-  `admin_groups`. Tests : « [ADMIN] tirages anticipés… » dans
-  `scenario_admin.js`.
-  **Claim partagé en groupe** : collection Firestore `loot_claims`, UN doc
+  **Tirages anticipés de loot (2026-12-16, refondu le 2026-12-16 après POC
+  `C:\dev\poc\admin-tirages` validé par l'utilisateur)** : 5e onglet « Tirages »
+  d'admin.html (entre Loot et Identification) — générer un lot de loot AVANT
+  le combat (le MJ voit le résultat et applique les bonus), puis l'envoyer
+  tel quel après la mort des PNJ. Panneau « Générer un lot » compact en haut :
+  sélecteur de template + nombre de tirages (1-20) + nom du lot (défaut
+  « template ×N ») ; le tirage est fait À LA GÉNÉRATION (`LOOT.rollTemplate` ×N)
+  et chaque tirage est figé par `LOOT.buildLootEntry` (uuid + lignes +
+  monnaies + détail des jets), RIEN n'est envoyé aux personnages.
+  **Destinataires = la sélection commune** (panneau latéral `#sel-panel`,
+  partagé par tous les onglets — il n'y a PLUS de « sélection générale » ni de
+  sélection par ligne dans l'onglet Tirages) : chaque tirage a à droite de sa
+  ligne un bouton « drop N » (N = nb de cochés au rendu, désactivé à 0 ; le
+  libellé est re-rendu à chaque changement de sélection via `_renderCount` →
+  `_renderDrafts`) ; au clic (`sendDraftEntry(li, ei)`) l'entrée TELLE QUELLE
+  est poussée dans `save.loot` des cochés + doc `loot_claims` + journal loot
+  (`_pushEntryToChars`, factorisé et réutilisé par `sendLoot`) — JAMAIS de
+  re-tirage — et le bouton se transforme en badge « loot <n° du tirage> »
+  (`.draft-loot-num.sent`, petit, vert, title « envoyé à … · date · uuid ») ;
+  le lot porte un badge « envoyé » quand tous ses tirages le sont, × supprime
+  le lot. « à identifier » n'est affiché sur une ligne que si l'objet a une
+  rune (parenthèses dans le nom). Persistance : collection Firestore
+  `admin_loot_drafts`, UN doc par compte admin (id = uid, champs `owner`,
+  `items` = lots `{ name, template_name, createdAt, entries: [{ entry, sent_to, sent_at }] }`),
+  même règle que `admin_groups`. Tests : « [ADMIN] tirages anticipés… » dans
+  `scenario_admin.js` (sélection via `#sel-list`, drop 0 → drop 2 live,
+  transformation en « loot 1 »/« loot 2 », envoi tel quel, lot marqué envoyé).
+  **Claim partagé en groupe** : collection Firestore `loot_claims`,  **Claim partagé en groupe** : collection Firestore `loot_claims`, UN doc
   par entrée de loot (id = uuid), créé par l'admin À L'ENVOI avec les totaux
   du tirage + `recipients` (`LOOT.buildClaimsDoc( entry, ids.length )`,
   règle `allow read, write: if request.auth != null;` dans firestore.rules) ;

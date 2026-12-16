@@ -130,6 +130,8 @@ TEST.RUNNER.register( "[ADMIN] boot : onglets, formulaire loot initialisé, data
     TEST.ASSERT.equal( _tabs.length, 5, "5 onglets (admin/preparations/loot/drafts/identify), obtenu : " + _tabs.length );
     TEST.ASSERT.notNull( document.getElementById( "pane-loot" ), "Le panneau loot existe" );
     TEST.ASSERT.notNull( document.getElementById( "pane-identify" ), "Le panneau identify existe" );
+    TEST.ASSERT.notNull( document.getElementById( "sel-panel" ), "Le panneau latéral de sélection commun existe" );
+    TEST.ASSERT.notNull( document.getElementById( "sel-list" ), "La liste cochable du panneau latéral existe" );
     // formulaire guidé initialisé avec UNE ligne de contenu
     TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-lines .loot-form-line" ).length, 1, "Le formulaire loot démarre avec 1 ligne" );
     // datalists remplies depuis le dataset STUFFS (base commune admin/joueur)
@@ -413,6 +415,7 @@ TEST.RUNNER.register( "[ADMIN] groupes : seed au premier chargement, chips toggl
         TEST.ASSERT.deepEqual( _doc.items[ 2 ], { "name": "Test", "character_ids": [ "test2" ] }, "Groupe Test seedé avec test2" );
         let _chips = document.querySelectorAll( "#groups-chips .group-chip" );
         TEST.ASSERT.equal( _chips.length, 3, "3 chips de groupe rendues, obtenu : " + _chips.length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 9, "9 personnages dans le panneau latéral, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
         TEST.ASSERT.equal( _chips[ 0 ].textContent, "Vendredi · 0/5", "La chip affiche cochés/total, obtenu : " + _chips[ 0 ].textContent );
         TEST.ASSERT.equal( _chips[ 2 ].textContent, "Test · 0/1", "test2 absent de la base : la chip affiche quand même 0/1, obtenu : " + _chips[ 2 ].textContent );
         // panneau Gérer
@@ -433,6 +436,7 @@ TEST.RUNNER.register( "[ADMIN] groupes : seed au premier chargement, chips toggl
         TEST.ASSERT.ok( _chip.classList.contains( "active" ), "La chip passe active (tous les membres cochés)" );
         TEST.ASSERT.equal( _chip.textContent, "Vendredi · 5/5", "Compteur de la chip à jour, obtenu : " + _chip.textContent );
         TEST.ASSERT.equal( document.querySelectorAll( "#characters-body .row-check:checked" ).length, 5, "5 cases cochées dans le tableau, obtenu : " + document.querySelectorAll( "#characters-body .row-check:checked" ).length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item.checked" ).length, 5, "5 persos cochés aussi dans le panneau latéral (sync), obtenu : " + document.querySelectorAll( "#sel-list .sel-item.checked" ).length );
         // second clic -> décoche tout le groupe
         _chip.click();
         return TEST.wait( 50 );
@@ -610,7 +614,7 @@ TEST.RUNNER.register( "[ADMIN] loot : picker d'objets (puces type, filtres tags,
     return TEST.withCleanup( _promise, function () { _restore(); LOOTPICKER.close(); } );
 } );
 
-TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélection générale + ligne, envoi tel quel, lot marqué envoyé", function () {
+TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélection commune (panneau latéral), drop N → loot id, envoi tel quel, lot marqué envoyé", function () {
     let _store = {
         "characters": {
             "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "loot": [] } },
@@ -631,7 +635,9 @@ TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélect
         TEST.ASSERT.notNull( document.querySelector( "#tabs-bar .tab[data-tab='drafts']" ), "L'onglet Tirages est présent dans la barre" );
         TEST.ASSERT.notNull( document.getElementById( "pane-drafts" ), "Le panneau Tirages existe" );
         TEST.ASSERT.equal( document.querySelectorAll( "#draft-tpl option" ).length, 2, "Le sélecteur propose l'option vide + Voleur, obtenu : " + document.querySelectorAll( "#draft-tpl option" ).length );
-        TEST.ASSERT.equal( document.querySelectorAll( "#draft-global-sel .draft-global-check" ).length, 3, "3 cases dans la sélection générale" );
+        // sélection commune = panneau latéral (plus de panneau « sélection générale » dans l'onglet)
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-check" ).length, 3, "3 cases dans le panneau latéral commun, obtenu : " + document.querySelectorAll( "#sel-list .sel-check" ).length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#draft-global-sel" ).length, 0, "Plus de panneau « sélection générale » dans l'onglet Tirages" );
         _journal_before = document.querySelectorAll( "#loot-journal-body .loot-journal-entry" ).length;
         // génération d'un lot de 2 tirages
         document.getElementById( "draft-tpl" ).value = "0";
@@ -655,42 +661,63 @@ TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélect
         TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 0, "Rien d'envoyé à la génération (perso-1)" );
         TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-lot" ).length, 1, "1 lot rendu" );
         TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-entry" ).length, 2, "2 tirages rendus" );
-        TEST.ASSERT.equal( document.querySelectorAll( ".draft-entry[data-lot='0'][data-entry='0'] .draft-line-check" ).length, 3, "3 cases de sélection par ligne de tirage" );
-        TEST.ASSERT.notNull( document.querySelector( ".draft-entry[data-lot='0'][data-entry='0'] .draft-send-global" ), "Bouton « → sélection générale »" );
-        TEST.ASSERT.notNull( document.querySelector( ".draft-entry[data-lot='0'][data-entry='0'] .draft-send-line" ), "Bouton « → cochés de la ligne »" );
-        // sélection générale : coche perso-1 et perso-2
-        TEST_setChecked( document.querySelector( ".draft-global-check[data-char-id='perso-1']" ), true );
-        TEST_setChecked( document.querySelector( ".draft-global-check[data-char-id='perso-2']" ), true );
-        TEST.ASSERT.equal( document.getElementById( "draft-sel-count" ).textContent, "2 / 3 cochés", "Compteur sélection générale, obtenu : " + document.getElementById( "draft-sel-count" ).textContent );
-        // envoi du tirage 0 à la sélection générale
-        document.querySelector( ".draft-entry[data-lot='0'][data-entry='0'] .draft-send-global" ).click();
+        TEST.ASSERT.equal( document.querySelectorAll( ".draft-entry .draft-line-check" ).length, 0, "Plus de sélection par ligne de tirage" );
+        // un seul bouton d'envoi par tirage : « drop 0 » à 0 coché, désactivé
+        let _send0 = document.querySelector( ".draft-entry[data-lot='0'][data-entry='0'] .draft-send" );
+        TEST.ASSERT.notNull( _send0, "Bouton « drop N » sur le tirage" );
+        TEST.ASSERT.equal( _send0.textContent, "drop 0", "Libellé « drop 0 » à 0 coché, obtenu : " + ( _send0 && _send0.textContent ) );
+        TEST.ASSERT.ok( _send0.disabled, "Bouton désactivé à 0 coché" );
+        // coche perso-1 et perso-2 DANS LE PANNEAU LATÉRAL
+        TEST_setChecked( document.querySelector( "#sel-list .sel-check[data-char-id='perso-1']" ), true );
+        TEST_setChecked( document.querySelector( "#sel-list .sel-check[data-char-id='perso-2']" ), true );
+        return TEST.wait( 50 );
+    } ).then( function () {
+        TEST.ASSERT.equal( document.getElementById( "sel-count" ).textContent, "2 / 3 cochés", "Compteur du panneau latéral, obtenu : " + document.getElementById( "sel-count" ).textContent );
+        TEST.ASSERT.equal( document.querySelectorAll( "#characters-body .row-check:checked" ).length, 2, "Le tableau est synchronisé (2 cases cochées), obtenu : " + document.querySelectorAll( "#characters-body .row-check:checked" ).length );
+        // le libellé du bouton suit la sélection (re-rendu live)
+        let _send0 = document.querySelector( ".draft-entry[data-lot='0'][data-entry='0'] .draft-send" );
+        TEST.ASSERT.equal( _send0.textContent, "drop 2", "Le bouton passe à « drop 2 », obtenu : " + ( _send0 && _send0.textContent ) );
+        TEST.ASSERT.ok( !_send0.disabled, "Bouton activé" );
+        // envoi du tirage 0 via « drop 2 »
+        _send0.click();
         return TEST.wait( 300 );
     } ).then( function () {
         let _items = _store[ "admin_loot_drafts" ][ "mj-uid" ].items;
         let _e0   = _items[ 0 ].entries[ 0 ];
-        TEST.ASSERT.deepEqual( _e0.sent_to, [ "perso-1", "perso-2" ], "Tirage 0 marqué envoyé à perso-1/perso-2, obtenu : " + JSON.stringify( _e0.sent_to ) );
+        TEST.ASSERT.deepEqual( _e0.sent_to, [ "perso-1", "perso-2" ], "Tirage 0 envoyé aux cochés du panneau, obtenu : " + JSON.stringify( _e0.sent_to ) );
         TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 1, "perso-1 a reçu l'entrée" );
         TEST.ASSERT.equal( _store.characters[ "perso-2" ].save.loot.length, 1, "perso-2 a reçu l'entrée" );
         TEST.ASSERT.equal( _store.characters[ "perso-3" ].save.loot.length, 0, "perso-3 n'a rien reçu" );
         TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot[ 0 ].uuid, _e0.entry.uuid, "L'entrée poussée est CELLE du tirage figé (pas de re-tirage)" );
         TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot[ 0 ].lines[ 0 ].item, "Dague", "La ligne envoyée = Dague" );
         TEST.ASSERT.ok( !!_store[ "loot_claims" ][ _e0.entry.uuid ], "Doc loot_claims créé pour l'entrée envoyée" );
-        // le lot reste, le tirage 0 est marqué envoyé (plus de boutons)
+        // le bouton « drop 2 » s'est transformé en badge « loot 1 »
         TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-lot" ).length, 1, "Le lot reste après envoi" );
         let _row0 = document.querySelector( ".draft-entry[data-lot='0'][data-entry='0']" );
-        TEST.ASSERT.notNull( _row0.querySelector( ".draft-sent-badge" ), "Le tirage 0 porte le badge « envoyé »" );
-        TEST.ASSERT.isNull( _row0.querySelector( ".draft-send-global" ), "Plus de bouton d'envoi sur un tirage envoyé" );
-        // envoi du tirage 1 à la sélection de la ligne (perso-3 cochée)
-        TEST_setChecked( document.querySelector( ".draft-entry[data-lot='0'][data-entry='1'] .draft-line-check[data-char-id='perso-3']" ), true );
-        document.querySelector( ".draft-entry[data-lot='0'][data-entry='1'] .draft-send-line" ).click();
+        TEST.ASSERT.isNull( _row0.querySelector( ".draft-send" ), "Plus de bouton drop sur un tirage envoyé" );
+        let _badge = _row0.querySelector( ".draft-loot-num.sent" );
+        TEST.ASSERT.notNull( _badge, "Le bouton s'est transformé en badge « loot 1 »" );
+        TEST.ASSERT.equal( _badge.textContent, "loot 1", "Le badge porte le n° du tirage, obtenu : " + ( _badge && _badge.textContent ) );
+        TEST.ASSERT.ok( ( _badge.getAttribute( "title" ) || "" ).indexOf( "envoyé à Perso 1, Perso 2" ) !== -1, "Destinataires en infobulle du badge, obtenu : " + ( _badge && _badge.getAttribute( "title" ) ) );
+        // tirage 1 : on décoche perso-1 -> le bouton repasse à « drop 1 »
+        TEST_setChecked( document.querySelector( "#sel-list .sel-check[data-char-id='perso-1']" ), false );
+        return TEST.wait( 50 );
+    } ).then( function () {
+        let _send1 = document.querySelector( ".draft-entry[data-lot='0'][data-entry='1'] .draft-send" );
+        TEST.ASSERT.notNull( _send1, "Bouton drop sur le tirage 1" );
+        TEST.ASSERT.equal( _send1.textContent, "drop 1", "Le bouton du tirage 1 passe à « drop 1 », obtenu : " + ( _send1 && _send1.textContent ) );
+        _send1.click();
         return TEST.wait( 300 );
     } ).then( function () {
         let _items = _store[ "admin_loot_drafts" ][ "mj-uid" ].items;
         let _e1   = _items[ 0 ].entries[ 1 ];
-        TEST.ASSERT.deepEqual( _e1.sent_to, [ "perso-3" ], "Tirage 1 envoyé à la sélection de la ligne (perso-3), obtenu : " + JSON.stringify( _e1.sent_to ) );
-        TEST.ASSERT.equal( _store.characters[ "perso-3" ].save.loot.length, 1, "perso-3 a reçu le tirage 1" );
-        TEST.ASSERT.equal( _store.characters[ "perso-3" ].save.loot[ 0 ].uuid, _e1.entry.uuid, "Entrée du tirage 1 envoyée telle quelle" );
-        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 1, "perso-1 n'a pas reçu le tirage 1" );
+        TEST.ASSERT.deepEqual( _e1.sent_to, [ "perso-2" ], "Tirage 1 envoyé à perso-2 seul, obtenu : " + JSON.stringify( _e1.sent_to ) );
+        TEST.ASSERT.equal( _store.characters[ "perso-2" ].save.loot.length, 2, "perso-2 a reçu les 2 tirages" );
+        TEST.ASSERT.equal( _store.characters[ "perso-2" ].save.loot[ 1 ].uuid, _e1.entry.uuid, "Entrée du tirage 1 envoyée telle quelle" );
+        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 1, "perso-1 n'a reçu que le tirage 0" );
+        TEST.ASSERT.equal( _store.characters[ "perso-3" ].save.loot.length, 0, "perso-3 n'a rien reçu" );
+        let _badge2 = document.querySelector( ".draft-entry[data-lot='0'][data-entry='1'] .draft-loot-num.sent" );
+        TEST.ASSERT.equal( _badge2.textContent, "loot 2", "Badge « loot 2 » sur le tirage 1, obtenu : " + ( _badge2 && _badge2.textContent ) );
         // les 2 tirages envoyés -> badge « envoyé » sur le lot
         TEST.ASSERT.notNull( document.querySelector( ".draft-lot .draft-lot-head .draft-sent-badge" ), "Le lot porte le badge « envoyé » quand tous les tirages le sont" );
         // journal loot : 2 envois de plus

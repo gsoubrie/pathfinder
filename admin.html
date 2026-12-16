@@ -28,6 +28,38 @@
         <button id="reopen-all" class="btn btn-ghost tab-reopen" hidden onclick="ADMIN.Main.reopenAll()">Tout réafficher</button>
     </div>
 
+    <div class="admin-body">
+    <aside id="sel-panel">
+        <div class="sel-panel-head">
+            <span class="sel-title">Personnages</span>
+            <label class="sel-all"><input type="checkbox" id="sel-check-all" onchange="ADMIN.Main.toggleAll(this)"> tout</label>
+            <span id="sel-count" class="selection-count">0 / 0 cochés</span>
+        </div>
+            <div class="groups-bar">
+                <span class="groups-bar-label">Groupes :</span>
+                <span id="groups-chips" class="groups-chips"></span>
+                <button id="groups-toggle" class="btn btn-ghost" onclick="ADMIN.Main.toggleGroupsPanel()" title="Créer / éditer / supprimer les groupes de personnages">Gérer ▾</button>
+            </div>
+
+            <div id="groups-panel" class="groups-panel" hidden>
+                <div id="groups-list"></div>
+                <div id="groups-empty" class="journal-empty">Aucun groupe pour le moment.</div>
+                <div class="event-row" style="grid-template-columns: 1fr auto auto">
+                    <div class="field">
+                        <input id="group-name" type="text" placeholder=" ">
+                        <label for="group-name">Nom du groupe (les membres = les personnages cochés)</label>
+                        <span class="broom" data-clear="group-name" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <button id="group-save-btn" class="btn" onclick="ADMIN.Main.saveGroup()">Créer avec les cochés (0)</button>
+                    <button id="group-cancel-btn" class="btn btn-ghost" hidden onclick="ADMIN.Main.cancelGroupEdit()">Annuler</button>
+                </div>
+                <div class="event-actions">
+                    <span id="groups-feedback" class="feedback"></span>
+                </div>
+                <pre id="groups-rule-hint" class="rule-hint" hidden></pre>
+            </div>
+        <div id="sel-list" class="sel-list"></div>
+    </aside>
     <div id="tab-panes">
         <section id="pane-admin" class="tab-pane active">
 
@@ -47,7 +79,7 @@
             </div>
 
             <div class="event-panel">
-                <h2>Event commun — ajouté en note dans l'onglet Notes des personnages cochés</h2>
+                <h2>Event commun — note dans l'onglet Notes des personnages cochés (panneau de gauche)</h2>
                 <div id="checked-preps-row" class="checked-preps" hidden>
                     <span class="checked-preps-label">Préparations cochées à envoyer (<span id="checked-preps-count">0</span>) :</span>
                     <span id="checked-preps-list" class="checked-preps-list"></span>
@@ -76,34 +108,11 @@
                 </div>
             </div>
 
-            <div class="groups-bar">
-                <span class="groups-bar-label">Groupes :</span>
-                <span id="groups-chips" class="groups-chips"></span>
-                <button id="groups-toggle" class="btn btn-ghost" onclick="ADMIN.Main.toggleGroupsPanel()" title="Créer / éditer / supprimer les groupes de personnages">Gérer ▾</button>
-            </div>
-
-            <div id="groups-panel" class="groups-panel" hidden>
-                <div id="groups-list"></div>
-                <div id="groups-empty" class="journal-empty">Aucun groupe pour le moment.</div>
-                <div class="event-row" style="grid-template-columns: 1fr auto auto">
-                    <div class="field">
-                        <input id="group-name" type="text" placeholder=" ">
-                        <label for="group-name">Nom du groupe (les membres = les personnages cochés)</label>
-                        <span class="broom" data-clear="group-name" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
-                    </div>
-                    <button id="group-save-btn" class="btn" onclick="ADMIN.Main.saveGroup()">Créer avec les cochés (0)</button>
-                    <button id="group-cancel-btn" class="btn btn-ghost" hidden onclick="ADMIN.Main.cancelGroupEdit()">Annuler</button>
-                </div>
-                <div class="event-actions">
-                    <span id="groups-feedback" class="feedback"></span>
-                </div>
-                <pre id="groups-rule-hint" class="rule-hint" hidden></pre>
-            </div>
 
             <table>
                 <thead>
                     <tr>
-                        <th><input id="check-all" type="checkbox" onchange="ADMIN.Main.toggleAll()" title="Tout cocher / tout décocher"></th>
+                        <th><input id="check-all" type="checkbox" onchange="ADMIN.Main.toggleAll(this)" title="Tout cocher / tout décocher"></th>
                         <th>Personnage</th>
                         <th>Niv.</th>
                         <th>Classe</th>
@@ -232,7 +241,7 @@
             </div>
 
             <div class="event-panel">
-                <h2>Envoyer le loot aux personnages cochés de l'onglet Administration</h2>
+                <h2>Envoyer le loot aux personnages cochés (panneau de gauche)</h2>
                 <div class="event-actions">
                     <span id="loot-sel-count" class="selection-count">0 / 0 cochés</span>
                     <button id="loot-send-btn" class="btn" onclick="ADMIN.Main.sendLoot()">Envoyer le loot</button>
@@ -266,17 +275,10 @@
                     <button id="draft-gen-btn" class="btn" onclick="ADMIN.Main.generateDraft()">Générer le tirage</button>
                 </div>
                 <div class="event-actions">
+                    <span class="selection-count">Destinataires à l'envoi : les cochés du panneau de gauche au moment du clic (bouton « drop N »)</span>
                     <span id="draft-feedback" class="feedback"></span>
                 </div>
                 <pre id="drafts-rule-hint" class="rule-hint" hidden></pre>
-            </div>
-
-            <div class="event-panel">
-                <h2>Sélection générale — les boutons « → sélection générale » envoient à ces personnages</h2>
-                <div id="draft-global-sel" class="draft-sel-row"></div>
-                <div class="event-actions">
-                    <span id="draft-sel-count" class="selection-count">0 / 0 cochés</span>
-                </div>
             </div>
 
             <div class="journal">
@@ -294,6 +296,7 @@
                 <div class="event-actions"><span id="identify-feedback" class="feedback"></span></div>
             </div>
         </section>
+    </div>
     </div>
 </div>
 

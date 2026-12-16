@@ -21,7 +21,6 @@ ADMIN.Main = (function () {
     let groups        = [];
     let editing_group = null;
     let drafts        = [];
-    let draft_sel     = {};
     let editing_index = null;
     let loot_templates   = [];
     let checked_loot     = {};
@@ -70,6 +69,9 @@ ADMIN.Main = (function () {
         dom.event_title         = document.getElementById( "event-title" );
         dom.event_text          = document.getElementById( "event-text" );
         dom.search              = document.getElementById( "search-input" );
+        dom.sel_list            = document.getElementById( "sel-list" );
+        dom.sel_check_all       = document.getElementById( "sel-check-all" );
+        dom.sel_count           = document.getElementById( "sel-count" );
         dom.prep_name           = document.getElementById( "prep-name" );
         dom.prep_category       = document.getElementById( "prep-category" );
         dom.prep_title          = document.getElementById( "prep-title" );
@@ -98,8 +100,6 @@ ADMIN.Main = (function () {
         dom.draft_name        = document.getElementById( "draft-name" );
         dom.draft_feedback    = document.getElementById( "draft-feedback" );
         dom.drafts_rule_hint = document.getElementById( "drafts-rule-hint" );
-        dom.draft_global_sel  = document.getElementById( "draft-global-sel" );
-        dom.draft_sel_count   = document.getElementById( "draft-sel-count" );
         dom.drafts_count      = document.getElementById( "drafts-count" );
         dom.drafts_list       = document.getElementById( "drafts-list" );
         dom.drafts_empty      = document.getElementById( "drafts-empty" );
@@ -310,12 +310,40 @@ ADMIN.Main = (function () {
         let visible     = _visibleCharacters();
         let all_checked = visible.length > 0 && visible.every( function ( c ) { return selected[ c.id ]; } );
         dom.check_all.checked = all_checked;
+        if ( dom.sel_check_all ) {
+            dom.sel_check_all.checked = all_checked;
+        }
+    }
+
+    // Panneau latéral commun à tous les onglets : liste cochable des
+    // personnages (même sélection que le tableau de l'onglet Administration)
+    function _renderSelList() {
+        let rows = "";
+        _visibleCharacters().forEach( function ( c ) {
+            rows += "<label class=\"sel-item" + ( selected[ c.id ] ? " checked" : "" ) + "\">"
+                + "<input type=\"checkbox\" class=\"sel-check\" data-char-id=\"" + _esc( c.id ) + "\"" + ( selected[ c.id ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onRowCheck(this)\">"
+                + "<span class=\"sel-name\" data-char-id=\"" + _esc( c.id ) + "\" title=\"Ouvrir l'onglet du personnage\" onclick=\"event.preventDefault();ADMIN.Main.openCharByEl(this)\">" + _esc( c.name ) + "</span>"
+                + "<span class=\"sel-meta\">niv " + c.level + " · " + _esc( c.classe ) + "</span>"
+                + "</label>";
+        } );
+        dom.sel_list.innerHTML = rows;
     }
 
     function _renderCount() {
         let nb    = Object.keys( selected ).length;
         let total = characters.length;
         dom.count.textContent = nb + " / " + total + " cochés";
+        if ( dom.sel_count ) {
+            dom.sel_count.textContent = nb + " / " + total + " cochés";
+        }
+        if ( dom.sel_check_all ) {
+            let visible     = _visibleCharacters();
+            let all_checked = visible.length > 0 && visible.every( function ( c ) { return selected[ c.id ]; } );
+            dom.sel_check_all.checked = all_checked;
+        }
+        _renderSelList();
+        // les libellés « drop N » des tirages suivent la sélection
+        _renderDrafts();
         dom.send_btn.disabled = nb === 0;
         dom.send_btn.textContent = "Envoyer la note à " + nb + " personnage" + ( nb > 1 ? "s" : "" ) + " sélectionné" + ( nb > 1 ? "s" : "" );
         // L'onglet Loot réutilise la sélection de personnages de l'onglet Administration
@@ -1749,9 +1777,9 @@ ADMIN.Main = (function () {
     // où entry = LOOT.buildLootEntry (uuid + lignes + monnaies + détail des jets).
     // L'envoi pousse l'entry telle quelle dans save.loot des destinataires + doc
     // loot_claims (JAMAIS de re-tirage) ; un tirage envoyé reste marqué « envoyé ».
-    // Deux sélections de destinataires : la sélection générale (haut de l'onglet
-    // Tirages) et une par ligne de tirage — boutons « → sélection générale » et
-    // « → cochés de la ligne ».
+    // Destinataires = la sélection commune (panneau latéral de gauche, partagé
+    // par tous les onglets) : un bouton « drop N » par tirage, qui se transforme
+    // en « loot <id> » une fois le tirage envoyé.
     function _draftsRef() {
         return REMOTE.Save.db.collection( "admin_loot_drafts" ).doc( REMOTE.Save.user.uid );
     }
@@ -1773,7 +1801,6 @@ ADMIN.Main = (function () {
         if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
             drafts = [];
             _renderDrafts();
-            _renderDraftGlobalSel();
             return;
         }
         _draftsRef().get().then( function ( snap ) {
@@ -1783,7 +1810,6 @@ ADMIN.Main = (function () {
                 dom.drafts_rule_hint.hidden = true;
             }
             _renderDrafts();
-            _renderDraftGlobalSel();
         } ).catch( function ( err ) {
             _draftsError( err, "Lecture des lots refusée" );
         } );
@@ -1837,38 +1863,15 @@ ADMIN.Main = (function () {
         } );
     }
 
-    function _renderDraftGlobalSel() {
-        let chips = "";
-        characters.forEach( function ( c ) {
-            chips += "<label class=\"draft-sel-chip\"><input type=\"checkbox\" class=\"draft-global-check\" data-char-id=\"" + _esc( c.id ) + "\"" + ( draft_sel[ c.id ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onDraftGlobalCheck(this)\"> " + _esc( c.name ) + "</label>";
-        } );
-        dom.draft_global_sel.innerHTML = chips;
-        _renderDraftSelCount();
-    }
-
-    function _renderDraftSelCount() {
-        let nb = 0;
-        for ( let id in draft_sel ) {
-            if ( draft_sel[ id ] ) {
-                nb++;
-            }
-        }
-        dom.draft_sel_count.textContent = nb + " / " + characters.length + " cochés";
-    }
-
-    function onDraftGlobalCheck( el ) {
-        let id = el.getAttribute( "data-char-id" );
-        if ( el.checked ) {
-            draft_sel[ id ] = true;
-        } else {
-            delete draft_sel[ id ];
-        }
-        _renderDraftSelCount();
-    }
-
     function _renderDrafts() {
         dom.drafts_count.textContent = drafts.length;
         dom.drafts_empty.hidden        = drafts.length > 0;
+        let nb_sel = 0;
+        for ( let id in selected ) {
+            if ( selected[ id ] ) {
+                nb_sel++;
+            }
+        }
         let html = "";
         drafts.forEach( function ( lot, li ) {
             let all_sent = lot.entries.length > 0 && lot.entries.every( function ( e ) { return e.sent_to && e.sent_to.length; } );
@@ -1881,33 +1884,32 @@ ADMIN.Main = (function () {
             lot.entries.forEach( function ( e, ei ) {
                 let entry = e.entry;
                 let lines = entry.lines.map( function ( l ) {
-                    return "<div class=\"draft-line-item\">• " + _esc( l.item ) + " ×" + l.qty + ( l.unidentified ? " · <span class=\"draft-unidentified\">à identifier</span>" : "" ) + "</div>";
+                    // « à identifier » seulement si l'objet a une rune (parenthèses)
+                    let unid = l.unidentified && /\([^)]+\)$/.test( l.item ) ? " · <span class=\"draft-unidentified\">à identifier</span>" : "";
+                    return "<div class=\"draft-line-item\">• " + _esc( l.item ) + " ×" + l.qty + unid + "</div>";
                 } ).join( "" ) || "<div class=\"draft-line-item\">• (rien)</div>";
                 let coins = LOOT.formatCoinsMap( entry.coins );
                 let rolls = ( entry.rolls || [] ).map( function ( r ) { return "<div class=\"draft-roll\">" + _esc( r ) + "</div>"; } ).join( "" );
-                let sent  = e.sent_to && e.sent_to.length
-                    ? "<span class=\"draft-sent-badge\">envoyé à " + e.sent_to.map( function ( id ) { let c = characters.filter( function ( x ) { return x.id === id; } )[ 0 ]; return _esc( c ? c.name : id ); } ).join( ", " ) + " · " + _fmtDate( new Date( e.sent_at ) ) + "</span>"
-                    : "";
-                let sel_chips = "";
-                characters.forEach( function ( c ) {
-                    sel_chips += "<label class=\"draft-sel-chip\"><input type=\"checkbox\" class=\"draft-line-check\" data-char-id=\"" + _esc( c.id ) + "\"> " + _esc( c.name ) + "</label>";
-                } );
                 html += "<div class=\"draft-entry\" data-lot=\"" + li + "\" data-entry=\"" + ei + "\">"
-                    + "<div class=\"draft-entry-lines\">" + lines + "<div class=\"draft-line-coins\">" + _esc( coins ) + "</div><details class=\"draft-rolls\"><summary>jets</summary>" + rolls + "</details></div>"
-                    + "<div class=\"draft-entry-sel\">" + sel_chips + "</div>"
-                    + "<div class=\"draft-entry-actions\">"
-                    + ( e.sent_to && e.sent_to.length
-                        ? sent
-                        : "<button class=\"btn draft-send-global\" onclick=\"ADMIN.Main.sendDraftEntry(" + li + "," + ei + ",'global')\">→ sélection générale</button>"
-                          + "<button class=\"btn draft-send-line\" onclick=\"ADMIN.Main.sendDraftEntry(" + li + "," + ei + ",'line')\">→ cochés de la ligne</button>" )
-                    + "</div></div>";
+                    + "<div class=\"draft-entry-body\"><div class=\"draft-entry-lines\">" + lines + "<div class=\"draft-line-coins\">" + _esc( coins ) + "</div><details class=\"draft-rolls\"><summary>jets</summary>" + rolls + "</details></div></div>"
+                    + "<div class=\"draft-entry-actions\">";
+                if ( e.sent_to && e.sent_to.length ) {
+                    // le bouton « drop N » s'est transformé en badge « loot <id> »
+                    let names = e.sent_to.map( function ( id ) { let cc = characters.filter( function ( x ) { return x.id === id; } )[ 0 ]; return cc ? cc.name : id; } ).join( ", " );
+                    html += "<span class=\"draft-loot-num sent\" title=\"envoyé à " + _esc( names ) + " · " + _fmtDate( new Date( e.sent_at ) ) + " · " + _esc( entry.uuid ) + "\">loot " + ( ei + 1 ) + "</span>";
+                } else {
+                    html += "<button class=\"btn draft-send\"" + ( nb_sel === 0 ? " disabled" : "" )
+                        + " title=\"" + ( nb_sel === 0 ? "Cochez des personnages dans le panneau de gauche" : "Envoyer ce tirage tel quel aux " + nb_sel + " personnages cochés (panneau de gauche)" ) + "\""
+                        + " onclick=\"ADMIN.Main.sendDraftEntry(" + li + "," + ei + ")\">drop " + nb_sel + "</button>";
+                }
+                html += "</div></div>";
             } );
             html += "</div>";
         } );
         dom.drafts_list.innerHTML = html;
     }
 
-    // Pousse UNE entrée de loot telle quelle dans save.loot de chaque id +
+    // Pousse UNE entrée de loot telle quelle dans save.loot de chaque id +    // Pousse UNE entrée de loot telle quelle dans save.loot de chaque id +
     // doc loot_claims + journal (utilisé par sendLoot ET par l'envoi des lots)
     function _pushEntryToChars( entry, ids ) {
         // Doc de claims partagé du groupe (un par entrée) : créé à l'envoi avec
@@ -1945,7 +1947,7 @@ ADMIN.Main = (function () {
         } );
     }
 
-    function sendDraftEntry( li, ei, mode ) {
+    function sendDraftEntry( li, ei ) {
         let lot = drafts[ li ];
         let e   = lot && lot.entries[ ei ];
         if ( !e || ( e.sent_to && e.sent_to.length ) ) {
@@ -1955,23 +1957,15 @@ ADMIN.Main = (function () {
             _draftsFeedback( "Non connecté.", "error" );
             return;
         }
+        // Destinataires = les personnages cochés du panneau latéral commun
         let ids = [];
-        if ( mode === "global" ) {
-            for ( let id in draft_sel ) {
-                if ( draft_sel[ id ] ) {
-                    ids.push( id );
-                }
-            }
-        } else {
-            let row = dom.drafts_list.querySelector( ".draft-entry[data-lot='" + li + "'][data-entry='" + ei + "']" );
-            if ( row ) {
-                row.querySelectorAll( ".draft-line-check:checked" ).forEach( function ( cb ) {
-                    ids.push( cb.getAttribute( "data-char-id" ) );
-                } );
+        for ( let id in selected ) {
+            if ( selected[ id ] ) {
+                ids.push( id );
             }
         }
         if ( !ids.length ) {
-            _draftsFeedback( "Cochez au moins un personnage (sélection générale ou de la ligne).", "error" );
+            _draftsFeedback( "Cochez au moins un personnage dans le panneau de gauche.", "error" );
             return;
         }
         e.sent_to = ids;
@@ -1979,7 +1973,7 @@ ADMIN.Main = (function () {
         _pushEntryToChars( e.entry, ids ).then( function () {
             return _pushDrafts();
         } ).then( function () {
-            _draftsFeedback( "Tirage « " + lot.name + " » n°" + ( ei + 1 ) + " envoyé tel quel à " + ids.length + " personnage" + ( ids.length > 1 ? "s" : "" ) + " — aucun re-tirage.", "ok" );
+            _draftsFeedback( "loot " + ( ei + 1 ) + " (« " + lot.name + " ») envoyé tel quel à " + ids.length + " personnage" + ( ids.length > 1 ? "s" : "" ) + " — aucun re-tirage.", "ok" );
             _renderDrafts();
         } ).catch( function ( err ) {
             _draftsError( err, "Envoi refusé" );
@@ -2215,6 +2209,7 @@ ADMIN.Main = (function () {
     function onSearch() {
         search_text = dom.search.value;
         _renderTable();
+        _renderCount();
     }
 
     function clearField( el ) {
@@ -2224,9 +2219,10 @@ ADMIN.Main = (function () {
         input.focus();
     }
 
-    function toggleAll() {
+    function toggleAll( el ) {
+        let on = el ? el.checked : dom.check_all.checked;
         _visibleCharacters().forEach( function ( c ) {
-            if ( dom.check_all.checked ) {
+            if ( on ) {
                 selected[ c.id ] = true;
             } else {
                 delete selected[ c.id ];
@@ -2332,7 +2328,6 @@ ADMIN.Main = (function () {
         "removeCharacterByEl": removeCharacterByEl,
         "loadDrafts": loadDrafts,
         "generateDraft": generateDraft,
-        "onDraftGlobalCheck": onDraftGlobalCheck,
         "sendDraftEntry": sendDraftEntry,
         "removeDraft": removeDraft,
         "savePreparation": savePreparation,
