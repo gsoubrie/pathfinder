@@ -377,7 +377,7 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 .journal-targets { color: var(--c-text); }
 .journal-targets .failed { color: var(--c-error, #EC5757); }
 
-/* ── Préparations cochées (panneau event commun) ── */
+/* ── Notes cochées (panneau event commun) ── */
 .checked-preps {
     display       : flex;
     align-items   : baseline;
@@ -441,7 +441,7 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     text-overflow : ellipsis;
 }
 
-/* ── Liste des préparations ── */
+/* ── Liste des notes ── */
 .prep-row {
     display               : grid;
     grid-template-columns : auto minmax( 0, 220px ) 110px 220px 1fr auto auto;

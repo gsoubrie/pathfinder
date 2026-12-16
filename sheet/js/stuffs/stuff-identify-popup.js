@@ -140,19 +140,26 @@ CHARACTER.StuffIdentifyPopup.prototype = {
             let info = character.getIdentifyInfo( trad.key );
             let rank = info && MASTERY.isTrainedOrMore( info.rank ) ? MASTERY.getByShort( info.rank ) : null;
 
-            let row  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-identify-tradition" } ), list );
+            // TOUTE la ligne est cliquable quand la compétence est qualifiée :
+            // la tradition choisie est lue en data attribute de la ligne au clic
+            let row  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+                class           : "stuffs-identify-tradition" + ( rank ? " pickable" : "" ),
+                "data-tradition": trad.key
+            } ), list );
+            if ( rank ) {
+                row.setAttribute( "onclick", "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify_pick',{'param__tradition__key':this.getAttribute('data-tradition')})" );
+            }
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-identify-tradition-label" },
                 trad.skill_label + " (tradition " + trad.label.toLowerCase() + ")" ), row );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
                 class: "stuffs-identify-tradition-rank" + ( rank ? "" : " untrained" )
             }, rank ? rank.label + " (" + rank.short + ")" : "non qualifié" ), row );
-            // La tradition choisie est lue en data attribute au clic
+            // Le bouton n'intercepte pas le clic (pointer-events:none en CSS) :
+            // c'est la ligne qui porte le handler, le bouton n'est qu'un repère
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
-                class           : "button stuffs-identify-pick" + ( rank ? "" : " disabled" ),
-                "data-tradition": trad.key,
-                title           : rank ? "Choisir cette tradition puis lancer le jet" : "Il faut être au moins qualifié en " + trad.skill_label,
-                onclick         : "if(!this.classList.contains('disabled')){MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify_pick',{'param__tradition__key':this.getAttribute('data-tradition')})}"
-            }, "Identifier" ), row );
+                class : "button stuffs-identify-pick" + ( rank ? "" : " disabled" ),
+                title : rank ? "Choisir cette compétence puis lancer le jet" : "Il faut être au moins qualifié en " + trad.skill_label
+            }, "Choisir" ), row );
         }
     },
 

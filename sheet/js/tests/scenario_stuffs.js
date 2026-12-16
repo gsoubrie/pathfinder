@@ -21,15 +21,15 @@
  * dataset, chacune avec son « + »).
  * 2. Une épée longue (filtre « épée longue » à l'Entrée, « + » de la
  * carte → Sac à dos) → l'entrée vit dans Sac à dos
- * avec ses Dégâts inline et SA quantité (toute entrée en porte une),
+ * avec ses Dégâts inline (encombrement 1 : pas de quantité, entrée distincte),
  * la ROUE CRANTÉE ouvre l'édition (emplacement courant affiché, lieu
  * absent hors entreposage), choisir Équipé valide et déplace
  * l'entrée, l'édition des CARACTÉRISTIQUES surcharge le scrapé (vides
  * = retour au scrapé) et la quantité suit l'encombrement, son "?"
  * ouvre la popup objet (champs de type scrapés), un nom inconnu au
  * filtre DEVIENT le modèle (entrée hors dataset : pas d'info inline,
- * pas de "?", encombrement « — »), Valider sans type ne crée rien,
- * Valider sur un possédé ne fait rien.
+ * pas de "?", encombrement « — »),  * Valider sans type ne crée rien,
+ * Valider sur un possédé non empilable pose une entrée distincte (serial).
  * 3. Une armure changée de type + emplacement Entreposé + lieu +
  * commentaire → l'entrée vit dans la section Entreposé, l'édition
  * modifie son lieu (le titre suit), l'encombrement de la barre ne la
@@ -434,21 +434,19 @@ TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== 
                     return;
                 }
                 let _quantity_input = _edit_popup.querySelector( ".stuffs-edit-popup-quantity-input" );
-                TEST.ASSERT.notNull( _quantity_input, "L'édition devrait porter son champ quantité" );
-                TEST.ASSERT.equal( _quantity_input ? _quantity_input.value : null, "1", "Le champ quantité part de l'état du domaine, obtenu : [" + ( _quantity_input ? _quantity_input.value : "null" ) + "]" );
+                TEST.ASSERT.isNull( _quantity_input, "Pas de champ quantité sur un objet non empilable (équipé, encombrement 1 >= 1) — exemplaire distinct, obtenu : [" + ( _quantity_input ? _quantity_input.value : "absent" ) + "]" );
                 let _damage_row = _edit_popup.querySelector( ".stuffs-edit-popup-char-row[data-field=" + JSON.stringify( "Dégâts" ) + "]" );
                 TEST.ASSERT.notNull( _damage_row, "L'édition devrait porter la rangée Dégâts de son type" );
                 let _damage_input = _damage_row ? _damage_row.querySelector( "input" ) : null;
                 TEST.ASSERT.equal( _damage_input ? _damage_input.value : null, STUFFS.getFieldValue( "Épée longue", "Dégâts" ), "Le champ Dégâts part de la valeur scrapée, obtenu : [" + ( _damage_input ? _damage_input.value : "null" ) + "]" );
-                if ( _quantity_input && _damage_input ) {
-                    _quantity_input.value = "2";
-                    _damage_input.value   = "2d6+";
+                if ( _damage_input ) {
+                    _damage_input.value = "2d6+";
                 }
                 TEST_stuffsValidateEditPopup();
                 return TEST.wait();
             } ).then( function () {
                 let _sword_object = _character.getStuffs().getContentByUUID( "weapon__Épée longue" );
-                TEST.ASSERT.equal( _sword_object ? _sword_object.quantity : null, 1, "Un objet équipé reste à quantité 1 même si on édite 2, obtenu : " + ( _sword_object ? _sword_object.quantity : "null" ) );
+                TEST.ASSERT.equal( _sword_object ? _sword_object.quantity : null, 1, "Un objet non empilable reste à quantité 1 (pas de champ quantité à éditer), obtenu : " + ( _sword_object ? _sword_object.quantity : "null" ) );
                 TEST.ASSERT.equal( _sword_object ? _sword_object.getCharacteristicValue( "Dégâts" ) : null, "2d6+", "La caractéristique saisie devrait surcharger le scrapé, obtenu : [" + ( _sword_object ? _sword_object.getCharacteristicValue( "Dégâts" ) : "null" ) + "]" );
                 let _entry_with_override = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-section[data-location='equipped'] .stuffs-entry[data-value='Épée longue']" );
                 TEST.ASSERT.ok( _entry_with_override && _entry_with_override.textContent.indexOf( "2d6+" ) !== -1, "La ligne devrait porter la caractéristique surchargée, obtenu : [" + ( _entry_with_override ? _entry_with_override.textContent : "null" ) + "]" );
@@ -484,12 +482,23 @@ TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== 
                     let _sword_back = _character.getStuffs().getContentByUUID( "weapon__Épée longue" );
                     TEST.ASSERT.equal( _sword_back ? _sword_back.getCharacteristicValue( "Dégâts" ) : null, STUFFS.getFieldValue( "Épée longue", "Dégâts" ), "Une caractéristique vidée devrait retomber sur la valeur scrapée, obtenu : [" + ( _sword_back ? _sword_back.getCharacteristicValue( "Dégâts" ) : "null" ) + "]" );
                     TEST.ASSERT.equal( _sword_back ? _sword_back.quantity : null, 1, "La quantité revenue devrait vivre dans le domaine, obtenu : " + ( _sword_back ? _sword_back.quantity : "null" ) );
-                    // Le « + » de la carte sur un objet déjà possédé ne fait
-                    // rien (pas un consommable) : la feuille revient sur
-                    // l'Équipement, toujours UNE seule épée
+                    // Le « + » de la carte sur un objet déjà possédé NON
+                    // empilable (encombrement 1 >= 1) pose une entrée DISTINCTE
+                    // au sac à dos (pas de quantité sur une arme, 2026-12-16)
                     return TEST_stuffsAddViaLibrary( "Épée longue" ).then( function () {
-                        TEST.ASSERT.equal( _character.getStuffs().getStuffsByLocation( "equipped" ).length, 1, "Re-ajouter une épée déjà possédée ne devrait rien ajouter, obtenu : " + _character.getStuffs().getStuffsByLocation( "equipped" ).length );
-                        TEST.ASSERT.equal( _character.getStuffs().getSize(), 1, "Toujours une seule entrée, obtenu : " + _character.getStuffs().getSize() );
+                        TEST.ASSERT.equal( _character.getStuffs().getStuffsByLocation( "equipped" ).length, 1, "L'épée équipée ne devrait pas bouger, obtenu : " + _character.getStuffs().getStuffsByLocation( "equipped" ).length );
+                        TEST.ASSERT.equal( _character.getStuffs().getSize(), 2, "Une seconde épée longue devrait etre posée comme entrée DISTINCTE (serial), obtenu : " + _character.getStuffs().getSize() );
+                        let _sword_dup = _character.getStuffs().getContentByUUID( "weapon__Épée longue__1" );
+                        TEST.ASSERT.notNull( _sword_dup, "Le doublon devrait porter le serial 1 dans son uuid (weapon__Épée longue__1)" );
+                        if ( _sword_dup ) {
+                            TEST.ASSERT.equal( _sword_dup.quantity, 1, "Un objet d'encombrement >= 1 a toujours quantité 1, obtenu : " + _sword_dup.quantity );
+                            TEST.ASSERT.equal( _sword_dup.location, "backpack", "Le doublon part au sac à dos, obtenu : [" + _sword_dup.location + "]" );
+                        }
+                        // Retrait du doublon par son serial : la feuille revient
+                        // à son état (les suites suivantes héritent de la feuille)
+                        CONTROLLER.Character.current_character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "weapon", "param__stuff__value": "Épée longue", "param__stuff__serial": "1" } );
+                        TEST.ASSERT.equal( _character.getStuffs().getSize(), 1, "Le retrait par serial devrait ramener UNE seule entrée, obtenu : " + _character.getStuffs().getSize() );
+                        TEST.ASSERT.isNull( _character.getStuffs().getContentByUUID( "weapon__Épée longue__1" ), "Le doublon retiré ne devrait plus exister" );
                         // Un nom HORS dataset ne rend AUCUNE carte : rien à
                         // poser (la création au nom libre vivait dans la
                         // popup d'ajout, supprimée)
@@ -1126,4 +1135,93 @@ TEST.RUNNER.register( "[STUFFS] objets maison (STUFFS_CUSTOM : merge dans STUFFS
         }
     }
     TEST.ASSERT.equal( STUFFS.getByName( "Dague" ).price, _snapshot.price, "Restauration de l'entrée scrapée, obtenu : " + STUFFS.getByName( "Dague" ).price );
+} );
+
+TEST.RUNNER.register( "[STUFFS] objet encombrant ×N = N entrées distinctes (serial), le léger empile encore", function () {
+    let _character = CONTROLLER.Character.current_character;
+    let _stuffs    = _character.getStuffs();
+    if ( !_character || !_stuffs ) {
+        return;
+    }
+    let _start_size = _stuffs.getSize();
+    let _name = "Arbalète"; // encombrement 1
+    let _kind = "weapon";
+    // Le loot livre 3 arbalètes : 3 entrées DISTINCTES, quantité 1 chacune
+    _stuffs.addStuffQuantity( _kind, _name, 3, "backpack" );
+    TEST.ASSERT.equal( _stuffs.getSize(), _start_size + 3, "3 arbalètes devraient poser 3 entrées distinctes, obtenu : " + ( _stuffs.getSize() - _start_size ) );
+    let _uuids = [];
+    for ( let _i = 0; _i < _stuffs.getSize(); _i++ ) {
+        let _st = _stuffs.getContent( _i );
+        if ( _st.value === _name ) {
+            _uuids.push( _st.getUUID() );
+            TEST.ASSERT.equal( _st.quantity, 1, "Chaque arbalète a quantité 1 (encombrement 1 >= 1), obtenu : " + _st.quantity );
+        }
+    }
+    TEST.ASSERT.equal( _uuids.length, 3, "3 entrées d'arbalète, uuids obtenus : " + _uuids.join( ", " ) );
+    TEST.ASSERT.ok( _uuids.indexOf( "weapon__Arbalète" ) !== -1 && _uuids.indexOf( "weapon__Arbalète__1" ) !== -1 && _uuids.indexOf( "weapon__Arbalète__2" ) !== -1, "Uuids attendus : canonique + serials 1 et 2, obtenus : " + _uuids.join( ", " ) );
+    // L'édition de quantité est clampée à 1 sur un objet non empilable
+    CONTROLLER.Character.doActionAfter( "event__stuff__edit_quantity", { "param__stuff__kind": _kind, "param__stuff__value": _name, "param__stuff__quantity": 7 } );
+    TEST.ASSERT.equal( _stuffs.getContentByUUID( "weapon__Arbalète" ).quantity, 1, "La quantité éditée à 7 devrait rester clampée à 1, obtenue : " + _stuffs.getContentByUUID( "weapon__Arbalète" ).quantity );
+    // Le « + » re-pose une entrée distincte de plus (serial 3)
+    CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": _kind, "param__stuff__value": _name, "param__stuff__location": "backpack" } );
+    TEST.ASSERT.equal( _stuffs.getSize(), _start_size + 4, "Le + sur un objet encombrant possédé pose une 4e entrée distincte, obtenu : " + ( _stuffs.getSize() - _start_size ) );
+    TEST.ASSERT.notNull( _stuffs.getContentByUUID( "weapon__Arbalète__3" ), "La 4e entrée devrait porter le serial 3" );
+    // Le DOM rend les 4 vignettes avec leur data-serial, AUCUNE cellule quantité
+    let _pane  = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
+    let _cards = _pane ? _pane.querySelectorAll( ".stuffs-entry[data-value=\"Arbalète\"]" ) : [];
+    TEST.ASSERT.equal( _cards.length, 4, "4 vignettes d'arbalète rendues, obtenu : " + _cards.length );
+    let _serials_attr = [];
+    for ( let _i = 0; _i < _cards.length; _i++ ) {
+        _serials_attr.push( _cards[ _i ].getAttribute( "data-serial" ) );
+        TEST.ASSERT.isNull( _cards[ _i ].querySelector( ".stuffs-entry-quantity" ), "Aucune quantité affichée sur une arbalète (encombrement 1), vignette serial [" + _cards[ _i ].getAttribute( "data-serial" ) + "]" );
+    }
+    TEST.ASSERT.ok( _serials_attr.indexOf( "" ) !== -1 && _serials_attr.indexOf( "1" ) !== -1 && _serials_attr.indexOf( "2" ) !== -1 && _serials_attr.indexOf( "3" ) !== -1, "data-serial '', 1, 2, 3 sur les 4 vignettes, obtenus : " + _serials_attr.join( "," ) );
+    // La popup d'édition du doublon serial 2 n'a PAS de champ quantité
+    let _gear_dup = _pane ? _pane.querySelector( ".stuffs-entry[data-value=\"Arbalète\"][data-serial=\"2\"] .stuffs-entry-edit" ) : null;
+    TEST.ASSERT.notNull( _gear_dup, "La vignette serial 2 devrait porter sa roue crantée" );
+    if ( _gear_dup ) {
+        _gear_dup.click();
+    }
+    return TEST.wait().then( function () {
+        let _popup = document.querySelector( "body > .popup .stuffs-edit-popup" );
+        TEST.ASSERT.notNull( _popup, "La popup d'édition du doublon devrait s'ouvrir" );
+        if ( _popup ) {
+            TEST.ASSERT.isNull( _popup.querySelector( ".stuffs-edit-popup-quantity-input" ), "Pas de champ quantité sur un objet non empilable" );
+            let _cancel = _popup.querySelector( ".popup-up-cancel" );
+            if ( _cancel ) {
+                _cancel.click();
+            }
+        }
+        return TEST.wait();
+    } ).then( function () {
+        // Contrôle : un objet LÉGER (encombrement L) non équipé empile encore sa quantité
+        _stuffs.addStuffQuantity( "other", "Flèches (x10)", 2, "backpack" );
+        let _fleches = _stuffs.getContentByUUID( "other__Flèches (x10)" );
+        TEST.ASSERT.notNull( _fleches, "Les flèches (x10) devraient etre posées" );
+        if ( _fleches ) {
+            TEST.ASSERT.equal( _fleches.quantity, 2, "Un objet léger (L) empile sa quantité, obtenu : " + _fleches.quantity );
+        }
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "other", "param__stuff__value": "Flèches (x10)", "param__stuff__location": "backpack" } );
+        TEST.ASSERT.equal( _stuffs.getContentByUUID( "other__Flèches (x10)" ).quantity, 3, "Le + sur un consommable léger empile (quantité 3), obtenu : " + _stuffs.getContentByUUID( "other__Flèches (x10)" ).quantity );
+        TEST.ASSERT.equal( _stuffs.getSize(), _start_size + 5, "L'empilement ne crée PAS d'entrée distincte, obtenu : " + ( _stuffs.getSize() - _start_size ) );
+        // Save → load : les serials et les quantités survivent à la relecture
+        let _saved    = _character.getDataToSave();
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        TEST.ASSERT.equal( _reloaded.getStuffs().getSize(), _stuffs.getSize(), "La relecture devrait restaurer toutes les entrées, obtenu : " + _reloaded.getStuffs().getSize() );
+        TEST.ASSERT.notNull( _reloaded.getStuffs().getContentByUUID( "weapon__Arbalète__2" ), "Le serial 2 devrait survivre à la relecture" );
+        TEST.ASSERT.equal( _reloaded.getStuffs().getContentByUUID( "weapon__Arbalète__2" ).quantity, 1, "Quantité 1 après relecture, obtenue : " + _reloaded.getStuffs().getContentByUUID( "weapon__Arbalète__2" ).quantity );
+        TEST.ASSERT.equal( _reloaded.getStuffs().getContentByUUID( "other__Flèches (x10)" ).quantity, 3, "La quantité empilée devrait survivre à la relecture, obtenue : " + _reloaded.getStuffs().getContentByUUID( "other__Flèches (x10)" ).quantity );
+        // Relecture d'un VIEUX save (sans serial) avec quantité empilée sur une arme : split en entrées distinctes
+        let _legacy = new CHARACTER.Current();
+        _legacy.updateData( { "stuffs": [ { "kind": "weapon", "value": "Arbalète", "quantity": 2, "location": "backpack" } ] } );
+        TEST.ASSERT.equal( _legacy.getStuffs().getSize(), 2, "Un vieux save arme quantité 2 devrait se relire en 2 entrées distinctes, obtenu : " + _legacy.getStuffs().getSize() );
+        TEST.ASSERT.notNull( _legacy.getStuffs().getContentByUUID( "weapon__Arbalète__1" ), "Le second exemplaire porte le serial 1" );
+        // Nettoyage : on retire tout ce que le test a posé (les suites suivantes héritent de la feuille)
+        [ "3", "2", "1", "" ].forEach( function ( _s ) {
+            CONTROLLER.Character.current_character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "weapon", "param__stuff__value": "Arbalète", "param__stuff__serial": _s } );
+        } );
+        CONTROLLER.Character.current_character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "other", "param__stuff__value": "Flèches (x10)", "param__stuff__serial": "" } );
+        TEST.ASSERT.equal( _stuffs.getSize(), _start_size, "Nettoyage : la feuille revient à son état initial, obtenu : " + ( _stuffs.getSize() - _start_size ) );
+    } );
 } );

@@ -303,10 +303,17 @@ TEST.RUNNER.register( "[LOOT] garde-fou encombrement = refus AVANT le claim serv
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
         let _entry     = _character.getLoot().getContentByUUID( "loot__test2" );
-        let _cotte     = TEST_findStuff( "Cotte de mailles" );
         TEST.ASSERT.equal( REMOTE.Save.__claim_calls.length, 0, "Le claim serveur ne devrait PAS etre appelé (garde-fou d'abord), appels : " + REMOTE.Save.__claim_calls.length );
         TEST.ASSERT.equal( _entry.getLineRemaining( 0 ), 2, "La ligne n'a pas bougé, restante : " + _entry.getLineRemaining( 0 ) );
-        TEST.ASSERT.equal( _cotte.quantity, 4, "Rien n'a bougé au sac à dos (toujours 4), obtenu : " + _cotte.quantity );
+        let _cottes = [];
+        for ( let _i = 0, _size_i = _character.getStuffs().getSize(); _i < _size_i; _i++ ) {
+            let _st = _character.getStuffs().getContent( _i );
+            if ( _st.value === "Cotte de mailles" ) {
+                _cottes.push( _st );
+            }
+        }
+        TEST.ASSERT.equal( _cottes.length, 4, "4 cottes de mailles (encombrement 2 >= 1) = 4 entrées DISTINCTES au sac, rien n'a bougé, obtenu : " + _cottes.length );
+        TEST.ASSERT.ok( _cottes.length > 0 && _cottes.every( function ( _c ) { return _c.quantity === 1; } ), "Chaque cotte a quantité 1 (pas de quantité sur un objet encombrant), obtenu : " + _cottes.map( function ( _c ) { return _c.quantity; } ).join( "," ) );
         let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test2']" );
         let _err  = _card.querySelector( ".notes-loot-error" ).textContent;
         TEST.ASSERT.ok( _err.indexOf( "Trop lourd" ) !== -1, "Le message « Trop lourd » devrait etre affiché, obtenu : " + _err );

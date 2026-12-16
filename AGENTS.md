@@ -45,8 +45,8 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `run_headless_tests.ps1 -Page admin-tests.html`). Rôle : onglet « Administration » (liste de tous les documents
   Firestore `characters` : nom, niv, classe, ascendance, propriétaire, maj) + un
   onglet par personnage (iframe lazy `index.html?id=<uuid>`, src posée seulement
-  à l'ouverture de l'onglet). Onglets de la page : Administration, Préparations,
-  Loot, Tirages, Identification (détails dans les sections ci-dessous).
+  à l'ouverture de l'onglet). Onglets de la page : Administration, Notes,
+  Template de Loot, Tirages, Identification (détails dans les sections ci-dessous).
   **Panneau latéral gauche fixe** (`#sel-panel`, dans un `.admin-body` flex
   avant `#tab-panes`, commun à TOUS les onglets) : liste cochable des
   personnages (`.sel-item` = case + nom + « niv X · classe », même sélection
@@ -72,10 +72,10 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `update` autorise aussi le placeholder `__UID_ADMIN__` (à remplacer par
   l'uid du compte MJ, visible dans admin.html après connexion). En cas de
   permission-denied, admin.html affiche l'extrait de règle à coller dans
-  l'onglet concerné (Administration / Préparations / Loot), uid pré-rempli.
+  l'onglet concerné (Administration / Notes / Template de Loot), uid pré-rempli.
   En file:// les iframes sont cross-origin opaques (pas de partage de session
   Firebase) : testable seulement en prod/localhost.
-  Préparations d'envoi (2026-12-08) : onglet « Préparations » d'admin.html,
+  Préparations d'envoi (2026-12-08) : onglet « Notes » d'admin.html,
   notes prêtes à l'emploi stockées dans la collection Firestore
   `admin_preparations`, UN document par compte admin (id = uid, champs
   `owner`, `items` = tableau de `{ category, title, text }`) ; règle :
@@ -378,8 +378,9 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   une compétence qualifiée (même en owner), le contrôleur ouvre
   `CHARACTER.StuffIdentifyPopup` (slot `edition_popup`) en DEUX étapes :
   1. choix de la COMPÉTENCE (`event__stuff__identify_pick`, une ligne par
-  compétence, libellée « Arcanes (tradition arcanique) » etc., avec rang,
-  désactivée si non qualifiée) ; 2. le JET — le joueur saisit le TOTAL de son
+  compétence, libellée « Arcanes (tradition arcanique) » etc., avec rang —
+  TOUTE la ligne est cliquable si qualifiée (le bouton « Choisir » ne capte
+  pas le clic, pointer-events:none), désactivée sinon) ; 2. le JET — le joueur saisit le TOTAL de son
   jet de compétence (`event__stuff__identify_roll`, input
   `.stuffs-identify-roll`, le d20 n'est pas demandé), le bonus est calculé
   par `character.getIdentifyRollBonus(tradition_key)` (niveau +
@@ -397,7 +398,7 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   le Stuff — l'objet reste `unidentified=true` (puce « À identifier »
   conservée, redemande possible) et `getDisplayName()` affiche « Dague
   (Puissance d'arme +1, …) » (runes révélées + « … » pour le reste ; toutes
-  les runes = nom complet). « Échec » supprime la demande sans rien révéler.
+  les runes = nom complet). « Échec » supprime la demande, ne révèle rien et pousse une note `from_server` dans `save.notes` du perso (category « Identification », titre « Échec — « item » », dédup par `category__title` comme l'event commun) : le joueur la voit dans son onglet Notifications au prochain 🔄.
   Sélection complète des runes = « Révéler tout ». Côté feuille,
   `revealed_parts` est persisté dans le save du Stuff
   (`getSpecificDataToSave` / `setData` / relire dans `stuffs.js`

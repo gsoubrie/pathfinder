@@ -208,16 +208,21 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : compétence (tradition en
         TEST.ASSERT.notNull( _popup, "La popup de choix de tradition devrait etre ouverte" );
         let _rows = _popup ? _popup.querySelectorAll( ".stuffs-identify-tradition" ) : [];
         TEST.ASSERT.equal( _rows.length, 4, "4 traditions proposées, obtenu : " + _rows.length );
-        let _arcane_pick = _popup ? _popup.querySelector( ".stuffs-identify-pick[data-tradition='arcane']" ) : null;
-        let _divine_pick = _popup ? _popup.querySelector( ".stuffs-identify-pick[data-tradition='divine']" ) : null;
+        let _arcane_row  = _popup ? _popup.querySelector( ".stuffs-identify-tradition[data-tradition='arcane']" ) : null;
+        let _divine_row  = _popup ? _popup.querySelector( ".stuffs-identify-tradition[data-tradition='divine']" ) : null;
+        let _arcane_pick = _arcane_row ? _arcane_row.querySelector( ".stuffs-identify-pick" ) : null;
+        let _divine_pick = _divine_row ? _divine_row.querySelector( ".stuffs-identify-pick" ) : null;
         TEST.ASSERT.notNull( _arcane_pick, "Le bouton de la tradition arcanique existe" );
+        TEST.ASSERT.equal( _arcane_pick ? _arcane_pick.textContent : null, "Choisir", "Le bouton s'appelle « Choisir »" );
         TEST.ASSERT.ok( _arcane_pick && !_arcane_pick.classList.contains( "disabled" ), "Tradition arcanique active (Arcanes Q)" );
+        TEST.ASSERT.ok( _arcane_row && ( _arcane_row.getAttribute( "onclick" ) || "" ).indexOf( "event__stuff__identify_pick" ) !== -1, "La LIGNE entière porte le handler de choix (le bouton seul ne suffit pas)" );
         TEST.ASSERT.ok( _divine_pick && _divine_pick.classList.contains( "disabled" ), "Tradition divine désactivée (Religion non qualifié)" );
-        let _arcane_rank = _arcane_pick ? _arcane_pick.parentNode.querySelector( ".stuffs-identify-tradition-rank" ) : null;
+        TEST.ASSERT.isNull( _divine_row ? _divine_row.getAttribute( "onclick" ) : "x", "Ligne non qualifiée : pas de handler de choix" );
+        let _arcane_rank = _arcane_row ? _arcane_row.querySelector( ".stuffs-identify-tradition-rank" ) : null;
         TEST.ASSERT.ok( _arcane_rank && _arcane_rank.textContent.indexOf( "Q" ) !== -1, "Le rang Q est affiché sur la ligne arcanique, obtenu : " + ( _arcane_rank && _arcane_rank.textContent ) );
-        let _arcane_label = _arcane_pick ? _arcane_pick.parentNode.querySelector( ".stuffs-identify-tradition-label" ) : null;
+        let _arcane_label = _arcane_row ? _arcane_row.querySelector( ".stuffs-identify-tradition-label" ) : null;
         TEST.ASSERT.ok( _arcane_label && _arcane_label.textContent.indexOf( "Arcanes" ) !== -1 && _arcane_label.textContent.indexOf( "arcanique" ) !== -1, "La ligne est libellée par la compétence (tradition entre parenthèses), obtenu : " + ( _arcane_label && _arcane_label.textContent ) );
-        _arcane_pick.click();
+        _arcane_row.click(); // clic sur la ligne entière (le bouton n'a plus de handler propre)
         return TEST.wait( 150 );
     } ).then( function () {
         // Étape 2 : la popup reste ouverte en mode « jet » (rien n'est envoyé à ce stade)
@@ -340,7 +345,7 @@ TEST.RUNNER.register( "[IDENTIFY] owner AVEC compétence qualifiée : la puce ou
         TEST.ASSERT.notNull( _popup, "En owner avec compétence, la popup s'ouvre (pas de révélation directe)" );
         let _st = CONTROLLER.Character.current_character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1)" );
         TEST.ASSERT.ok( _st && _st.isUnidentified(), "L'objet est toujours non identifié après le clic" );
-        _popup.querySelector( ".stuffs-identify-pick[data-tradition='arcane']" ).click();
+        _popup.querySelector( ".stuffs-identify-tradition.pickable[data-tradition='arcane']" ).click(); // clic sur la ligne
         return TEST.wait( 150 );
     } ).then( function () {
         let _popup2 = document.querySelector( "body > .popup .stuffs-identify-popup" );

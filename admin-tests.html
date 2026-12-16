@@ -70,8 +70,8 @@
 
     <div id="tabs-bar" class="tabs-bar">
         <button class="tab active" data-tab="admin" onclick="ADMIN.Main.activateTabByEl(this)">Administration</button>
-        <button class="tab" data-tab="preparations" onclick="ADMIN.Main.activateTabByEl(this)">Préparations</button>
-        <button class="tab" data-tab="loot" onclick="ADMIN.Main.activateTabByEl(this)">Loot</button>
+        <button class="tab" data-tab="preparations" onclick="ADMIN.Main.activateTabByEl(this)">Notes</button>
+        <button class="tab" data-tab="loot" onclick="ADMIN.Main.activateTabByEl(this)">Template de Loot</button>
         <button class="tab" data-tab="drafts" onclick="ADMIN.Main.activateTabByEl(this)">Tirages</button>
         <button class="tab" data-tab="identify" onclick="ADMIN.Main.activateTabByEl(this)">Identification</button>
         <button id="reopen-all" class="btn btn-ghost tab-reopen" hidden onclick="ADMIN.Main.reopenAll()">Tout réafficher</button>
@@ -112,7 +112,7 @@
             <div class="event-panel">
                 <h2>Event commun — note dans l'onglet Notes des personnages cochés (panneau de gauche)</h2>
                 <div id="checked-preps-row" class="checked-preps" hidden>
-                    <span class="checked-preps-label">Préparations cochées à envoyer (<span id="checked-preps-count">0</span>) :</span>
+                    <span class="checked-preps-label">Notes cochées à envoyer (<span id="checked-preps-count">0</span>) :</span>
                     <span id="checked-preps-list" class="checked-preps-list"></span>
                 </div>
                 <div class="event-row">
@@ -217,7 +217,7 @@
                     </div>
                 </div>
                 <div class="event-actions">
-                    <button id="prep-save-btn" class="btn" onclick="ADMIN.Main.savePreparation()">Enregistrer la préparation</button>
+                    <button id="prep-save-btn" class="btn" onclick="ADMIN.Main.savePreparation()">Enregistrer la note</button>
                     <button id="prep-cancel-btn" class="btn btn-ghost" hidden onclick="ADMIN.Main.cancelEditPreparation()">Annuler</button>
                     <span id="preps-feedback" class="feedback"></span>
                 </div>
@@ -226,9 +226,9 @@
             <pre id="preps-rule-hint" class="rule-hint" hidden></pre>
 
             <div class="journal">
-                <h2>Préparations enregistrées (<span id="preps-count">0</span>) — cochez celles à envoyer avec le prochain event commun</h2>
+                <h2>Notes enregistrées (<span id="preps-count">0</span>) — cochez celles à envoyer avec le prochain event commun</h2>
                 <div id="preps-list"></div>
-                <div id="preps-empty" class="journal-empty">Aucune préparation pour le moment.</div>
+                <div id="preps-empty" class="journal-empty">Aucune note pour le moment.</div>
             </div>
         </section>
 

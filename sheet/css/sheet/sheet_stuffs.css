@@ -1142,6 +1142,19 @@
     color : var(--c-bulk-error, #E86A5E);
 }
 
+.stuffs-identify-tradition.pickable {
+    cursor : pointer;
+}
+
+.stuffs-identify-tradition.pickable:hover {
+    background : var(--c-bg-hover, rgba(255, 255, 255, 0.06));
+}
+
+/* Le handler de choix est sur TOUTE la ligne : le bouton ne capte pas le clic */
+.stuffs-identify-tradition .stuffs-identify-pick {
+    pointer-events : none;
+}
+
 .stuffs-identify-pick.disabled {
     cursor  : not-allowed;
     opacity : 0.45;

@@ -771,12 +771,21 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Équipement = chips + tags par nom 
         TEST.ASSERT.notNull( _stuff_entry, "La fenêtre Équipement devrait rendre l'entree ajoutee par le broadcast du personnage" );
         // La feuille BASCULE sur l'onglet de destination (retour utilisateur)
         TEST.ASSERT.equal( CONTROLLER.Character.current_character.windows.getActiveWindow().getName(), CHARACTER.StuffsWindow.NAME, "Le clic sur « + » devrait basculer la feuille sur l'onglet Équipement, obtenu : " + CONTROLLER.Character.current_character.windows.getActiveWindow().getName() );
-        // Un objet non consommable possede ne se re-ajoute pas : le
-        // second clic est un no-op du domaine (l'empilage est reserve aux
-        // consommables, verrouille par scenario_stuffs)
-        let _size_before = _stuffs_domain.getSize();
+        // Second clic sur un objet possede : un consommable s'empile (pas de
+        // nouvelle entree), un objet non empilable se pose en entree DISTINCTE
+        // (serial dans l'uuid, quantite 1 — retour utilisateur 2026-12-16)
+        let _size_before  = _stuffs_domain.getSize();
+        let _is_consumable = STUFFS.isConsumable( _stuff_name );
         _add_button.click();
-        TEST.ASSERT.equal( _stuffs_domain.getSize(), _size_before, "Un objet non consommable possede ne devrait pas se dupliquer, obtenu : " + _stuffs_domain.getSize() + " contre " + _size_before );
+        if ( _is_consumable ) {
+            TEST.ASSERT.equal( _stuffs_domain.getSize(), _size_before, "Un consommable possede s'empile (pas de nouvelle entree), obtenu : " + _stuffs_domain.getSize() + " contre " + _size_before );
+            TEST.ASSERT.ok( _stuffs_domain.getContentByUUID( _stuff_kind + "__" + _stuff_name ).quantity >= 2, "La quantite du consommable devrait avoir augmente, obtenu : " + _stuffs_domain.getContentByUUID( _stuff_kind + "__" + _stuff_name ).quantity );
+        }
+        else {
+            TEST.ASSERT.equal( _stuffs_domain.getSize(), _size_before + 1, "Un objet non empilable possede se pose en entree DISTINCTE, obtenu : " + _stuffs_domain.getSize() + " contre " + _size_before );
+            TEST.ASSERT.notNull( _stuffs_domain.getContentByUUID( _stuff_kind + "__" + _stuff_name + "__1" ), "Le doublon devrait porter le serial 1 dans son uuid" );
+            TEST.ASSERT.equal( _stuffs_domain.getContentByUUID( _stuff_kind + "__" + _stuff_name + "__1" ).quantity, 1, "Le doublon a quantite 1 (pas de quantite sur un objet non empilable), obtenu : " + _stuffs_domain.getContentByUUID( _stuff_kind + "__" + _stuff_name + "__1" ).quantity );
+        }
     }
 } );
 

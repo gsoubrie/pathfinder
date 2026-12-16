@@ -422,7 +422,7 @@ ADMIN.Main = (function () {
             }
             _renderPreps();
         } ).catch( function ( err ) {
-            _prepsError( err, "Lecture des préparations refusée" );
+            _prepsError( err, "Lecture des notes refusée" );
         } );
     }
 
@@ -440,7 +440,7 @@ ADMIN.Main = (function () {
         dom.prep_category.value       = "";
         dom.prep_title.value          = "";
         dom.prep_text.value           = "";
-        dom.prep_save_btn.textContent = "Enregistrer la préparation";
+        dom.prep_save_btn.textContent = "Enregistrer la note";
         dom.prep_cancel_btn.hidden    = true;
     }
 
@@ -466,7 +466,7 @@ ADMIN.Main = (function () {
             preparations.push( { "name": name, "category": category, "title": title, "text": text } );
         }
         _pushPreparations().then( function () {
-            _prepsFeedback( editing_index !== null ? "Préparation modifiée." : "Préparation enregistrée.", "ok" );
+            _prepsFeedback( editing_index !== null ? "Note modifiée." : "Note enregistrée.", "ok" );
             _resetPrepForm();
             _renderPreps();
         } ).catch( function ( err ) {
@@ -540,7 +540,7 @@ ADMIN.Main = (function () {
                 + "<span class=\"prep-title\">" + _esc( prep.title ) + "</span>"
                 + "<span class=\"prep-preview\" title=\"" + _esc( prep.text ) + "\">" + _esc( prep.text ) + "</span>"
                 + "<button class=\"btn btn-ghost prep-edit\" onclick=\"ADMIN.Main.editPreparation(" + i + ")\">Éditer</button>"
-                + "<button class=\"btn btn-ghost prep-remove\" title=\"Supprimer la préparation\" onclick=\"ADMIN.Main.removePreparation(" + i + ")\">×</button>"
+                + "<button class=\"btn btn-ghost prep-remove\" title=\"Supprimer la note\" onclick=\"ADMIN.Main.removePreparation(" + i + ")\">×</button>"
                 + "</div>";
         } );
         dom.preps_list.innerHTML = rows;
@@ -1686,16 +1686,56 @@ ADMIN.Main = (function () {
     }
 
     function failIdentify( req_id ) {
-        REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).delete().then( function () {
+        let col = REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" );
+        col.doc( req_id ).get().then( function ( req_snap ) {
+            let req = req_snap.exists ? req_snap.data() : null;
+            return col.doc( req_id ).delete().then( function () {
+                // Le joueur apprend l'échec par une note from_server dans
+                // save.notes (même canal que l'event commun) : visible dans son
+                // onglet Notifications au prochain 🔄 / rechargement
+                if ( !req || !req.character ) {
+                    return null;
+                }
+                let ref = REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( req.character );
+                return ref.get().then( function ( snap ) {
+                    if ( !snap.exists ) {
+                        return null;
+                    }
+                    let data = snap.data();
+                    let save = data.save || {};
+                    save.notes = save.notes || [];
+                    let note = {
+                        "category"    : "Identification",
+                        "title"       : "Échec — « " + ( req.item || "objet" ) + " »",
+                        "text"        : "Test d'identification raté : rien n'a été révélé, l'objet reste « À identifier » (une nouvelle demande est possible).",
+                        "from_server" : true
+                    };
+                    let key      = note.category + "__" + note.title;
+                    let existing = -1;
+                    for ( let k = 0, _size_k = save.notes.length; k < _size_k; k++ ) {
+                        if ( ( save.notes[ k ].category + "__" + save.notes[ k ].title ) === key ) {
+                            existing = k;
+                            break;
+                        }
+                    }
+                    if ( existing === -1 ) {
+                        save.notes.push( note );
+                    }
+                    else {
+                        save.notes[ existing ] = note;
+                    }
+                    return ref.update( { "save": save, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } );
+                } );
+            } );
+        } ).then( function () {
             dom.identify_feedback.className   = "feedback";
-            dom.identify_feedback.textContent = "Test raté — demande supprimée, rien révélé.";
+            dom.identify_feedback.textContent = "Test raté — demande supprimée, rien révélé (le joueur voit un avis « Échec » dans ses notifications).";
             renderIdentifyRequests();
         } ).catch( function ( err ) {
             dom.identify_feedback.className   = "feedback error";
             dom.identify_feedback.textContent = "Suppression impossible (" + ( err && err.code ? err.code : "erreur" ) + ").";
         } );
     }
-
     function renderLootJournal( rolls ) {
         if ( rolls ) {
             last_loot_rolls = rolls;
@@ -2021,7 +2061,7 @@ ADMIN.Main = (function () {
     }
 
     function sendEvent() {
-        // Les préparations cochées d'abord, puis la note ponctuelle si remplie
+        // Les notes cochées d'abord, puis la note ponctuelle si remplie
         let notes_to_send = [];
         for ( let k in checked_preps ) {
             let i = parseInt( k, 10 );
@@ -2041,7 +2081,7 @@ ADMIN.Main = (function () {
         }
         if ( !notes_to_send.length ) {
             dom.feedback.className    = "feedback error";
-            dom.feedback.textContent  = "Cochez au moins une préparation ou remplissez catégorie, titre et texte.";
+            dom.feedback.textContent  = "Cochez au moins une note ou remplissez catégorie, titre et texte.";
             return;
         }
         let ids = [];
