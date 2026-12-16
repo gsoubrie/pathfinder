@@ -1146,3 +1146,17 @@
     cursor  : not-allowed;
     opacity : 0.45;
 }
+/* Étape « jet » de la popup : saisie du d20, bonus affiché, total envoyé au MJ */
+.stuffs-identify-roll-row {
+    align-items : center;
+    display     : flex;
+    gap         : var(--s-sm);
+}
+
+.stuffs-identify-d20 {
+    width : 70px;
+}
+
+.stuffs-identify-total {
+    color : var(--c-text-gold);
+}

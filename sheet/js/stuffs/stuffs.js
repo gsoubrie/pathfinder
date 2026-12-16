@@ -287,6 +287,7 @@ CHARACTER.Stuffs.prototype = {
                 current.setData( "current_hp", data[ i ][ "current_hp" ] );
             }
             current.setData( "unidentified", data[ i ][ "unidentified" ] );
+            current.setData( "revealed_parts", data[ i ][ "revealed_parts" ] );
         }
 
         // Vieux saves : deux pièces peuvent partager une case (avant la

@@ -444,6 +444,7 @@ CONTROLLER.Character = (function ( self ) {
             case "event__coins__commit_operation":
 
             case "event__stuff__identify_pick":
+            case "event__stuff__identify_roll":
 
                 this.edition_popup.doActionAfter( event_name, params );
 

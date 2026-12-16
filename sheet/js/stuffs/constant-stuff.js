@@ -475,6 +475,16 @@ STUFFS.baseNameOf = function ( name ) {
     return entry ? entry.name : String( name || "" );
 };
 
+// Split "Dague (Puissance d'arme +1, Enflammée)" -> { item, bonuses: [...] }
+// (même découpage que le suffixe de rune du scrap)
+STUFFS.splitNameParts = function ( name ) {
+    let m = String( name || "" ).match( /^(.+) \(([^()]+)\)$/ );
+    if ( !m ) {
+        return { "item": String( name || "" ), "bonuses": [] };
+    }
+    return { "item": m[ 1 ], "bonuses": m[ 2 ].split( ", " ) };
+};
+
 STUFFS.getByName = function ( name ) {
     // Exact name first, then the base name without a trailing " (…)" : the
     // loot/admin names compose a rune suffix ("Dague (Puissance d'arme +1)")

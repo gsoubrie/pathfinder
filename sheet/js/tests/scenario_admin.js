@@ -127,7 +127,7 @@ function TEST_setChecked( el, value ) {
 TEST.RUNNER.register( "[ADMIN] boot : onglets, formulaire loot initialisé, datalists remplies, panneau identify", function () {
     TEST.ASSERT.ok( !!window.ADMIN && !!ADMIN.Main, "ADMIN.Main devrait etre defini" );
     let _tabs = document.querySelectorAll( "#tabs-bar .tab" );
-    TEST.ASSERT.equal( _tabs.length, 4, "4 onglets (admin/preparations/loot/identify), obtenu : " + _tabs.length );
+    TEST.ASSERT.equal( _tabs.length, 5, "5 onglets (admin/preparations/loot/drafts/identify), obtenu : " + _tabs.length );
     TEST.ASSERT.notNull( document.getElementById( "pane-loot" ), "Le panneau loot existe" );
     TEST.ASSERT.notNull( document.getElementById( "pane-identify" ), "Le panneau identify existe" );
     // formulaire guidé initialisé avec UNE ligne de contenu
@@ -314,49 +314,171 @@ TEST.RUNNER.register( "[ADMIN] loot : édition d'un vieux template avec ligne en
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
 
-TEST.RUNNER.register( "[ADMIN] identification : liste pending (tradition/compétence/rang), Révéler et Échec", function () {
+TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affiché, runes en cases), Révéler la sélection / tout / Échec", function () {
     let _store = {
         "characters": {
-            "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [ { "kind": "weapon", "value": "Dague (Puissance d'arme +1)", "unidentified": true } ], "loot": [] } },
+            "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [ { "kind": "weapon", "value": "Dague (Puissance d'arme +1, Enflammée)", "unidentified": true } ], "loot": [] } },
             "perso-2": { "name": "Perso 2", "owner": "mj-uid", "save": { "uuid": "perso-2", "stuffs": [ { "kind": "weapon", "value": "Dague empoisonnée", "unidentified": true } ], "loot": [] } }
         },
         "identify_requests": {
-            "req-1": { "character": "perso-1", "character_name": "Perso 1", "stuff_uuid": "weapon__Dague (Puissance d'arme +1)", "item": "Dague", "uid": "player-uid", "name": "Player", "tradition": "arcane", "tradition_label": "Arcanique", "skill_label": "Arcanes", "rank": "Q", "status": "pending", "createdAt": { "toMillis": function () { return 2; } } },
-            "req-2": { "character": "perso-2", "character_name": "Perso 2", "stuff_uuid": "weapon__Dague empoisonnée", "item": "Dague empoisonnée", "uid": "player-uid", "name": "Player", "tradition": "divine", "tradition_label": "Divine", "skill_label": "Religion", "rank": "E", "status": "pending", "createdAt": { "toMillis": function () { return 1; } } },
+            "req-1": { "character": "perso-1", "character_name": "Perso 1", "stuff_uuid": "weapon__Dague (Puissance d'arme +1, Enflammée)", "item": "Dague", "uid": "player-uid", "name": "Player", "tradition": "arcane", "tradition_label": "Arcanique", "skill_label": "Arcanes", "rank": "Q", "roll_d20": 15, "roll_bonus": 7, "roll_total": 22, "status": "pending", "createdAt": { "toMillis": function () { return 2; } } },
+            "req-2": { "character": "perso-2", "character_name": "Perso 2", "stuff_uuid": "weapon__Dague empoisonnée", "item": "Dague empoisonnée", "uid": "player-uid", "name": "Player", "tradition": "divine", "tradition_label": "Divine", "skill_label": "Religion", "rank": "E", "roll_d20": 4, "roll_bonus": 9, "roll_total": 13, "status": "pending", "createdAt": { "toMillis": function () { return 1; } } },
             "req-done": { "character": "perso-1", "item": "Vieux", "status": "done" }
         }
     };
     let _restore = TEST_stubAdminRemote( _store );
     let _promise = Promise.resolve().then( function () {
         ADMIN.Main.renderIdentifyRequests();
-        return TEST.wait( 150 );
+        return TEST.wait( 250 );
     } ).then( function () {
         let _rows = document.querySelectorAll( "#identify-list .identify-row" );
         TEST.ASSERT.equal( _rows.length, 2, "2 demandes pending listées (la 'done' est exclue), obtenu : " + _rows.length );
         // tri : la plus récente d'abord (req-1, toMillis=2)
         let _label = _rows[ 0 ].querySelector( ".identify-row-label" ).textContent;
         TEST.ASSERT.ok( _label.indexOf( "Perso 1" ) !== -1 && _label.indexOf( "Arcanique → Arcanes (Q)" ) !== -1, "La ligne cite perso + tradition → compétence (rang), obtenu : " + _label );
+        TEST.ASSERT.ok( _label.indexOf( "jet envoyé : 22 (d20 15 + bonus 7)" ) !== -1, "La ligne affiche le jet envoyé par le joueur, obtenu : " + _label );
+        // req-1 : une case par rune du vrai nom (lue dans le save du perso)
+        let _checks = _rows[ 0 ].querySelectorAll( ".identify-part-check" );
+        TEST.ASSERT.equal( _checks.length, 2, "Une case par rune (Dague (Puissance d'arme +1, Enflammée) → 2 runes), obtenu : " + _checks.length );
+        TEST.ASSERT.equal( _checks[ 0 ].getAttribute( "data-part" ), "Puissance d'arme +1", "La case porte la rune en data-part" );
         let _btns = _rows[ 0 ].querySelectorAll( "button" );
-        TEST.ASSERT.equal( _btns.length, 2, "Deux boutons : Révéler + Échec" );
-        TEST.ASSERT.equal( _btns[ 0 ].textContent, "Révéler", "Premier bouton = Révéler" );
-        TEST.ASSERT.equal( _btns[ 1 ].textContent, "Échec", "Second bouton = Échec" );
-        // « Révéler » : unidentified=false dans le save + demande supprimée
+        TEST.ASSERT.equal( _btns.length, 3, "Trois boutons quand l'objet a des runes : sélection + tout + échec, obtenu : " + _btns.length );
+        TEST.ASSERT.equal( _btns[ 0 ].textContent, "Révéler la sélection", "Bouton 1 = Révéler la sélection" );
+        TEST.ASSERT.equal( _btns[ 1 ].textContent, "Révéler tout", "Bouton 2 = Révéler tout" );
+        TEST.ASSERT.equal( _btns[ 2 ].textContent, "Échec", "Bouton 3 = Échec" );
+        // req-2 : nom sans parenthèses → pas de case, 2 boutons
+        let _btns2 = _rows[ 1 ].querySelectorAll( "button" );
+        TEST.ASSERT.equal( _rows[ 1 ].querySelectorAll( ".identify-part-check" ).length, 0, "Pas de case pour un nom sans runes" );
+        TEST.ASSERT.equal( _btns2.length, 2, "Deux boutons : tout + échec, obtenu : " + _btns2.length );
+        TEST.ASSERT.equal( _btns2[ 0 ].textContent, "Révéler tout", "Bouton 1 = Révéler tout" );
+        // Révélation PARTIELLE sur req-1 : la case cochée passe dans revealed_parts
+        TEST_setChecked( _checks[ 0 ], true );
         _btns[ 0 ].click();
-        return TEST.wait( 200 );
+        return TEST.wait( 300 );
     } ).then( function () {
-        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.stuffs[ 0 ].unidentified, false, "Révéler : le marqueur unidentified passe à false dans le save" );
-        TEST.ASSERT.ok( !_store.identify_requests[ "req-1" ], "Révéler : la demande req-1 est supprimée" );
-        TEST.ASSERT.ok( document.getElementById( "identify-feedback" ).textContent.indexOf( "Révélé" ) !== -1, "Feedback 'Révélé', obtenu : " + document.getElementById( "identify-feedback" ).textContent );
+        let _st = _store.characters[ "perso-1" ].save.stuffs[ 0 ];
+        TEST.ASSERT.equal( JSON.stringify( _st.revealed_parts ), JSON.stringify( [ "Puissance d'arme +1" ] ), "Révéler la sélection : revealed_parts = [rune cochée], obtenu : " + JSON.stringify( _st.revealed_parts ) );
+        TEST.ASSERT.equal( _st.unidentified, true, "Révélation partielle : unidentified reste true (redemande possible)" );
+        TEST.ASSERT.ok( !_store.identify_requests[ "req-1" ], "La demande req-1 est supprimée" );
+        TEST.ASSERT.ok( document.getElementById( "identify-feedback" ).textContent.indexOf( "en partie" ) !== -1, "Feedback 'Révélé en partie', obtenu : " + document.getElementById( "identify-feedback" ).textContent );
         TEST.ASSERT.equal( document.querySelectorAll( "#identify-list .identify-row" ).length, 1, "La liste est re-rendue (1 demande restante)" );
-        // « Échec » sur la demande restante : supprimée, rien révélé
-        let _row2 = document.querySelector( "#identify-list .identify-row" );
-        _row2.querySelectorAll( "button" )[ 1 ].click();
-        return TEST.wait( 200 );
+        // « Révéler tout » sur la demande restante : unidentified=false, revealed_parts vidé
+        document.querySelector( "#identify-list .identify-row" ).querySelectorAll( "button" )[ 0 ].click();
+        return TEST.wait( 300 );
     } ).then( function () {
-        TEST.ASSERT.ok( !_store.identify_requests[ "req-2" ], "Échec : la demande req-2 est supprimée" );
-        TEST.ASSERT.equal( _store.characters[ "perso-2" ].save.stuffs[ 0 ].unidentified, true, "Échec : rien n'est révélé côté joueur" );
+        let _st = _store.characters[ "perso-2" ].save.stuffs[ 0 ];
+        TEST.ASSERT.equal( _st.unidentified, false, "Révéler tout : unidentified passe à false" );
+        TEST.ASSERT.equal( JSON.stringify( _st.revealed_parts ), JSON.stringify( [] ), "Révéler tout : revealed_parts est vidé" );
+        TEST.ASSERT.ok( !_store.identify_requests[ "req-2" ], "La demande req-2 est supprimée" );
+        TEST.ASSERT.ok( document.getElementById( "identify-feedback" ).textContent.indexOf( "Révélé" ) !== -1, "Feedback 'Révélé', obtenu : " + document.getElementById( "identify-feedback" ).textContent );
+        // « Échec » : une nouvelle demande est supprimée sans rien révéler
+        _store.identify_requests[ "req-3" ] = { "character": "perso-2", "character_name": "Perso 2", "stuff_uuid": "weapon__Dague empoisonnée", "item": "Dague empoisonnée", "status": "pending", "createdAt": { "toMillis": function () { return 3; } } };
+        ADMIN.Main.renderIdentifyRequests();
+        return TEST.wait( 250 );
+    } ).then( function () {
+        let _rows = document.querySelectorAll( "#identify-list .identify-row" );
+        TEST.ASSERT.equal( _rows.length, 1, "La nouvelle demande est listée" );
+        let _btns = _rows[ 0 ].querySelectorAll( "button" );
+        _btns[ _btns.length - 1 ].click(); // « Échec » (dernier bouton)
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.ok( !_store.identify_requests[ "req-3" ], "Échec : la demande req-3 est supprimée" );
+        TEST.ASSERT.equal( _store.characters[ "perso-2" ].save.stuffs[ 0 ].unidentified, false, "Échec : le save du perso est inchangé" );
         TEST.ASSERT.ok( document.getElementById( "identify-feedback" ).textContent.indexOf( "raté" ) !== -1, "Feedback 'Test raté', obtenu : " + document.getElementById( "identify-feedback" ).textContent );
         TEST.ASSERT.equal( document.querySelectorAll( "#identify-list .identify-row" ).length, 0, "Plus aucune demande en attente" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] groupes : seed au premier chargement, chips toggle, CRUD depuis les cochés", function () {
+    let _vendredi = [ "Soleane_U96d97e9044c5e75d60e7a02e00543f7d", "splinter_U99f0513b7c35225bc9d25c8bcb0242b4", "Thorgrim_Ub3a2e95ab4f646b41968182c6b7f5f79", "torquemada_U1650d0db070a7e7a944611111", "Tyrane_U5b14a3ec560a8d4d7807dabf8754da53" ];
+    let _enfants  = [ "anastasia", "cobalt", "Arkus", "Alienor" ];
+    let _chars    = {};
+    _vendredi.concat( _enfants ).forEach( function ( id ) {
+        _chars[ id ] = { "name": "Perso " + id.slice( 0, 8 ), "owner": "mj-uid", "save": { "uuid": id } };
+    } );
+    // test2 est volontairement ABSENT de la base chargée pour ce test
+    let _store   = { "characters": _chars, "users": { "mj-uid": { "email": "mj@test.local" } } };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadBase();
+        ADMIN.Main.loadGroups();
+        return TEST.wait( 250 );
+    } ).then( function () {
+        let _doc = _store[ "admin_groups" ] && _store[ "admin_groups" ][ "mj-uid" ];
+        TEST.ASSERT.notNull( _doc, "Le doc admin_groups/mj-uid est amorcé au premier chargement" );
+        TEST.ASSERT.equal( _doc.items.length, 3, "3 groupes seedés, obtenu : " + ( _doc && _doc.items.length ) );
+        TEST.ASSERT.deepEqual( _doc.items[ 0 ], { "name": "Vendredi", "character_ids": _vendredi }, "Groupe Vendredi seedé avec les 5 uuid" );
+        TEST.ASSERT.deepEqual( _doc.items[ 1 ], { "name": "Enfants", "character_ids": _enfants }, "Groupe Enfants seedé avec les 4 uuid" );
+        TEST.ASSERT.deepEqual( _doc.items[ 2 ], { "name": "Test", "character_ids": [ "test2" ] }, "Groupe Test seedé avec test2" );
+        let _chips = document.querySelectorAll( "#groups-chips .group-chip" );
+        TEST.ASSERT.equal( _chips.length, 3, "3 chips de groupe rendues, obtenu : " + _chips.length );
+        TEST.ASSERT.equal( _chips[ 0 ].textContent, "Vendredi · 0/5", "La chip affiche cochés/total, obtenu : " + _chips[ 0 ].textContent );
+        TEST.ASSERT.equal( _chips[ 2 ].textContent, "Test · 0/1", "test2 absent de la base : la chip affiche quand même 0/1, obtenu : " + _chips[ 2 ].textContent );
+        // panneau Gérer
+        ADMIN.Main.toggleGroupsPanel();
+        TEST.ASSERT.ok( !document.getElementById( "groups-panel" ).hidden, "Le panneau Gérer s'ouvre" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#groups-list .group-row" ).length, 3, "3 lignes dans le panneau, obtenu : " + document.querySelectorAll( "#groups-list .group-row" ).length );
+        let _last_members = document.querySelector( "#groups-list .group-row:last-child .group-row-members" ).textContent;
+        TEST.ASSERT.ok( _last_members.indexOf( "test2 (absent de la base)" ) !== -1, "Le membre absent est signalé, obtenu : " + _last_members );
+        // clic chip Test (membre absent) : aucun crash, rien ne change
+        document.querySelectorAll( "#groups-chips .group-chip" )[ 2 ].click();
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "0 / 9 cochés", "La chip d'un groupe sans membre présent ne change rien, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        // clic chip Vendredi -> 5 cochés
+        document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ].click();
+        return TEST.wait( 50 );
+    } ).then( function () {
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "5 / 9 cochés", "La chip Vendredi coche ses 5 membres, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        let _chip = document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ];
+        TEST.ASSERT.ok( _chip.classList.contains( "active" ), "La chip passe active (tous les membres cochés)" );
+        TEST.ASSERT.equal( _chip.textContent, "Vendredi · 5/5", "Compteur de la chip à jour, obtenu : " + _chip.textContent );
+        TEST.ASSERT.equal( document.querySelectorAll( "#characters-body .row-check:checked" ).length, 5, "5 cases cochées dans le tableau, obtenu : " + document.querySelectorAll( "#characters-body .row-check:checked" ).length );
+        // second clic -> décoche tout le groupe
+        _chip.click();
+        return TEST.wait( 50 );
+    } ).then( function () {
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "0 / 9 cochés", "Second clic sur la chip = décoche, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.ok( !document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ].classList.contains( "active" ), "La chip repasse inactive" );
+        // CRUD : cocher 2 persos, créer un groupe depuis la sélection
+        TEST_setChecked( document.querySelectorAll( "#characters-body .row-check" )[ 0 ], true );
+        TEST_setChecked( document.querySelectorAll( "#characters-body .row-check" )[ 1 ], true );
+        TEST.ASSERT.equal( document.getElementById( "group-save-btn" ).textContent, "Créer avec les cochés (2)", "Le bouton reflète la sélection, obtenu : " + document.getElementById( "group-save-btn" ).textContent );
+        document.getElementById( "group-name" ).value = "Ma table";
+        ADMIN.Main.saveGroup();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _items = _store[ "admin_groups" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 4, "4 groupes après création, obtenu : " + _items.length );
+        TEST.ASSERT.equal( _items[ 3 ].name, "Ma table", "Le nouveau groupe porte le nom saisi, obtenu : " + _items[ 3 ].name );
+        TEST.ASSERT.equal( _items[ 3 ].character_ids.length, 2, "Les membres = les 2 personnages cochés" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#groups-chips .group-chip" ).length, 4, "4 chips rendues après création" );
+        TEST.ASSERT.ok( document.getElementById( "groups-feedback" ).textContent.indexOf( "enregistré" ) !== -1, "Feedback ok affiché, obtenu : " + document.getElementById( "groups-feedback" ).textContent );
+        // édition du groupe 0 : pré-remplissage + mise à jour (pas de doublon)
+        ADMIN.Main.editGroup( 0 );
+        TEST.ASSERT.equal( document.getElementById( "group-name" ).value, "Vendredi", "Le champ nom est pré-rempli en édition, obtenu : " + document.getElementById( "group-name" ).value );
+        TEST.ASSERT.equal( document.getElementById( "group-save-btn" ).textContent, "Mettre à jour avec les cochés (2)", "Le bouton passe en mode mise à jour, obtenu : " + document.getElementById( "group-save-btn" ).textContent );
+        document.getElementById( "group-name" ).value = "Vendredi renommé";
+        ADMIN.Main.saveGroup();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _items = _store[ "admin_groups" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 4, "Toujours 4 groupes (édition = remplacement, pas de doublon)" );
+        TEST.ASSERT.equal( _items[ 0 ].name, "Vendredi renommé", "Le groupe édité porte le nouveau nom, obtenu : " + _items[ 0 ].name );
+        TEST.ASSERT.equal( _items[ 0 ].character_ids.length, 2, "Les membres édités = les cochés courants" );
+        // suppression du groupe créé
+        ADMIN.Main.removeGroup( 3 );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _items = _store[ "admin_groups" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 3, "Retour à 3 groupes après suppression, obtenu : " + _items.length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#groups-chips .group-chip" ).length, 3, "3 chips après suppression" );
+        // rechargement depuis le doc : persistance, pas de re-seed
+        ADMIN.Main.loadGroups();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _chips = document.querySelectorAll( "#groups-chips .group-chip" );
+        TEST.ASSERT.equal( _chips.length, 3, "Rechargement : 3 chips relues du doc (pas de re-seed), obtenu : " + _chips.length );
+        TEST.ASSERT.equal( _chips[ 0 ].textContent, "Vendredi renommé · 2/2", "Le nom édité est relu (membres = les 2 cochés de l'édition), obtenu : " + _chips[ 0 ].textContent );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
@@ -486,4 +608,145 @@ TEST.RUNNER.register( "[ADMIN] loot : picker d'objets (puces type, filtres tags,
         TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "! " + _sword.name + " (Puissance d'arme +1)", "La ligne sauvegardee porte ! + objet + rune, obtenu : " + _tpl.lines[ 0 ].text );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); LOOTPICKER.close(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélection générale + ligne, envoi tel quel, lot marqué envoyé", function () {
+    let _store = {
+        "characters": {
+            "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "loot": [] } },
+            "perso-2": { "name": "Perso 2", "owner": "mj-uid", "save": { "uuid": "perso-2", "loot": [] } },
+            "perso-3": { "name": "Perso 3", "owner": "mj-uid", "save": { "uuid": "perso-3", "loot": [] } }
+        },
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Voleur", "lines": [ { "text": "100% Dague" }, { "text": "10 pa" } ], "coins": {}, "note": "" } ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _journal_before = 0;
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadBase();
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.loadDrafts();
+        return TEST.wait( 250 );
+    } ).then( function () {
+        TEST.ASSERT.notNull( document.querySelector( "#tabs-bar .tab[data-tab='drafts']" ), "L'onglet Tirages est présent dans la barre" );
+        TEST.ASSERT.notNull( document.getElementById( "pane-drafts" ), "Le panneau Tirages existe" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#draft-tpl option" ).length, 2, "Le sélecteur propose l'option vide + Voleur, obtenu : " + document.querySelectorAll( "#draft-tpl option" ).length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#draft-global-sel .draft-global-check" ).length, 3, "3 cases dans la sélection générale" );
+        _journal_before = document.querySelectorAll( "#loot-journal-body .loot-journal-entry" ).length;
+        // génération d'un lot de 2 tirages
+        document.getElementById( "draft-tpl" ).value = "0";
+        document.getElementById( "draft-count" ).value = "2";
+        document.getElementById( "draft-name" ).value = "2 voleurs niv 1";
+        ADMIN.Main.generateDraft();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _items = ( _store[ "admin_loot_drafts" ] || {} )[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 1, "Le lot est persisté dans admin_loot_drafts, obtenu : " + ( _items && _items.length ) );
+        TEST.ASSERT.equal( _items[ 0 ].name, "2 voleurs niv 1", "Nom du lot, obtenu : " + _items[ 0 ].name );
+        TEST.ASSERT.equal( _items[ 0 ].template_name, "Voleur", "Template du lot" );
+        TEST.ASSERT.equal( _items[ 0 ].entries.length, 2, "2 tirages figés" );
+        _items[ 0 ].entries.forEach( function ( e, i ) {
+            TEST.ASSERT.equal( e.entry.lines.length, 1, "Tirage " + i + " : 1 ligne (Dague, toujours)" );
+            TEST.ASSERT.equal( e.entry.lines[ 0 ].item, "Dague", "Ligne = Dague, obtenu : " + e.entry.lines[ 0 ].item );
+            TEST.ASSERT.equal( e.entry.coins.pa, 10, "10 pa, obtenu : " + e.entry.coins.pa );
+            TEST.ASSERT.ok( !!e.entry.uuid && e.entry.rolls.length > 0, "Chaque tirage a un uuid et le détail des jets" );
+            TEST.ASSERT.deepEqual( e.sent_to, [], "Aucun envoi à la génération" );
+        } );
+        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 0, "Rien d'envoyé à la génération (perso-1)" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-lot" ).length, 1, "1 lot rendu" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-entry" ).length, 2, "2 tirages rendus" );
+        TEST.ASSERT.equal( document.querySelectorAll( ".draft-entry[data-lot='0'][data-entry='0'] .draft-line-check" ).length, 3, "3 cases de sélection par ligne de tirage" );
+        TEST.ASSERT.notNull( document.querySelector( ".draft-entry[data-lot='0'][data-entry='0'] .draft-send-global" ), "Bouton « → sélection générale »" );
+        TEST.ASSERT.notNull( document.querySelector( ".draft-entry[data-lot='0'][data-entry='0'] .draft-send-line" ), "Bouton « → cochés de la ligne »" );
+        // sélection générale : coche perso-1 et perso-2
+        TEST_setChecked( document.querySelector( ".draft-global-check[data-char-id='perso-1']" ), true );
+        TEST_setChecked( document.querySelector( ".draft-global-check[data-char-id='perso-2']" ), true );
+        TEST.ASSERT.equal( document.getElementById( "draft-sel-count" ).textContent, "2 / 3 cochés", "Compteur sélection générale, obtenu : " + document.getElementById( "draft-sel-count" ).textContent );
+        // envoi du tirage 0 à la sélection générale
+        document.querySelector( ".draft-entry[data-lot='0'][data-entry='0'] .draft-send-global" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_drafts" ][ "mj-uid" ].items;
+        let _e0   = _items[ 0 ].entries[ 0 ];
+        TEST.ASSERT.deepEqual( _e0.sent_to, [ "perso-1", "perso-2" ], "Tirage 0 marqué envoyé à perso-1/perso-2, obtenu : " + JSON.stringify( _e0.sent_to ) );
+        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 1, "perso-1 a reçu l'entrée" );
+        TEST.ASSERT.equal( _store.characters[ "perso-2" ].save.loot.length, 1, "perso-2 a reçu l'entrée" );
+        TEST.ASSERT.equal( _store.characters[ "perso-3" ].save.loot.length, 0, "perso-3 n'a rien reçu" );
+        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot[ 0 ].uuid, _e0.entry.uuid, "L'entrée poussée est CELLE du tirage figé (pas de re-tirage)" );
+        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot[ 0 ].lines[ 0 ].item, "Dague", "La ligne envoyée = Dague" );
+        TEST.ASSERT.ok( !!_store[ "loot_claims" ][ _e0.entry.uuid ], "Doc loot_claims créé pour l'entrée envoyée" );
+        // le lot reste, le tirage 0 est marqué envoyé (plus de boutons)
+        TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-lot" ).length, 1, "Le lot reste après envoi" );
+        let _row0 = document.querySelector( ".draft-entry[data-lot='0'][data-entry='0']" );
+        TEST.ASSERT.notNull( _row0.querySelector( ".draft-sent-badge" ), "Le tirage 0 porte le badge « envoyé »" );
+        TEST.ASSERT.isNull( _row0.querySelector( ".draft-send-global" ), "Plus de bouton d'envoi sur un tirage envoyé" );
+        // envoi du tirage 1 à la sélection de la ligne (perso-3 cochée)
+        TEST_setChecked( document.querySelector( ".draft-entry[data-lot='0'][data-entry='1'] .draft-line-check[data-char-id='perso-3']" ), true );
+        document.querySelector( ".draft-entry[data-lot='0'][data-entry='1'] .draft-send-line" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_drafts" ][ "mj-uid" ].items;
+        let _e1   = _items[ 0 ].entries[ 1 ];
+        TEST.ASSERT.deepEqual( _e1.sent_to, [ "perso-3" ], "Tirage 1 envoyé à la sélection de la ligne (perso-3), obtenu : " + JSON.stringify( _e1.sent_to ) );
+        TEST.ASSERT.equal( _store.characters[ "perso-3" ].save.loot.length, 1, "perso-3 a reçu le tirage 1" );
+        TEST.ASSERT.equal( _store.characters[ "perso-3" ].save.loot[ 0 ].uuid, _e1.entry.uuid, "Entrée du tirage 1 envoyée telle quelle" );
+        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 1, "perso-1 n'a pas reçu le tirage 1" );
+        // les 2 tirages envoyés -> badge « envoyé » sur le lot
+        TEST.ASSERT.notNull( document.querySelector( ".draft-lot .draft-lot-head .draft-sent-badge" ), "Le lot porte le badge « envoyé » quand tous les tirages le sont" );
+        // journal loot : 2 envois de plus
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-journal-body .loot-journal-entry" ).length, _journal_before + 2, "2 envois ajoutés au journal loot, obtenu : " + document.querySelectorAll( "#loot-journal-body .loot-journal-entry" ).length + " (avant : " + _journal_before + ")" );
+        // suppression du lot
+        ADMIN.Main.removeDraft( 0 );
+        return TEST.wait( 200 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store[ "admin_loot_drafts" ][ "mj-uid" ].items.length, 0, "Lot supprimé de la persistance" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-lot" ).length, 0, "Plus de lot rendu" );
+        TEST.ASSERT.ok( !document.getElementById( "drafts-empty" ).hidden, "L'état vide est affiché" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] suppression d'un personnage : bouton réservé au propriétaire, confirm, purge", function () {
+    let _store = {
+        "characters": {
+            "mine-1":  { "name": "Mon perso 1", "owner": "mj-uid", "save": { "uuid": "mine-1" } },
+            "mine-2":  { "name": "Mon perso 2", "owner": "mj-uid", "save": { "uuid": "mine-2" } },
+            "other-1": { "name": "Perso d'un joueur", "owner": "player-uid", "save": { "uuid": "other-1" } }
+        },
+        "users": { "mj-uid": { "email": "mj@test.local" }, "player-uid": { "email": "player@test.local" } }
+    };
+    let _restore      = TEST_stubAdminRemote( _store );
+    let _old_confirm  = window.confirm;
+    let _confirm_ok   = true;
+    let _confirm_calls = 0;
+    window.confirm = function () { _confirm_calls++; return _confirm_ok; };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadBase();
+        return TEST.wait( 250 );
+    } ).then( function () {
+        let _dels = document.querySelectorAll( "#characters-body .char-delete" );
+        TEST.ASSERT.equal( _dels.length, 2, "Un bouton × par personnage possédé (2), aucun pour celui d'un joueur, obtenu : " + _dels.length );
+        // coche mine-1 pour vérifier la purge de la sélection à la suppression
+        TEST_setChecked( document.querySelector( ".row-check[data-char-id='mine-1']" ), true );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "1 / 3 cochés", "1 coché avant suppression, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.notNull( document.getElementById( "tab-mine-1" ), "L'onglet de mine-1 est ouvert" );
+        document.querySelector( ".char-delete[data-char-id='mine-1']" ).click();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _confirm_calls, 1, "La confirmation est demandée avant suppression" );
+        TEST.ASSERT.ok( !_store.characters[ "mine-1" ], "Le doc Firestore characters/mine-1 est supprimé" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#characters-body tr" ).length, 2, "La ligne est retirée du tableau, obtenu : " + document.querySelectorAll( "#characters-body tr" ).length );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "0 / 2 cochés", "La sélection est purgée du perso supprimé, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.isNull( document.getElementById( "tab-mine-1" ), "L'onglet du personnage supprimé est fermé" );
+        TEST.ASSERT.ok( document.getElementById( "login-status" ).textContent.indexOf( "supprimé" ) !== -1, "Le statut confirme la suppression, obtenu : " + document.getElementById( "login-status" ).textContent );
+        // annulation : confirm = false, rien ne bouge
+        _confirm_ok = false;
+        document.querySelector( ".char-delete[data-char-id='mine-2']" ).click();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _confirm_calls, 2, "La confirmation a été redemandée" );
+        TEST.ASSERT.ok( !!_store.characters[ "mine-2" ], "Annulation : le doc est conservé" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#characters-body tr" ).length, 2, "Annulation : le tableau est inchangé" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); window.confirm = _old_confirm; } );
 } );

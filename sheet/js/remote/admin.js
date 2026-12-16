@@ -18,12 +18,24 @@ ADMIN.Main = (function () {
     let search_text   = "";
     let preparations  = [];
     let checked_preps = {};
+    let groups        = [];
+    let editing_group = null;
+    let drafts        = [];
+    let draft_sel     = {};
     let editing_index = null;
     let loot_templates   = [];
     let checked_loot     = {};
     let loot_counts      = {};
     let editing_loot     = null;
     let last_loot_rolls  = [];
+    // Groupes de personnages posés automatiquement au premier chargement du
+    // compte (doc admin_groups/{uid} inexistant) — les character_ids sont les
+    // uuid Firestore des documents characters/{uuid}
+    let default_groups = [
+        { "name"     : "Vendredi", "character_ids": [ "Soleane_U96d97e9044c5e75d60e7a02e00543f7d", "splinter_U99f0513b7c35225bc9d25c8bcb0242b4", "Thorgrim_Ub3a2e95ab4f646b41968182c6b7f5f79", "torquemada_U1650d0db070a7e7a944611111", "Tyrane_U5b14a3ec560a8d4d7807dabf8754da53" ] },
+        { "name"     : "Enfants",  "character_ids": [ "anastasia", "cobalt", "Arkus", "Alienor" ] },
+        { "name"     : "Test",     "character_ids": [ "test2" ] }
+    ];
     let dom           = {};
     // Equipment name lists for the form datalists, derived from the COMMON
     // base (STUFFS — the same dataset index.html loads) : every suggested name
@@ -71,6 +83,26 @@ ADMIN.Main = (function () {
         dom.checked_preps_row   = document.getElementById( "checked-preps-row" );
         dom.checked_preps_count = document.getElementById( "checked-preps-count" );
         dom.checked_preps_list  = document.getElementById( "checked-preps-list" );
+        dom.groups_chips      = document.getElementById( "groups-chips" );
+        dom.groups_toggle     = document.getElementById( "groups-toggle" );
+        dom.groups_panel      = document.getElementById( "groups-panel" );
+        dom.groups_list       = document.getElementById( "groups-list" );
+        dom.groups_empty      = document.getElementById( "groups-empty" );
+        dom.group_name        = document.getElementById( "group-name" );
+        dom.group_save_btn    = document.getElementById( "group-save-btn" );
+        dom.group_cancel_btn  = document.getElementById( "group-cancel-btn" );
+        dom.groups_feedback   = document.getElementById( "groups-feedback" );
+        dom.groups_rule_hint  = document.getElementById( "groups-rule-hint" );
+        dom.draft_tpl         = document.getElementById( "draft-tpl" );
+        dom.draft_count       = document.getElementById( "draft-count" );
+        dom.draft_name        = document.getElementById( "draft-name" );
+        dom.draft_feedback    = document.getElementById( "draft-feedback" );
+        dom.drafts_rule_hint = document.getElementById( "drafts-rule-hint" );
+        dom.draft_global_sel  = document.getElementById( "draft-global-sel" );
+        dom.draft_sel_count   = document.getElementById( "draft-sel-count" );
+        dom.drafts_count      = document.getElementById( "drafts-count" );
+        dom.drafts_list       = document.getElementById( "drafts-list" );
+        dom.drafts_empty      = document.getElementById( "drafts-empty" );
         dom.loot_name           = document.getElementById( "loot-tpl-name" );
         dom.loot_inherit_select = document.getElementById( "loot-tpl-inherit" );
         dom.loot_inherits       = document.getElementById( "loot-tpl-inherits" );
@@ -118,6 +150,8 @@ ADMIN.Main = (function () {
                     dom.load_btn.disabled = false;
                     loadPreparations();
                     loadLootTemplates();
+                    loadGroups();
+                    loadDrafts();
                 }
             } );
         } else {
@@ -164,6 +198,7 @@ ADMIN.Main = (function () {
             "classe"     : classes.length && classes[ 0 ].class_name ? classes[ 0 ].class_name : "—",
             "ascendance" : save.race && save.race.value ? save.race.value : "—",
             "owner"      : emails_by_uid[ data.owner ] || data.owner || "—",
+            "owner_uid"  : data.owner || "",
             "updated"    : updated,
             "note"       : false
         };
@@ -266,6 +301,9 @@ ADMIN.Main = (function () {
                 + "<td>" + _esc( c.ascendance ) + "</td>"
                 + "<td>" + _esc( c.owner ) + "</td>"
                 + "<td>" + _esc( c.updated ) + "</td>"
+                + ( REMOTE.Save.user && c.owner_uid === REMOTE.Save.user.uid
+                    ? "<td class=\"char-del\"><button class=\"btn btn-ghost char-delete\" data-char-id=\"" + _esc( c.id ) + "\" title=\"Supprimer définitivement ce personnage de Firestore (irréversible)\" onclick=\"ADMIN.Main.removeCharacterByEl(this)\">×</button></td>"
+                    : "<td class=\"char-del\"></td>" )
                 + "</tr>";
         } );
         dom.body.innerHTML = rows;
@@ -287,6 +325,7 @@ ADMIN.Main = (function () {
         if ( dom.loot_send_btn ) {
             dom.loot_send_btn.disabled = nb === 0;
         }
+        _renderGroupChips();
     }
 
     //********************************************  PREPARATIONS  **************************************************//
@@ -492,6 +531,206 @@ ADMIN.Main = (function () {
         dom.checked_preps_row.hidden       = names.length === 0;
         dom.checked_preps_count.textContent = names.length;
         dom.checked_preps_list.textContent  = names.join( " · " );
+    }
+
+    //********************************************  GROUPES DE PERSONNAGES  **************************************************//
+    // Groupes nommés de personnages, stockés dans admin_groups/{uid} (un
+    // document par compte admin, champ items = [{ name, character_ids }]).
+    // Onglet Administration : rangée de chips « Groupes : » au-dessus du tableau
+    // (clic = cocher/décocher les membres présents dans la base chargée, la chip
+    // affiche « cochés/total ») + panneau « Gérer » (création depuis la
+    // sélection courante, édition, suppression). Au premier chargement du compte
+    // (doc inexistant), le doc est amorcé avec default_groups.
+    function _groupsRef() {
+        return REMOTE.Save.db.collection( "admin_groups" ).doc( REMOTE.Save.user.uid );
+    }
+
+    function _groupsFeedback( text, cls ) {
+        dom.groups_feedback.className   = "feedback " + ( cls || "" );
+        dom.groups_feedback.textContent = text;
+    }
+
+    function _groupsError( err, action ) {
+        let code = err && err.code ? err.code : String( err );
+        _groupsFeedback( action + " : " + code + ( code === "permission-denied" ? " — extrait de règle à coller ci-dessous" : "" ), "error" );
+        if ( code === "permission-denied" ) {
+            _showCollectionRuleHint( dom.groups_rule_hint, "admin_groups" );
+        }
+    }
+
+    function loadGroups() {
+        if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
+            groups = [];
+            _renderGroups();
+            return;
+        }
+        _groupsRef().get().then( function ( snap ) {
+            if ( !snap.exists ) {
+                groups = JSON.parse( JSON.stringify( default_groups ) );
+                _pushGroups().then( function () {
+                    _renderGroups();
+                } ).catch( function ( err ) {
+                    _groupsError( err, "Écriture refusée" );
+                } );
+                return;
+            }
+            let data = snap.data();
+            groups   = data && data.items ? data.items : [];
+            if ( dom.groups_rule_hint ) {
+                dom.groups_rule_hint.hidden = true;
+            }
+            _renderGroups();
+        } ).catch( function ( err ) {
+            _groupsError( err, "Lecture des groupes refusée" );
+        } );
+    }
+
+    function _pushGroups() {
+        return _groupsRef().set( {
+            "owner"    : REMOTE.Save.user.uid,
+            "items"    : groups,
+            "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
+        } );
+    }
+
+    function _groupMembersPresent( group ) {
+        return group.character_ids.filter( function ( id ) {
+            return characters.some( function ( c ) { return c.id === id; } );
+        } );
+    }
+
+    function _renderGroupChips() {
+        let chips = "";
+        groups.forEach( function ( g, i ) {
+            let present     = _groupMembersPresent( g );
+            let nb_checked  = present.filter( function ( id ) { return selected[ id ]; } ).length;
+            let all_checked = present.length > 0 && nb_checked === present.length;
+            chips += "<button class=\"group-chip" + ( all_checked ? " active" : "" ) + "\" data-group-index=\"" + i + "\" title=\"Cocher / décocher les membres du groupe\" onclick=\"ADMIN.Main.toggleGroupByEl(this)\">"
+                + _esc( g.name ) + " · " + nb_checked + "/" + g.character_ids.length + "</button>";
+        } );
+        dom.groups_chips.innerHTML = chips;
+        let nb = Object.keys( selected ).length;
+        dom.group_save_btn.textContent = ( editing_group !== null ? "Mettre à jour" : "Créer" ) + " avec les cochés (" + nb + ")";
+    }
+
+    function _renderGroups() {
+        _renderGroupChips();
+        dom.groups_empty.hidden = groups.length > 0;
+        let rows = "";
+        groups.forEach( function ( g, i ) {
+            let names = g.character_ids.map( function ( id ) {
+                let c = characters.filter( function ( x ) { return x.id === id; } )[ 0 ];
+                return c ? c.name : id + " (absent de la base)";
+            } );
+            rows += "<div class=\"group-row\">"
+                + "<span class=\"group-row-name\">" + _esc( g.name ) + "</span>"
+                + "<span class=\"group-row-members\" title=\"" + _esc( names.join( " · " ) ) + "\">" + _esc( names.join( " · " ) ) + "</span>"
+                + "<button class=\"btn btn-ghost group-edit\" title=\"Éditer ce groupe (les membres = les personnages cochés)\" onclick=\"ADMIN.Main.editGroup(" + i + ")\">✎</button>"
+                + "<button class=\"btn btn-ghost group-remove\" title=\"Supprimer le groupe\" onclick=\"ADMIN.Main.removeGroup(" + i + ")\">×</button>"
+                + "</div>";
+        } );
+        dom.groups_list.innerHTML = rows;
+    }
+
+    function toggleGroupsPanel() {
+        dom.groups_panel.hidden = !dom.groups_panel.hidden;
+        dom.groups_toggle.textContent = dom.groups_panel.hidden ? "Gérer ▾" : "Gérer ▴";
+    }
+
+    function toggleGroupByEl( el ) {
+        let g = groups[ parseInt( el.getAttribute( "data-group-index" ), 10 ) ];
+        if ( !g ) {
+            return;
+        }
+        let present     = _groupMembersPresent( g );
+        let all_checked = present.length > 0 && present.every( function ( id ) { return !!selected[ id ]; } );
+        present.forEach( function ( id ) {
+            if ( all_checked ) {
+                delete selected[ id ];
+            } else {
+                selected[ id ] = true;
+            }
+        } );
+        _renderTable();
+        _renderCount();
+    }
+
+    function _resetGroupForm() {
+        editing_group = null;
+        dom.group_name.value = "";
+        dom.group_cancel_btn.hidden = true;
+        _renderGroupChips();
+    }
+
+    function saveGroup() {
+        if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
+            _groupsFeedback( "Non connecté — connectez-vous d'abord (panneau 🔑).", "error" );
+            return;
+        }
+        let name = dom.group_name.value.trim();
+        if ( !name ) {
+            _groupsFeedback( "Le nom du groupe est requis.", "error" );
+            return;
+        }
+        let ids = Object.keys( selected );
+        if ( ids.length === 0 ) {
+            _groupsFeedback( "Cochez au moins un personnage dans le tableau.", "error" );
+            return;
+        }
+        let entry = { "name": name, "character_ids": ids };
+        if ( editing_group !== null && groups[ editing_group ] ) {
+            groups[ editing_group ] = entry;
+        } else {
+            let existing = -1;
+            groups.forEach( function ( g, i ) { if ( g.name === name ) { existing = i; } } );
+            if ( existing !== -1 ) {
+                groups[ existing ] = entry;
+            } else {
+                groups.push( entry );
+            }
+        }
+        _pushGroups().then( function () {
+            _groupsFeedback( editing_group !== null ? "Groupe modifié." : "Groupe enregistré.", "ok" );
+            _resetGroupForm();
+            _renderGroups();
+        } ).catch( function ( err ) {
+            _groupsError( err, "Écriture refusée" );
+        } );
+    }
+
+    function editGroup( index ) {
+        let g = groups[ index ];
+        if ( !g ) {
+            return;
+        }
+        editing_group = index;
+        dom.group_name.value = g.name;
+        dom.group_cancel_btn.hidden = false;
+        dom.groups_panel.hidden = false;
+        dom.groups_toggle.textContent = "Gérer ▴";
+        _renderGroupChips();
+    }
+
+    function cancelGroupEdit() {
+        _resetGroupForm();
+        _groupsFeedback( "", "" );
+    }
+
+    function removeGroup( index ) {
+        if ( !groups[ index ] ) {
+            return;
+        }
+        groups.splice( index, 1 );
+        if ( editing_group === index ) {
+            _resetGroupForm();
+        } else if ( editing_group !== null && editing_group > index ) {
+            editing_group--;
+        }
+        _pushGroups().then( function () {
+            _renderGroups();
+        } ).catch( function ( err ) {
+            _groupsError( err, "Écriture refusée" );
+        } );
     }
 
     //********************************************  TEMPLATES DE LOOT  **************************************************//
@@ -1172,6 +1411,7 @@ ADMIN.Main = (function () {
                 + "</div>";
         } );
         dom.loot_list.innerHTML = rows;
+        _fillDraftTplSelect();
     }
 
     //********************************************  ENVOI DU LOOT  **************************************************//
@@ -1205,100 +1445,208 @@ ADMIN.Main = (function () {
     // « Révéler » clears the unidentified marker in the character save (the real
     // object reappears on the player side at the next reload) and drops the request.
     function renderIdentifyRequests() {
+
         if ( !dom.identify_list ) {
+
             return;
         }
         if ( !REMOTE.Save.ready ) {
+
             dom.identify_list.innerHTML = "<div class=\"journal-empty\">Connectez-vous pour voir les demandes.</div>";
             return;
         }
         REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).get().then( function ( snap ) {
+
             let rows = [];
             snap.forEach( function ( d ) {
+
                 let data = d.data();
-                if ( data.status === "pending" ) {
+                if ( data.status === "pending" || !data.status ) {
+
                     rows.push( { "id": d.id, "data": data } );
                 }
             } );
             rows.sort( function ( a, b ) {
+
                 return ( b.data.createdAt && b.data.createdAt.toMillis ? b.data.createdAt.toMillis() : 0 )
                      - ( a.data.createdAt && a.data.createdAt.toMillis ? a.data.createdAt.toMillis() : 0 );
             } );
-            dom.identify_list.innerHTML = "";
-            if ( !rows.length ) {
-                dom.identify_list.innerHTML = "<div class=\"journal-empty\">Aucune demande en attente.</div>";
-                return;
-            }
-            rows.forEach( function ( row ) {
-                let line  = document.createElement( "div" );
-                line.className = "identify-row";
-                let label = document.createElement( "span" );
-                label.className   = "identify-row-label";
-                label.textContent = ( row.data.character_name || row.data.character ) + " — " + row.data.item + ( row.data.tradition_label ? " — " + row.data.tradition_label : "" ) + ( row.data.skill_label ? " → " + row.data.skill_label : "" ) + ( row.data.rank ? " (" + row.data.rank + ")" : "" ) + " (demandé par " + ( row.data.name || row.data.uid ) + ")";
-                let btn   = document.createElement( "button" );
-                btn.className   = "btn";
-                btn.textContent = "Révéler";
-                btn.title       = "Succès du test secret : retirer « À identifier » dans la sauvegarde du personnage et révéler l'objet réel";
-                btn.onclick     = function () {
-                    revealIdentify( row.id );
-                };
-                let fail  = document.createElement( "button" );
-                fail.className   = "btn btn-ghost";
-                fail.textContent = "Échec";
-                fail.title       = "Test raté : supprimer la demande sans rien révéler (1 jour sans réessai — géré à l'oral)";
-                fail.onclick     = function () {
-                    failIdentify( row.id );
-                };
-                line.appendChild( label );
-                line.appendChild( btn );
-                line.appendChild( fail );
-                dom.identify_list.appendChild( line );
+            // Le vrai nom de l'objet (avec ses runes) est lu dans le save du
+            // personnage : c'est la liste des runes que le MJ peut révéler
+            return Promise.all( rows.map( function ( row ) {
+
+                return REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( row.data.character ).get().then( function ( char_snap ) {
+
+                    row.parts = [];
+                    if ( char_snap.exists ) {
+
+                        let save = char_snap.data().save || {};
+                        ( save.stuffs || [] ).forEach( function ( st ) {
+
+                            if ( ( st.kind + "__" + st.value ) === row.data.stuff_uuid ) {
+
+                                let m = String( st.value || "" ).match( /^(.+) \(([^()]+)\)$/ );
+                                if ( m ) {
+
+                                    row.parts = m[ 2 ].split( ", " );
+                                }
+                            }
+                        } );
+                    }
+                    return row;
+                } ).catch( function () {
+
+                    row.parts = [];
+                    return row;
+                } );
+            } ) ).then( function () {
+
+                dom.identify_list.innerHTML = "";
+                if ( !rows.length ) {
+
+                    dom.identify_list.innerHTML = "<div class=\"journal-empty\">Aucune demande en attente.</div>";
+                    return;
+                }
+                rows.forEach( function ( row ) {
+
+                    _renderIdentifyRow( row );
+                } );
             } );
         } ).catch( function () {
+
             dom.identify_list.innerHTML = "<div class=\"journal-empty\">Lecture refusée (règles Firestore ?).</div>";
         } );
     }
 
-    function revealIdentify( req_id ) {
+    function _renderIdentifyRow( row ) {
+
+        let req   = row.data;
+        let line  = document.createElement( "div" );
+        line.className = "identify-row";
+        line.setAttribute( "data-req-id", row.id );
+        let label = document.createElement( "span" );
+        label.className   = "identify-row-label";
+        label.textContent = ( req.character_name || req.character ) + " — " + ( req.item || "" )
+            + ( req.tradition_label ? " — " + req.tradition_label : "" )
+            + ( req.skill_label ? " → " + req.skill_label : "" )
+            + ( req.rank ? " (" + req.rank + ")" : "" )
+            + ( req.roll_total !== null && req.roll_total !== undefined
+                ? " · jet envoyé : " + req.roll_total + " (d20 " + ( req.roll_d20 || 0 ) + " + bonus " + ( req.roll_bonus || 0 ) + ")"
+                : "" );
+        line.appendChild( label );
+        // Révélation partielle : une case par rune du vrai nom de l'objet
+        if ( row.parts.length ) {
+
+            let parts = document.createElement( "div" );
+            parts.className = "identify-parts";
+            row.parts.forEach( function ( p ) {
+
+                let lab = document.createElement( "label" );
+                lab.className = "identify-part";
+                let cb = document.createElement( "input" );
+                cb.type      = "checkbox";
+                cb.className = "identify-part-check";
+                cb.setAttribute( "data-part", p );
+                lab.appendChild( cb );
+                lab.appendChild( document.createTextNode( " " + p ) );
+                parts.appendChild( lab );
+            } );
+            line.appendChild( parts );
+            let sel_btn = document.createElement( "button" );
+            sel_btn.className   = "btn";
+            sel_btn.textContent = "Révéler la sélection";
+            sel_btn.title       = "Ne révéler que les runes cochées (le reste reste « À identifier » côté joueur)";
+            sel_btn.onclick     = function () { revealIdentify( row.id, "parts" ); };
+            line.appendChild( sel_btn );
+        }
+        let all_btn = document.createElement( "button" );
+        all_btn.className   = "btn";
+        all_btn.textContent = "Révéler tout";
+        all_btn.title       = "Révéler l'objet entier (nom complet, la puce « À identifier » disparaît)";
+        all_btn.onclick     = function () { revealIdentify( row.id, "all" ); };
+        line.appendChild( all_btn );
+        let fail = document.createElement( "button" );
+        fail.className   = "btn btn-ghost";
+        fail.textContent = "Échec";
+        fail.title       = "Test raté : supprimer la demande sans rien révéler";
+        fail.onclick     = function () { failIdentify( row.id ); };
+        line.appendChild( fail );
+        dom.identify_list.appendChild( line );
+    }
+
+    // mode "all" : unidentified=false (nom complet) ; mode "parts" : seules les
+    // runes cochées passent dans revealed_parts, l'objet reste « À identifier »
+    // pour le reste (le joueur peut redemander). Sélection complète = "all".
+    function revealIdentify( req_id, mode ) {
+
         REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).get().then( function ( req_snap ) {
+
             if ( !req_snap.exists ) {
+
                 renderIdentifyRequests();
                 return;
             }
-            let req   = req_snap.data();
-            let ref   = REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( req.character );
+            let req = req_snap.data();
+            let ref = REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( req.character );
             return ref.get().then( function ( snap ) {
+
                 if ( !snap.exists ) {
+
                     throw { "code": "not-found" };
                 }
-                let data = snap.data();
-                let save = data.save || {};
+                let data  = snap.data();
+                let save  = data.save || {};
                 let found = false;
                 ( save.stuffs || [] ).forEach( function ( st ) {
+
                     if ( ( st.kind + "__" + st.value ) === req.stuff_uuid ) {
-                        st.unidentified = false;
+
                         found = true;
+                        if ( mode === "parts" ) {
+
+                            let row   = dom.identify_list.querySelector( ".identify-row[data-req-id='" + req_id + "']" );
+                            let parts = [];
+                            if ( row ) {
+
+                                row.querySelectorAll( ".identify-part-check:checked" ).forEach( function ( cb ) {
+
+                                    parts.push( cb.getAttribute( "data-part" ) );
+                                } );
+                            }
+                            let m   = String( st.value || "" ).match( /^(.+) \(([^()]+)\)$/ );
+                            let all = m ? m[ 2 ].split( ", " ) : [];
+                            st.revealed_parts = parts;
+                            // Sélection complète = révélation totale
+                            st.unidentified = parts.length < all.length;
+                        }
+                        else {
+
+                            st.unidentified    = false;
+                            st.revealed_parts = [];
+                        }
                     }
                 } );
                 if ( !found ) {
+
                     throw { "code": "stuff-not-found" };
                 }
                 return ref.update( { "save": save, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } ).then( function () {
+
                     return REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).delete();
                 } ).then( function () {
-                    dom.identify_feedback.className = "feedback";
-                    dom.identify_feedback.textContent = "Révélé : « " + req.item + " » pour " + ( req.character_name || req.character ) + ".";
+
+                    dom.identify_feedback.className   = "feedback";
+                    dom.identify_feedback.textContent = ( mode === "parts" ? "Révélé en partie" : "Révélé" ) + " : « " + req.item + " » pour " + ( req.character_name || req.character ) + ".";
                     renderIdentifyRequests();
                 } );
             } );
         } ).catch( function ( err ) {
-            dom.identify_feedback.className = "feedback error";
+
+            dom.identify_feedback.className   = "feedback error";
             dom.identify_feedback.textContent = "Révélation impossible (" + ( err && err.code ? err.code : "erreur" ) + ").";
         } );
     }
 
-    // « Échec » du test secret d'identification : la demande est supprimée,
-    // rien n'est révélé côté joueur (le « 1 jour sans réessai » se gère à l'oral)
     function failIdentify( req_id ) {
         REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).delete().then( function () {
             dom.identify_feedback.className   = "feedback";
@@ -1375,43 +1723,10 @@ ADMIN.Main = (function () {
         let chain = Promise.resolve();
         rolls.forEach( function ( result ) {
             chain = chain.then( function () {
-                let entry    = LOOT.buildLootEntry( result );
-                // Doc de claims partagé du groupe (un par tirage) : créé ici à
-                // l'envoi avec les totaux du tirage + recipients (nb de persos
-                // cochés, pour le raccourci « 1/N » côté joueur) — c'est la
-                // source fiable du « déjà pris par … » quand on ramasse
-                REMOTE.Save.db.collection( "loot_claims" ).doc( entry.uuid ).set( LOOT.buildClaimsDoc( entry, ids.length ) ).catch( function () {} );
-                let ok_count = 0;
-                let failed   = [];
-                let inner    = Promise.resolve();
-                ids.forEach( function ( id ) {
-                    inner = inner.then( function () {
-                        let ref = REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( id );
-                        return ref.get().then( function ( snap ) {
-                            if ( !snap.exists ) {
-                                throw { "code": "not-found" };
-                            }
-                            let data  = snap.data();
-                            let save  = data.save || {};
-                            save.loot = save.loot || [];
-                            save.loot.push( entry );
-                            return ref.update( { "save": save, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } );
-                        } ).then( function () {
-                            ok_count++;
-                            let c = characters.filter( function ( x ) { return x.id === id; } )[ 0 ];
-                            if ( c ) {
-                                c.note = true;
-                            }
-                        } ).catch( function ( err ) {
-                            failed.push( id + ( err && err.code ? " (" + err.code + ")" : "" ) );
-                        } );
-                    } );
-                } );
-                return inner.then( function () {
-                    _lootJournal( result, ok_count, failed );
-                } );
+                return _pushEntryToChars( LOOT.buildLootEntry( result ), ids );
             } );
         } );
+
         chain.then( function () {
             let n                          = rolls.length * ids.length;
             dom.loot_send_feedback.className   = "feedback ok";
@@ -1423,6 +1738,263 @@ ADMIN.Main = (function () {
             renderLootJournal( rolls );
             _renderTable();
             dom.loot_send_btn.disabled = false;
+        } );
+    }
+
+    //********************************************  TIRAGES ANTICIPÉS (LOTS DE LOOT)  **************************************************//
+    // Lots de loot tirés AVANT le combat (le MJ voit le résultat et applique les
+    // bonus), puis envoyés tels quels après la mort des PNJ. Stockés dans
+    // admin_loot_drafts/{uid} (un doc par compte, champ items) : un lot =
+    // { name, template_name, createdAt, entries: [ { entry, sent_to, sent_at } ] }
+    // où entry = LOOT.buildLootEntry (uuid + lignes + monnaies + détail des jets).
+    // L'envoi pousse l'entry telle quelle dans save.loot des destinataires + doc
+    // loot_claims (JAMAIS de re-tirage) ; un tirage envoyé reste marqué « envoyé ».
+    // Deux sélections de destinataires : la sélection générale (haut de l'onglet
+    // Tirages) et une par ligne de tirage — boutons « → sélection générale » et
+    // « → cochés de la ligne ».
+    function _draftsRef() {
+        return REMOTE.Save.db.collection( "admin_loot_drafts" ).doc( REMOTE.Save.user.uid );
+    }
+
+    function _draftsFeedback( text, cls ) {
+        dom.draft_feedback.className   = "feedback " + ( cls || "" );
+        dom.draft_feedback.textContent = text;
+    }
+
+    function _draftsError( err, action ) {
+        let code = err && err.code ? err.code : String( err );
+        _draftsFeedback( action + " : " + code + ( code === "permission-denied" ? " — extrait de règle à coller ci-dessous" : "" ), "error" );
+        if ( code === "permission-denied" ) {
+            _showCollectionRuleHint( dom.drafts_rule_hint, "admin_loot_drafts" );
+        }
+    }
+
+    function loadDrafts() {
+        if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
+            drafts = [];
+            _renderDrafts();
+            _renderDraftGlobalSel();
+            return;
+        }
+        _draftsRef().get().then( function ( snap ) {
+            let data = snap.exists ? snap.data() : null;
+            drafts   = data && data.items ? data.items : [];
+            if ( dom.drafts_rule_hint ) {
+                dom.drafts_rule_hint.hidden = true;
+            }
+            _renderDrafts();
+            _renderDraftGlobalSel();
+        } ).catch( function ( err ) {
+            _draftsError( err, "Lecture des lots refusée" );
+        } );
+    }
+
+    function _pushDrafts() {
+        return _draftsRef().set( {
+            "owner"    : REMOTE.Save.user.uid,
+            "items"    : drafts,
+            "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
+        } );
+    }
+
+    function _fillDraftTplSelect() {
+        let options = "<option value=\"\">— choisir un template —</option>";
+        loot_templates.forEach( function ( tpl, i ) {
+            options += "<option value=\"" + i + "\">" + _esc( tpl.name ) + "</option>";
+        } );
+        dom.draft_tpl.innerHTML = options;
+    }
+
+    function generateDraft() {
+        if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
+            _draftsFeedback( "Non connecté — connectez-vous d'abord (panneau 🔑).", "error" );
+            return;
+        }
+        let tpl = loot_templates[ parseInt( dom.draft_tpl.value, 10 ) ];
+        if ( !tpl ) {
+            _draftsFeedback( "Choisissez un template.", "error" );
+            return;
+        }
+        let n = parseInt( dom.draft_count.value, 10 );
+        if ( isNaN( n ) || n < 1 ) {
+            n = 1;
+        }
+        n = Math.min( 20, n );
+        let name = dom.draft_name.value.trim() || ( tpl.name + " ×" + n );
+        // Le tirage est fait ICI, à la génération : chaque tirage est figé (buildLootEntry)
+        let entries = [];
+        for ( let u = 0; u < n; u++ ) {
+            let result = LOOT.rollTemplate( LOOT.resolveTemplate( tpl, loot_templates ) );
+            entries.push( { "entry": LOOT.buildLootEntry( result ), "sent_to": [], "sent_at": null } );
+        }
+        drafts.push( { "name": name, "template_name": tpl.name, "createdAt": Date.now(), "entries": entries } );
+        _pushDrafts().then( function () {
+            _draftsFeedback( "Lot « " + name + " » généré : " + n + " tirage" + ( n > 1 ? "s" : "" ) + " figé" + ( n > 1 ? "s" : "" ) + " (rien d'envoyé).", "ok" );
+            dom.draft_name.value = "";
+            _renderDrafts();
+        } ).catch( function ( err ) {
+            _draftsError( err, "Écriture refusée" );
+        } );
+    }
+
+    function _renderDraftGlobalSel() {
+        let chips = "";
+        characters.forEach( function ( c ) {
+            chips += "<label class=\"draft-sel-chip\"><input type=\"checkbox\" class=\"draft-global-check\" data-char-id=\"" + _esc( c.id ) + "\"" + ( draft_sel[ c.id ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onDraftGlobalCheck(this)\"> " + _esc( c.name ) + "</label>";
+        } );
+        dom.draft_global_sel.innerHTML = chips;
+        _renderDraftSelCount();
+    }
+
+    function _renderDraftSelCount() {
+        let nb = 0;
+        for ( let id in draft_sel ) {
+            if ( draft_sel[ id ] ) {
+                nb++;
+            }
+        }
+        dom.draft_sel_count.textContent = nb + " / " + characters.length + " cochés";
+    }
+
+    function onDraftGlobalCheck( el ) {
+        let id = el.getAttribute( "data-char-id" );
+        if ( el.checked ) {
+            draft_sel[ id ] = true;
+        } else {
+            delete draft_sel[ id ];
+        }
+        _renderDraftSelCount();
+    }
+
+    function _renderDrafts() {
+        dom.drafts_count.textContent = drafts.length;
+        dom.drafts_empty.hidden        = drafts.length > 0;
+        let html = "";
+        drafts.forEach( function ( lot, li ) {
+            let all_sent = lot.entries.length > 0 && lot.entries.every( function ( e ) { return e.sent_to && e.sent_to.length; } );
+            html += "<div class=\"draft-lot\">"
+                + "<div class=\"draft-lot-head\">"
+                + "<b>" + _esc( lot.name ) + "</b>"
+                + "<span class=\"draft-lot-meta\">" + _esc( lot.template_name ) + " ×" + lot.entries.length + " · " + _fmtDate( new Date( lot.createdAt ) ) + ( all_sent ? " · <span class=\"draft-sent-badge\">envoyé</span>" : "" ) + "</span>"
+                + "<button class=\"btn btn-ghost draft-lot-remove\" title=\"Supprimer le lot (les tirages non envoyés sont perdus)\" onclick=\"ADMIN.Main.removeDraft(" + li + ")\">×</button>"
+                + "</div>";
+            lot.entries.forEach( function ( e, ei ) {
+                let entry = e.entry;
+                let lines = entry.lines.map( function ( l ) {
+                    return "<div class=\"draft-line-item\">• " + _esc( l.item ) + " ×" + l.qty + ( l.unidentified ? " · <span class=\"draft-unidentified\">à identifier</span>" : "" ) + "</div>";
+                } ).join( "" ) || "<div class=\"draft-line-item\">• (rien)</div>";
+                let coins = LOOT.formatCoinsMap( entry.coins );
+                let rolls = ( entry.rolls || [] ).map( function ( r ) { return "<div class=\"draft-roll\">" + _esc( r ) + "</div>"; } ).join( "" );
+                let sent  = e.sent_to && e.sent_to.length
+                    ? "<span class=\"draft-sent-badge\">envoyé à " + e.sent_to.map( function ( id ) { let c = characters.filter( function ( x ) { return x.id === id; } )[ 0 ]; return _esc( c ? c.name : id ); } ).join( ", " ) + " · " + _fmtDate( new Date( e.sent_at ) ) + "</span>"
+                    : "";
+                let sel_chips = "";
+                characters.forEach( function ( c ) {
+                    sel_chips += "<label class=\"draft-sel-chip\"><input type=\"checkbox\" class=\"draft-line-check\" data-char-id=\"" + _esc( c.id ) + "\"> " + _esc( c.name ) + "</label>";
+                } );
+                html += "<div class=\"draft-entry\" data-lot=\"" + li + "\" data-entry=\"" + ei + "\">"
+                    + "<div class=\"draft-entry-lines\">" + lines + "<div class=\"draft-line-coins\">" + _esc( coins ) + "</div><details class=\"draft-rolls\"><summary>jets</summary>" + rolls + "</details></div>"
+                    + "<div class=\"draft-entry-sel\">" + sel_chips + "</div>"
+                    + "<div class=\"draft-entry-actions\">"
+                    + ( e.sent_to && e.sent_to.length
+                        ? sent
+                        : "<button class=\"btn draft-send-global\" onclick=\"ADMIN.Main.sendDraftEntry(" + li + "," + ei + ",'global')\">→ sélection générale</button>"
+                          + "<button class=\"btn draft-send-line\" onclick=\"ADMIN.Main.sendDraftEntry(" + li + "," + ei + ",'line')\">→ cochés de la ligne</button>" )
+                    + "</div></div>";
+            } );
+            html += "</div>";
+        } );
+        dom.drafts_list.innerHTML = html;
+    }
+
+    // Pousse UNE entrée de loot telle quelle dans save.loot de chaque id +
+    // doc loot_claims + journal (utilisé par sendLoot ET par l'envoi des lots)
+    function _pushEntryToChars( entry, ids ) {
+        // Doc de claims partagé du groupe (un par entrée) : créé à l'envoi avec
+        // les totaux + recipients (nb de destinataires, pour le « 1/N » côté joueur)
+        REMOTE.Save.db.collection( "loot_claims" ).doc( entry.uuid ).set( LOOT.buildClaimsDoc( entry, ids.length ) ).catch( function () {} );
+        let ok_count = 0;
+        let failed   = [];
+        let chain    = Promise.resolve();
+        ids.forEach( function ( id ) {
+            chain = chain.then( function () {
+                let ref = REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( id );
+                return ref.get().then( function ( snap ) {
+                    if ( !snap.exists ) {
+                        throw { "code": "not-found" };
+                    }
+                    let data  = snap.data();
+                    let save  = data.save || {};
+                    save.loot = save.loot || [];
+                    save.loot.push( entry );
+                    return ref.update( { "save": save, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } );
+                } ).then( function () {
+                    ok_count++;
+                    let c = characters.filter( function ( x ) { return x.id === id; } )[ 0 ];
+                    if ( c ) {
+                        c.note = true;
+                    }
+                } ).catch( function ( err ) {
+                    failed.push( id + ( err && err.code ? " (" + err.code + ")" : "" ) );
+                } );
+            } );
+        } );
+        return chain.then( function () {
+            _lootJournal( entry, ok_count, failed );
+            _renderTable();
+        } );
+    }
+
+    function sendDraftEntry( li, ei, mode ) {
+        let lot = drafts[ li ];
+        let e   = lot && lot.entries[ ei ];
+        if ( !e || ( e.sent_to && e.sent_to.length ) ) {
+            return;
+        }
+        if ( !REMOTE.Save.ready ) {
+            _draftsFeedback( "Non connecté.", "error" );
+            return;
+        }
+        let ids = [];
+        if ( mode === "global" ) {
+            for ( let id in draft_sel ) {
+                if ( draft_sel[ id ] ) {
+                    ids.push( id );
+                }
+            }
+        } else {
+            let row = dom.drafts_list.querySelector( ".draft-entry[data-lot='" + li + "'][data-entry='" + ei + "']" );
+            if ( row ) {
+                row.querySelectorAll( ".draft-line-check:checked" ).forEach( function ( cb ) {
+                    ids.push( cb.getAttribute( "data-char-id" ) );
+                } );
+            }
+        }
+        if ( !ids.length ) {
+            _draftsFeedback( "Cochez au moins un personnage (sélection générale ou de la ligne).", "error" );
+            return;
+        }
+        e.sent_to = ids;
+        e.sent_at = Date.now();
+        _pushEntryToChars( e.entry, ids ).then( function () {
+            return _pushDrafts();
+        } ).then( function () {
+            _draftsFeedback( "Tirage « " + lot.name + " » n°" + ( ei + 1 ) + " envoyé tel quel à " + ids.length + " personnage" + ( ids.length > 1 ? "s" : "" ) + " — aucun re-tirage.", "ok" );
+            _renderDrafts();
+        } ).catch( function ( err ) {
+            _draftsError( err, "Envoi refusé" );
+        } );
+    }
+
+    function removeDraft( li ) {
+        if ( !drafts[ li ] ) {
+            return;
+        }
+        drafts.splice( li, 1 );
+        _pushDrafts().then( function () {
+            _renderDrafts();
+        } ).catch( function ( err ) {
+            _draftsError( err, "Écriture refusée" );
         } );
     }
 
@@ -1566,6 +2138,10 @@ ADMIN.Main = (function () {
                     characters.push( _fromDoc( d, emails_by_uid ) );
                 } );
                 characters.sort( function ( a, b ) { return a.name.localeCompare( b.name, "fr" ); } );
+                // La sélection ne garde que les personnages chargés (pas de fantôme d'une base précédente)
+                let kept_selected = {};
+                characters.forEach( function ( c ) { if ( selected[ c.id ] ) { kept_selected[ c.id ] = true; } } );
+                selected = kept_selected;
                 // Un onglet par personnage (iframes lazy : non chargees)
                 characters.forEach( function ( c ) {
                     if ( !closed_tabs[ c.id ] ) {
@@ -1575,6 +2151,9 @@ ADMIN.Main = (function () {
                 _activateTab( "admin" );
                 _renderTable();
                 _renderCount();
+                _renderGroups();
+                _renderDraftGlobalSel();
+                _renderDrafts();
                 _refreshReopen();
                 _setStatus( characters.length + " personnages chargés — " + ( characters.length - Object.keys( closed_tabs ).filter( function ( k ) { return closed_tabs[ k ]; } ).length ) + " onglets ouverts. Connecté : " + user.email, "ok" );
             renderIdentifyRequests();
@@ -1626,6 +2205,8 @@ ADMIN.Main = (function () {
             dom.load_btn.disabled = false;
             loadPreparations();
             loadLootTemplates();
+            loadGroups();
+            loadDrafts();
         } ).catch( function ( err ) {
             _setStatus( "Connexion refusée : " + ( err && err.code ? err.code : err ), "error" );
         } );
@@ -1682,6 +2263,38 @@ ADMIN.Main = (function () {
         _closeCharacterTab( el.closest( ".tab" ).getAttribute( "data-tab" ) );
     }
 
+    function removeCharacterByEl( el ) {
+        let id = el.getAttribute( "data-char-id" );
+        let c  = characters.filter( function ( x ) { return x.id === id; } )[ 0 ];
+        if ( !c ) {
+            return;
+        }
+        if ( !window.confirm( "Supprimer définitivement « " + c.name + " » (" + id + ") de Firestore ? Cette action est irréversible." ) ) {
+            return;
+        }
+        REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( id ).delete().then( function () {
+            characters = characters.filter( function ( x ) { return x.id !== id; } );
+            delete selected[ id ];
+            delete closed_tabs[ id ];
+            let btn = document.getElementById( "tab-" + id );
+            if ( btn ) {
+                btn.remove();
+            }
+            let pane = document.getElementById( "pane-" + id );
+            if ( pane ) {
+                pane.remove();
+            }
+            _renderTable();
+            _renderCount();
+            _renderGroups();
+            _refreshReopen();
+            _setStatus( "Personnage « " + c.name + " » supprimé de la base — " + characters.length + " personnages restants.", "ok" );
+        } ).catch( function ( err ) {
+            let code = err && err.code ? err.code : String( err );
+            _setStatus( "Suppression refusée : " + code, "error" );
+        } );
+    }
+
     function reopenAll() {
         characters.forEach( function ( c ) {
             if ( closed_tabs[ c.id ] ) {
@@ -1709,6 +2322,19 @@ ADMIN.Main = (function () {
         "reopenAll": reopenAll,
         "sendEvent": sendEvent,
         "loadPreparations": loadPreparations,
+        "loadGroups": loadGroups,
+        "toggleGroupsPanel": toggleGroupsPanel,
+        "toggleGroupByEl": toggleGroupByEl,
+        "saveGroup": saveGroup,
+        "editGroup": editGroup,
+        "cancelGroupEdit": cancelGroupEdit,
+        "removeGroup": removeGroup,
+        "removeCharacterByEl": removeCharacterByEl,
+        "loadDrafts": loadDrafts,
+        "generateDraft": generateDraft,
+        "onDraftGlobalCheck": onDraftGlobalCheck,
+        "sendDraftEntry": sendDraftEntry,
+        "removeDraft": removeDraft,
         "savePreparation": savePreparation,
         "editPreparation": editPreparation,
         "cancelEditPreparation": cancelEditPreparation,

@@ -26,6 +26,7 @@ CHARACTER.Stuff.prototype = {
         // Objet magique « À identifier » : la magie est masquée à l'affichage
         // tant que le MJ ne l'a pas révélé (voir event__stuff__identify)
         this.unidentified    = !!unidentified;
+        this.revealed_parts  = [];
         this.current_hp      = current_hp !== null && current_hp !== undefined && !isNaN( parseInt( current_hp, 10 ) ) ? parseInt( current_hp, 10 ) : null;
         this.characteristics = {};
         let characteristics_to_read = characteristics || {};
@@ -46,13 +47,23 @@ CHARACTER.Stuff.prototype = {
     isUnidentified: function () {
         return !!this.unidentified;
     },
-    // The name as DISPLAYED : an unidentified magic item shows its base model
-    // (the rune suffix and the magic stay hidden until revealed)
+    // The name as DISPLAYED : an unidentified magic item shows its base model;
+    // partially revealed runes (revealed_parts, posées par le MJ) appear with a
+    // "…" for the rest, the full name only when everything is revealed
     getDisplayName: function () {
         if ( !this.unidentified ) {
             return this.value;
         }
-        return STUFFS.baseNameOf( this.value );
+        let parts    = STUFFS.splitNameParts( this.value );
+        let revealed = this.revealed_parts || [];
+        if ( !revealed.length ) {
+            return STUFFS.baseNameOf( this.value );
+        }
+        let hidden = parts.bonuses.filter( function ( b ) { return revealed.indexOf( b ) === -1; } );
+        if ( !hidden.length ) {
+            return this.value;
+        }
+        return parts.item + " (" + revealed.join( ", " ) + ", …)";
     },
     isConsumable: function () {
         return STUFFS.isConsumable( this.value );
@@ -126,7 +137,8 @@ CHARACTER.Stuff.prototype = {
             "characteristics": this.characteristics,
             "slot"           : this.slot,
             "current_hp"     : this.current_hp,
-            "unidentified"    : this.unidentified
+            "unidentified"    : this.unidentified,
+            "revealed_parts"  : this.revealed_parts
         };
     },
     //********************************************  UPDATE DATA   **************************************************//
@@ -157,6 +169,9 @@ CHARACTER.Stuff.prototype = {
                 break;
             case "unidentified":
                 this.unidentified = !!value;
+                break;
+            case "revealed_parts":
+                this.revealed_parts = Array.isArray( value ) ? value.filter( function ( p ) { return !!p; } ) : [];
                 break;
             case "current_hp": {
                 let parsed_hp = parseInt( value, 10 );

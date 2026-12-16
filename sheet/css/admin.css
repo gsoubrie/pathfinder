@@ -273,6 +273,46 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     font-size     : 10px;
 }
 
+.char-del { width: 34px; text-align: right; }
+.char-delete { padding: 0 6px; }
+
+/* ── Tirages anticipés (onglet Tirages) ── */
+.draft-sel-row { display: flex; flex-wrap: wrap; gap: var(--s-sm); }
+
+.draft-sel-chip {
+    display       : inline-flex;
+    align-items   : center;
+    gap           : 4px;
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-sm);
+    padding       : 2px 8px;
+    background    : var(--c-bg-card);
+    cursor        : pointer;
+    font-size     : 12px;
+}
+
+.draft-sel-chip input { margin: 0; }
+
+.draft-lot {
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-lg);
+    background    : var(--c-bg-inset);
+    padding       : var(--s-md) var(--s-lg);
+    margin-bottom : var(--s-md);
+}
+
+.draft-lot-head { display: flex; align-items: center; gap: var(--s-md); margin-bottom: var(--s-sm); }
+.draft-lot-meta { color: var(--c-text-muted); flex: 1; }
+.draft-entry { border-top: 1px dotted var(--c-border-dark); padding: var(--s-sm) 0; }
+.draft-entry-lines { margin-bottom: var(--s-xs); }
+.draft-line-coins { color: var(--c-text-muted); }
+.draft-rolls { color: var(--c-text-muted); font-size: 12px; }
+.draft-rolls summary { cursor: pointer; }
+.draft-entry-sel { display: flex; flex-wrap: wrap; gap: var(--s-xs); margin: var(--s-xs) 0; }
+.draft-entry-actions { display: flex; align-items: center; gap: var(--s-sm); }
+.draft-sent-badge { color: var(--c-ok, #7BC47F); }
+.draft-unidentified { color: var(--c-text-gold); }
+
 /* ── Journal des envois ── */
 .journal {
     margin-top     : var(--s-lg);
@@ -314,6 +354,55 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 
 .checked-preps-label { color: var(--c-text-gold); }
 .checked-preps-list { color: var(--c-text-muted); }
+
+/* ── Groupes de personnages (chips au-dessus du tableau + panneau Gérer) ── */
+.groups-bar {
+    display     : flex;
+    align-items : center;
+    gap         : var(--s-md);
+    margin      : 0 0 var(--s-md) 0;
+}
+
+.groups-bar-label { color: var(--c-text-gold); }
+.groups-chips { display: flex; flex-wrap: wrap; gap: var(--s-sm); flex: 1; }
+
+.group-chip {
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-sm);
+    padding       : 3px 12px;
+    background    : var(--c-bg-card);
+    color         : var(--c-text);
+    cursor        : pointer;
+}
+
+.group-chip:hover { border-color: var(--c-gold); color: var(--c-gold-light); }
+.group-chip.active { background: var(--c-gold); border-color: var(--c-gold-light); color: var(--c-text-dark); }
+
+.groups-panel {
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-lg);
+    background    : var(--c-bg-inset);
+    padding       : var(--s-md) var(--s-lg);
+    margin-bottom : var(--s-md);
+}
+
+.group-row {
+    display     : flex;
+    align-items : center;
+    gap         : var(--s-md);
+    padding     : var(--s-xs) 0;
+}
+
+.group-row + .group-row { border-top: 1px dotted var(--c-border-dark); }
+.group-row-name { color: var(--c-text-gold); min-width: 140px; }
+
+.group-row-members {
+    flex          : 1;
+    color         : var(--c-text-muted);
+    white-space   : nowrap;
+    overflow      : hidden;
+    text-overflow : ellipsis;
+}
 
 /* ── Liste des préparations ── */
 .prep-row {
@@ -477,6 +566,26 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     gap         : var(--s-sm);
     justify-content: space-between;
 }
+
+.identify-parts {
+    display     : flex;
+    flex-wrap   : wrap;
+    gap         : var(--s-sm);
+}
+
+.identify-part {
+    display       : inline-flex;
+    align-items   : center;
+    gap           : 4px;
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-sm);
+    padding       : 2px 8px;
+    background    : var(--c-bg-card);
+    cursor        : pointer;
+    font-size     : 12px;
+}
+
+.identify-part input { margin: 0; }
 
 .identify-hint {
     color     : var(--c-text-muted);

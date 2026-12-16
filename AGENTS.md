@@ -45,7 +45,8 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `run_headless_tests.ps1 -Page admin-tests.html`). Rôle : onglet « Administration » (liste de tous les documents
   Firestore `characters` : nom, niv, classe, ascendance, propriétaire, maj) + un
   onglet par personnage (iframe lazy `index.html?id=<uuid>`, src posée seulement
-  à l'ouverture de l'onglet). Pas de login/mdp requis côté front : panneau 🔑
+  à l'ouverture de l'onglet). Onglets de la page : Administration, Préparations,
+  Loot, Tirages, Identification (détails dans les sections ci-dessous). Pas de login/mdp requis côté front : panneau 🔑
   caché, connexion Firebase email/mdp via `REMOTE.Save.whenAuth()`. Fermeture
   d'un onglet personnage = UNIQUEMENT interface (sessionStorage
   `pathfinder_admin_closed_tabs`), rien n'est supprimé en base ; « Tout
@@ -236,6 +237,53 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   (`coins.applyOperation` depuis Extérieur), garde-fou d'encombrement côté
   personnage AVANT tout envoi serveur (`getBulkTotal(CARRIED_LOCATIONS) +
   getTakeBulk > getBulkMax` = refus « Trop lourd », rien ne bouge).
+  **Groupes de personnages (2026-12-16)** : onglet « Administration »
+  d'admin.html, rangée de chips « Groupes : » entre le panneau event et le
+  tableau — clic sur une chip = cocher/décocher les membres du groupe présents
+  dans la base chargée (la chip affiche « cochés/total », classe `active` quand
+  tous les membres présents sont cochés) ; panneau « Gérer ▾ » repliable :
+  liste des groupes (membres résolus en noms, « (absent de la base) » si l'uuid
+  n'est pas chargé), ✎ pré-remplit le formulaire en mode « Mettre à jour avec
+  les cochés (N) », × supprime. Création/édition depuis les personnages
+  cochés du tableau (bouton « Créer/Mettre à jour avec les cochés (N) »), un
+  groupe du même nom est remplacé (pas de doublon). Stockage : collection
+  Firestore `admin_groups`, UN document par compte admin (id = uid, champs
+  `owner`, `items` = tableau de `{ name, character_ids: [...] }`), même règle
+  que `admin_preparations` (`allow get, create, update, delete: if
+  request.auth != null && request.auth.uid == uid; allow list: if false;`,
+  extrait affiché en cas de permission-denied). Au premier chargement du
+  compte (doc inexistant), le doc est amorcé avec `default_groups` d'admin.js :
+  Vendredi = Soléane / Maitre Splinter / Thorgrim / Torquemada / Tyrane,
+  Enfants = Anastasia / Cobalt / Arkus / Aliénor, Test = test2. Tests : groupe
+  « [ADMIN] groupes… » dans `scenario_admin.js`.
+  **Suppression d'un personnage depuis admin.html (2026-12-16)** : colonne ×
+  à droite du tableau Administration, rendue seulement si le compte connecté est
+  `owner` du document (règle `characters` : `allow delete: if request.auth.uid
+  == resource.data.owner`, déjà en place) ; `confirm()` avant le `delete()`
+  Firestore (irréversible), puis retrait de la ligne, purge de la sélection,
+  fermeture de l'onglet personnage ouvert. Test : « [ADMIN] suppression d'un
+  personnage… » dans `scenario_admin.js`.
+  **Tirages anticipés de loot (2026-12-16)** : 5e onglet « Tirages »
+  d'admin.html (entre Loot et Identification) — générer un lot de loot AVANT le
+  combat (le MJ voit le résultat et applique les bonus), puis l'envoyer tel
+  quel après la mort des PNJ. Panneau « Générer un lot » : sélecteur de
+  template + nombre de tirages (1-20) + nom du lot (défaut « template ×N ») ;
+  le tirage est fait À LA GÉNÉRATION (`LOOT.rollTemplate` ×N) et chaque
+  tirage est figé par `LOOT.buildLootEntry` (uuid + lignes + monnaies + détail
+  des jets), RIEN n'est envoyé aux personnages. Sélection générale en haut de
+  l'onglet (cases à cocher de tous les persos chargés) + une sélection par ligne
+  de tirage ; chaque tirage a deux boutons : « → sélection générale » et
+  « → cochés de la ligne » (destinataires = cochés au moment du clic).
+  L'envoi pousse l'entrée TELLE QUELLE dans `save.loot` des destinataires +
+  doc `loot_claims` + journal loot (`_pushEntryToChars`, factorisé et
+  réutilisé par `sendLoot`) — JAMAIS de re-tirage ; le tirage reste marqué
+  « envoyé à … · date » (boutons désactivés), le lot reste dans la liste avec
+  un badge « envoyé » quand tous ses tirages le sont, × supprime le lot.
+  Persistance : collection Firestore `admin_loot_drafts`, UN doc par compte
+  admin (id = uid, champs `owner`, `items` = lots `{ name, template_name,
+  createdAt, entries: [{ entry, sent_to, sent_at }] }`), même règle que
+  `admin_groups`. Tests : « [ADMIN] tirages anticipés… » dans
+  `scenario_admin.js`.
   **Claim partagé en groupe** : collection Firestore `loot_claims`, UN doc
   par entrée de loot (id = uuid), créé par l'admin À L'ENVOI avec les totaux
   du tirage + `recipients` (`LOOT.buildClaimsDoc( entry, ids.length )`,
@@ -277,29 +325,48 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   (`REMOTE.Save.createIdentifyRequest`, règle `allow read, write: if
   request.auth != null;`) et l'onglet admin « Identification » liste les
   demandes en attente avec bouton « Révéler » (pose `unidentified=false`
-  dans le save du personnage + supprime la demande) ; si l'utilisateur
+  dans le save du personnage + supprime la demande ; révisé le 2026-12-16 :
+  le joueur envoie son jet, l'admin choisit les runes à révéler — voir
+  « Identification PF2 » ci-dessous) ; si l'utilisateur
   courant EST le propriétaire du doc (`doc.owner === user.uid`, admin
   depuis la page du joueur), l'objet est révélé direct (save + push) ;
   sinon la puce est désactivée (pas d'onclick) et le statut est notifié
   (`event__stuff__identified` : revealed / sent / denied / error, feedback
   `.stuffs-identify-feedback`). `STUFFS.getByName` retombe sur le nom de
   base pour reconnaître l'objet. Tests : `scenario_identification.js`.
-- **Identification PF2 « Identifier une magie »** (2026-12-14) : la règle
-  ne passe plus par un sort mais par la TRADITION de l'objet (le dataset ne
-  la porte pas, elle est choisie au clic). `STUFF.IDENTIFY_TRADITIONS` =
-  Arcanique→Arcanes, Divine→Religion, Occulte→Occultisme, Primale→Nature.
-  Il faut au moins être qualifié (rang Q+, `MASTERY.isTrainedOrMore` — « I »
-  = Inexpérimenté ne compte PAS) dans la compétence de la tradition choisie.
-  Clic sur la puce (active si `character.canIdentifyAny()` ou owner) =
-  `event__stuff__identify` : en owner, révélation directe ; sinon le
-  contrôleur ouvre `CHARACTER.StuffIdentifyPopup` (slot `edition_popup`, une
-  ligne par tradition avec compétence + rang, désactivée si non qualifié) ;
-  le choix émet `event__stuff__identify_pick` → `event__stuff__identify_commit`
-  (personnage) qui pousse la demande dans `identify_requests` avec
-  `tradition`/`tradition_label`/`skill_label`/`rank` (test SECRET du MJ
-  contre son DD). L'admin voit ces champs et peut répondre « Révéler » ou
-  « Échec » (supprime la demande). Statuts notifiés : revealed / sent /
-  untrained / denied / error. Tests : `scenario_identification.js`.
+- **Identification PF2 « Identifier une magie »** (2026-12-14, révisé
+  2026-12-16) : la règle ne passe plus par un sort mais par la TRADITION de
+  l'objet (le dataset ne la porte pas, elle est choisie au clic).
+  `STUFF.IDENTIFY_TRADITIONS` = Arcanique→Arcanes, Divine→Religion,
+  Occulte→Occultisme, Primale→Nature. Il faut au moins être qualifié (rang
+  Q+, `MASTERY.isTrainedOrMore` — « I » = Inexpérimenté ne compte PAS) dans
+  la compétence de la tradition choisie. Clic sur la puce (active si
+  `character.canIdentifyAny()` ou owner) = `event__stuff__identify` : en
+  owner, révélation directe ; sinon le contrôleur ouvre
+  `CHARACTER.StuffIdentifyPopup` (slot `edition_popup`) en DEUX étapes :
+  1. choix de la tradition (`event__stuff__identify_pick`, une ligne par
+  tradition avec compétence + rang, désactivée si non qualifié) ; 2. le JET
+  — le joueur saisit son d20 (`event__stuff__identify_roll`), le bonus est
+  calculé par `character.getIdentifyRollBonus(tradition_key)` (niveau +
+  caractéristique de la compétence via `SKILLS.LIST` + rang via
+  `MASTERY.getRollModifier`) et la demande part avec `roll_d20` /
+  `roll_bonus` / `roll_total` (`event__stuff__identify_commit` →
+  `REMOTE.Save.createIdentifyRequest`, champs `roll_*` écrits dans
+  `identify_requests`). L'admin voit le jet envoyé sur la ligne (« jet
+  envoyé : 22 (d20 15 + bonus 7) ») et choisit ce qu'il révèle : « Révéler
+  tout » pose `unidentified=false` ; « Révéler la sélection » coche les
+  runes du vrai nom (lues dans le save du perso via `STUFFS.splitNameParts`,
+  une case `.identify-part-check` par rune) et pose `revealed_parts` sur
+  le Stuff — l'objet reste `unidentified=true` (puce « À identifier »
+  conservée, redemande possible) et `getDisplayName()` affiche « Dague
+  (Puissance d'arme +1, …) » (runes révélées + « … » pour le reste ; toutes
+  les runes = nom complet). « Échec » supprime la demande sans rien révéler.
+  Sélection complète des runes = « Révéler tout ». Côté feuille,
+  `revealed_parts` est persisté dans le save du Stuff
+  (`getSpecificDataToSave` / `setData` / relire dans `stuffs.js`
+  `updateData`). Statuts notifiés : revealed / sent / untrained / denied /
+  error. Tests : `scenario_identification.js` (popup 2 étapes + jet +
+  revealed_parts) et `scenario_admin.js` (sélection / tout / échec).
 - Sujet « Divinités » de la Bibliothèque (puce en dernier, 2026-12-03) :
   liste alphabétique des entrées `deity` du compendium (`OBJECT.getKnownDeities`),
   carte = tag Divinité + key line « Domaines : … — Arme : … — Font : … —

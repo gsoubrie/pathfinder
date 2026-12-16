@@ -58,6 +58,23 @@ service cloud.firestore {
       allow list: if false;
     }
 
+    // Groupes de personnages admin : idem (id = uid, champs owner/items,
+    // items = [{ name, character_ids: [...] }]) — rangée de chips « Groupes : »
+    // dans l'onglet Administration d'admin.html (clic = cocher/décocher les
+    // membres du groupe), panneau « Gérer » pour créer/éditer/supprimer.
+    match /admin_groups/{uid} {
+      allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      allow list: if false;
+    }
+
+    // Lots de loot tirés à l'avance (tirages anticipés) admin : idem (id = uid,
+    // champs owner/items, items = lots de loot figés prêts à être envoyés tels
+    // quels aux personnages cochés)
+    match /admin_loot_drafts/{uid} {
+      allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
+      allow list: if false;
+    }
+
     // Claims de loot partagés (fouille de groupe) : UN document par entrée de
     // loot (id = uuid du loot, ex. "loot__..."), créé par l'admin à l'envoi
     // avec les totaux du tirage : { totals: { "0": 2, "coins": {...} },

@@ -572,6 +572,9 @@ REMOTE.Save = (function ( self ) {
             "tradition_label": identify ? identify.tradition_label : null,
             "skill_label"    : identify ? identify.skill_label : null,
             "rank"           : identify ? identify.rank : null,
+            "roll_d20"       : identify && identify.roll_d20 !== undefined ? identify.roll_d20 : null,
+            "roll_bonus"     : identify && identify.roll_bonus !== undefined ? identify.roll_bonus : null,
+            "roll_total"     : identify && identify.roll_total !== undefined ? identify.roll_total : null,
             "createdAt"      : firebase.firestore.FieldValue.serverTimestamp()
         } ).then( function () {
             return true;

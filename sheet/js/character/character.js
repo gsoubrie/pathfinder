@@ -452,6 +452,10 @@ CHARACTER.Current.prototype = {
                     return;
                 }
                 let info = this.getIdentifyInfo( params[ "param__tradition__key" ] );
+                // Le joueur a saisi son d20 : la demande part avec d20 + bonus + total
+                info.roll_d20   = parseInt( params[ "param__roll__d20" ], 10 ) || 0;
+                info.roll_bonus = parseInt( params[ "param__roll__bonus" ], 10 ) || 0;
+                info.roll_total = parseInt( params[ "param__roll__total" ], 10 ) || 0;
                 let self = this;
                 let notify = function ( status, extra ) {
                     self.windows.doActionAfterContentChildren( "event__stuff__identified", {
@@ -485,7 +489,7 @@ CHARACTER.Current.prototype = {
                 if ( REMOTE.Save.isConfigured() ) {
                     REMOTE.Save.whenAuth().then( function ( user ) {
                         REMOTE.Save.createIdentifyRequest( self.uuid, self.getNameObject().getValue(), stuff.getUUID(), stuff.getDisplayName(), user, info ).then( function ( ok ) {
-                            notify( ok ? "sent" : "error" );
+                            notify( ok ? "sent" : "error", info.skill_label + " — jet envoyé : " + info.roll_total );
                         } );
                     } );
                 }
@@ -1230,6 +1234,20 @@ CHARACTER.Current.prototype = {
             }
         }
         return null;
+    },
+    // Bonus du jet d'identification (PF2 « Identifier une magie ») pour une
+    // tradition : niveau + caractéristique de la compétence + bonus de rang
+    getIdentifyRollBonus: function ( tradition_key ) {
+        let info      = this.getIdentifyInfo( tradition_key );
+        if ( !info ) {
+            return null;
+        }
+        let skill_key = MASTERY.getSkillKey( info.skill_label );
+        let skill     = SKILLS.LIST[ skill_key ];
+        return this.getMasteries().getRollModifier( this, {
+            "slot"          : MASTERY.getSkillSlot( info.skill_label ),
+            "characteristic": skill ? skill.characteristic : null
+        } );
     },
     // Au moins une tradition identifiable = qualifié (rang Q ou plus) dans
     // la compétence d'au moins une des quatre traditions
