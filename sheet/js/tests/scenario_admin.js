@@ -390,7 +390,12 @@ TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affic
         return TEST.wait( 300 );
     } ).then( function () {
         TEST.ASSERT.ok( !_store.identify_requests[ "req-3" ], "Échec : la demande req-3 est supprimée" );
-        TEST.ASSERT.equal( _store.characters[ "perso-2" ].save.stuffs[ 0 ].unidentified, false, "Échec : le save du perso est inchangé" );
+        TEST.ASSERT.equal( _store.characters[ "perso-2" ].save.stuffs[ 0 ].unidentified, false, "Échec : l'objet n'est pas révélé (unidentified inchangé)" );
+        let _notes = _store.characters[ "perso-2" ].save.notes || [];
+        let _note  = null;
+        _notes.forEach( function ( n ) { if ( n.from_server && n.category === "Identification" ) { _note = n; } } );
+        TEST.ASSERT.notNull( _note, "Échec : une note from_server « Identification » est poussée dans save.notes du joueur (visible dans ses Notifications au 🔄)" );
+        TEST.ASSERT.ok( _note && _note.title.indexOf( "Échec" ) !== -1 && _note.title.indexOf( "Dague empoisonnée" ) !== -1, "La note cite l'échec et l'objet, obtenu : " + ( _note && _note.title ) );
         TEST.ASSERT.ok( document.getElementById( "identify-feedback" ).textContent.indexOf( "raté" ) !== -1, "Feedback 'Test raté', obtenu : " + document.getElementById( "identify-feedback" ).textContent );
         TEST.ASSERT.equal( document.querySelectorAll( "#identify-list .identify-row" ).length, 0, "Plus aucune demande en attente" );
     } );
