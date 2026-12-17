@@ -390,9 +390,10 @@
 }
 
 .stuffs-col-object {
-    align-items: center;
+    align-items: baseline;
     display    : flex;
-    gap        : var(--s-sm);
+    flex-wrap  : wrap;
+    gap        : var(--s-xs) var(--s-sm);
     grid-area  : head;
     min-width  : 0;
 }
@@ -440,6 +441,8 @@
 }
 
 .stuffs-entry-value {
+    flex          : 1 1 auto;
+    min-width     : 0;
     overflow      : hidden;
     text-overflow : ellipsis;
     white-space   : nowrap;
@@ -1067,12 +1070,14 @@
     text-align   : center;
 }
 
-/* Traits de l'objet scrapé, petites chips sous le nom dans la cellule objet */
+/* Traits de l'objet scrapé : petites chips SUR LEUR PROPRE LIGNE, sous le
+   nom — la cellule objet wrappe, un nom long reste lisible (ellipsé) même
+   avec beaucoup de traits (2026-12-17) */
 .stuffs-entry-traits {
-    display     : inline-flex;
-    flex-wrap   : wrap;
-    gap         : var(--s-xs);
-    margin-left : var(--s-sm);
+    display   : flex;
+    flex      : 1 1 100%;
+    flex-wrap : wrap;
+    gap       : var(--s-xs);
 }
 
 .stuffs-entry-trait {
@@ -1104,6 +1109,62 @@
     opacity     : 0.55;
 }
 
+/* Trait « Magique » révélé par l'identification : cliquable, ouvre la fiche
+   de l'objet (ce que l'identification a révélé) */
+.stuffs-entry-trait--magic {
+    border-color : var(--c-gold);
+    color        : var(--c-gold-light);
+}
+
+/* Runes d'un nom composé (« Dague (Puissance d'arme +1) ») : chips À PART,
+   sur leur propre ligne sous le nom, comme les traits (2026-12-17) */
+.stuffs-entry-runes {
+    display   : flex;
+    flex      : 1 1 100%;
+    flex-wrap : wrap;
+    gap       : var(--s-xs);
+}
+
+.stuffs-entry-rune {
+    cursor        : pointer;
+    background    : var(--c-trait-bg);
+    border        : var(--b-thin) solid var(--c-gold);
+    color         : var(--c-gold-light);
+    border-radius : var(--r-sm);
+    font-size     : 11px;
+    padding       : 0 6px;
+}
+
+.stuffs-entry-rune:hover {
+    background : var(--c-gold);
+    color      : var(--c-text-dark);
+}
+
+/* Bonus libre (hors dataset) : chip neutre, non cliquable */
+.stuffs-entry-rune--free {
+    border-color : var(--c-trait-border);
+    color        : var(--c-trait-text);
+    cursor       : default;
+}
+
+/* « … » des runes non encore révélées (identification partielle) */
+.stuffs-entry-rune--hidden {
+    border-color : var(--c-trait-border);
+    color        : var(--c-text-muted);
+    cursor       : default;
+    font-style   : italic;
+}
+
+/* Bouton 🔄 de la puce « Identification » (demande en attente de réponse MJ) */
+.stuffs-identify-refresh {
+    cursor      : pointer;
+    margin-left : 3px;
+}
+
+.stuffs-identify-refresh:hover {
+    color : var(--c-gold-light);
+}
+
 .stuffs-identify-feedback {
     color     : var(--c-text-muted);
     font-size : 12px;
@@ -1122,6 +1183,7 @@
 .stuffs-identify-tradition {
     align-items : center;
     border-top  : 1px dotted var(--c-border-dark, #3a3a3a);
+    color       : var(--c-text);
     display     : flex;
     gap         : var(--s-sm);
     padding     : var(--s-xs) 0;
@@ -1155,6 +1217,16 @@
     pointer-events : none;
 }
 
+.stuffs-identify-pick {
+    background    : var(--g-gold);
+    border        : var(--b-normal) solid var(--c-gold-light);
+    border-radius : var(--r-sm);
+    color         : var(--c-text-dark);
+    font-size     : 12px;
+    min-height    : 22px;
+    padding       : 0 10px;
+}
+
 .stuffs-identify-pick.disabled {
     cursor  : not-allowed;
     opacity : 0.45;
@@ -1167,7 +1239,11 @@
 }
 
 .stuffs-identify-roll {
-    width : 70px;
+    background    : var(--c-bg-card);
+    border        : var(--b-thin) solid var(--c-border-dark);
+    border-radius : var(--r-sm);
+    color         : var(--c-text);
+    width         : 70px;
 }
 
 .stuffs-identify-total {

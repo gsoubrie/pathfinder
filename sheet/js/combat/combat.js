@@ -221,7 +221,7 @@ CHARACTER.Combat.prototype = {
         // unarmed slot : in PF2 they are unarmed strikes. Their adjustment
         // value carries "name — damage — characteristic key — traits, …"
         // (the traits part is optional, old saves carry three parts only)
-        let natural_attacks = character_object.getAdjustments().getEntriesByKind( "attack" );
+        let natural_attacks = character_object.getAdjustments().getEntriesByKind( "attack", character_object );
         for ( let i = 0, _size_i = natural_attacks.length; i < _size_i; i++ ) {
             let parts  = natural_attacks[ i ].value.split( " — " );
             let traits = parts[ 3 ] ? parts[ 3 ].split( "," ).map( function ( t ) { return t.trim(); } ).filter( function ( t ) { return !!t; } ) : [];
@@ -392,7 +392,7 @@ CHARACTER.Combat.prototype = {
         for ( let i = 0, _size_i = COMBAT.BASIC_ACTIONS.length; i < _size_i; i++ ) {
             this._pushActionLine( sections_by_key, seen_names, COMBAT.BASIC_ACTIONS[ i ] );
         }
-        let action_values = character_object.getAdjustments().getValuesByKind( "action" );
+        let action_values = character_object.getAdjustments().getValuesByKind( "action", character_object );
         for ( let i = 0, _size_i = action_values.length; i < _size_i; i++ ) {
             let action_data = OBJECT.getActionInformation( action_values[ i ] );
             if ( !action_data || !OBJECT.isCombatAction( action_data ) ) {
@@ -553,7 +553,7 @@ CHARACTER.Combat.prototype = {
             line.section_key = mode_key;
             to_return.push( line );
         }
-        let action_values = character_object.getAdjustments().getValuesByKind( "action" );
+        let action_values = character_object.getAdjustments().getValuesByKind( "action", character_object );
         for ( let i = 0, _size_i = action_values.length; i < _size_i; i++ ) {
             let action_data = OBJECT.getActionInformation( action_values[ i ] );
             if ( !action_data || ( action_data.traits || [] ).indexOf( tab.trait ) === -1 ) {

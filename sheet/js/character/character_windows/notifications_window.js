@@ -20,6 +20,7 @@ CHARACTER.NotificationsWindow = function ( parent_name ) {
     this.loot_status           = null;
     this.loot_error            = {};
     this.loot_success          = {};
+    this.loot_success_line     = {};
     this.loot_cleaned          = false;
     this.loot_claims_fetched   = false;
     this.initSpecific( CHARACTER.NotificationsWindow.NAME, parent_name, "Notifications" );
@@ -50,6 +51,7 @@ CHARACTER.NotificationsWindow.prototype = {
             case "event__loot__taken":
                 this.loot_error[ params[ "param__loot__uuid" ] ]   = params[ "param__loot__error" ] || "";
                 this.loot_success[ params[ "param__loot__uuid" ] ] = params[ "param__loot__success" ] || "";
+                this.loot_success_line[ params[ "param__loot__uuid" ] ] = params[ "param__loot__line" ];
                 this._refreshContent();
                 break;
             case "event__loot__cleaned":
@@ -285,10 +287,15 @@ CHARACTER.NotificationsWindow.prototype = {
         if ( entry.hasCoinsTotal() ) {
             this._buildLootCoinsLine( card, entry );
         }
-        // Le retour du dernier clic « Tout » / raccourci de la carte (succès / erreur)
+        // Le retour du dernier clic « Tout » / raccourci de la carte (succès / erreur).
+        // Succès masqué quand la ligne visée est entièrement prise : la ligne
+        // elle-même affiche « sac à dos » (verte), le « Pris : … » serait redondant
         let feedback = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-card-feedback" } ), card );
         let success  = this.loot_success[ entry.getUUID() ] || "";
         let error    = this.loot_error[ entry.getUUID() ] || "";
+        if ( success && this._lootLineEmptied( entry, this.loot_success_line[ entry.getUUID() ] ) ) {
+            success = "";
+        }
         if ( success ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-success" }, success ), feedback );
         }
@@ -297,17 +304,55 @@ CHARACTER.NotificationsWindow.prototype = {
         }
     },
 
+    // Nom porté par mes claims serveur (même repli que character.js à la prise)
+    _myClaimName: function () {
+        let _character = CONTROLLER.Character.current_character;
+        return _character.getNameObject().getValue() || _character.getUUID();
+    },
+
+    // La ligne visée par un feedback « Pris : … » est-elle entièrement prise ?
+    _lootLineEmptied: function ( entry, line_key ) {
+        if ( line_key === undefined || line_key === null || line_key === "" ) {
+            return false;
+        }
+        if ( line_key === "coins" ) {
+            let remaining = entry.getDisplayCoins();
+            for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+                if ( ( remaining[ LOOT.COIN_KEYS[ c ] ] || 0 ) > 0 ) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        let index = parseInt( line_key, 10 );
+        if ( isNaN( index ) || index < 0 || index >= entry.getLines().length ) {
+            return false;
+        }
+        return entry.getDisplayRemaining( index ) <= 0;
+    },
+
     // Une ligne de loot : le RESTANT + les raccourcis de prise (« Tout » =
-    // tout le restant). À 0 restant : « pris » (+ « par … » si les claims
-    // distants le savent) — PAS barrée (le « pris par … » reste lisible)
+    // tout le restant). À 0 restant : « sac à dos » en vert si c'est le perso
+    // courant qui a pris, sinon « pris » (+ « par … » si les claims distants
+    // le savent) — PAS barrée (le texte reste lisible)
     _buildLootLine: function ( card, entry, index, line ) {
         let remaining = entry.getDisplayRemaining( index );
         let total     = entry.getLineTotal( index );
         let by        = entry.getClaimants( String( index ) );
-        let line_dom  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-line" + ( remaining <= 0 ? " taken" : "" ) } ), card );
-        // A line sent unidentified (« ! ») shows its base model only
-        let item_name = line.unidentified ? STUFFS.baseNameOf( line.item ) : line.item;
-        let text      = remaining + "× " + item_name + ( line.unidentified ? " — à identifier" : "" ) + ( remaining <= 0 ? " — " + LOOT.TAKEN_LABEL + ( by.length ? " par " + by.join( ", " ) : "" ) : "" );
+        let taken     = remaining <= 0;
+        // Prise par le perso courant : aucun claim lu (prise locale) ou mon nom dans les claimants
+        let mine      = taken && ( by.length === 0 || by.indexOf( this._myClaimName() ) !== -1 );
+        let line_dom  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-line" + ( taken ? " taken" : "" ) + ( mine ? " mine" : "" ) } ), card );
+        // A line sent unidentified (« ! ») shows its mundane base only
+        // ("Arc du tueur de soleil (…)" -> « Arc ») — pas de suffixe « à identifier » : il resterait périmé une fois l'objet révélé par le MJ
+        let item_name = line.unidentified ? STUFFS.mundaneNameOf( line.item ) : line.item;
+        let text;
+        if ( mine ) {
+            text = item_name + LOOT.IN_BACKPACK_LABEL;
+        }
+        else {
+            text = remaining + "× " + item_name + ( taken ? " — " + LOOT.TAKEN_LABEL + ( by.length ? " par " + by.join( ", " ) : "" ) : "" );
+        }
         let text_dom  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-line-text" }, text ), line_dom );
         if ( remaining > 0 && remaining < total ) {
             text_dom.title = total + " au total — " + ( total - remaining ) + " déjà pris" + ( by.length ? " par " + by.join( ", " ) : "" );
@@ -341,10 +386,18 @@ CHARACTER.NotificationsWindow.prototype = {
                 remaining_any = true;
             }
         }
-        let coins_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-line notes-loot-coins" + ( !remaining_any ? " taken" : "" ) } ), card );
-        let text      = LOOT.COINS_LABEL + LOOT.formatCoinsMap( remaining )
-            + ( remaining_any ? " (sur " + LOOT.formatCoinsMap( total ) + ")" : "" )
-            + ( !remaining_any ? " — " + LOOT.TAKEN_LABEL + ( by.length ? " par " + by.join( ", " ) : "" ) : "" );
+        // Argent entièrement pris par le perso courant : le total + « bourse », en vert
+        let coins_mine = !remaining_any && ( by.length === 0 || by.indexOf( this._myClaimName() ) !== -1 );
+        let coins_dom  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-line notes-loot-coins" + ( !remaining_any ? " taken" : "" ) + ( coins_mine ? " mine" : "" ) } ), card );
+        let text;
+        if ( coins_mine ) {
+            text = LOOT.COINS_LABEL + LOOT.formatCoinsMap( total ) + LOOT.IN_PURSE_LABEL;
+        }
+        else {
+            text = LOOT.COINS_LABEL + LOOT.formatCoinsMap( remaining )
+                + ( remaining_any ? " (sur " + LOOT.formatCoinsMap( total ) + ")" : "" )
+                + ( !remaining_any ? " — " + LOOT.TAKEN_LABEL + ( by.length ? " par " + by.join( ", " ) : "" ) : "" );
+        }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-line-text" }, text ), coins_dom );
         if ( remaining_any ) {
             let actions   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-actions" } ), coins_dom );

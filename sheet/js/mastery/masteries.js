@@ -38,7 +38,7 @@ CHARACTER.Masteries.prototype = {
         return to_return;
     },
     getRankContributions: function ( character_object ) {
-        let params = { "param__rank_contributions": [] };
+        let params = { "param__rank_contributions": [], "param__current_character__object": character_object };
         character_object.doActionAfter( "event__get__rank_contributions", params );
         return this._resolveRankIncreases( params[ "param__rank_contributions" ] );
     },

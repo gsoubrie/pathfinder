@@ -50,18 +50,27 @@ TEST.RUNNER.register( "[IDENTIFY] affichage : objet non identifié = nom de base
             TEST.ASSERT.notNull( _chip, "La puce « À identifier » devrait etre rendue" );
             TEST.ASSERT.equal( _chip.textContent, "À identifier", "Le libellé de la puce" );
             TEST.ASSERT.isNull( _card.querySelector( ".stuffs-entry-info" ), "La fiche « ? » devrait etre masquée tant que non identifié" );
+            TEST.ASSERT.isNull( _card.querySelector( ".stuffs-entry-runes" ), "Non identifié : aucune rune affichée (box runes absente)" );
         }
         let _card2 = TEST_identifyCard( "Dague empoisonnée" );
         TEST.ASSERT.notNull( _card2, "La carte de la dague empoisonnée devrait etre rendue" );
         if ( _card2 ) {
+            TEST.ASSERT.equal( _card2.querySelector( ".stuffs-entry-value" ).textContent, "Dague", "Non identifié : nom « normal » (Dague empoisonnée -> Dague), obtenu : " + _card2.querySelector( ".stuffs-entry-value" ).textContent );
             let _traits = [];
             let _chips  = _card2.querySelectorAll( ".stuffs-entry-trait" );
             for ( let i = 0; i < _chips.length; i++ ) {
                 _traits.push( _chips[ i ].textContent );
             }
-            TEST.ASSERT.ok( _traits.indexOf( "Magique" ) === -1, "Le trait « Magique » devrait etre masqué, traits : " + _traits.join( "," ) );
-            TEST.ASSERT.ok( _traits.indexOf( "Poison" ) !== -1, "Les autres traits restent visibles, traits : " + _traits.join( "," ) );
+            TEST.ASSERT.equal( _traits.join( "," ), "À identifier", "Non identifié : AUCUN trait scrapé affiché (objet « normal »), seule la puce reste, traits : " + _traits.join( "," ) );
             TEST.ASSERT.notNull( _card2.querySelector( ".stuffs-entry-trait--unidentified" ), "La puce « À identifier » devrait etre sur la dague empoisonnée" );
+            // mise en page (2026-12-17) : les traits passent à la ligne sous le
+            // nom — la cellule objet wrappe, la box de traits prend toute la largeur
+            let _obj_cell   = _card2.querySelector( ".stuffs-col-object" );
+            let _traits_box = _card2.querySelector( ".stuffs-entry-traits" );
+            TEST.ASSERT.ok( _obj_cell && getComputedStyle( _obj_cell ).flexWrap === "wrap", "La cellule objet wrappe (traits à la ligne), obtenu : " + ( _obj_cell && getComputedStyle( _obj_cell ).flexWrap ) );
+            TEST.ASSERT.ok( _traits_box && getComputedStyle( _traits_box ).flexBasis === "100%", "La box de traits occupe toute la largeur sous le nom, obtenu : " + ( _traits_box && getComputedStyle( _traits_box ).flexBasis ) );
+            let _vstyle = _card2.querySelector( ".stuffs-entry-value" );
+            TEST.ASSERT.ok( _vstyle && getComputedStyle( _vstyle ).textOverflow === "ellipsis", "Le nom s'ellipsé proprement s'il déborde" );
         }
         // persistance : le save porte le marqueur
         let _saved = _character.getDataToSave();
@@ -111,8 +120,24 @@ TEST.RUNNER.register( "[IDENTIFY] révélation partielle (revealed_parts) : « D
         let _card = TEST_identifyCard( "Dague (Puissance d'arme +1, Enflammée)" );
         TEST.ASSERT.notNull( _card, "La carte existe" );
         if ( _card ) {
-            TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Dague (Puissance d'arme +1, …)", "La carte affiche le nom partiel, obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
+            // runes à part (2026-12-17) : le nom n'affiche que le modèle de base, les runes sont des chips à part
+            TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Dague", "La carte affiche le modèle de base seul, obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
             TEST.ASSERT.notNull( _card.querySelector( ".stuffs-entry-trait--unidentified" ), "La puce « À identifier » reste tant que unidentified=true" );
+            let _tchips = _card.querySelectorAll( ".stuffs-entry-trait" );
+            let _traits = [];
+            for ( let i = 0; i < _tchips.length; i++ ) { _traits.push( _tchips[ i ].textContent ); }
+            TEST.ASSERT.ok( _traits.indexOf( "Magique" ) !== -1, "Partiel : le trait « Magique » est ajouté, traits : " + _traits.join( "," ) );
+            TEST.ASSERT.ok( _traits.indexOf( "Puissance d'arme +1" ) === -1, "Partiel : la rune révélée n'est PLUS dans les traits (box runes à part), traits : " + _traits.join( "," ) );
+            let _runes_box = _card.querySelector( ".stuffs-entry-runes" );
+            TEST.ASSERT.notNull( _runes_box, "Partiel : la box de runes est rendue" );
+            let _rchips = _runes_box ? _runes_box.querySelectorAll( ".stuffs-entry-rune" ) : [];
+            let _runes  = [];
+            for ( let i = 0; i < _rchips.length; i++ ) { _runes.push( _rchips[ i ].textContent ); }
+            TEST.ASSERT.equal( _runes.join( "," ), "Puissance d'arme +1,…", "Partiel : rune révélée + « … », runes obtenues : " + _runes.join( "," ) );
+            if ( _rchips.length ) {
+                TEST.ASSERT.equal( _rchips[ 0 ].getAttribute( "data-rune" ), "Puissance d'arme +1 (rune)", "La chip rune porte le nom dataset de la rune, obtenu : " + _rchips[ 0 ].getAttribute( "data-rune" ) );
+            }
+            TEST.ASSERT.ok( _runes.indexOf( "Enflammée" ) === -1, "Partiel : la rune NON révélée reste masquée, runes : " + _runes.join( "," ) );
         }
         // le save porte revealed_parts
         let _character = CONTROLLER.Character.current_character;
@@ -222,6 +247,11 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : compétence (tradition en
         TEST.ASSERT.ok( _arcane_rank && _arcane_rank.textContent.indexOf( "Q" ) !== -1, "Le rang Q est affiché sur la ligne arcanique, obtenu : " + ( _arcane_rank && _arcane_rank.textContent ) );
         let _arcane_label = _arcane_row ? _arcane_row.querySelector( ".stuffs-identify-tradition-label" ) : null;
         TEST.ASSERT.ok( _arcane_label && _arcane_label.textContent.indexOf( "Arcanes" ) !== -1 && _arcane_label.textContent.indexOf( "arcanique" ) !== -1, "La ligne est libellée par la compétence (tradition entre parenthèses), obtenu : " + ( _arcane_label && _arcane_label.textContent ) );
+        // lisibilité (bug 2026-12-17 : texte hérité illisible sur le fond sombre)
+        let _label_style = _arcane_label ? getComputedStyle( _arcane_label ) : null;
+        TEST.ASSERT.ok( _label_style && _label_style.color === "rgb(232, 212, 168)", "Le libellé de compétence a le texte du thème (--c-text), obtenu : " + ( _label_style && _label_style.color ) );
+        let _pick_style = _arcane_pick ? getComputedStyle( _arcane_pick ) : null;
+        TEST.ASSERT.ok( _pick_style && _pick_style.backgroundImage.indexOf( "212, 175, 55" ) !== -1 && _pick_style.color === "rgb(26, 15, 8)", "Le bouton « Choisir » a le dégradé doré + texte sombre, obtenu : " + ( _pick_style && ( _pick_style.backgroundImage + " / " + _pick_style.color ) ) );
         _arcane_row.click(); // clic sur la ligne entière (le bouton n'a plus de handler propre)
         return TEST.wait( 150 );
     } ).then( function () {
@@ -233,6 +263,8 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : compétence (tradition en
         let _roll  = _popup2 ? _popup2.querySelector( ".stuffs-identify-roll" ) : null;
         let _total = _popup2 ? _popup2.querySelector( ".stuffs-identify-total" ) : null;
         TEST.ASSERT.notNull( _roll, "L'input du total du jet est rendu à l'étape jet" );
+        let _roll_style = _roll ? getComputedStyle( _roll ) : null;
+        TEST.ASSERT.ok( _roll_style && _roll_style.backgroundColor === "rgb(61, 40, 23)" && _roll_style.color === "rgb(232, 212, 168)", "L'input du jet a le fond carte + texte du thème (plus de fond blanc natif), obtenu : " + ( _roll_style && ( _roll_style.backgroundColor + " / " + _roll_style.color ) ) );
         let _bonus = _character.getIdentifyRollBonus( "arcane" );
         TEST.ASSERT.ok( typeof _bonus === "number", "getIdentifyRollBonus('arcane') renvoie un nombre, obtenu : " + _bonus );
         let _rank_span = _popup2 ? _popup2.querySelector( ".stuffs-identify-tradition-rank" ) : null;
@@ -261,6 +293,20 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : compétence (tradition en
             TEST.ASSERT.equal( _call.roll_bonus, _character.getIdentifyRollBonus( "arcane" ), "La demande porte le bonus calculé, obtenu : " + _call.roll_bonus );
             TEST.ASSERT.equal( _call.roll_total, 17, "La demande porte le total du jet saisi, obtenu : " + _call.roll_total );
         }
+        // Le save est poussé AVANT la demande : l'admin relit save.stuffs pour
+        // révéler l'objet — il doit y figurer même sans 💾 manuel (bug 2026-12-17 :
+        // la prise de loot ne pousse pas le save, « Révéler tout » échouait en
+        // stuff-not-found tant que le joueur n'avait pas sauvegardé)
+        let _order = REMOTE.Save.__remote_order || [];
+        TEST.ASSERT.ok( _order.indexOf( "push" ) !== -1 && _order.indexOf( "identify" ) !== -1 && _order.indexOf( "push" ) < _order.indexOf( "identify" ), "Le save est poussé avant l'envoi de la demande, ordre : " + _order.join( "," ) );
+        let _pushed_stuffs = ( _store[ _character.getUUID() ] && _store[ _character.getUUID() ].save.stuffs ) || [];
+        let _pushed_st     = null;
+        for ( let i = 0, _size_i = _pushed_stuffs.length; i < _size_i; i++ ) {
+            if ( _pushed_stuffs[ i ].value === "Dague (Puissance d'arme +1)" ) {
+                _pushed_st = _pushed_stuffs[ i ];
+            }
+        }
+        TEST.ASSERT.ok( _pushed_st && _pushed_st.unidentified === true, "Le save poussé contient l'objet « À identifier » (l'admin le retrouvera), obtenu : " + JSON.stringify( _pushed_st ) );
         TEST.ASSERT.isNull( document.querySelector( "body > .popup .stuffs-identify-popup" ), "La popup devrait etre refermée après le choix" );
         let _st = _character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1)" );
         TEST.ASSERT.ok( _st && _st.isUnidentified(), "L'objet reste non identifié tant que le MJ ne révèle pas" );
@@ -311,7 +357,11 @@ TEST.RUNNER.register( "[IDENTIFY] clic en owner SANS compétence d'identificatio
         TEST.ASSERT.equal( _pfound ? _pfound.unidentified : null, false, "Le save poussé porte unidentified=false" );
         // l'affichage suit : nom réel, plus de puce
         let _card = TEST_identifyCard( "Dague (Puissance d'arme +1)" );
-        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Dague (Puissance d'arme +1)", "Le nom réel est réaffiché, obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
+        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Dague", "Runes à part : le nom n'affiche que le modèle de base, obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
+        let _rchips = _card.querySelectorAll( ".stuffs-entry-rune" );
+        let _runes  = [];
+        for ( let i = 0; i < _rchips.length; i++ ) { _runes.push( _rchips[ i ].textContent ); }
+        TEST.ASSERT.equal( _runes.join( "," ), "Puissance d'arme +1", "La rune révélée est une chip à part sous le nom, runes : " + _runes.join( "," ) );
         TEST.ASSERT.isNull( _card.querySelector( ".stuffs-entry-trait--unidentified" ), "Plus de puce « À identifier » après révélation" );
         TEST.ASSERT.notNull( _card.querySelector( ".stuffs-entry-info" ), "La fiche « ? » réapparaît" );
         let _feedback = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-identify-feedback" );
@@ -395,7 +445,7 @@ TEST.RUNNER.register( "[IDENTIFY] loot « ! » : parse/build/round-trip, tirage 
         TEST.ASSERT.equal( _lm.isLineUnidentified( 0 ), true, "objet magique : marqueur conservé au load" );
         let _lp = new CHARACTER.Loot( { "uuid": "loot__p", "name": "t", "lines": [ { "item": "Dague", "qty": 1, "qty_total": 1, "unidentified": true, "kind": "weapon" } ], "coins": {}, "coins_total": {} } );
         TEST.ASSERT.equal( _lp.isLineUnidentified( 0 ), false, "vieux save « ! Dague » non magique : normalisé identifié au load, obtenu : " + _lp.isLineUnidentified( 0 ) );
-        // parcours joueur : la ligne s'affiche « à identifier » (nom de base), la prise marque l'objet
+        // parcours joueur : la ligne s'affiche sous son nom de base (sans « à identifier »), la prise marque l'objet
         return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
     } ).then( function () {
         return TEST.wait();
@@ -414,7 +464,7 @@ TEST.RUNNER.register( "[IDENTIFY] loot « ! » : parse/build/round-trip, tirage 
     } ).then( function () {
         let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__unid1']" );
         let _line_text = _card.querySelector( ".notes-loot-line-text" ).textContent;
-        TEST.ASSERT.equal( _line_text, "2× Dague — à identifier", "La ligne loot affiche le nom de base + « à identifier », obtenu : " + _line_text );
+        TEST.ASSERT.equal( _line_text, "2× Dague", "La ligne loot affiche le nom de base, sans « à identifier » (2026-12-17), obtenu : " + _line_text );
         TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
         return TEST.wait();
     } ).then( function () {
@@ -425,6 +475,8 @@ TEST.RUNNER.register( "[IDENTIFY] loot « ! » : parse/build/round-trip, tirage 
             TEST.ASSERT.ok( _st.isUnidentified(), "La prise propage le marqueur « À identifier » à l'objet" );
             TEST.ASSERT.equal( _st.getDisplayName(), "Dague", "Affiché sous son nom de base, obtenu : " + _st.getDisplayName() );
         }
+        let _line_after = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__unid1'] .notes-loot-line-text" ).textContent;
+        TEST.ASSERT.equal( _line_after, "Dague — sac à dos", "Ligne « ! » prise par moi : nom de base + « sac à dos », obtenu : " + _line_after );
         let _saved = _character.getDataToSave();
         let _found = null;
         _saved.stuffs.forEach( function ( st ) {
@@ -435,4 +487,291 @@ TEST.RUNNER.register( "[IDENTIFY] loot « ! » : parse/build/round-trip, tirage 
         TEST.ASSERT.equal( _found ? _found.unidentified : null, true, "Le save de l'objet porte unidentified=true" );
     } );
     return _promise;
+} );
+
+TEST.RUNNER.register( "[IDENTIFY] 🔄 après révélation admin = l'objet passe révélé sur la feuille (puce retirée, nom réel, feedback), sans F5", function () {
+    let _store   = {};
+    let _restore = TEST_stubRemoteSave( _store, { "uid": "player-uid" } );
+    let _promise = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        let _uuid = CONTROLLER.Character.current_character.getUUID();
+        _store[ _uuid ] = { "save": { "uuid": _uuid, "notes": [], "loot": [], "stuffs": [] }, "name": _uuid, "owner": "mj-uid" };
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": "Dague (Puissance d'arme +1)", "param__stuff__unidentified": true } );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _uuid      = _character.getUUID();
+        // Le save distant contient l'objet « À identifier » (poussé au commit de la demande)
+        _store[ _uuid ].save = _character.getDataToSave();
+        let _card = TEST_identifyCard( "Dague (Puissance d'arme +1)" );
+        TEST.ASSERT.notNull( _card && _card.querySelector( ".stuffs-entry-trait--unidentified" ), "Pré-condition : la puce « À identifier » est affichée" );
+        // Le MJ a cliqué « Révéler tout » côté admin : le save distant passe unidentified=false
+        _store[ _uuid ].save.stuffs.forEach( function ( st ) {
+            if ( st.value === "Dague (Puissance d'arme +1)" ) {
+                st.unidentified = false;
+            }
+        } );
+        // Le joueur appuie sur 🔄 (event__notes__reload_remote)
+        CONTROLLER.Character.doActionAfter( "event__notes__reload_remote", {} );
+        return TEST.wait( 250 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _st        = _character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1)" );
+        TEST.ASSERT.ok( _st && !_st.isUnidentified(), "Après 🔄, l'objet n'est plus « À identifier » (domaine)" );
+        let _card  = TEST_identifyCard( "Dague (Puissance d'arme +1)" );
+        TEST.ASSERT.isNull( _card ? _card.querySelector( ".stuffs-entry-trait--unidentified" ) : "x", "La puce « À identifier » a disparu du DOM" );
+        let _value = _card ? _card.querySelector( ".stuffs-entry-value" ) : null;
+        TEST.ASSERT.ok( _value && _value.textContent === "Dague" && _card.querySelectorAll( ".stuffs-entry-rune" ).length === 1, "Runes à part : modèle de base + 1 chip rune, obtenu : " + ( _value && _value.textContent ) + " / " + ( _card ? _card.querySelectorAll( ".stuffs-entry-rune" ).length : "?" ) + " rune(s)" );
+        let _feedback = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-identify-feedback" );
+        TEST.ASSERT.ok( _feedback && _feedback.textContent.indexOf( "identifié" ) !== -1, "Le feedback « identifié » est affiché, obtenu : " + ( _feedback && _feedback.textContent ) );
+        let _saved = _character.getDataToSave().stuffs || [];
+        let _found = null;
+        for ( let i = 0, _size_i = _saved.length; i < _size_i; i++ ) {
+            if ( _saved[ i ].value === "Dague (Puissance d'arme +1)" ) {
+                _found = _saved[ i ];
+            }
+        }
+        TEST.ASSERT.ok( _found && _found.unidentified === false, "Le save local porte unidentified=false après 🔄" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[IDENTIFY] demande en attente : puce « Identification » + 🔄 (save poussé avec identify_pending) ; réponse MJ au 🔄 = partiel / total / échec", function () {
+    let _store   = {};
+    let _restore = TEST_stubRemoteSave( _store, { "uid": "player-uid" } );
+    let _promise = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        let _uuid = CONTROLLER.Character.current_character.getUUID();
+        _store[ _uuid ] = { "save": { "uuid": _uuid, "notes": [], "loot": [], "stuffs": [] }, "name": _uuid, "owner": "mj-uid" };
+        CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "mastery", "param__adjustment__value": "Arcanes — Qualifié (Q)", "param__adjustment__explanation": "test pending" } );
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": "Dague (Puissance d'arme +1, Enflammée)", "param__stuff__unidentified": true } );
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": "Dague empoisonnée", "param__stuff__unidentified": true } );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        // envoi de la demande pour la dague runique (popup 2 étapes)
+        let _chip = TEST_identifyCard( "Dague (Puissance d'arme +1, Enflammée)" ).querySelector( ".stuffs-entry-trait--unidentified" );
+        _chip.click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        document.querySelector( "body > .popup .stuffs-identify-popup .stuffs-identify-tradition[data-tradition='arcane']" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _popup = document.querySelector( "body > .popup .stuffs-identify-popup" );
+        let _roll  = _popup.querySelector( ".stuffs-identify-roll" );
+        _roll.value = "20";
+        _roll.dispatchEvent( new Event( "input", { "bubbles": true } ) );
+        _popup.querySelector( ".stuffs-identify-send" ).click();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _uuid      = _character.getUUID();
+        let _st        = _character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1, Enflammée)" );
+        TEST.ASSERT.ok( _st && _st.isIdentifyPending(), "Après l'envoi, l'objet est en attente de réponse MJ (domaine)" );
+        let _pushed = _store[ _uuid ].save.stuffs || [];
+        let _pf     = null;
+        _pushed.forEach( function ( st ) { if ( st.value === "Dague (Puissance d'arme +1, Enflammée)" ) { _pf = st; } } );
+        TEST.ASSERT.ok( _pf && _pf.identify_pending === true, "Le save poussé porte identify_pending=true, obtenu : " + ( _pf && _pf.identify_pending ) );
+        let _card    = TEST_identifyCard( "Dague (Puissance d'arme +1, Enflammée)" );
+        let _chip    = _card.querySelector( ".stuffs-entry-trait--unidentified" );
+        TEST.ASSERT.ok( _chip && _chip.textContent.indexOf( "Identification" ) !== -1, "La puce affiche « Identification » en attente, obtenu : " + ( _chip && _chip.textContent ) );
+        let _refresh = _card.querySelector( ".stuffs-identify-refresh" );
+        TEST.ASSERT.notNull( _refresh, "Le bouton 🔄 est rendu sur la puce" );
+        TEST.ASSERT.ok( _refresh && ( _refresh.getAttribute( "onclick" ) || "" ).indexOf( "event__stuff__identify_refresh" ) !== -1, "Le 🔄 route event__stuff__identify_refresh" );
+        // le save distant = le save local (poussé au commit de la demande)
+        _store[ _uuid ].save = _character.getDataToSave();
+        // ── cas PARTIEL : le MJ révèle « Puissance d'arme +1 » seulement
+        _store[ _uuid ].save.stuffs.forEach( function ( st ) {
+            if ( st.value === "Dague (Puissance d'arme +1, Enflammée)" ) {
+                st.unidentified      = true;
+                st.revealed_parts   = [ "Puissance d'arme +1" ];
+                st.identify_pending = false;
+            }
+        } );
+        _card.querySelector( ".stuffs-identify-refresh" ).click(); // 🔄 de la puce
+        return TEST.wait( 250 );
+    } ).then( function () {
+        let _card = TEST_identifyCard( "Dague (Puissance d'arme +1, Enflammée)" );
+        let _chip = _card.querySelector( ".stuffs-entry-trait--unidentified" );
+        TEST.ASSERT.ok( _chip && _chip.textContent.indexOf( "À identifier" ) !== -1, "Cas partiel : la puce revient à « À identifier » (réponse reçue), obtenu : " + ( _chip && _chip.textContent ) );
+        TEST.ASSERT.isNull( _card.querySelector( ".stuffs-identify-refresh" ), "Cas partiel : plus de 🔄 (plus d'attente)" );
+        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Dague", "Cas partiel : modèle de base, obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
+        let _tchips = _card.querySelectorAll( ".stuffs-entry-trait" );
+        let _traits = [];
+        for ( let i = 0; i < _tchips.length; i++ ) { _traits.push( _tchips[ i ].textContent ); }
+        TEST.ASSERT.ok( _traits.indexOf( "Magique" ) !== -1, "Cas partiel : le trait « Magique » est ajouté, traits : " + _traits.join( "," ) );
+        TEST.ASSERT.ok( _traits.indexOf( "Puissance d'arme +1" ) === -1, "Cas partiel : la rune révélée n'est PLUS en chip de trait (box runes à part), traits : " + _traits.join( "," ) );
+        let _prchips = _card.querySelectorAll( ".stuffs-entry-rune" );
+        let _prunes  = [];
+        for ( let i = 0; i < _prchips.length; i++ ) { _prunes.push( _prchips[ i ].textContent ); }
+        TEST.ASSERT.equal( _prunes.join( "," ), "Puissance d'arme +1,…", "Cas partiel : rune révélée + « … » en chips runes, obtenues : " + _prunes.join( "," ) );
+        TEST.ASSERT.ok( _prunes.indexOf( "Enflammée" ) === -1, "Cas partiel : la rune non révélée reste masquée, runes : " + _prunes.join( "," ) );
+        let _fb = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-identify-feedback" );
+        TEST.ASSERT.ok( _fb && _fb.textContent.indexOf( "partielle" ) !== -1, "Feedback « révélation partielle », obtenu : " + ( _fb && _fb.textContent ) );
+        // ── cas TOTAL sur la dague empoisonnée : le MJ révèle tout
+        let _character = CONTROLLER.Character.current_character;
+        let _uuid      = _character.getUUID();
+        _store[ _uuid ].save = _character.getDataToSave();
+        _store[ _uuid ].save.stuffs.forEach( function ( st ) {
+            if ( st.value === "Dague empoisonnée" ) {
+                st.unidentified      = false;
+                st.revealed_parts   = [];
+                st.identify_pending = false;
+            }
+        } );
+        CONTROLLER.Character.doActionAfter( "event__notes__reload_remote", {} ); // 🔄 global
+        return TEST.wait( 250 );
+    } ).then( function () {
+        let _card  = TEST_identifyCard( "Dague empoisonnée" );
+        TEST.ASSERT.isNull( _card.querySelector( ".stuffs-entry-trait--unidentified" ), "Cas total : la puce « À identifier » disparaît" );
+        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Dague empoisonnée", "Cas total : nom réel affiché" );
+        let _magic  = null;
+        let _chips  = _card.querySelectorAll( ".stuffs-entry-trait" );
+        for ( let i = 0; i < _chips.length; i++ ) {
+            if ( _chips[ i ].textContent === "Magique" ) { _magic = _chips[ i ]; }
+        }
+        TEST.ASSERT.notNull( _magic, "Cas total : le trait « Magique » est affiché" );
+        TEST.ASSERT.ok( _magic && ( _magic.getAttribute( "onclick" ) || "" ).indexOf( "event__show_information__item" ) !== -1, "Le trait « Magique » est cliquable vers la fiche objet (event__show_information__item)" );
+        if ( _magic ) { _magic.click(); }
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _overlay = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _overlay, "Le clic sur « Magique » ouvre la popup fiche objet (overlay RUNNING)" );
+        TEST.ASSERT.ok( _overlay && _overlay.textContent.indexOf( "Dague empoisonnée" ) !== -1, "La popup est la fiche de l'objet (infos récupérées), obtenu : " + ( _overlay && _overlay.textContent.slice( 0, 80 ) ) );
+        if ( _overlay ) {
+            CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "stuff__Dague empoisonnée" } );
+        }
+        // ── cas ÉCHEC : nouvelle demande sur la dague runique, le MJ répond « Échec »
+        let _character = CONTROLLER.Character.current_character;
+        let _uuid      = _character.getUUID();
+        let _st        = _character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1, Enflammée)" );
+        _st.setData( "identify_pending", true ); // nouvelle demande en attente
+        _character.doActionAfter( "click_on__window_navigation__done", { "window_name": CHARACTER.StuffsWindow.NAME } );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _uuid      = _character.getUUID();
+        _store[ _uuid ].save = _character.getDataToSave();
+        // le MJ clique « Échec » : rien n'est révélé, le pending est clear côté save
+        _store[ _uuid ].save.stuffs.forEach( function ( st ) {
+            if ( st.value === "Dague (Puissance d'arme +1, Enflammée)" ) {
+                st.unidentified      = true;
+                st.revealed_parts   = [];
+                st.identify_pending = false;
+            }
+        } );
+        CONTROLLER.Character.doActionAfter( "event__notes__reload_remote", {} );
+        return TEST.wait( 250 );
+    } ).then( function () {
+        let _card  = TEST_identifyCard( "Dague (Puissance d'arme +1, Enflammée)" );
+        let _chip  = _card.querySelector( ".stuffs-entry-trait--unidentified" );
+        TEST.ASSERT.ok( _chip && _chip.textContent.indexOf( "À identifier" ) !== -1, "Cas échec : retour à « À identifier » (nouvelle demande possible), obtenu : " + ( _chip && _chip.textContent ) );
+        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Dague", "Cas échec : nom de base (rien n'a été révélé), obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
+        let _tchips = _card.querySelectorAll( ".stuffs-entry-trait" );
+        let _traits = [];
+        for ( let i = 0; i < _tchips.length; i++ ) { _traits.push( _tchips[ i ].textContent ); }
+        TEST.ASSERT.ok( _traits.indexOf( "Magique" ) === -1, "Cas échec : pas de trait « Magique » (rien révélé), traits : " + _traits.join( "," ) );
+        let _fb = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-identify-feedback" );
+        TEST.ASSERT.ok( _fb && _fb.textContent.indexOf( "rien de révélé" ) !== -1, "Feedback « rien de révélé », obtenu : " + ( _fb && _fb.textContent ) );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+
+TEST.RUNNER.register( "[IDENTIFY] runes à part : objet identifié = nom de base + chips runes (clic = popup rune), popup édition = ligne Runes", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": "Dague (Puissance d'arme +1, Enflammée)" } );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_identifyCard( "Dague (Puissance d'arme +1, Enflammée)" );
+        TEST.ASSERT.notNull( _card, "La carte de la dague runique identifiée devrait etre rendue" );
+        if ( !_card ) { return; }
+        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Dague", "Objet identifié : le nom n'affiche que le modèle de base, obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
+        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).getAttribute( "title" ), "Dague (Puissance d'arme +1, Enflammée)", "L'infobulle du nom porte le nom complet, obtenu : " + _card.querySelector( ".stuffs-entry-value" ).getAttribute( "title" ) );
+        TEST.ASSERT.isNull( _card.querySelector( ".stuffs-entry-trait--unidentified" ), "Objet identifié : pas de puce « À identifier »" );
+        let _rchips = _card.querySelectorAll( ".stuffs-entry-rune" );
+        let _runes  = [];
+        for ( let i = 0; i < _rchips.length; i++ ) { _runes.push( _rchips[ i ].textContent ); }
+        TEST.ASSERT.equal( _runes.join( "," ), "Puissance d'arme +1,Enflammée", "Les runes sont des chips à part sous le nom, obtenues : " + _runes.join( "," ) );
+        // clic sur une chip rune = popup item de la rune
+        if ( _rchips.length ) { _rchips[ 0 ].click(); }
+        return TEST.wait();
+    } ).then( function () {
+        let _overlay = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _overlay, "Le clic sur la rune devrait ouvrir sa popup (overlay RUNNING)" );
+        let _title = _overlay ? _overlay.querySelector( ".popup-title" ) : null;
+        TEST.ASSERT.equal( _title ? _title.textContent : null, "Puissance d'arme +1 (rune)", "La popup devrait afficher la rune, obtenu : [" + ( _title ? _title.textContent : "null" ) + "]" );
+        CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": "stuff__Puissance d'arme +1 (rune)" } );
+        return TEST.wait();
+    } ).then( function () {
+        // popup d'édition (roue crantée) : ligne Runes avec les mêmes chips
+        TEST_stuffsOpenEditPopup( "weapon", "Dague (Puissance d'arme +1, Enflammée)" );
+        return TEST.wait();
+    } ).then( function () {
+        let _edit_popup = document.querySelector( "body > .popup .stuffs-edit-popup" );
+        TEST.ASSERT.notNull( _edit_popup, "La popup d'édition devrait s'ouvrir sur la roue crantée" );
+        if ( !_edit_popup ) { return; }
+        let _runes_row = _edit_popup.querySelector( ".stuffs-edit-popup-runes" );
+        TEST.ASSERT.notNull( _runes_row, "La configuration de l'objet devrait porter la ligne Runes" );
+        let _rchips = _runes_row ? _runes_row.querySelectorAll( ".stuffs-entry-rune" ) : [];
+        let _runes  = [];
+        for ( let i = 0; i < _rchips.length; i++ ) { _runes.push( _rchips[ i ].textContent ); }
+        TEST.ASSERT.equal( _runes.join( "," ), "Puissance d'arme +1,Enflammée", "La ligne Runes de la popup liste les runes, obtenues : " + _runes.join( "," ) );
+        if ( _rchips.length ) {
+            TEST.ASSERT.equal( _rchips[ 0 ].getAttribute( "data-rune" ), "Puissance d'arme +1 (rune)", "La chip de la popup porte le nom dataset de la rune" );
+        }
+        TEST_stuffsValidateEditPopup();
+        return TEST.wait();
+    } );
+} );
+
+
+TEST.RUNNER.register( "[IDENTIFY] objet nommé (artefact) non identifié = nom « normal » (type), aucun tag, pas de fuite en infobulle ; révélé = nom réel + runes", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": "Arc du tueur de soleil (Absorption d'énergie, Absorption d'énergie supérieure)", "param__stuff__unidentified": true } );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_identifyCard( "Arc du tueur de soleil (Absorption d'énergie, Absorption d'énergie supérieure)" );
+        TEST.ASSERT.notNull( _card, "La carte de l'arc devrait etre rendue" );
+        if ( !_card ) { return; }
+        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Arc", "Non identifié : l'arc a l'air d'un arc « normal », obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
+        TEST.ASSERT.ok( ( _card.getAttribute( "title" ) || "" ).indexOf( "tueur de soleil" ) === -1, "L'infobulle d'équip ne fuite pas le nom de l'artefact, obtenu : " + _card.getAttribute( "title" ) );
+        let _chips  = _card.querySelectorAll( ".stuffs-entry-trait" );
+        let _traits = [];
+        for ( let i = 0; i < _chips.length; i++ ) { _traits.push( _chips[ i ].textContent ); }
+        TEST.ASSERT.equal( _traits.join( "," ), "À identifier", "Non identifié : seule la puce « À identifier », aucun tag de l'artefact, traits : " + _traits.join( "," ) );
+        TEST.ASSERT.isNull( _card.querySelector( ".stuffs-entry-runes" ), "Non identifié : aucune rune affichée" );
+        TEST.ASSERT.isNull( _card.querySelector( ".stuffs-entry-info" ), "Pas de fiche « ? » tant que non identifié" );
+        // révélation TOTALE (unidentified=false) : nom réel + runes + traits
+        let _st = CONTROLLER.Character.current_character.getStuffs().getContentByUUID( "weapon__Arc du tueur de soleil (Absorption d'énergie, Absorption d'énergie supérieure)" );
+        TEST.ASSERT.notNull( _st, "L'entrée existe" );
+        if ( _st ) { _st.setData( "unidentified", false ); }
+        CONTROLLER.Character.current_character.doActionAfter( "click_on__window_navigation__done", { "window_name": CHARACTER.StuffsWindow.NAME } );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_identifyCard( "Arc du tueur de soleil (Absorption d'énergie, Absorption d'énergie supérieure)" );
+        TEST.ASSERT.notNull( _card, "La carte existe après révélation" );
+        if ( !_card ) { return; }
+        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Arc du tueur de soleil", "Révélé : le nom de l'artefact est affiché, obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
+        let _rchips = _card.querySelectorAll( ".stuffs-entry-rune" );
+        let _runes  = [];
+        for ( let i = 0; i < _rchips.length; i++ ) { _runes.push( _rchips[ i ].textContent ); }
+        TEST.ASSERT.equal( _runes.join( "," ), "Absorption d'énergie,Absorption d'énergie supérieure", "Révélé : les runes en chips à part, obtenues : " + _runes.join( "," ) );
+        let _tchips = _card.querySelectorAll( ".stuffs-entry-trait" );
+        let _traits = [];
+        for ( let i = 0; i < _tchips.length; i++ ) { _traits.push( _tchips[ i ].textContent ); }
+        TEST.ASSERT.ok( _traits.indexOf( "Artefact" ) !== -1 && _traits.indexOf( "Unique" ) !== -1, "Révélé : les traits de l'artefact réapparaissent, traits : " + _traits.join( "," ) );
+        TEST.ASSERT.isNull( _card.querySelector( ".stuffs-entry-trait--unidentified" ), "Révélé : plus de puce « À identifier »" );
+    } );
 } );

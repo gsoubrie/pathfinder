@@ -30,16 +30,9 @@
 
     <div class="admin-body">
     <aside id="sel-panel">
-        <div class="sel-panel-head">
-            <span class="sel-title">Personnages</span>
-            <label class="sel-all"><input type="checkbox" id="sel-check-all" onchange="ADMIN.Main.toggleAll(this)"> tout</label>
-            <span id="sel-count" class="selection-count">0 / 0 cochés</span>
+        <div class="groups-bar">
+            <span id="groups-chips" class="groups-chips"></span>
         </div>
-            <div class="groups-bar">
-                <span class="groups-bar-label">Groupes :</span>
-                <span id="groups-chips" class="groups-chips"></span>
-            </div>
-
         <div id="sel-list" class="sel-list"></div>
     </aside>
     <div id="tab-panes">
@@ -56,7 +49,6 @@
                     <label for="login-pass">Mot de passe</label>
                 </div>
                 <button id="login-btn" class="btn" onclick="ADMIN.Main.login()">Se connecter</button>
-                <button id="load-btn" class="btn" disabled onclick="ADMIN.Main.loadBase()">Charger la base</button>
                 <pre id="rule-hint" class="rule-hint" hidden></pre>
             </div>
 
@@ -296,7 +288,7 @@
                 <h2>Demandes d'identification — objets « À identifier »</h2>
                 <p class="identify-hint">PF2 « Identifier une magie » : un joueur au moins qualifié dans la compétence de la tradition de l'objet (Arcanique → Arcanes, Divine → Religion, Occulte → Occultisme, Primale → Nature) demande la révélation via la puce « À identifier » de sa fiche, en envoyant son jet (d20 saisi + bonus calculé, total affiché sur la ligne). Vous choisissez ce que vous révélez : « Révéler la sélection » = seules les runes cochées (l'objet reste « À identifier » côté joueur), « Révéler tout » = l'objet réel réapparaît au prochain rechargement, « Échec » = test raté (rien révélé, 1 jour sans réessai — à gérer à l'oral).</p>
                 <div id="identify-list" class="identify-list"><div class="journal-empty">Aucune demande en attente.</div></div>
-                <div class="event-actions"><span id="identify-feedback" class="feedback"></span></div>
+                <div class="event-actions"><button id="identify-refresh" class="btn btn-ghost" onclick="ADMIN.Main.refreshIdentify()" title="Relire les demandes d'identification depuis Firestore">&#128260; Relire</button><span id="identify-feedback" class="feedback"></span></div>
             </div>
         </section>
     </div>

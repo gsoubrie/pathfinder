@@ -31,6 +31,7 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
     REMOTE.Save.isConfigured = function () { return true; };
     REMOTE.Save.whenAuth     = function () { return Promise.resolve( user ); };
     REMOTE.Save._pushAs      = function ( u, uuid, data, name ) {
+        REMOTE.Save.__remote_order.push( "push" );
         let _created  = !store[ uuid ];
         store[ uuid ] = { "save": data, "name": name, "owner": u.uid };
         return Promise.resolve( { "ok": true, "created": _created } );
@@ -88,12 +89,14 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
         return Promise.resolve( { "ok": true, "claims_doc": doc });
     };
     REMOTE.Save.__claim_calls    = [];
+    REMOTE.Save.__remote_order   = [];
     REMOTE.Save.fetchLootClaims  = function ( loot_uuid ) {
         return Promise.resolve( claims_store[ loot_uuid ] || null );
     };
     // Stub des demandes d'identification : enregistrées en mémoire
     REMOTE.Save.__identify_calls = [];
     REMOTE.Save.createIdentifyRequest = function ( character_uuid, character_name, stuff_uuid, item_label, user, identify ) {
+        REMOTE.Save.__remote_order.push( "identify" );
         REMOTE.Save.__identify_calls.push( {
             "character"      : character_uuid,
             "character_name" : character_name,
@@ -125,6 +128,7 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
         REMOTE.Save.user            = _orig_user;
         delete REMOTE.Save.__claim_calls;
         delete REMOTE.Save.__identify_calls;
+        delete REMOTE.Save.__remote_order;
     };
 }
 

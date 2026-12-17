@@ -251,6 +251,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__adjustment__edit_explanation":
 
+            case "event__adjustment__edit_level":
+
             case "event__effect__add":
 
             case "event__effect__remove":
@@ -571,6 +573,14 @@ CONTROLLER.Character = (function ( self ) {
                     } );
 
                 }
+
+                break;
+
+            // Le 🔄 de la puce « Identification » (demande en attente de
+            // réponse MJ) : relit le doc distant via le personnage
+            case "event__stuff__identify_refresh":
+
+                this.current_character.doActionAfter( event_name, params );
 
                 break;
 

@@ -3,14 +3,15 @@
  * @class CHARACTER.Adjustment
  * @extends OBJECT.InterfaceHtml
  */
-CHARACTER.Adjustment = function ( kind, value, explanation ) {
-    this.init( kind, value, explanation );
+CHARACTER.Adjustment = function ( kind, value, explanation, level ) {
+    this.init( kind, value, explanation, level );
 };
 CHARACTER.Adjustment.prototype = {
-    init: function ( kind, value, explanation ) {
+    init: function ( kind, value, explanation, level ) {
         this.kind        = kind;
         this.value      = value;
         this.explanation = explanation || "";
+        this.level       = ADJUSTMENT.parseLevel( level );
     },
     //********************************************  GETTER SETTER  **************************************************//
     getUUID: function () {
@@ -18,6 +19,19 @@ CHARACTER.Adjustment.prototype = {
     },
     getKind: function () {
         return this.kind;
+    },
+    getLevel: function () {
+        return this.level;
+    },
+    // L'ajustement ne s'applique que si le niveau du personnage atteint
+    // son seuil de déclenchement (défaut 1 ; une feuille sans classe compte
+    // niveau 1, comme avant cette règle)
+    isActiveAtLevel: function ( level ) {
+        let current = parseInt( level, 10 );
+        if ( isNaN( current ) || current < 1 ) {
+            current = 1;
+        }
+        return this.level <= current;
     },
     //********************************************  DATA   **************************************************//
     // A mastery entry assembles "<compétence> — <Rang> (lettre)" ; without
@@ -64,7 +78,8 @@ CHARACTER.Adjustment.prototype = {
         return {
             "kind"       : this.kind,
             "value"      : this.value,
-            "explanation": this.explanation
+            "explanation": this.explanation,
+            "level"      : this.level
         };
     },
     //********************************************  UPDATE DATA   **************************************************//
@@ -78,6 +93,9 @@ CHARACTER.Adjustment.prototype = {
                 break;
             case "explanation":
                 this.explanation = value;
+                break;
+            case "level":
+                this.level = ADJUSTMENT.parseLevel( value );
                 break;
             default:
                 console.warn( "[IGNORED DATA]", key, value );

@@ -186,14 +186,11 @@ body {
     padding       : var(--s-lg);
 }
 
-.sel-panel-head { display: flex; align-items: center; gap: var(--s-md); margin-bottom: var(--s-md); }
-.sel-title { color: var(--c-text-gold); }
-.sel-all { display: inline-flex; align-items: center; gap: 4px; color: var(--c-text-muted); cursor: pointer; }
-#sel-count { margin-left: auto; }
 
-#sel-panel .groups-bar { flex-wrap: wrap; margin-bottom: var(--s-md); }
+#sel-panel .groups-bar { margin-bottom: var(--s-md); }
 
 .sel-list { display: flex; flex-direction: column; gap: var(--s-xs); margin-top: var(--s-md); }
+.sel-empty { color: var(--c-text-muted); font-size: 12px; font-style: italic; padding: var(--s-sm); }
 .sel-item {
     display      : flex;
     align-items  : center;
@@ -315,6 +312,7 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 
 .char-del { width: 34px; text-align: right; }
+.table-empty td { color: var(--c-text-muted); font-style: italic; font-size: 12px; text-align: center; padding: var(--s-md); }
 .char-delete { padding: 0 6px; }
 
 /* ── Tirages anticipés (onglet Tirages) ── */
@@ -391,29 +389,29 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 
 /* ── Groupes : chips dans le panneau latéral (sélection), gestion dans l'onglet Administration ── */
 .groups-bar {
-    display     : flex;
-    align-items : center;
-    gap         : var(--s-md);
-    margin      : 0 0 var(--s-md) 0;
+    display        : flex;
+    flex-direction : column;
+    align-items    : flex-start;
+    gap            : var(--s-xs);
+    margin         : 0 0 var(--s-md) 0;
 }
 
-.groups-bar-label { color: var(--c-text-gold); }
 
 .groups-manage { display: flex; align-items: center; margin-bottom: var(--s-md); }
 .groups-manage .btn { margin-left: auto; }
-.groups-chips { display: flex; flex-wrap: wrap; gap: var(--s-sm); flex: 1; }
+.groups-chips { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-xs); }
 
 .group-chip {
-    border        : 1px solid var(--c-border-dark);
-    border-radius : var(--r-sm);
-    padding       : 3px 12px;
-    background    : var(--c-bg-card);
-    color         : var(--c-text);
-    cursor        : pointer;
+    display     : inline-flex;
+    align-items : center;
+    gap         : 4px;
+    color       : var(--c-text-muted);
+    cursor      : pointer;
 }
 
-.group-chip:hover { border-color: var(--c-gold); color: var(--c-gold-light); }
-.group-chip.active { background: var(--c-gold); border-color: var(--c-gold-light); color: var(--c-text-dark); }
+.group-chip input { margin: 0; accent-color: var(--c-gold); }
+.group-chip:hover { color: var(--c-gold-light); }
+.group-chip.active { color: var(--c-text-gold); }
 
 .groups-panel {
     border        : 1px solid var(--c-border-dark);
@@ -623,6 +621,17 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 
 .identify-part input { margin: 0; }
+
+/* rune déjà révélée (révélation partielle précédente) : cochée et verrouillée */
+.identify-part.already-revealed {
+    color      : var(--c-text-muted);
+    font-style : italic;
+}
+
+.identify-part-check:disabled {
+    accent-color : var(--c-gold, #C9A227);
+    cursor       : default;
+}
 
 .identify-hint {
     color     : var(--c-text-muted);

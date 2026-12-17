@@ -124,6 +124,12 @@ function TEST_setChecked( el, value ) {
     el.dispatchEvent( new Event( "change", { "bubbles": true } ) );
 }
 
+function TEST_clickGroupChip( chip ) {
+    // chip = <label class="group-chip"> : on bascule sa case à cocher
+    let _input = chip.querySelector( "input[type='checkbox']" );
+    TEST_setChecked( _input, !_input.checked );
+}
+
 TEST.RUNNER.register( "[ADMIN] boot : onglets, formulaire loot initialisé, datalists remplies, panneau identify", function () {
     TEST.ASSERT.ok( !!window.ADMIN && !!ADMIN.Main, "ADMIN.Main devrait etre defini" );
     let _tabs = document.querySelectorAll( "#tabs-bar .tab" );
@@ -137,6 +143,7 @@ TEST.RUNNER.register( "[ADMIN] boot : onglets, formulaire loot initialisé, data
     // datalists remplies depuis le dataset STUFFS (base commune admin/joueur)
     TEST.ASSERT.ok( document.querySelectorAll( "#loot-datalist-all option" ).length > 100, "La datalist des objets est remplie depuis STUFFS, obtenu : " + document.querySelectorAll( "#loot-datalist-all option" ).length );
     TEST.ASSERT.ok( document.querySelector( "#pane-identify .identify-hint" ).textContent.indexOf( "Identifier une magie" ) !== -1, "L'astuce PF2 est affichée dans le panneau identify" );
+    TEST.ASSERT.notNull( document.getElementById( "identify-refresh" ), "Le panneau identify porte un bouton 🔄 Relire (pas obligé de changer d'onglet)" );
     // init a tourné avec ready=false : statut affiché
     TEST.ASSERT.ok( document.getElementById( "login-status" ).textContent.length > 0, "Le statut de connexion est renseigné" );
 } );
@@ -160,15 +167,19 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
         "characters": {
             "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [], "loot": [] } }
         },
-        "users": { "mj-uid": { "email": "mj@test.local" } }
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_groups": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Team", "character_ids": [ "perso-1" ] } ] } }
     };
     let _restore = TEST_stubAdminRemote( _store );
     let _rune1, _rune2;
     let _promise = Promise.resolve().then( function () {
         ADMIN.Main.loadBase();
         ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.loadGroups();
         return TEST.wait( 200 );
     } ).then( function () {
+        TEST.ASSERT.ok( !!document.querySelector( "#characters-body .table-empty" ), "Tableau vide sans groupe choisi (placeholder)" );
+        TEST_clickGroupChip( document.querySelector( "#groups-chips .group-chip" ) );
         let _check = document.querySelector( ".row-check[data-char-id='perso-1']" );
         TEST.ASSERT.notNull( _check, "La ligne du personnage devrait etre rendue" );
         let _status = document.getElementById( "login-status" );
@@ -332,12 +343,20 @@ TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affic
         }
     };
     let _restore = TEST_stubAdminRemote( _store );
+    let _rows;
     let _promise = Promise.resolve().then( function () {
         ADMIN.Main.renderIdentifyRequests();
         return TEST.wait( 250 );
     } ).then( function () {
-        let _rows = document.querySelectorAll( "#identify-list .identify-row" );
+        _rows = document.querySelectorAll( "#identify-list .identify-row" );
         TEST.ASSERT.equal( _rows.length, 2, "2 demandes pending listées (la 'done' est exclue), obtenu : " + _rows.length );
+        // le bouton 🔄 relit sans changer d'onglet + feedback du compte
+        document.getElementById( "identify-refresh" ).click();
+        return TEST.wait( 250 );
+    } ).then( function () {
+        _rows = document.querySelectorAll( "#identify-list .identify-row" );
+        TEST.ASSERT.equal( _rows.length, 2, "🔄 : la liste est relue (2 demandes), obtenu : " + _rows.length );
+        TEST.ASSERT.ok( document.getElementById( "identify-feedback" ).textContent.indexOf( "2 demandes en attente" ) !== -1, "🔄 : feedback du compte, obtenu : " + document.getElementById( "identify-feedback" ).textContent );
         // tri : la plus récente d'abord (req-1, toMillis=2)
         let _label = _rows[ 0 ].querySelector( ".identify-row-label" ).textContent;
         TEST.ASSERT.ok( _label.indexOf( "Perso 1" ) !== -1 && _label.indexOf( "Arcanique → Arcanes (Q)" ) !== -1, "La ligne cite perso + tradition → compétence (rang), obtenu : " + _label );
@@ -413,6 +432,10 @@ TEST.RUNNER.register( "[ADMIN] groupes : seed au premier chargement, chips toggl
     let _store   = { "characters": _chars, "users": { "mj-uid": { "email": "mj@test.local" } } };
     let _restore = TEST_stubAdminRemote( _store );
     let _promise = Promise.resolve().then( function () {
+        let _old = document.querySelectorAll( "#tabs-bar .tab .tab-close" );
+        for ( let i = 0, _size_i = _old.length; i < _size_i; i++ ) {
+            ADMIN.Main.closeTabByEl( _old[ i ].closest( ".tab" ) );
+        }
         ADMIN.Main.loadBase();
         ADMIN.Main.loadGroups();
         return TEST.wait( 250 );
@@ -424,10 +447,20 @@ TEST.RUNNER.register( "[ADMIN] groupes : seed au premier chargement, chips toggl
         TEST.ASSERT.deepEqual( _doc.items[ 1 ], { "name": "Enfants", "character_ids": _enfants }, "Groupe Enfants seedé avec les 4 uuid" );
         TEST.ASSERT.deepEqual( _doc.items[ 2 ], { "name": "Test", "character_ids": [ "test2" ] }, "Groupe Test seedé avec test2" );
         let _chips = document.querySelectorAll( "#groups-chips .group-chip" );
-        TEST.ASSERT.equal( _chips.length, 3, "3 chips de groupe rendues, obtenu : " + _chips.length );
-        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 9, "9 personnages dans le panneau latéral, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
-        TEST.ASSERT.equal( _chips[ 0 ].textContent, "Vendredi · 0/5", "La chip affiche cochés/total, obtenu : " + _chips[ 0 ].textContent );
-        TEST.ASSERT.equal( _chips[ 2 ].textContent, "Test · 0/1", "test2 absent de la base : la chip affiche quand même 0/1, obtenu : " + _chips[ 2 ].textContent );
+        TEST.ASSERT.equal( _chips.length, 4, "4 chips rendues (« Tous » + 3 groupes), obtenu : " + _chips.length );
+        TEST.ASSERT.isNull( document.querySelector( ".groups-bar-label" ), "Le libellé « Groupes : » est supprimé du panneau latéral" );
+        TEST.ASSERT.ok( _chips[ 0 ].tagName === "LABEL" && !!_chips[ 0 ].querySelector( "input[type='checkbox']" ), "Chaque chip de groupe est un label avec case à cocher (comme « tout »)" );
+        TEST.ASSERT.ok( !_chips[ 1 ].querySelector( "input" ).checked, "Cases des chips décochées sans groupe choisi" );
+        TEST.ASSERT.equal( getComputedStyle( document.getElementById( "groups-chips" ) ).flexDirection, "column", "Les chips de groupes s'empilent en colonne (les unes sous les autres), obtenu : " + getComputedStyle( document.getElementById( "groups-chips" ) ).flexDirection );
+        TEST.ASSERT.ok( _chips[ 0 ].textContent.indexOf( "Tous · 0/9" ) === 0, "La chip « Tous » est en tête, obtenu : " + _chips[ 0 ].textContent );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 0, "Panneau latéral vide sans groupe choisi, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
+        TEST.ASSERT.ok( !!document.querySelector( "#sel-list .sel-empty" ), "Le placeholder « Choisissez un groupe » est affiché" );
+        TEST.ASSERT.isNull( document.querySelector( ".sel-panel-head" ), "Le head du panneau latéral (titre / « tout » / compteur) est supprimé" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#characters-body tr" ).length, 1, "Tableau : une seule ligne placeholder sans groupe choisi, obtenu : " + document.querySelectorAll( "#characters-body tr" ).length );
+        TEST.ASSERT.ok( !!document.querySelector( "#characters-body .table-empty" ), "Le placeholder du tableau est affiché" );
+        TEST.ASSERT.ok( document.getElementById( "check-all" ).disabled, "« tout » du tableau désactivé sans groupe" );
+        TEST.ASSERT.equal( _chips[ 1 ].textContent, "Vendredi · 0/5", "La chip affiche cochés/total, obtenu : " + _chips[ 1 ].textContent );
+        TEST.ASSERT.equal( _chips[ 3 ].textContent, "Test · 0/1", "test2 absent de la base : la chip affiche quand même 0/1, obtenu : " + _chips[ 3 ].textContent );
         // gestion des groupes DANS l'onglet Administration, chips seules dans le panneau latéral
         TEST.ASSERT.ok( !!document.getElementById( "groups-panel" ).closest( "#pane-admin" ), "Le panneau Gérer est dans l'onglet Administration" );
         TEST.ASSERT.isNull( document.getElementById( "groups-toggle" ).closest( "#sel-panel" ), "Le bouton Gérer n'est PAS dans le panneau latéral" );
@@ -438,28 +471,39 @@ TEST.RUNNER.register( "[ADMIN] groupes : seed au premier chargement, chips toggl
         TEST.ASSERT.equal( document.querySelectorAll( "#groups-list .group-row" ).length, 3, "3 lignes dans le panneau, obtenu : " + document.querySelectorAll( "#groups-list .group-row" ).length );
         let _last_members = document.querySelector( "#groups-list .group-row:last-child .group-row-members" ).textContent;
         TEST.ASSERT.ok( _last_members.indexOf( "test2 (absent de la base)" ) !== -1, "Le membre absent est signalé, obtenu : " + _last_members );
-        // clic chip Test (membre absent) : aucun crash, rien ne change
-        document.querySelectorAll( "#groups-chips .group-chip" )[ 2 ].click();
+        // clic chip Test (membre absent) : groupe affiché, liste vide, sélection inchangée
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 3 ] );
         TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "0 / 9 cochés", "La chip d'un groupe sans membre présent ne change rien, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.ok( !!document.querySelector( "#sel-list .sel-empty" ) && document.querySelector( "#sel-list .sel-empty" ).textContent.indexOf( "Aucun personnage" ) !== -1, "Groupe affiché sans membre présent : placeholder « Aucun personnage », obtenu : " + ( document.querySelector( "#sel-list .sel-empty" ) || { "textContent": "" } ).textContent );
         // clic chip Vendredi -> 5 cochés
-        document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ].click();
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 1 ] );
         return TEST.wait( 50 );
     } ).then( function () {
         TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "5 / 9 cochés", "La chip Vendredi coche ses 5 membres, obtenu : " + document.getElementById( "selection-count" ).textContent );
-        let _chip = document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ];
+        let _chip = document.querySelectorAll( "#groups-chips .group-chip" )[ 1 ];
         TEST.ASSERT.ok( _chip.classList.contains( "active" ), "La chip passe active (tous les membres cochés)" );
+        TEST.ASSERT.ok( _chip.querySelector( "input" ).checked, "La case de la chip est cochée quand le groupe est affiché" );
         TEST.ASSERT.equal( _chip.textContent, "Vendredi · 5/5", "Compteur de la chip à jour, obtenu : " + _chip.textContent );
+        TEST.ASSERT.equal( document.querySelectorAll( "#characters-body tr" ).length, 5, "Le tableau affiche les 5 membres du groupe, obtenu : " + document.querySelectorAll( "#characters-body tr" ).length );
         TEST.ASSERT.equal( document.querySelectorAll( "#characters-body .row-check:checked" ).length, 5, "5 cases cochées dans le tableau, obtenu : " + document.querySelectorAll( "#characters-body .row-check:checked" ).length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 5, "Le panneau affiche les 5 membres du groupe affiché, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
         TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item.checked" ).length, 5, "5 persos cochés aussi dans le panneau latéral (sync), obtenu : " + document.querySelectorAll( "#sel-list .sel-item.checked" ).length );
-        // second clic -> décoche tout le groupe
-        _chip.click();
+        TEST.ASSERT.equal( document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length, 5, "Les 5 onglets des membres sont ouverts, obtenu : " + document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length );
+        // second clic -> masque la liste SEULEMENT : sélection et onglets conservés (pas lié)
+        TEST_clickGroupChip( _chip );
         return TEST.wait( 50 );
     } ).then( function () {
-        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "0 / 9 cochés", "Second clic sur la chip = décoche, obtenu : " + document.getElementById( "selection-count" ).textContent );
-        TEST.ASSERT.ok( !document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ].classList.contains( "active" ), "La chip repasse inactive" );
-        // CRUD : cocher 2 persos, créer un groupe depuis la sélection
-        TEST_setChecked( document.querySelectorAll( "#characters-body .row-check" )[ 0 ], true );
-        TEST_setChecked( document.querySelectorAll( "#characters-body .row-check" )[ 1 ], true );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "5 / 9 cochés", "Second clic masque la liste mais la sélection est conservée, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.ok( !document.querySelectorAll( "#groups-chips .group-chip" )[ 1 ].classList.contains( "active" ), "La chip repasse inactive" );
+        TEST.ASSERT.ok( !document.querySelectorAll( "#groups-chips .group-chip" )[ 1 ].querySelector( "input" ).checked, "La case repasse décochée au masquage" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 0, "Second clic masque la liste du panneau, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length, 5, "Les 5 onglets restent ouverts (décochage/masquage ne ferme pas), obtenu : " + document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length );
+        TEST.ASSERT.ok( !!document.querySelector( "#characters-body .table-empty" ), "Tableau revenu au placeholder après masquage" );
+        // réaffiche le groupe Vendredi puis n'en décoche que 3 (les onglets restent ouverts de toute façon)
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 1 ] );
+        TEST_setChecked( document.querySelectorAll( "#characters-body .row-check" )[ 2 ], false );
+        TEST_setChecked( document.querySelectorAll( "#characters-body .row-check" )[ 3 ], false );
+        TEST_setChecked( document.querySelectorAll( "#characters-body .row-check" )[ 4 ], false );
         TEST.ASSERT.equal( document.getElementById( "group-save-btn" ).textContent, "Créer avec les cochés (2)", "Le bouton reflète la sélection, obtenu : " + document.getElementById( "group-save-btn" ).textContent );
         document.getElementById( "group-name" ).value = "Ma table";
         ADMIN.Main.saveGroup();
@@ -469,7 +513,7 @@ TEST.RUNNER.register( "[ADMIN] groupes : seed au premier chargement, chips toggl
         TEST.ASSERT.equal( _items.length, 4, "4 groupes après création, obtenu : " + _items.length );
         TEST.ASSERT.equal( _items[ 3 ].name, "Ma table", "Le nouveau groupe porte le nom saisi, obtenu : " + _items[ 3 ].name );
         TEST.ASSERT.equal( _items[ 3 ].character_ids.length, 2, "Les membres = les 2 personnages cochés" );
-        TEST.ASSERT.equal( document.querySelectorAll( "#groups-chips .group-chip" ).length, 4, "4 chips rendues après création" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#groups-chips .group-chip" ).length, 5, "5 chips rendues après création (« Tous » + 4 groupes)" );
         TEST.ASSERT.ok( document.getElementById( "groups-feedback" ).textContent.indexOf( "enregistré" ) !== -1, "Feedback ok affiché, obtenu : " + document.getElementById( "groups-feedback" ).textContent );
         // édition du groupe 0 : pré-remplissage + mise à jour (pas de doublon)
         ADMIN.Main.editGroup( 0 );
@@ -489,14 +533,14 @@ TEST.RUNNER.register( "[ADMIN] groupes : seed au premier chargement, chips toggl
     } ).then( function () {
         let _items = _store[ "admin_groups" ][ "mj-uid" ].items;
         TEST.ASSERT.equal( _items.length, 3, "Retour à 3 groupes après suppression, obtenu : " + _items.length );
-        TEST.ASSERT.equal( document.querySelectorAll( "#groups-chips .group-chip" ).length, 3, "3 chips après suppression" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#groups-chips .group-chip" ).length, 4, "4 chips après suppression (« Tous » + 3 groupes)" );
         // rechargement depuis le doc : persistance, pas de re-seed
         ADMIN.Main.loadGroups();
         return TEST.wait( 150 );
     } ).then( function () {
         let _chips = document.querySelectorAll( "#groups-chips .group-chip" );
-        TEST.ASSERT.equal( _chips.length, 3, "Rechargement : 3 chips relues du doc (pas de re-seed), obtenu : " + _chips.length );
-        TEST.ASSERT.equal( _chips[ 0 ].textContent, "Vendredi renommé · 2/2", "Le nom édité est relu (membres = les 2 cochés de l'édition), obtenu : " + _chips[ 0 ].textContent );
+        TEST.ASSERT.equal( _chips.length, 4, "Rechargement : « Tous » + 3 chips relues du doc (pas de re-seed), obtenu : " + _chips.length );
+        TEST.ASSERT.equal( _chips[ 1 ].textContent, "Vendredi renommé · 2/2", "Le nom édité est relu (membres = les 2 cochés de l'édition), obtenu : " + _chips[ 1 ].textContent );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
@@ -636,6 +680,7 @@ TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélect
             "perso-3": { "name": "Perso 3", "owner": "mj-uid", "save": { "uuid": "perso-3", "loot": [] } }
         },
         "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_groups": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Team", "character_ids": [ "perso-1", "perso-2", "perso-3" ] } ] } },
         "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Voleur", "lines": [ { "text": "100% Dague" }, { "text": "10 pa" } ], "coins": {}, "note": "" } ] } }
     };
     let _restore = TEST_stubAdminRemote( _store );
@@ -644,13 +689,14 @@ TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélect
         ADMIN.Main.loadBase();
         ADMIN.Main.loadLootTemplates();
         ADMIN.Main.loadDrafts();
+        ADMIN.Main.loadGroups();
         return TEST.wait( 250 );
     } ).then( function () {
         TEST.ASSERT.notNull( document.querySelector( "#tabs-bar .tab[data-tab='drafts']" ), "L'onglet Tirages est présent dans la barre" );
         TEST.ASSERT.notNull( document.getElementById( "pane-drafts" ), "Le panneau Tirages existe" );
         TEST.ASSERT.equal( document.querySelectorAll( "#draft-tpl option" ).length, 2, "Le sélecteur propose l'option vide + Voleur, obtenu : " + document.querySelectorAll( "#draft-tpl option" ).length );
         // sélection commune = panneau latéral (plus de panneau « sélection générale » dans l'onglet)
-        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-check" ).length, 3, "3 cases dans le panneau latéral commun, obtenu : " + document.querySelectorAll( "#sel-list .sel-check" ).length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 0, "Panneau latéral vide sans groupe choisi, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
         TEST.ASSERT.equal( document.querySelectorAll( "#draft-global-sel" ).length, 0, "Plus de panneau « sélection générale » dans l'onglet Tirages" );
         _journal_before = document.querySelectorAll( "#loot-journal-body .loot-journal-entry" ).length;
         // génération d'un lot de 2 tirages
@@ -681,12 +727,14 @@ TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélect
         TEST.ASSERT.notNull( _send0, "Bouton « drop N » sur le tirage" );
         TEST.ASSERT.equal( _send0.textContent, "drop 0", "Libellé « drop 0 » à 0 coché, obtenu : " + ( _send0 && _send0.textContent ) );
         TEST.ASSERT.ok( _send0.disabled, "Bouton désactivé à 0 coché" );
-        // coche perso-1 et perso-2 DANS LE PANNEAU LATÉRAL
-        TEST_setChecked( document.querySelector( "#sel-list .sel-check[data-char-id='perso-1']" ), true );
-        TEST_setChecked( document.querySelector( "#sel-list .sel-check[data-char-id='perso-2']" ), true );
+        // affiche le groupe Team dans le panneau (ses 3 membres cochés d'un coup)
+        TEST_clickGroupChip( document.querySelector( "#groups-chips .group-chip" ) );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-check" ).length, 3, "La chip affiche les 3 cases du groupe dans le panneau latéral commun, obtenu : " + document.querySelectorAll( "#sel-list .sel-check" ).length );
+        // on décoche perso-3 DANS LE PANNEAU LATÉRAL -> 2 cochés
+        TEST_setChecked( document.querySelector( "#sel-list .sel-check[data-char-id='perso-3']" ), false );
         return TEST.wait( 50 );
     } ).then( function () {
-        TEST.ASSERT.equal( document.getElementById( "sel-count" ).textContent, "2 / 3 cochés", "Compteur du panneau latéral, obtenu : " + document.getElementById( "sel-count" ).textContent );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "2 / 3 cochés", "Compteur de sélection, obtenu : " + document.getElementById( "selection-count" ).textContent );
         TEST.ASSERT.equal( document.querySelectorAll( "#characters-body .row-check:checked" ).length, 2, "Le tableau est synchronisé (2 cases cochées), obtenu : " + document.querySelectorAll( "#characters-body .row-check:checked" ).length );
         // le libellé du bouton suit la sélection (re-rendu live)
         let _send0 = document.querySelector( ".draft-entry[data-lot='0'][data-entry='0'] .draft-send" );
@@ -754,7 +802,8 @@ TEST.RUNNER.register( "[ADMIN] suppression d'un personnage : bouton réservé au
             "mine-2":  { "name": "Mon perso 2", "owner": "mj-uid", "save": { "uuid": "mine-2" } },
             "other-1": { "name": "Perso d'un joueur", "owner": "player-uid", "save": { "uuid": "other-1" } }
         },
-        "users": { "mj-uid": { "email": "mj@test.local" }, "player-uid": { "email": "player@test.local" } }
+        "users": { "mj-uid": { "email": "mj@test.local" }, "player-uid": { "email": "player@test.local" } },
+        "admin_groups": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Tous", "character_ids": [ "mine-1", "mine-2", "other-1" ] } ] } }
     };
     let _restore      = TEST_stubAdminRemote( _store );
     let _old_confirm  = window.confirm;
@@ -763,12 +812,15 @@ TEST.RUNNER.register( "[ADMIN] suppression d'un personnage : bouton réservé au
     window.confirm = function () { _confirm_calls++; return _confirm_ok; };
     let _promise = Promise.resolve().then( function () {
         ADMIN.Main.loadBase();
+        ADMIN.Main.loadGroups();
         return TEST.wait( 250 );
     } ).then( function () {
+        TEST_clickGroupChip( document.querySelector( "#groups-chips .group-chip" ) );
         let _dels = document.querySelectorAll( "#characters-body .char-delete" );
         TEST.ASSERT.equal( _dels.length, 2, "Un bouton × par personnage possédé (2), aucun pour celui d'un joueur, obtenu : " + _dels.length );
-        // coche mine-1 pour vérifier la purge de la sélection à la suppression
-        TEST_setChecked( document.querySelector( ".row-check[data-char-id='mine-1']" ), true );
+        // ne garde que mine-1 coché pour vérifier la purge de la sélection à la suppression
+        TEST_setChecked( document.querySelector( ".row-check[data-char-id='mine-2']" ), false );
+        TEST_setChecked( document.querySelector( ".row-check[data-char-id='other-1']" ), false );
         TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "1 / 3 cochés", "1 coché avant suppression, obtenu : " + document.getElementById( "selection-count" ).textContent );
         TEST.ASSERT.notNull( document.getElementById( "tab-mine-1" ), "L'onglet de mine-1 est ouvert" );
         document.querySelector( ".char-delete[data-char-id='mine-1']" ).click();
@@ -790,4 +842,112 @@ TEST.RUNNER.register( "[ADMIN] suppression d'un personnage : bouton réservé au
         TEST.ASSERT.equal( document.querySelectorAll( "#characters-body tr" ).length, 2, "Annulation : le tableau est inchangé" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); window.confirm = _old_confirm; } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] sélection/onglets : cocher ouvre l'onglet, décocher NE le ferme PAS (pas lié), chip « Tous » charge toute la base, fermeture = × uniquement", function () {
+    let _store = {
+        "characters": {
+            "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1" } },
+            "perso-2": { "name": "Perso 2", "owner": "mj-uid", "save": { "uuid": "perso-2" } },
+            "perso-3": { "name": "Perso 3", "owner": "mj-uid", "save": { "uuid": "perso-3" } }
+        },
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_groups": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Team", "character_ids": [ "perso-1", "perso-2" ] } ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        // ferme les onglets personnage laissés par les tests précédents
+        let _old = document.querySelectorAll( "#tabs-bar .tab .tab-close" );
+        for ( let i = 0, _size_i = _old.length; i < _size_i; i++ ) {
+            ADMIN.Main.closeTabByEl( _old[ i ].closest( ".tab" ) );
+        }
+        TEST.ASSERT.isNull( document.getElementById( "load-btn" ), "Le bouton « Charger la base » n'existe plus" );
+        ADMIN.Main.loadBase();
+        ADMIN.Main.loadGroups();
+        return TEST.wait( 250 );
+    } ).then( function () {
+        // loadBase n'ouvre aucun onglet + panneau et tableau vides sans groupe
+        TEST.ASSERT.equal( document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length, 0, "loadBase n'ouvre aucun onglet personnage, obtenu : " + document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 0, "Pas de liste sans groupe choisi, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
+        TEST.ASSERT.ok( !!document.querySelector( "#sel-list .sel-empty" ), "Placeholder « Choisissez un groupe » affiché" );
+        TEST.ASSERT.ok( !!document.querySelector( "#characters-body .table-empty" ), "Le tableau affiche le placeholder aussi" );
+        TEST.ASSERT.isNull( document.getElementById( "sel-check-all" ), "Le « tout » du panneau latéral est supprimé (celui du tableau suffit)" );
+        TEST.ASSERT.ok( document.getElementById( "check-all" ).disabled, "« tout » du tableau désactivé sans groupe" );
+        let _chips = document.querySelectorAll( "#groups-chips .group-chip" );
+        TEST.ASSERT.equal( _chips.length, 2, "2 chips : « Tous » + Team, obtenu : " + _chips.length );
+        TEST.ASSERT.ok( !!_chips[ 1 ].querySelector( "input[type='checkbox']" ), "Chip groupe = label avec case à cocher (comme « tout »)" );
+        TEST.ASSERT.ok( _chips[ 0 ].textContent.indexOf( "Tous · 0/3" ) === 0, "La chip « Tous » est en tête, obtenu : " + _chips[ 0 ].textContent );
+        // clic sur la chip Team : affiche ses 2 membres, cochés, onglets ouverts
+        _chips[ 1 ].click();
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 2, "Le panneau affiche les 2 membres du groupe, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#characters-body tr" ).length, 2, "Le tableau affiche aussi les 2 membres, obtenu : " + document.querySelectorAll( "#characters-body tr" ).length );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "2 / 3 cochés", "Les 2 membres du groupe sont cochés, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.notNull( document.getElementById( "tab-perso-1" ), "Cocher via le groupe ouvre l'onglet de perso-1" );
+        TEST.ASSERT.notNull( document.getElementById( "tab-perso-2" ), "Cocher via le groupe ouvre l'onglet de perso-2" );
+        TEST.ASSERT.isNull( document.getElementById( "tab-perso-3" ), "perso-3 hors groupe : pas d'onglet" );
+        let _name = document.querySelector( "#characters-body .name" );
+        TEST.ASSERT.ok( _name && !_name.getAttribute( "onclick" ), "Le nom du tableau n'ouvre plus d'onglet" );
+        // DÉCOCHER un membre ne ferme PAS son onglet (sélection et onglets pas liés)
+        TEST_setChecked( document.querySelector( "#sel-list .sel-check[data-char-id='perso-1']" ), false );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "1 / 3 cochés", "Compteur après décoche, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.notNull( document.getElementById( "tab-perso-1" ), "Décocher perso-1 NE ferme PAS son onglet (pas lié)" );
+        // re-clic sur la chip active : masque la liste, sélection et onglets conservés
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 1 ] );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 0, "Re-clic masque la liste, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "1 / 3 cochés", "La sélection est conservée au masquage, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.equal( document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length, 2, "Les 2 onglets restent ouverts au masquage, obtenu : " + document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length );
+        // chip « Tous » : affiche et charge TOUTE la base (persos hors groupes compris)
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ] );
+        TEST.ASSERT.equal( document.querySelectorAll( "#sel-list .sel-item" ).length, 3, "« Tous » affiche les 3 personnages de la base, obtenu : " + document.querySelectorAll( "#sel-list .sel-item" ).length );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "3 / 3 cochés", "« Tous » coche toute la base, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.equal( document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length, 3, "« Tous » ouvre les 3 onglets (tout est chargé), obtenu : " + document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length );
+        // « tout » du tableau décoché : sélection vidée, onglets OUVERTS conservés
+        TEST_setChecked( document.getElementById( "check-all" ), false );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "0 / 3 cochés", "« tout » décoché vide la sélection, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.equal( document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length, 3, "Les onglets restent ouverts même décochés, obtenu : " + document.querySelectorAll( "#tabs-bar .tab .tab-close" ).length );
+        // fermeture d'un onglet UNIQUEMENT par × ; « Tout réafficher » rouvre sans toucher à la sélection
+        document.querySelector( "#tab-perso-1 .tab-close" ).click();
+        TEST.ASSERT.isNull( document.getElementById( "tab-perso-1" ), "× ferme l'onglet" );
+        TEST.ASSERT.ok( !document.getElementById( "reopen-all" ).hidden, "« Tout réafficher » est proposé" );
+        ADMIN.Main.reopenAll();
+        TEST.ASSERT.notNull( document.getElementById( "tab-perso-1" ), "« Tout réafficher » rouvre l'onglet" );
+        TEST.ASSERT.ok( !document.querySelector( "#sel-list .sel-check[data-char-id='perso-1']" ).checked, "« Tout réafficher » ne recoche PAS (sélection et onglets pas liés)" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+
+TEST.RUNNER.register( "[ADMIN] identification : révélations partielles cumulées (union, cases déjà révélées cochées+grisées)", function () {
+    let _store = {
+        "characters": {
+            "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [ { "kind": "weapon", "value": "Dague (Puissance d'arme +1, Enflammée)", "unidentified": true, "revealed_parts": [ "Puissance d'arme +1" ] } ], "loot": [] } }
+        },
+        "identify_requests": {
+            "req-9": { "character": "perso-1", "character_name": "Perso 1", "stuff_uuid": "weapon__Dague (Puissance d'arme +1, Enflammée)", "item": "Dague", "status": "pending", "createdAt": { "toMillis": function () { return 9; } } }
+        }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.renderIdentifyRequests();
+        return TEST.wait( 250 );
+    } ).then( function () {
+        let _row    = document.querySelector( "#identify-list .identify-row" );
+        TEST.ASSERT.notNull( _row, "La demande est listée" );
+        if ( !_row ) { return; }
+        let _checks = _row.querySelectorAll( ".identify-part-check" );
+        TEST.ASSERT.equal( _checks.length, 2, "2 runes proposées, obtenues : " + _checks.length );
+        TEST.ASSERT.ok( _checks[ 0 ].checked && _checks[ 0 ].disabled, "La rune déjà révélée est cochée + grisée (pas tout à ré-identifier), obtenu : checked=" + _checks[ 0 ].checked + " disabled=" + _checks[ 0 ].disabled );
+        TEST.ASSERT.ok( _row.querySelector( ".identify-part.already-revealed" ) !== null, "La rune déjà révélée porte la classe already-revealed" );
+        TEST.ASSERT.ok( !_checks[ 1 ].checked && !_checks[ 1 ].disabled, "La rune restante reste à cocher" );
+        // le joueur redemande : on coche la seconde rune et « Révéler la sélection »
+        TEST_setChecked( _checks[ 1 ], true );
+        _row.querySelectorAll( "button" )[ 0 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _st = _store.characters[ "perso-1" ].save.stuffs[ 0 ];
+        TEST.ASSERT.equal( JSON.stringify( _st.revealed_parts ), JSON.stringify( [ "Puissance d'arme +1", "Enflammée" ] ), "UNION : les runes déjà révélées sont conservées (pas écrasées), obtenu : " + JSON.stringify( _st.revealed_parts ) );
+        TEST.ASSERT.equal( _st.unidentified, false, "Toutes les runes révélées = révélation totale (unidentified=false), obtenu : " + _st.unidentified );
+        TEST.ASSERT.ok( !_store.identify_requests[ "req-9" ], "La demande est supprimée après réponse" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
 } );

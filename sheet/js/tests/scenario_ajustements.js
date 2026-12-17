@@ -75,9 +75,12 @@ TEST.RUNNER.register( "[AJUSTEMENTS] onglet = une section par catégorie avec sa
             // en champ libre sinon ; l'explication reste toujours libre
             let _expected_selectors     = ( _kind_data.value_picker === "input" ) ? 0 : ( _kind_data.value_picker === "mastery" ? 2 : ( _kind_data.value_picker === "attack" ? 2 : 1 ) );
             TEST.ASSERT.equal( _section.querySelectorAll( ".single-select-container" ).length, _expected_selectors, "La section " + _kind_data.key + " devrait porter " + _expected_selectors + " sélecteur de valeur, obtenu : " + _section.querySelectorAll( ".single-select-container" ).length );
-            let _expected_inputs        = ( _kind_data.value_picker === "input" ) ? 2 : ( ( _kind_data.value_picker === "speed" || _kind_data.value_picker === "skill_bonus" ) ? 2 : ( _kind_data.value_picker === "attack" ? 3 : 1 ) );
+            let _expected_inputs        = ( _kind_data.value_picker === "input" ) ? 3 : ( ( _kind_data.value_picker === "speed" || _kind_data.value_picker === "skill_bonus" ) ? 3 : ( _kind_data.value_picker === "attack" ? 4 : 2 ) );
             TEST.ASSERT.equal( _section.querySelectorAll( ".adjustments-add-input" ).length, _expected_inputs, "La section " + _kind_data.key + " devrait porter " + _expected_inputs + " champ(s) libre(s), obtenu : " + _section.querySelectorAll( ".adjustments-add-input" ).length );
             TEST.ASSERT.notNull( _section.querySelector( ".adjustments-add-button" ), "La section " + _kind_data.key + " devrait porter son bouton d'ajout" );
+            let _level_input            = _section.querySelector( '.adjustments-add-row [data-name="adjustment-level"]' );
+            TEST.ASSERT.notNull( _level_input, "La ligne d'ajout de " + _kind_data.key + " devrait porter le champ niveau" );
+            TEST.ASSERT.equal( _level_input ? _level_input.value : null, "1", "Le niveau de déclenchement par défaut est 1, obtenu : " + ( _level_input && _level_input.value ) );
         }
         // Les sélecteurs portent les listes du domaine
         let _known_languages_count         = RACES.getKnownLanguages().length;
@@ -1202,4 +1205,112 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ajout sens = sélecteur des sens connus + a
         TEST.ASSERT.isNull( _pane.querySelector( ".adjustments-section[data-kind='sense'] .adjustments-entry[data-value='" + _target_sense + "']" ), "L'entrée sens devrait etre retiree apres le clic sur son bouton de retrait" );
         TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "sense" ).indexOf( _target_sense ) === -1, "Le retrait devrait retirer le sens ajouté, sens restants : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "sense" ) ) );
     } );
+} );
+
+TEST.RUNNER.register( "[AJUSTEMENTS] niveau de déclenchement (défaut 1) : filtre par niveau du personnage, édition sur l'entrée, save/load, entrée grisée tant que inactif", function () {
+    TEST.RESET.sheet();
+    TEST_openRacePopup();
+    let _promise = TEST.clickTab( "body > .popup", "Elfe" ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+        return TEST_AjouterClasse( "Magicien" );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getLevel(), 1, "Pré-condition : Magicien niveau 1, obtenu : " + _character.getLevel() );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane        = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _section     = _pane.querySelector( ".adjustments-section[data-kind='sense']" );
+        let _level_input = _section.querySelector( '[data-name="adjustment-level"]' );
+        TEST.ASSERT.notNull( _level_input, "La ligne d'ajout porte le champ niveau" );
+        _level_input.value = "5";
+        _section.querySelector( ".single-select-option[data-value='Odorat']" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _pane    = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _section = _pane.querySelector( ".adjustments-section[data-kind='sense']" );
+        _section.querySelector( '[data-name="adjustment-explanation"]' ).value = "Don du niveau 5";
+        _section.querySelector( ".adjustments-add-button" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _saved     = _character.getDataToSave();
+        let _found     = null;
+        ( _saved.adjustments || [] ).forEach( function ( a ) { if ( a.kind === "sense" && a.value === "Odorat" ) { _found = a; } } );
+        TEST.ASSERT.notNull( _found, "L'ajustement sens est dans le save" );
+        TEST.ASSERT.equal( _found ? _found.level : null, 5, "Le save porte level=5, obtenu : " + ( _found && _found.level ) );
+        TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "sense", _character ).indexOf( "Odorat" ) === -1, "Niveau 1 : le sens niveau 5 est INACTIF (filtré), sens actifs : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "sense", _character ) ) );
+        TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "sense" ).indexOf( "Odorat" ) !== -1, "Sans filtre (affichage onglet), l'entrée est bien là" );
+        let _pane  = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _entry = _pane.querySelector( ".adjustments-section[data-kind='sense'] .adjustments-entry[data-value='Odorat']" );
+        TEST.ASSERT.notNull( _entry, "L'entrée est rendue" );
+        TEST.ASSERT.ok( _entry && _entry.classList.contains( "adjustments-entry--inactive" ), "Entrée grisée tant que le niveau 5 n'est pas atteint" );
+        TEST.ASSERT.equal( _entry ? _entry.querySelector( ".adjustments-entry-level" ).value : null, "5", "L'entrée porte son niveau éditable (5)" );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME ).then( function () { return TEST.wait(); } ).then( function () {
+            let _general = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
+            TEST.ASSERT.isNull( TEST_ancestryInfoEntry( _general, "Odorat" ), "Niveau 1 : le sens niveau 5 n'apparaît PAS dans le Général" );
+            return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME );
+        } );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        for ( let i = 0; i < 4; i++ ) {
+            _character.doActionAfter( "event__level_up__take_level", { "param__class_name": "Magicien" } );
+        }
+        // re-rendu explicite de l'onglet actif (le niveau a changé)
+        _character.doActionAfter( "click_on__window_navigation__done", { "window_name": CHARACTER.AdjustmentsWindow.NAME } );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getLevel(), 5, "Pré-condition : niveau 5, obtenu : " + _character.getLevel() );
+        TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "sense", _character ).indexOf( "Odorat" ) !== -1, "Niveau 5 : le sens devient ACTIF" );
+        let _pane  = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _entry = _pane.querySelector( ".adjustments-section[data-kind='sense'] .adjustments-entry[data-value='Odorat']" );
+        TEST.ASSERT.ok( _entry && !_entry.classList.contains( "adjustments-entry--inactive" ), "Niveau 5 : l'entrée n'est plus grisée (re-rendue via event__adjustments__changed)" );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME ).then( function () { return TEST.wait(); } ).then( function () {
+            let _general = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
+            TEST.ASSERT.notNull( TEST_ancestryInfoEntry( _general, "Odorat" ), "Niveau 5 : le sens apparaît dans le Général" );
+            return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME );
+        } );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _pane      = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+        let _entry     = _pane.querySelector( ".adjustments-section[data-kind='sense'] .adjustments-entry[data-value='Odorat']" );
+        let _level_in  = _entry.querySelector( ".adjustments-entry-level" );
+        _level_in.value = "8";
+        _level_in.dispatchEvent( new Event( "change", { "bubbles": true } ) );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "sense", _character ).indexOf( "Odorat" ) === -1, "Niveau édité à 8 (courant 5) : l'ajustement redevient INACTIF" );
+        let _saved = _character.getDataToSave();
+        let _found = null;
+        ( _saved.adjustments || [] ).forEach( function ( a ) { if ( a.kind === "sense" && a.value === "Odorat" ) { _found = a; } } );
+        TEST.ASSERT.equal( _found ? _found.level : null, 8, "Le save porte le niveau édité (8), obtenu : " + ( _found && _found.level ) );
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        let _r = null;
+        _reloaded.getAdjustments().getEntriesByKind( "sense" ).forEach( function ( e ) { if ( e.value === "Odorat" ) { _r = e; } } );
+        TEST.ASSERT.notNull( _r, "save → load : l'entrée est relue" );
+        TEST.ASSERT.equal( _r ? _r.getLevel() : null, 8, "save → load : le niveau 8 est relu, obtenu : " + ( _r && _r.getLevel() ) );
+        TEST.ASSERT.ok( _r && !_r.isActiveAtLevel( 5 ) && _r.isActiveAtLevel( 8 ), "save → load : inactif au niveau 5, actif au niveau 8" );
+        let _legacy = new CHARACTER.Adjustment( "sense", "Odorat", "" );
+        TEST.ASSERT.equal( _legacy.getLevel(), 1, "Défaut : level 1 quand rien n'est passé, obtenu : " + _legacy.getLevel() );
+        TEST.ASSERT.ok( _legacy.isActiveAtLevel( 1 ), "Défaut : actif dès le niveau 1" );
+        CONTROLLER.Character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "sense", "param__adjustment__value": "Odorat" } );
+        return TEST.wait();
+    } ).then( function () {
+        // restaure l'état attendu par la suite des scénarios : feuille Elfe, sans classe
+        TEST.RESET.sheet();
+        TEST_openRacePopup();
+        return TEST.clickTab( "body > .popup", "Elfe" ).then( function () {
+            CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+            return TEST.wait();
+        } );
+    } );
+    return _promise;
 } );

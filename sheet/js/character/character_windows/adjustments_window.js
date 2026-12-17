@@ -26,6 +26,7 @@ CHARACTER.AdjustmentsWindow.prototype = {
         switch ( event_name ) {
             case "event__adjustment__add":
             case "event__adjustment__remove":
+            case "event__adjustments__changed":
                 this._refreshContent();
                 break;
             case "event__adjustment__toggle_selector": {
@@ -192,11 +193,30 @@ CHARACTER.AdjustmentsWindow.prototype = {
     },
 
     _buildEntry: function ( section, adjustment ) {
+        let character = CONTROLLER.Character.current_character;
+        let level_now = character ? character.getLevel() : 1;
+        let active    = adjustment.isActiveAtLevel( level_now );
         let entry = SERVICE.DOM.addElementTo(
-            SERVICE.DOM.createElement( "div", { class: "adjustments-entry", "data-kind": adjustment.kind, "data-value": adjustment.value } ),
+            SERVICE.DOM.createElement( "div", {
+                class      : "adjustments-entry" + ( active ? "" : " adjustments-entry--inactive" ),
+                "data-kind": adjustment.kind,
+                "data-value": adjustment.value,
+                "title"    : active ? "" : "Inactif tant que le niveau " + adjustment.level + " n'est pas atteint (niveau courant : " + level_now + ")"
+            } ),
             section
         );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "adjustments-entry-value" }, adjustment.value ), entry );
+        // Le niveau de déclenchement se modifie sur l'entrée même, comme
+        // l'explication : le changement part par le plat (kind et valeur lus
+        // sur le parent, niveau lu dans l'input, jamais inline)
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+            class   : "adjustments-entry-level",
+            type    : "number",
+            min     : "1",
+            value   : "" + adjustment.level,
+            title   : "Niveau à partir duquel cet ajustement s'applique",
+            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__adjustment__edit_level',{'param__adjustment__kind':this.parentNode.getAttribute('data-kind'),'param__adjustment__value':this.parentNode.getAttribute('data-value'),'param__adjustment__level':this.value})"
+        } ), entry );
         // L'explication reste modifiable sur l'entrée même, après création :
         // le changement part par le plat (kind et valeur lus sur le parent,
         // texte lu dans l'input au moment de l'événement, jamais inline)
@@ -282,6 +302,16 @@ CHARACTER.AdjustmentsWindow.prototype = {
             class      : "adjustments-add-input",
             placeholder: ADJUSTMENT.EXPLANATION_PLACEHOLDER,
             "data-name": "adjustment-explanation"
+        } ), add_row );
+        // Niveau de déclenchement de l'ajustement (défaut 1), lu au commit
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+            class      : "adjustments-add-input adjustments-add-level",
+            type       : "number",
+            min        : "1",
+            value      : "" + ADJUSTMENT.DEFAULT_LEVEL,
+            placeholder: "Niv.",
+            title      : "Niveau à partir duquel cet ajustement s'applique (défaut 1)",
+            "data-name": "adjustment-level"
         } ), add_row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
             class  : "adjustments-add-button",
@@ -541,6 +571,8 @@ CHARACTER.AdjustmentsWindow.prototype = {
             }
         }
         let explanation_input = section.querySelector( '[data-name="adjustment-explanation"]' );
+        let level_input       = section.querySelector( '[data-name="adjustment-level"]' );
+        let level             = level_input ? ADJUSTMENT.parseLevel( level_input.value ) : ADJUSTMENT.DEFAULT_LEVEL;
         if ( value ) {
             let explanation = explanation_input ? explanation_input.value : "";
             // The picked values are consumed BEFORE the dispatch : the add
@@ -554,7 +586,8 @@ CHARACTER.AdjustmentsWindow.prototype = {
             CONTROLLER.Character.current_character.doActionAfter( "event__adjustment__add", {
                 "param__adjustment__kind"       : kind_key,
                 "param__adjustment__value"      : value,
-                "param__adjustment__explanation": explanation
+                "param__adjustment__explanation": explanation,
+                "param__adjustment__level"      : level
             } );
         }
     },

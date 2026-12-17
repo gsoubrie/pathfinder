@@ -93,6 +93,11 @@
     color: var(--c-text-muted);
 }
 
+/* ligne entièrement prise par le personnage courant : « sac à dos » en vert */
+.notes-loot-line.taken.mine .notes-loot-line-text {
+    color: var(--c-ok);
+}
+
 .notes-loot-line-text {
     flex: 1 1 160px;
 }

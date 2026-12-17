@@ -45,6 +45,7 @@ CHARACTER.SpellsWindow.prototype = {
             // choix : la zone Tours de magie suit (compte N / max)
             case "event__adjustment__add":
             case "event__adjustment__remove":
+            case "event__adjustments__changed":
                 this._refreshContent();
                 return;
             // L'ouverture du sélecteur d'un emplacement est un geste d'interface :

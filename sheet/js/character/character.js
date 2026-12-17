@@ -124,7 +124,8 @@ CHARACTER.Current.prototype = {
                 params[ "param__characteristics__object" ]   = this.getCharacteristics();
                 this.getObjectByKey( params[ "param__property" ] ).doActionAfter( event_name, params );
                 // La classe posée/retirée change le niveau : les jetons de
-                // primes des paliers suivent
+                // primes des paliers suivent (PAS de broadcast fenêtres ici :
+                // le case tourne aussi au chargement, état partiel)
                 this._syncLevelBoostPools();
                 this.levels_history.buildSkills();
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
@@ -147,8 +148,10 @@ CHARACTER.Current.prototype = {
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 // Le niveau change : les jetons de primes du bloc correspondant
-                // suivent (règle standard ou alternative)
+                // suivent (règle standard ou alternative), et les ajustements
+                // filtrés par niveau aussi
                 this._syncLevelBoostPools();
+                this.windows.doActionAfterContentChildren( "event__adjustments__changed", { "param__current_character__object": this } );
                 break;
             case "event__level_up__remove_level":
                 params[ "param__current_character__object" ] = this;
@@ -183,6 +186,7 @@ CHARACTER.Current.prototype = {
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this._syncLevelBoostPools();
+                this.windows.doActionAfterContentChildren( "event__adjustments__changed", { "param__current_character__object": this } );
                 break;
             case "event__level__toggle":
                 params[ "param__current_character__object" ] = this;
@@ -192,6 +196,7 @@ CHARACTER.Current.prototype = {
                     this.computeTotalLife();
                     this._broadcastHealthMaxChanged();
                     this.windows.doActionAfterContentChildren( event_name, params );
+                    this.windows.doActionAfterContentChildren( "event__adjustments__changed", { "param__current_character__object": this } );
                 }
                 break;
             // La règle des primes de paliers (standard / alternative) change :
@@ -270,6 +275,7 @@ CHARACTER.Current.prototype = {
             }
             case "event__adjustment__add":
             case "event__adjustment__remove":
+            case "event__adjustment__edit_level":
                 this.adjustments.doActionAfter( event_name, params );
                 // La grille des caractéristiques consomme les boosts de
                 // l'onglet : sa colonne Autre et la valeur finale suivent
@@ -471,9 +477,18 @@ CHARACTER.Current.prototype = {
                     notify( "untrained", info ? info.skill_label : "" );
                     return;
                 }
+                // La demande part : l'objet passe « en attente de réponse MJ »
+                // (puce « Identification » + 🔄) — persisté dans le save poussé
+                // juste après ; l'admin clear le flag à sa réponse
+                stuff.setData( "identify_pending", true );
                 if ( REMOTE.Save.isConfigured() ) {
                     REMOTE.Save.whenAuth().then( function ( user ) {
-                        REMOTE.Save.createIdentifyRequest( self.uuid, self.getNameObject().getValue(), stuff.getUUID(), stuff.getDisplayName(), user, info ).then( function ( ok ) {
+                        // Le save part AVANT la demande (chaîné) : l'admin relit
+                        // save.stuffs pour révéler l'objet — il doit y figurer
+                        // même sans 💾 manuel (la prise de loot ne pousse pas)
+                        REMOTE.Save.push( self.uuid, self.getDataToSave(), self.getNameObject().getValue() ).then( function () {
+                            return REMOTE.Save.createIdentifyRequest( self.uuid, self.getNameObject().getValue(), stuff.getUUID(), stuff.getDisplayName(), user, info );
+                        } ).then( function ( ok ) {
                             notify( ok ? "sent" : "error", info.skill_label + " — jet envoyé : " + info.roll_total );
                         } );
                     } );
@@ -483,6 +498,11 @@ CHARACTER.Current.prototype = {
                 }
                 return;
             }
+            // Le 🔄 de la puce « Identification » (demande en attente) :
+            // relit le doc distant (même canal que le 🔄 global des notes)
+            case "event__stuff__identify_refresh":
+                this._reloadRemoteNotes();
+                return;
             case "event__stuff__add":
             case "event__stuff__remove":
 
@@ -684,7 +704,7 @@ CHARACTER.Current.prototype = {
         for ( let i = 0, _size_i = active.length; i < _size_i; i++ ) {
             names[ active[ i ].name ] = true;
         }
-        let manual     = this.getAdjustments().getValuesByKind( "feat" );
+        let manual     = this.getAdjustments().getValuesByKind( "feat", this );
         for ( let j = 0, _size_j = manual.length; j < _size_j; j++ ) {
             names[ manual[ j ] ] = true;
         }
@@ -1089,9 +1109,10 @@ CHARACTER.Current.prototype = {
             return;
         }
         REMOTE.Save.fetchDoc( this.uuid ).then( function ( doc ) {
-            let _remote_notes = doc && doc.save && doc.save[ "notes" ] ? doc.save[ "notes" ] : null;
-            let _remote_loot  = doc && doc.save && doc.save[ "loot" ] ? doc.save[ "loot" ] : null;
-            if ( !_remote_notes && !_remote_loot ) {
+            let _remote_notes  = doc && doc.save && doc.save[ "notes" ] ? doc.save[ "notes" ] : null;
+            let _remote_loot   = doc && doc.save && doc.save[ "loot" ] ? doc.save[ "loot" ] : null;
+            let _remote_stuffs = doc && doc.save && doc.save[ "stuffs" ] ? doc.save[ "stuffs" ] : null;
+            if ( !_remote_notes && !_remote_loot && !_remote_stuffs ) {
                 self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "notfound" } );
                 self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "notfound" } );
                 return;
@@ -1111,10 +1132,53 @@ CHARACTER.Current.prototype = {
             else {
                 self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "notfound" } );
             }
+            if ( _remote_stuffs ) {
+                // Les révélations faites côté admin (onglet Identification)
+                // remontent au 🔄 : seuls les flags unidentified / revealed_parts
+                // des entrées connues sont repris (unidentified / revealed_parts / identify_pending, voir _applyRemoteIdentifyFlags)
+                let _revealed = self._applyRemoteIdentifyFlags( _remote_stuffs );
+                for ( let i = 0, _size_i = _revealed.length; i < _size_i; i++ ) {
+                    self.windows.doActionAfterContentChildren( "event__stuff__identified", {
+                        "param__stuff__kind"   : _revealed[ i ].stuff.getKind(),
+                        "param__stuff__value"  : _revealed[ i ].stuff.value,
+                        "param__stuff__status" : _revealed[ i ].status
+                    } );
+                }
+            }
         } ).catch( function () {
             self.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "error" } );
             self.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "error" } );
         } );
+    },
+    // Propage les flags d'identification posés côté admin (révélation dans
+    // l'onglet Identification d'admin.html) sur les entrées locales : seuls
+    // unidentified / revealed_parts sont repris, adressés par uuid —
+    // l'inventaire local non sauvegardé est conservé. Retourne les entrées
+    // modifiées, avec le statut de la réponse MJ ({ "stuff": …, "status": … }).
+    _applyRemoteIdentifyFlags: function ( remote_stuffs ) {
+        let changed = [];
+        for ( let i = 0, _size_i = remote_stuffs.length; i < _size_i; i++ ) {
+            let st     = remote_stuffs[ i ];
+            let serial = ( st.serial === null || st.serial === undefined || st.serial === "" ) ? null : st.serial;
+            let uuid   = serial === null ? st.kind + "__" + st.value : st.kind + "__" + st.value + "__" + serial;
+            let local  = this.stuffs.getContentByUUID( uuid );
+            if ( !local ) {
+                continue;
+            }
+            let remote_unidentified = !!st.unidentified;
+            let remote_parts        = Array.isArray( st.revealed_parts ) ? st.revealed_parts : [];
+            let remote_pending      = !!st.identify_pending;
+            if ( local.isUnidentified() !== remote_unidentified || JSON.stringify( local.revealed_parts || [] ) !== JSON.stringify( remote_parts ) || local.isIdentifyPending() !== remote_pending ) {
+                local.setData( "unidentified", remote_unidentified );
+                local.setData( "revealed_parts", remote_parts );
+                local.setData( "identify_pending", remote_pending );
+                // total = revealed, partiel = partial, sinon réponse sans
+                // révélation (échec) = answered — retour à « À identifier »
+                let status = !remote_unidentified ? "revealed" : ( remote_parts.length ? "partial" : "answered" );
+                changed.push( { "stuff": local, "status": status } );
+            }
+        }
+        return changed;
     },
     // Relit save.loot du document Firestore (bouton 🔄 de la section loot) :
     // même fusion que les notes, puis les claims distants de chaque entrée
@@ -1270,7 +1334,7 @@ CHARACTER.Current.prototype = {
     // The chosen deity: { name, uuid } from the validated class line of the
     // Progression, overridden by a manual "deity" adjustment when it exists
     getDeityChoice    : function () {
-        let params = { "param__deity_choice": null };
+        let params = { "param__deity_choice": null, "param__current_character__object": this };
         this.doActionAfter( "event__get__deity_choice", params );
         return params[ "param__deity_choice" ];
     },

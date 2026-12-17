@@ -737,6 +737,9 @@ LOOT.RESTANT                     = " restant";
 LOOT.CLAIM_ERROR                 = "Claim indisponible (réseau ou règles Firestore) — rien n'a été pris";
 LOOT.TO_BACKPACK                 = " → sac à dos";
 LOOT.TO_PURSE                    = " → bourse";
+// Libellés de la LIGNE loot quand elle est entièrement prise par le perso (« Dague — sac à dos »)
+LOOT.IN_BACKPACK_LABEL           = " — sac à dos";
+LOOT.IN_PURSE_LABEL              = " — bourse";
 LOOT.CLEANED_FEEDBACK            = "Loot nettoyé.";
 LOOT.RELOAD_FEEDBACK_OK          = "Loot rechargé depuis Firestore";
 LOOT.RELOAD_FEEDBACK_OFFLINE     = "Firestore non configuré";

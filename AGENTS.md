@@ -45,17 +45,35 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `run_headless_tests.ps1 -Page admin-tests.html`). Rôle : onglet « Administration » (liste de tous les documents
   Firestore `characters` : nom, niv, classe, ascendance, propriétaire, maj) + un
   onglet par personnage (iframe lazy `index.html?id=<uuid>`, src posée seulement
-  à l'ouverture de l'onglet). Onglets de la page : Administration, Notes,
+  à l'ouverture de l'onglet). La base se charge automatiquement à la connexion
+  (plus de bouton « Charger la base ») et **la sélection du panneau latéral =
+  onglets ouverts** (2026-12-17) : cocher un personnage (case,
+  « tout » ou chip de groupe) ouvre son onglet en haut — mais **décocher ne le
+  ferme PAS** (sélection et onglets ouverts ne sont pas liés ; fermeture d'un
+  onglet = × uniquement, « Tout réafficher » rouvre sans toucher à la sélection).
+  Une chip **« Tous »** en tête des chips charge toute la base (persos hors
+  groupes compris). Le tableau Administration n'ouvre plus d'onglet (clic sur
+  le nom retiré). Onglets de la page : Administration, Notes,
   Template de Loot, Tirages, Identification (détails dans les sections ci-dessous).
   **Panneau latéral gauche fixe** (`#sel-panel`, dans un `.admin-body` flex
   avant `#tab-panes`, commun à TOUS les onglets) : liste cochable des
-  personnages (`.sel-item` = case + nom + « niv X · classe », même sélection
-  `selected` que le tableau de l'onglet Administration — synchronisée via
-  `_renderTable` / `_renderSelList` / `_renderCount`), case « tout »
-  (`#sel-check-all`, `toggleAll(el)` lit la case cliquée), chips Groupes
-  (sélection rapide uniquement — la gestion des groupes se fait dans
-  l'onglet Administration, voir section Groupes), compteur « N/M cochés »
-  (`#sel-count`).
+  personnages — **affichée seulement pour le groupe choisi** (2026-12-17 :
+  au chargement le panneau montre un placeholder `.sel-empty`, aucun `.sel-item`
+  tant qu'aucune chip de groupe n'est cliquée ; la liste = les membres présents
+  du groupe, filtrés par la recherche). `.sel-item` = case + nom + « niv X ·
+  classe », même sélection `selected` que le tableau de l'onglet Administration
+  — le **tableau Administration aussi n'affiche que le groupe choisi**
+  (placeholder `.table-empty` sans groupe). Clic chip = affiche le
+  groupe et coche ses membres (ouvre leurs onglets) ; re-clic sur la chip active
+  = masque la liste SEULEMENT (sélection et onglets conservés). « tout » (panneau
+  ET tableau) scopé à la liste affichée, désactivé sans liste. Colonne Classe lue
+  dans `save.classes[0].name` (clé du save).
+  (2026-12-17 : le head du panneau latéral est supprimé — plus de
+  `#sel-check-all` / `#sel-count` côté panneau, le « tout » `#check-all` et
+  le compteur `#selection-count` du tableau suffisent), chips Groupes en
+  colonne les unes sous les autres (sélection rapide uniquement — la
+  gestion des groupes se fait dans l'onglet Administration, voir section
+  Groupes).
   La recherche d'en-tête filtre tableau ET panneau latéral (`onSearch` →
   `_renderCount`). Pas de login/mdp requis côté front : panneau 🔑
   caché, connexion Firebase email/mdp via `REMOTE.Save.whenAuth()`. Fermeture
@@ -405,6 +423,22 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   `updateData`). Statuts notifiés : revealed / sent / untrained / denied /
   error. Tests : `scenario_identification.js` (popup 2 étapes + jet +
   revealed_parts) et `scenario_admin.js` (sélection / tout / échec).
+- **Affichage des cartes d'objets & identification (2026-12-17)** : les
+  traits d'une entrée sont SUR LEUR PROPRE LIGNE sous le nom
+  (`.stuffs-col-object` wrappe, `.stuffs-entry-traits` en `flex: 1 1 100%` —
+  un nom long reste lisible même avec beaucoup de traits). Puce
+  d'identification : « À identifier » (clic = envoi de la demande) tant
+  qu'aucune demande n'est en attente ; « Identification » + bouton 🔄
+  (`event__stuff__identify_refresh` → `_reloadRemoteNotes`, même canal que le
+  🔄 global) tant que `identify_pending=true` (posé au commit, persisté dans
+  le save poussé, clear par l'admin à sa réponse : `revealIdentify` /
+  `failIdentify` posent `identify_pending=false`). Réponse admin : total =
+  `unidentified=false` (puce disparaît) ; partiel = `revealed_parts` posées,
+  l'objet reste non identifié et affiche « Magique » + les runes révélées ;
+  échec = rien, retour à « À identifier ». Le trait « Magique » (classe
+  `stuffs-entry-trait--magic`) est cliquable → `event__show_information__item`
+  (fiche de l'objet = infos récupérées). Statuts `event__stuff__identified` :
+  revealed / partial / answered / sent / untrained / denied / error.
 - Sujet « Divinités » de la Bibliothèque (puce en dernier, 2026-12-03) :
   liste alphabétique des entrées `deity` du compendium (`OBJECT.getKnownDeities`),
   carte = tag Divinité + key line « Domaines : … — Arme : … — Font : … —
@@ -1710,7 +1744,22 @@ portent des apostrophes). Événements `event__adjustment__add`/`remove`
 `data-value`). Le `ManualEntries` du Round 36 est SUPPLANTÉ et supprimé
 (aucun save réel ne porte extra_*) : la zone du Général devient LECTURE
 SEULE et CONSOMME `getValuesByKind` (langues, sens, modes de vitesse — la
-marche de la race en tête). Scénarios : `scenario_ajustements.js` (RESET +
+marche de la race en tête).
+- **Niveau de déclenchement des ajustements (2026-12-17)** : chaque entrée
+  `CHARACTER.Adjustment` porte un `level` (défaut `ADJUSTMENT.DEFAULT_LEVEL = 1`,
+  `ADJUSTMENT.parseLevel`, persisté dans le save, éditable sur l'entrée via
+  `event__adjustment__edit_level`). Filtre CENTRAL : `getEntriesByKind` /
+  `getValuesByKind` / `getBonusBySlot` prennent le personnage en 2e argument
+  et ne retiennent que les entrées actives (`entry.isActiveAtLevel(`
+  `character.getLevel()`)` — une feuille sans classe compte niveau 1). Tous
+  les consommateurs passent leur `character_object` (Général, Combat,
+  cantrips, caractéristiques, maîtrises via `param__current_character__object`).
+  L'onglet Ajustements affiche TOUTES les entrées (sans filtre) avec leur
+  niveau éditable, grisées (`.adjustments-entry--inactive`) tant que le seuil
+  n'est pas atteint ; la ligne d'ajout porte le champ niveau
+  (`data-name="adjustment-level"`, défaut 1). Au changement de niveau
+  (take/remove level, toggle, classe posée), le personnage broadcaste
+  `event__adjustments__changed` aux fenêtres consommatrices. Scénarios : `scenario_ajustements.js` (RESET +
 Elfe : 6 sections, ajout langue avec explication + save + affichage
 Général en lecture + retrait, save → load), `scenario_onglets`/`reset`
 (6 fenêtres + libellé Ajustements), la zone d'ascendance asserte
@@ -3920,3 +3969,15 @@ Run : 265 OK / 0 ECHEC ×2.
 Round 120 = ONGLET NOTES EN LISTE TRIABLE AVEC RECHERCHE (port du POC C:\dev\poc\onglet-notes validé par l’utilisateur : « fais ce que tu m’as montré dans le poc »). La vue par sections disparaît : liste plate en grille partagée en-tête/lignes (Catégorie 150px / Titre / Aperçu / actions), en-têtes Catégorie et Titre cliquables (▲▼, tri localeCompare « fr », catégorie triée au secondaire par titre), bouton « Ordre d’ajout » pour revenir à l’ordre du conteneur. Puces de filtre par catégorie avec compte (« Toutes (N) » + une puce par catégorie, dans l’ordre d’apparition). Recherche full-text façon Bibliothèque : un champ + « + », commit par Entrée OU le bouton (claviers virtuels), chaque filtre posé devient un tag retirable par sa ×, un tag matche catégorie OU titre OU texte complet (toLowerCase + indexOf), les tags se combinent en ET ; états « Rien ici pour le moment » (vide) et « Aucune note ne correspond aux filtres posés » (filtré à zéro). Clic sur une ligne = dépliage du texte complet en pleine largeur (la roue ⚙ et la croix × gardent leurs handlers inline sur data-uuid, le bus stoppe la propagation). L’état de vue (tri, filtre, tags, ligne dépliée) vit sur l’instance de la fenêtre et survit aux re-rendus (ajout/retrait/édition, activation de l’onglet), comme la Bibliothèque. La popup d’édition (note-edit-popup.js) est inchangée. UI de la fenêtre en addEventListener direct sur son propre DOM (pattern Bibliothèque), seuls ajout/retrait/édition passent par le bus. Media query < 720px : la colonne aperçu se replie, les actions passent en 3e colonne. Fichiers : constant-notes.js (nouvelles constantes), notes_window.js (réécrit), sheet_notes.css (bloc sections remplacé), scenario_notes.js (8 tests : page vide, ajout+dépliage, tri, filtre, recherche tags, édition, retrait, save/load). Run headless : 310 OK / 0 ECHEC ×3 (300 avant, +10 assertions notes).
 
 Round 121 = SUPPRESSION DU SEUL LABEL « PARTAGÉ » (décision utilisateur 2026-12-10, précisée après un premier passage trop large finalement annulé : la fonctionnalité de partage en écriture RESTE — membres, demandes d'accès, section Partage de la popup 💾, collections users/access_requests et règles Firestore inchangées). Seul le badge « Partagé » à côté du 💾 disparaît : `remote_access` vaut toujours owner/member/readonly/local et un membre garde le 💾 actif, mais aucun badge n'est posé en member (character-controller.js) ; le badge « Lecture seule » est conservé en readonly. Test : scenario_partage.js, boot membre = remote_access member + 💾 actif + AUCUN badge.
+
+Round 122 = NOTIFICATION LOOT : LIGNE ENTIÈREMENT PRISE PAR LE PERSO = « sac à dos » EN VERT (demande utilisateur 2026-12-17 sur test2 : « 0× Dague — à identifier — pris par test2 » + ligne « Pris : … » séparée → « Dague — à identifier — sac à dos » en vert). Dans notifications_window.js `_buildLootLine` : à 0 restant, si aucun claim lu (prise locale) OU mon nom (`getNameObject().getValue() || getUUID()`, même repli que character.js à la prise) est dans les claimants → texte « <item> — à identifier — sac à dos » (LOOT.IN_BACKPACK_LABEL) + classes `taken mine` ; sinon inchangé « 0× … — pris par X ». Idem ligne argent (`_buildLootCoinsLine`) : « Argent : <total> — bourse » (LOOT.IN_PURSE_LABEL) + `mine`. CSS sheet_notifications.css : `.notes-loot-line.taken.mine .notes-loot-line-text { color: var(--c-ok) }`. Le feedback « Pris : N× … → sac à dos » (`loot_success`) est MASQUÉ quand la ligne visée est entièrement prise (la fenêtre stocke la ligne visée dans `loot_success_line`, test `_lootLineEmptied`) — il reste affiché sur une prise partielle. Tests : scenario_loot.js (prise offline « Flèche — sac à dos » + mine + plus de `.notes-loot-success` ; claim serveur : « Tout » sur le restant → « sac à dos », la ligne de Milo reste « pris par Milo »), scenario_identification.js (ligne « ! » → « Dague — à identifier — sac à dos »).
+
+Round 123 = RUNES À PART COMME LES TRAITS (demande utilisateur 2026-12-17 : « Dague (Puissance d'arme +1) » affichait tout le nom ; les runes doivent être des chips à part, comme les traits, et visibles dans la configuration de l'objet). Nouveaux helpers constant-stuff.js : `STUFFS.isRuneLabel(label)` (cache paresseux des entrées dataset nommées « X (rune) ») et `STUFFS.splitRunesOf(name)` → { item, bonuses, runes, free } — un nom qui EST une entrée dataset reste entier (« Huile (1/2 l) »), idem si la base est inconnue (nom libre) ; seule une parenthèse dont la base est dans le dataset est découpée (runes reconnues vs bonus libres). Carte (stuffs_window.js `_addObjectCell`) : le nom n'affiche que le modèle de base (`splitRunesOf().item`, infobulle = nom complet quand identifié), la box `.stuffs-entry-runes` (flex 1 1 100%, propre ligne comme `.stuffs-entry-traits`) porte les runes en chips `.stuffs-entry-rune` dorées cliquables → `event__show_information__item` avec `data-rune` = « X (rune) » (les runes sont des entrées dataset avec leur propre fiche) ; bonus libres = chip neutre `--free` ; non identifié = box absente, révélation partielle = runes révélées + chip « … » (`--hidden`), le trait « Magique » reste dans la box traits. Popup d'édition (stuff-edit-popup.js) : ligne « Runes » en lecture seule (le nom ne se renomme pas) avec les mêmes chips. CSS sheet_stuffs.css : `.stuffs-entry-runes/.stuffs-entry-rune(--free/--hidden)`. Tests : scenario_identification.js (non identifié = pas de box runes ; partiel = base + runes révélées + « … » hors des traits ; nouveau test : identifié = base + chips, clic chip = popup « stuff__Puissance d'arme +1 (rune) », popup édition = ligne Runes).
+
+Round 124 = NOM « NORMAL » TANT QUE NON IDENTIFIÉ (demande utilisateur 2026-12-17 : « Arc du tueur de soleil » ne doit pas s'écrire avant identification complète, et pas tous les tags en dessous — l'objet reste « un arc normal »). Nouveau helper `STUFFS.mundaneNameOf(name)` (constant-stuff.js) : nom composé de runes -> modèle de base (« Dague (Puissance d'arme +1) » -> « Dague ») ; entrée nommée magique (trait Magique/Artefact/Unique) -> premier mot du nom (« Arc du tueur de soleil » -> « Arc », « Dague empoisonnée » -> « Dague ») ; entrée mundane ou exacte (« Huile (1/2 l) ») -> inchangé. `CHARACTER.Stuff.getCardName()` (stuff.js) : non identifié -> mundaneNameOf, identifié -> splitRunesOf().item. Carte (stuffs_window.js) : la valeur affichée ET l'infobulle d'équip (`_computeEquipTitle`) passent par getCardName() (plus de fuite du nom réel en tooltip) ; non identifié = AUCUN trait scrapé affiché (seule la puce « À identifier », + « Magique » en révélation partielle). Ligne loot « ! » (notifications_window.js) : mundaneNameOf. Tests : scenario_identification.js (dague empoisonnée -> « Dague » + plus aucun tag ; nouveau test artefact arc : « Arc » + 1 seule puce + pas de runes + pas de fuite title, puis unidentified=false -> nom réel + 2 chips runes + traits artefact).
+
+Round 125 = PLUS DE « — à identifier » DANS LES NOTIFICATIONS LOOT (demande utilisateur 2026-12-17 : le suffixe restait périmé une fois l'objet révélé). `_buildLootLine` (notifications_window.js) n'ajoute plus le suffixe « — à identifier » (ni branche normale ni branche « sac à dos ») : la ligne affiche juste le nom (nom « normal » mundaneNameOf si envoyée « ! ») — « 2× Dague », « Dague — sac à dos ». Le marqueur « à identifier » reste sur la CARTE de l'objet (puce « À identifier » de l'onglet Équipement) et dans les badges admin des templates (LOOT.lineBadge, inchangé). Tests : scenario_identification.js (ligne « 2× Dague », prise « Dague — sac à dos »).
+
+Round 126 = BOUTON 🔄 DANS LE PANNEAU IDENTIFICATION ADMIN (demande utilisateur 2026-12-17 : obligé de changer d'onglet pour voir les nouvelles demandes). Bouton `#identify-refresh` (« 🔄 Relire ») dans la rangée d'actions de `pane-identify` (admin.html + admin-tests.html), appelle `ADMIN.Main.refreshIdentify()` (exposé dans l'API admin.js) -> `renderIdentifyRequests(true)` : relecture Firestore de `identify_requests` SANS changer d'onglet, et au relu manuel le feedback affiche le compte (« 2 demandes en attente. » / « Aucune demande en attente (relecture faite). »). Le rendu à l'activation d'onglet reste inchangé (appel sans argument). Tests : scenario_admin.js (bouton présent au boot ; clic 🔄 = liste relue + feedback du compte).
+
+Round 127 = RÉVÉLATIONS PARTIELLES CUMULÉES (bug utilisateur 2026-12-17 : « si j'ai identifié qu'une partie, quand je redemande j'ai encore tout à identifier — les parties identifiées ne sont pas sauvegardées ? »). Cause : `revealIdentify` mode « parts » (admin.js) ÉCRASAIT `st.revealed_parts` par les seules cases cochées de la nouvelle demande. Correctif : UNION — `merged = revealed_parts existants + cochées nouvelles`, `st.unidentified = merged.length < all.length` (sélection complète = révélation totale). Et `renderIdentifyRequests` lit aussi `st.revealed_parts` du save (`row.revealed`) : `_renderIdentifyRow` pré-coche + désactive (classe `already-revealed`, CSS admin.css) les runes déjà révélées, pour ne plus tout proposer à ré-identifier. Côté joueur inchangé (`_applyRemoteIdentifyFlags` reprend unidentified/revealed_parts du save distant au 🔄). Test : scenario_admin.js nouveau cas « révélations partielles cumulées » (case déjà révélée cochée+grisée, seconde révélation = union des 2 runes, unidentified=false quand tout est révélé).

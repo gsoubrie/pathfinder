@@ -144,6 +144,15 @@ ADJUSTMENT.MASTERY_RANKS = [ "Q", "E", "M", "L" ].map( function ( short ) {
 
 ADJUSTMENT.EXPLANATION_PLACEHOLDER = "Source ou explication";
 
+// Niveau de déclenchement d'un ajustement (défaut 1) : l'ajustement ne
+// s'applique que quand le niveau du personnage atteint ce seuil
+ADJUSTMENT.DEFAULT_LEVEL = 1;
+
+ADJUSTMENT.parseLevel = function ( value ) {
+    let parsed = parseInt( value, 10 );
+    return ( !isNaN( parsed ) && parsed >= 1 ) ? parsed : ADJUSTMENT.DEFAULT_LEVEL;
+};
+
 /**
  * @param {string} kind_key  Category key, ex: "language"
  * @returns {Object|null}    The kind data { key, label, value_placeholder }

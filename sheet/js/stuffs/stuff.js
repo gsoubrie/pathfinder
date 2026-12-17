@@ -29,6 +29,7 @@ CHARACTER.Stuff.prototype = {
         // tant que le MJ ne l'a pas révélé (voir event__stuff__identify)
         this.unidentified    = !!unidentified;
         this.revealed_parts  = [];
+        this.identify_pending = false;
         this.current_hp      = current_hp !== null && current_hp !== undefined && !isNaN( parseInt( current_hp, 10 ) ) ? parseInt( current_hp, 10 ) : null;
         this.characteristics = {};
         let characteristics_to_read = characteristics || {};
@@ -51,6 +52,10 @@ CHARACTER.Stuff.prototype = {
     isUnidentified: function () {
         return !!this.unidentified;
     },
+    // Une demande d'identification est en attente de la réponse du MJ
+    isIdentifyPending: function () {
+        return !!this.identify_pending;
+    },
     // The name as DISPLAYED : an unidentified magic item shows its base model;
     // partially revealed runes (revealed_parts, posées par le MJ) appear with a
     // "…" for the rest, the full name only when everything is revealed
@@ -68,6 +73,15 @@ CHARACTER.Stuff.prototype = {
             return this.value;
         }
         return parts.item + " (" + revealed.join( ", " ) + ", …)";
+    },
+    // The name as shown on the card : while unidentified, the mundane base
+    // ("Arc du tueur de soleil (...)" -> "Arc") ; identified, the base model
+    // (the runes are chips apart)
+    getCardName: function () {
+        if ( this.isUnidentified() ) {
+            return STUFFS.mundaneNameOf( this.value );
+        }
+        return STUFFS.splitRunesOf( this.value ).item;
     },
     isConsumable: function () {
         return STUFFS.isConsumable( this.value );
@@ -147,8 +161,9 @@ CHARACTER.Stuff.prototype = {
             "characteristics": this.characteristics,
             "slot"           : this.slot,
             "current_hp"     : this.current_hp,
-            "unidentified"    : this.unidentified,
-            "revealed_parts"  : this.revealed_parts
+            "unidentified"     : this.unidentified,
+            "revealed_parts"   : this.revealed_parts,
+            "identify_pending" : this.identify_pending
         };
     },
     //********************************************  UPDATE DATA   **************************************************//
@@ -184,6 +199,9 @@ CHARACTER.Stuff.prototype = {
                 break;
             case "revealed_parts":
                 this.revealed_parts = Array.isArray( value ) ? value.filter( function ( p ) { return !!p; } ) : [];
+                break;
+            case "identify_pending":
+                this.identify_pending = !!value;
                 break;
             case "current_hp": {
                 let parsed_hp = parseInt( value, 10 );

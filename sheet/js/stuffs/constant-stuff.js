@@ -496,6 +496,66 @@ STUFFS.splitNameParts = function ( name ) {
     return { "item": m[ 1 ], "bonuses": m[ 2 ].split( ", " ) };
 };
 
+// The known runes of the dataset : the entries named "X (rune)" (label "X")
+STUFFS._runes_cache = null;
+STUFFS.isRuneLabel = function ( label ) {
+    if ( STUFFS._runes_cache === null ) {
+        STUFFS._runes_cache = {};
+        for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
+            let m = STUFFS[ i ] && STUFFS[ i ].name ? String( STUFFS[ i ].name ).match( /^(.+) \(rune\)$/ ) : null;
+            if ( m ) {
+                STUFFS._runes_cache[ m[ 1 ] ] = true;
+            }
+        }
+    }
+    return !!STUFFS._runes_cache[ String( label || "" ) ];
+};
+
+// Split a rune-composed name apart from its base model :
+// "Dague (Puissance d'arme +1, de feu)" -> { item: "Dague",
+//   bonuses: [ "Puissance d'arme +1", "de feu" ], runes: [ "Puissance d'arme +1" ],
+//   free: [ "de feu" ] }
+// A name that IS a dataset entry stays whole ("Huile (1/2 l)") ; a
+// parenthesized name whose base is unknown stays whole too (free-named)
+STUFFS.splitRunesOf = function ( name ) {
+    let str   = String( name || "" );
+    let entry = STUFFS.getByName( str );
+    if ( entry && entry.name === str ) {
+        return { "item": str, "bonuses": [], "runes": [], "free": [] };
+    }
+    let m = str.match( /^(.+) \(([^()]+)\)$/ );
+    if ( m && m[ 1 ].trim() && STUFFS.getByName( m[ 1 ].trim() ) ) {
+        let base    = m[ 1 ].trim();
+        let bonuses = m[ 2 ].split( ", " ).map( function ( x ) { return x.trim(); } ).filter( function ( x ) { return !!x; } );
+        let runes   = [];
+        let free    = [];
+        for ( let i = 0, _size_i = bonuses.length; i < _size_i; i++ ) {
+            ( STUFFS.isRuneLabel( bonuses[ i ] ) ? runes : free ).push( bonuses[ i ] );
+        }
+        return { "item": base, "bonuses": bonuses, "runes": runes, "free": free };
+    }
+    return { "item": str, "bonuses": [], "runes": [], "free": [] };
+};
+
+// The name shown while an item is NOT (fully) identified : the mundane base.
+// A rune-composed name strips to its base model ("Dague (Puissance d'arme +1)"
+// -> "Dague") ; a NAMED magic item (Magique / Artefact / Unique trait) hides
+// behind its type word ("Arc du tueur de soleil" -> "Arc", "Dague empoisonnée"
+// -> "Dague") — the full name only shows once identification is complete
+STUFFS.mundaneNameOf = function ( name ) {
+    let base  = STUFFS.splitRunesOf( name ).item;
+    let entry = STUFFS.getByName( base );
+    if ( entry && entry.name === base && entry.traits ) {
+        let special = entry.traits.indexOf( STUFF.MAGIC_TRAIT ) !== -1
+            || entry.traits.indexOf( "Artefact" ) !== -1
+            || entry.traits.indexOf( "Unique" ) !== -1;
+        if ( special ) {
+            return String( base ).split( " " )[ 0 ];
+        }
+    }
+    return base;
+};
+
 STUFFS.getByName = function ( name ) {
     // Exact name first, then the base name without a trailing " (…)" : the
     // loot/admin names compose a rune suffix ("Dague (Puissance d'arme +1)")

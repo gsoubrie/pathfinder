@@ -20,6 +20,8 @@ ADMIN.Main = (function () {
     let checked_preps = {};
     let groups        = [];
     let editing_group = null;
+    let sel_group     = null;
+    const SEL_ALL     = -1; // chip « Tous » : toute la base est affichée
     let drafts        = [];
     let editing_index = null;
     let loot_templates   = [];
@@ -61,7 +63,6 @@ ADMIN.Main = (function () {
         dom.login_panel         = document.getElementById( "login-panel" );
         dom.login_email         = document.getElementById( "login-email" );
         dom.login_pass          = document.getElementById( "login-pass" );
-        dom.load_btn            = document.getElementById( "load-btn" );
         dom.rule_hint           = document.getElementById( "rule-hint" );
         dom.preps_rule_hint     = document.getElementById( "preps-rule-hint" );
         dom.loot_rule_hint      = document.getElementById( "loot-rule-hint" );
@@ -70,8 +71,6 @@ ADMIN.Main = (function () {
         dom.event_text          = document.getElementById( "event-text" );
         dom.search              = document.getElementById( "search-input" );
         dom.sel_list            = document.getElementById( "sel-list" );
-        dom.sel_check_all       = document.getElementById( "sel-check-all" );
-        dom.sel_count           = document.getElementById( "sel-count" );
         dom.prep_name           = document.getElementById( "prep-name" );
         dom.prep_category       = document.getElementById( "prep-category" );
         dom.prep_title          = document.getElementById( "prep-title" );
@@ -147,7 +146,7 @@ ADMIN.Main = (function () {
             REMOTE.Save.whenAuth().then( function ( user ) {
                 if ( user ) {
                     _setStatus( "Connecté : " + user.email + " (" + user.uid + ")", "ok" );
-                    dom.load_btn.disabled = false;
+                    loadBase();
                     loadPreparations();
                     loadLootTemplates();
                     loadGroups();
@@ -177,13 +176,6 @@ ADMIN.Main = (function () {
         dom.status.className   = cls || "";
     }
 
-    function _visibleCharacters() {
-        let query = search_text.toLowerCase();
-        return characters.filter( function ( c ) {
-            return c.name.toLowerCase().indexOf( query ) !== -1;
-        } );
-    }
-
     // Document Firestore characters/{uuid} -> ligne du tableau
     function _fromDoc( doc, emails_by_uid ) {
         let data    = doc.data();
@@ -195,7 +187,7 @@ ADMIN.Main = (function () {
             "id"         : doc.id,
             "name"       : data.name || doc.id,
             "level"      : levels.length,
-            "classe"     : classes.length && classes[ 0 ].class_name ? classes[ 0 ].class_name : "—",
+            "classe"     : classes.length && classes[ 0 ].name ? classes[ 0 ].name : "—",
             "ascendance" : save.race && save.race.value ? save.race.value : "—",
             "owner"      : emails_by_uid[ data.owner ] || data.owner || "—",
             "owner_uid"  : data.owner || "",
@@ -259,7 +251,7 @@ ADMIN.Main = (function () {
         }
     }
 
-    function _closeCharacterTab( char_id ) {
+    function _closeCharacterTab( char_id, mark_closed ) {
         let btn  = document.getElementById( "tab-" + char_id );
         let pane = document.getElementById( "pane-" + char_id );
         if ( btn ) {
@@ -268,9 +260,12 @@ ADMIN.Main = (function () {
         if ( pane ) {
             pane.remove();
         }
-        // Uniquement l'interface : le personnage reste en base
-        closed_tabs[ char_id ] = true;
-        _saveClosedTabs();
+        // Uniquement l'interface : le personnage reste en base. mark_closed
+        // = false (personnage décoché) : pas de closed_tabs, re-cocher rouvre
+        if ( mark_closed !== false ) {
+            closed_tabs[ char_id ] = true;
+            _saveClosedTabs();
+        }
         let active_btn = dom.tabs_bar.querySelector( ".tab.active" );
         _activateTab( active_btn ? active_btn.getAttribute( "data-tab" ) : "admin" );
         _refreshReopen();
@@ -284,18 +279,39 @@ ADMIN.Main = (function () {
         }
     }
 
+    // Cocher ouvre l'onglet du personnage — mais DÉCOCHER ne le ferme PAS :
+    // sélection et onglets ouverts ne sont pas liés (fermeture = × sur l'onglet)
+    function _syncTabWithSelection( char_id, checked ) {
+        if ( !checked ) {
+            return;
+        }
+        let c = characters.filter( function ( x ) { return x.id === char_id; } )[ 0 ];
+        if ( c ) {
+            _openCharacterTab( c, false );
+        }
+    }
+
     function _refreshReopen() {
         let any_closed = characters.some( function ( c ) { return closed_tabs[ c.id ]; } );
         dom.reopen_all.hidden = !any_closed;
     }
 
     //********************************************  TABLEAU  **************************************************//
+    // Le tableau Administration n'affiche QUE le groupe choisi (comme le
+    // panneau latéral) : sans groupe, une ligne placeholder et aucune case
     function _renderTable() {
-        let rows = "";
-        _visibleCharacters().forEach( function ( c ) {
+        let shown = _selListCharacters();
+        let rows  = "";
+        if ( !shown.length ) {
+            rows = "<tr class=\"table-empty\"><td colspan=\"8\">"
+                + ( sel_group === null ? "Choisissez un groupe (ou « Tous ») à gauche pour afficher les personnages."
+                                      : "Aucun personnage ne correspond." )
+                + "</td></tr>";
+        }
+        shown.forEach( function ( c ) {
             rows += "<tr class=\"" + ( selected[ c.id ] ? "selected" : "" ) + "\">"
                 + "<td><input type=\"checkbox\" class=\"row-check\" data-char-id=\"" + _esc( c.id ) + "\"" + ( selected[ c.id ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onRowCheck(this)\"></td>"
-                + "<td class=\"name\" data-char-id=\"" + _esc( c.id ) + "\" title=\"Ouvrir l’onglet du personnage\" onclick=\"ADMIN.Main.openCharByEl(this)\">" + _esc( c.name ) + ( c.note ? "<span class=\"tag-received\">note reçue</span>" : "" ) + "</td>"
+                + "<td class=\"name\">" + _esc( c.name ) + ( c.note ? "<span class=\"tag-received\">note reçue</span>" : "" ) + "</td>"
                 + "<td class=\"num\">" + c.level + "</td>"
                 + "<td>" + _esc( c.classe ) + "</td>"
                 + "<td>" + _esc( c.ascendance ) + "</td>"
@@ -307,22 +323,46 @@ ADMIN.Main = (function () {
                 + "</tr>";
         } );
         dom.body.innerHTML = rows;
-        let visible     = _visibleCharacters();
-        let all_checked = visible.length > 0 && visible.every( function ( c ) { return selected[ c.id ]; } );
-        dom.check_all.checked = all_checked;
-        if ( dom.sel_check_all ) {
-            dom.sel_check_all.checked = all_checked;
-        }
+        let all_checked = shown.length > 0 && shown.every( function ( c ) { return selected[ c.id ]; } );
+        dom.check_all.checked  = all_checked;
+        dom.check_all.disabled = shown.length === 0;
     }
 
     // Panneau latéral commun à tous les onglets : liste cochable des
     // personnages (même sélection que le tableau de l'onglet Administration)
+    // Les personnages affichés dans le panneau latéral : les membres du
+    // groupe choisi (présents dans la base, filtrés par la recherche) —
+    // sans groupe choisi, le panneau affiche un placeholder et reste vide
+    function _selListCharacters() {
+        let query = search_text.toLowerCase();
+        let list  = characters;
+        if ( sel_group !== null && sel_group !== SEL_ALL && groups[ sel_group ] ) {
+            list = _groupMembersPresent( groups[ sel_group ] ).map( function ( id ) {
+                return characters.filter( function ( x ) { return x.id === id; } )[ 0 ];
+            } ).filter( function ( c ) { return !!c; } );
+        }
+        if ( sel_group === null ) {
+            return [];
+        }
+        return list.filter( function ( c ) {
+            return !query || c.name.toLowerCase().indexOf( query ) !== -1;
+        } );
+    }
+
     function _renderSelList() {
+        let shown = _selListCharacters();
+        if ( !shown.length ) {
+            dom.sel_list.innerHTML = "<div class=\"sel-empty\">"
+                + ( sel_group === null ? "Choisissez un groupe (ou « Tous ») ci-dessus pour afficher les personnages."
+                                      : "Aucun personnage ne correspond." )
+                + "</div>";
+            return;
+        }
         let rows = "";
-        _visibleCharacters().forEach( function ( c ) {
+        shown.forEach( function ( c ) {
             rows += "<label class=\"sel-item" + ( selected[ c.id ] ? " checked" : "" ) + "\">"
                 + "<input type=\"checkbox\" class=\"sel-check\" data-char-id=\"" + _esc( c.id ) + "\"" + ( selected[ c.id ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onRowCheck(this)\">"
-                + "<span class=\"sel-name\" data-char-id=\"" + _esc( c.id ) + "\" title=\"Ouvrir l'onglet du personnage\" onclick=\"event.preventDefault();ADMIN.Main.openCharByEl(this)\">" + _esc( c.name ) + "</span>"
+                + "<span class=\"sel-name\">" + _esc( c.name ) + "</span>"
                 + "<span class=\"sel-meta\">niv " + c.level + " · " + _esc( c.classe ) + "</span>"
                 + "</label>";
         } );
@@ -333,14 +373,6 @@ ADMIN.Main = (function () {
         let nb    = Object.keys( selected ).length;
         let total = characters.length;
         dom.count.textContent = nb + " / " + total + " cochés";
-        if ( dom.sel_count ) {
-            dom.sel_count.textContent = nb + " / " + total + " cochés";
-        }
-        if ( dom.sel_check_all ) {
-            let visible     = _visibleCharacters();
-            let all_checked = visible.length > 0 && visible.every( function ( c ) { return selected[ c.id ]; } );
-            dom.sel_check_all.checked = all_checked;
-        }
         _renderSelList();
         // les libellés « drop N » des tirages suivent la sélection
         _renderDrafts();
@@ -628,13 +660,21 @@ ADMIN.Main = (function () {
     }
 
     function _renderGroupChips() {
-        let chips = "";
+        // chips = cases à cocher (même affichage que « tout » du panneau) :
+        // cocher = choisir le groupe, décocher = masquer la liste seulement
+        let nb_all = characters.filter( function ( c ) { return !!selected[ c.id ]; } ).length;
+        let defs   = [ { "index": SEL_ALL, "label": "Tous · " + nb_all + "/" + characters.length, "title": "Afficher et charger tous les personnages de la base" } ];
         groups.forEach( function ( g, i ) {
-            let present     = _groupMembersPresent( g );
-            let nb_checked  = present.filter( function ( id ) { return selected[ id ]; } ).length;
-            let all_checked = present.length > 0 && nb_checked === present.length;
-            chips += "<button class=\"group-chip" + ( all_checked ? " active" : "" ) + "\" data-group-index=\"" + i + "\" title=\"Cocher / décocher les membres du groupe\" onclick=\"ADMIN.Main.toggleGroupByEl(this)\">"
-                + _esc( g.name ) + " · " + nb_checked + "/" + g.character_ids.length + "</button>";
+            let present    = _groupMembersPresent( g );
+            let nb_checked = present.filter( function ( id ) { return selected[ id ]; } ).length;
+            defs.push( { "index": i, "label": _esc( g.name ) + " · " + nb_checked + "/" + g.character_ids.length, "title": "Afficher / masquer les membres du groupe dans le panneau" } );
+        } );
+        let chips = "";
+        defs.forEach( function ( d ) {
+            let active = sel_group === d.index;
+            chips += "<label class=\"group-chip" + ( d.index === SEL_ALL ? " group-chip-all" : "" ) + ( active ? " active" : "" ) + "\" title=\"" + d.title + "\">"
+                + "<input type=\"checkbox\" data-group-index=\"" + d.index + "\"" + ( active ? " checked" : "" ) + " onchange=\"ADMIN.Main.toggleGroupByEl(this)\">"
+                + d.label + "</label>";
         } );
         dom.groups_chips.innerHTML = chips;
         let nb = Object.keys( selected ).length;
@@ -666,19 +706,24 @@ ADMIN.Main = (function () {
     }
 
     function toggleGroupByEl( el ) {
-        let g = groups[ parseInt( el.getAttribute( "data-group-index" ), 10 ) ];
-        if ( !g ) {
-            return;
-        }
-        let present     = _groupMembersPresent( g );
-        let all_checked = present.length > 0 && present.every( function ( id ) { return !!selected[ id ]; } );
-        present.forEach( function ( id ) {
-            if ( all_checked ) {
-                delete selected[ id ];
-            } else {
-                selected[ id ] = true;
+        // el = la case à cocher de la chip (label) : cocher = choisir ce
+        // groupe (ou « Tous ») — affiche ses membres, les coche et ouvre
+        // leurs onglets ; décocher = masque la liste seulement, la sélection
+        // et les onglets ouverts ne sont pas touchés (pas lié)
+        let i = parseInt( el.getAttribute( "data-group-index" ), 10 );
+        if ( el.checked ) {
+            let g = i === SEL_ALL ? { "name": "Tous", "character_ids": characters.map( function ( c ) { return c.id; } ) } : groups[ i ];
+            if ( !g ) {
+                return;
             }
-        } );
+            sel_group = i;
+            _groupMembersPresent( g ).forEach( function ( id ) {
+                selected[ id ] = true;
+                _syncTabWithSelection( id, true );
+            } );
+        } else if ( sel_group === i ) {
+            sel_group = null;
+        }
         _renderTable();
         _renderCount();
     }
@@ -1479,7 +1524,7 @@ ADMIN.Main = (function () {
     // Pending identify requests (collection identify_requests, status pending) :
     // « Révéler » clears the unidentified marker in the character save (the real
     // object reappears on the player side at the next reload) and drops the request.
-    function renderIdentifyRequests() {
+    function renderIdentifyRequests( manual ) {
 
         if ( !dom.identify_list ) {
 
@@ -1512,7 +1557,8 @@ ADMIN.Main = (function () {
 
                 return REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( row.data.character ).get().then( function ( char_snap ) {
 
-                    row.parts = [];
+                    row.parts    = [];
+                    row.revealed = [];
                     if ( char_snap.exists ) {
 
                         let save = char_snap.data().save || {};
@@ -1525,6 +1571,8 @@ ADMIN.Main = (function () {
 
                                     row.parts = m[ 2 ].split( ", " );
                                 }
+                                // runes déjà révélées (révélations partielles précédentes)
+                                row.revealed = Array.isArray( st.revealed_parts ) ? st.revealed_parts : [];
                             }
                         } );
                     }
@@ -1540,12 +1588,21 @@ ADMIN.Main = (function () {
                 if ( !rows.length ) {
 
                     dom.identify_list.innerHTML = "<div class=\"journal-empty\">Aucune demande en attente.</div>";
-                    return;
                 }
-                rows.forEach( function ( row ) {
+                else {
+                    rows.forEach( function ( row ) {
 
-                    _renderIdentifyRow( row );
-                } );
+                        _renderIdentifyRow( row );
+                    } );
+                }
+                // Relu manuel (bouton 🔄 du panneau) : le feedback compte les demandes
+                if ( manual && dom.identify_feedback ) {
+
+                    dom.identify_feedback.className = "feedback";
+                    dom.identify_feedback.textContent = rows.length
+                        ? rows.length + ( rows.length > 1 ? " demandes en attente." : " demande en attente." )
+                        : "Aucune demande en attente (relecture faite).";
+                }
             } );
         } ).catch( function () {
 
@@ -1585,6 +1642,15 @@ ADMIN.Main = (function () {
                 cb.type      = "checkbox";
                 cb.className = "identify-part-check";
                 cb.setAttribute( "data-part", p );
+                // déjà révélée par une demande précédente : cochée et verrouillée
+                if ( ( row.revealed || [] ).indexOf( p ) !== -1 ) {
+
+                    cb.checked  = true;
+                    cb.disabled = true;
+                    cb.title    = "Déjà révélé (révélation partielle précédente)";
+                    lab.classList.add( "already-revealed" );
+                    lab.title = "Déjà révélé côté joueur";
+                }
                 lab.appendChild( cb );
                 lab.appendChild( document.createTextNode( " " + p ) );
                 parts.appendChild( lab );
@@ -1615,6 +1681,12 @@ ADMIN.Main = (function () {
     // mode "all" : unidentified=false (nom complet) ; mode "parts" : seules les
     // runes cochées passent dans revealed_parts, l'objet reste « À identifier »
     // pour le reste (le joueur peut redemander). Sélection complète = "all".
+    // Bouton 🔄 du panneau Identification : relire les demandes sans changer d'onglet
+    function refreshIdentify() {
+
+        renderIdentifyRequests( true );
+    }
+
     function revealIdentify( req_id, mode ) {
 
         REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).get().then( function ( req_snap ) {
@@ -1640,6 +1712,8 @@ ADMIN.Main = (function () {
                     if ( stuffUUIDOfSave( st ) === req.stuff_uuid ) {
 
                         found = true;
+                        // la demande est répondue : plus d'attente côté joueur
+                        st.identify_pending = false;
                         if ( mode === "parts" ) {
 
                             let row   = dom.identify_list.querySelector( ".identify-row[data-req-id='" + req_id + "']" );
@@ -1653,9 +1727,19 @@ ADMIN.Main = (function () {
                             }
                             let m   = String( st.value || "" ).match( /^(.+) \(([^()]+)\)$/ );
                             let all = m ? m[ 2 ].split( ", " ) : [];
-                            st.revealed_parts = parts;
+                            // UNION avec les runes déjà révélées : une nouvelle
+                            // révélation partielle ne doit rien écraser
+                            let merged = Array.isArray( st.revealed_parts ) ? st.revealed_parts.slice() : [];
+                            parts.forEach( function ( p ) {
+
+                                if ( merged.indexOf( p ) === -1 ) {
+
+                                    merged.push( p );
+                                }
+                            } );
+                            st.revealed_parts = merged;
                             // Sélection complète = révélation totale
-                            st.unidentified = parts.length < all.length;
+                            st.unidentified = st.revealed_parts.length < all.length;
                         }
                         else {
 
@@ -1703,6 +1787,12 @@ ADMIN.Main = (function () {
                     }
                     let data = snap.data();
                     let save = data.save || {};
+                    // la demande est soldée (échec) : plus d'attente côté joueur
+                    ( save.stuffs || [] ).forEach( function ( st ) {
+                        if ( stuffUUIDOfSave( st ) === req.stuff_uuid ) {
+                            st.identify_pending = false;
+                        }
+                    } );
                     save.notes = save.notes || [];
                     let note = {
                         "category"    : "Identification",
@@ -2185,10 +2275,12 @@ ADMIN.Main = (function () {
                 // La sélection ne garde que les personnages chargés (pas de fantôme d'une base précédente)
                 let kept_selected = {};
                 characters.forEach( function ( c ) { if ( selected[ c.id ] ) { kept_selected[ c.id ] = true; } } );
-                selected = kept_selected;
-                // Un onglet par personnage (iframes lazy : non chargees)
+                selected  = kept_selected;
+                sel_group = null;
+                // Un onglet par personnage SÉLECTIONNÉ (coché = onglet ouvert,
+                // iframes lazy : non chargées) — rien ne s'ouvre tout seul
                 characters.forEach( function ( c ) {
-                    if ( !closed_tabs[ c.id ] ) {
+                    if ( selected[ c.id ] ) {
                         _openCharacterTab( c, false );
                     }
                 } );
@@ -2200,7 +2292,7 @@ ADMIN.Main = (function () {
                 // (qui appelle _renderSelList) — pas de _renderDraftGlobalSel ici
                 _renderDrafts();
                 _refreshReopen();
-                _setStatus( characters.length + " personnages chargés — " + ( characters.length - Object.keys( closed_tabs ).filter( function ( k ) { return closed_tabs[ k ]; } ).length ) + " onglets ouverts. Connecté : " + user.email, "ok" );
+                _setStatus( characters.length + " personnages chargés — choisissez un groupe à gauche pour afficher et charger les personnages. Connecté : " + user.email, "ok" );
             renderIdentifyRequests();
             } );
         } ).catch( function ( err ) {
@@ -2223,7 +2315,7 @@ ADMIN.Main = (function () {
         dom.rule_hint.textContent =
             "match /characters/{id} {\n" +
             "  allow get:    if request.auth != null;\n" +
-            "  allow list:   if request.auth != null;          // « Charger la base »\n" +
+            "  allow list:   if request.auth != null;          // liste chargée à la connexion\n" +
             "  allow create: if request.auth != null;\n" +
             "  allow update: if request.auth != null\n" +
             "    && (request.auth.uid == resource.data.owner\n" +
@@ -2247,7 +2339,7 @@ ADMIN.Main = (function () {
         _setStatus( "Connexion…", "" );
         firebase.auth().signInWithEmailAndPassword( dom.login_email.value.trim(), dom.login_pass.value ).then( function ( cred ) {
             _setStatus( "Connecté : " + cred.user.email + " (" + cred.user.uid + ")", "ok" );
-            dom.load_btn.disabled = false;
+            loadBase();
             loadPreparations();
             loadLootTemplates();
             loadGroups();
@@ -2271,13 +2363,15 @@ ADMIN.Main = (function () {
     }
 
     function toggleAll( el ) {
-        let on = el ? el.checked : dom.check_all.checked;
-        _visibleCharacters().forEach( function ( c ) {
+        let on    = el ? el.checked : dom.check_all.checked;
+        let scope = _selListCharacters();
+        scope.forEach( function ( c ) {
             if ( on ) {
                 selected[ c.id ] = true;
             } else {
                 delete selected[ c.id ];
             }
+            _syncTabWithSelection( c.id, on );
         } );
         _renderTable();
         _renderCount();
@@ -2290,16 +2384,9 @@ ADMIN.Main = (function () {
         } else {
             delete selected[ id ];
         }
+        _syncTabWithSelection( id, el.checked );
         _renderTable();
         _renderCount();
-    }
-
-    function openCharByEl( el ) {
-        let id = el.getAttribute( "data-char-id" );
-        let c  = characters.filter( function ( x ) { return x.id === id; } )[ 0 ];
-        if ( c ) {
-            _openCharacterTab( c, true );
-        }
     }
 
     function activateTabByEl( el ) {
@@ -2323,14 +2410,7 @@ ADMIN.Main = (function () {
             characters = characters.filter( function ( x ) { return x.id !== id; } );
             delete selected[ id ];
             delete closed_tabs[ id ];
-            let btn = document.getElementById( "tab-" + id );
-            if ( btn ) {
-                btn.remove();
-            }
-            let pane = document.getElementById( "pane-" + id );
-            if ( pane ) {
-                pane.remove();
-            }
+            _closeCharacterTab( id, false );
             _renderTable();
             _renderCount();
             _renderGroups();
@@ -2360,9 +2440,9 @@ ADMIN.Main = (function () {
         "clearField": clearField,
         "toggleAll": toggleAll,
         "onRowCheck": onRowCheck,
-        "openCharByEl": openCharByEl,
         "activateTabByEl": activateTabByEl,
         "renderIdentifyRequests": renderIdentifyRequests,
+        "refreshIdentify": refreshIdentify,
         "revealIdentify": revealIdentify,
         "failIdentify": failIdentify,
         "closeTabByEl": closeTabByEl,

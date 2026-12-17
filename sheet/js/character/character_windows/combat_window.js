@@ -43,6 +43,7 @@ CHARACTER.CombatWindow.prototype = {
             // aussi les PV et les jets (CA, attaques, sauvegardes)
             case "event__adjustment__add":
             case "event__adjustment__remove":
+            case "event__adjustments__changed":
             case "event__more_button":
             case "event__less_button":
                 this._refreshHealthBand( CONTROLLER.Character.current_character );

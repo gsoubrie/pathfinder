@@ -64,7 +64,7 @@ CHARACTERISTICS.Characteristics.prototype = {
             // affiche le delta et la valeur finale suit
             case "event__adjustments__changed": {
                 let _boost_by_key = {};
-                let _entries      = params[ "param__current_character__object" ].getAdjustments().getEntriesByKind( "characteristic_boost" );
+                let _entries      = params[ "param__current_character__object" ].getAdjustments().getEntriesByKind( "characteristic_boost", params[ "param__current_character__object" ] );
                 for ( let e = 0, _size_e = _entries.length; e < _size_e; e++ ) {
                     let _key = CHARACTERISTICS.getKeyByLabel( _entries[ e ].value );
                     if ( _key ) {

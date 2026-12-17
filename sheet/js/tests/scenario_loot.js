@@ -191,8 +191,10 @@ TEST.RUNNER.register( "[LOOT] prise partielle hors ligne = sac à dos, restante 
         TEST.ASSERT.ok( _entry.isLineTaken( 2 ), "La ligne est « pris » à 0 restant" );
         let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
         let _line = TEST_lootLine( _card, 2 );
-        TEST.ASSERT.ok( _line.classList.contains( "taken" ), "La ligne prise porte la classe taken (estompée, pas barrée)" );
-        TEST.ASSERT.equal( _line.querySelector( ".notes-loot-line-text" ).textContent, "0× Flèche — pris", "Le texte « pris », obtenu : " + _line.querySelector( ".notes-loot-line-text" ).textContent );
+        TEST.ASSERT.ok( _line.classList.contains( "taken" ), "La ligne prise porte la classe taken" );
+        TEST.ASSERT.ok( _line.classList.contains( "mine" ), "La ligne prise par le perso porte la classe mine (verte)" );
+        TEST.ASSERT.equal( _line.querySelector( ".notes-loot-line-text" ).textContent, "Flèche — sac à dos", "Ligne prise par moi : « sac à dos » sans le « 0× », obtenu : " + _line.querySelector( ".notes-loot-line-text" ).textContent );
+        TEST.ASSERT.isNull( _card.querySelector( ".notes-loot-success" ), "Le feedback « Pris : … » est masqué quand la ligne visée est vidée (la ligne l'affiche déjà)" );
         TEST.ASSERT.isNull( _line.querySelector( ".notes-loot-take-btn" ), "Plus de bouton sur une ligne à 0" );
         TEST.ASSERT.notNull( TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn" ), "La ligne 0 garde ses boutons" );
         let _saved = _character.getDataToSave();
@@ -400,10 +402,25 @@ TEST.RUNNER.register( "[LOOT] claim serveur : « pris par Milo » affiché, « D
         TEST.ASSERT.equal( REMOTE.Save.__claim_calls.length, 2, "Deux claims envoyés au total" );
         let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
         let _ok   = _card.querySelector( ".notes-loot-success" ).textContent;
-        TEST.ASSERT.ok( _ok.indexOf( "5× Flèche" ) !== -1 && _ok.indexOf( "sac à dos" ) !== -1, "Le succès « Pris : 5× Flèche → sac à dos » affiché, obtenu : " + _ok );
+        TEST.ASSERT.ok( _ok.indexOf( "5× Flèche" ) !== -1 && _ok.indexOf( "sac à dos" ) !== -1, "Le succès « Pris : 5× Flèche → sac à dos » affiché (ligne encore partielle), obtenu : " + _ok );
         // le claim a bien été posé côté serveur
         TEST.ASSERT.equal( _claims_store[ "loot__test1" ].claims[ "2" ].length, 1, "Le claim de la ligne 2 est posé serveur" );
         TEST.ASSERT.equal( _claims_store[ "loot__test1" ].claims[ "2" ][ 0 ].qty, 5, "qty 5 claimé" );
+        // « Tout » sur le restant : la ligne est vidée par MON claim -> « sac à dos » (classe mine), feedback « Pris : … » masqué
+        TEST_lootLine( _card, 2 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _entry = CONTROLLER.Character.current_character.getLoot().getContentByUUID( "loot__test1" );
+        TEST.ASSERT.equal( _entry.getLineRemaining( 2 ), 0, "Restante 0 après Tout, obtenue : " + _entry.getLineRemaining( 2 ) );
+        let _card  = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        let _line2 = TEST_lootLine( _card, 2 );
+        TEST.ASSERT.ok( _line2.classList.contains( "taken" ) && _line2.classList.contains( "mine" ), "La ligne vidée par mon claim porte taken + mine" );
+        TEST.ASSERT.equal( _line2.querySelector( ".notes-loot-line-text" ).textContent, "Flèche — sac à dos", "« sac à dos » après mon claim, obtenu : " + _line2.querySelector( ".notes-loot-line-text" ).textContent );
+        TEST.ASSERT.isNull( _card.querySelector( ".notes-loot-success" ), "Feedback « Pris : … » masqué (la ligne l'affiche déjà)" );
+        // la ligne de Milo reste « pris par Milo » (pas prise par moi)
+        let _line1 = TEST_lootLine( _card, 1 );
+        TEST.ASSERT.ok( !_line1.classList.contains( "mine" ), "La ligne claimée par Milo ne porte pas mine" );
+        TEST.ASSERT.equal( _line1.querySelector( ".notes-loot-line-text" ).textContent, "0× Épée longue — pris par Milo", "La ligne d'un autre reste « pris par Milo », obtenu : " + _line1.querySelector( ".notes-loot-line-text" ).textContent );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
 } );

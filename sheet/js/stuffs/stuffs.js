@@ -364,6 +364,7 @@ CHARACTER.Stuffs.prototype = {
                 }
                 current.setData( "unidentified", data[ i ][ "unidentified" ] );
                 current.setData( "revealed_parts", data[ i ][ "revealed_parts" ] );
+                current.setData( "identify_pending", data[ i ][ "identify_pending" ] );
             }
         }
 

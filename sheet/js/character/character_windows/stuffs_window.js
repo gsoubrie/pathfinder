@@ -135,6 +135,12 @@ CHARACTER.StuffsWindow.prototype = {
                 if ( status === "revealed" ) {
                     this._identify_feedback = "« " + STUFFS.baseNameOf( item ) + " » identifié — l'objet réel est révélé.";
                 }
+                else if ( status === "partial" ) {
+                    this._identify_feedback = "Réponse du MJ pour « " + STUFFS.baseNameOf( item ) + " » : révélation partielle (« Magique » + runes connues affichées, la puce reste).";
+                }
+                else if ( status === "answered" ) {
+                    this._identify_feedback = "Réponse du MJ pour « " + STUFFS.baseNameOf( item ) + " » : rien de révélé, l'objet revient à « À identifier ».";
+                }
                 else if ( status === "sent" ) {
                     this._identify_feedback = "Demande d'identification envoyée au MJ pour « " + STUFFS.baseNameOf( item ) + " ».";
                 }
@@ -584,9 +590,12 @@ CHARACTER.StuffsWindow.prototype = {
             class  : "stuffs-entry-kind",
             "title": kind_data_for_icon ? kind_data_for_icon.label : ""
         }, STUFF.ICONS[ stuff.kind ] || STUFF.ICONS.other ), object_cell );
-        // An UNIDENTIFIED magic item shows its base model only : the magic
-        // (rune suffix, « Magique » trait, info popup) stays hidden
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-value" }, stuff.getDisplayName() ), object_cell );
+        // The name shows the BASE model only ; the runes of a rune-composed
+        // name ("Dague (Puissance d'arme +1)") are chips of their OWN line,
+        // like the traits. An UNIDENTIFIED magic item hides them (its magic
+        // stays hidden : no rune, no « Magique » trait, no info popup)
+        let name_parts = STUFFS.splitRunesOf( stuff.value );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-value", "title": stuff.isUnidentified() ? "" : stuff.value }, stuff.getCardName() ), object_cell );
         if ( !stuff.isUnidentified() && STUFFS.getEntryData( stuff.value ) ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
                 class  : "stuffs-entry-info gs-link-information",
@@ -594,10 +603,18 @@ CHARACTER.StuffsWindow.prototype = {
                 onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__item',{'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value')})"
             }, "?" ), object_cell );
         }
-        // The display traits of the scraped entry, small chips under the name
+        this._addRunesBox( object_cell, stuff, name_parts );
+        // The display traits of the scraped entry, small chips UNDER the name
+        // (own line : the object cell wraps). An unidentified item looks
+        // NORMAL : NO scraped trait at all, only the « À identifier » chip —
+        // a partial reveal (revealed_parts, posées par le MJ) adds « Magique »
+        // (the known runes live in the runes box above)
         let traits = STUFFS.getTraits( stuff.value );
         if ( stuff.isUnidentified() ) {
-            traits = traits.filter( function ( t ) { return t !== STUFF.MAGIC_TRAIT; } );
+            traits = [];
+            if ( ( stuff.revealed_parts || [] ).length ) {
+                traits.push( STUFF.MAGIC_TRAIT );
+            }
         }
         if ( traits.length || stuff.isUnidentified() ) {
             let traits_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-traits" } ), object_cell );
@@ -605,32 +622,99 @@ CHARACTER.StuffsWindow.prototype = {
                 this._addUnidentifiedChip( traits_box, stuff );
             }
             for ( let t = 0, _size_t = traits.length; t < _size_t; t++ ) {
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-trait", "data-value": traits[ t ], "title": "Informations sur ce trait", "onclick": "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__trait',{'param__trait__name':this.getAttribute('data-value')})" }, traits[ t ] ), traits_box );
+                let is_magic_trait = traits[ t ] === STUFF.MAGIC_TRAIT;
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                    class      : "stuffs-entry-trait" + ( is_magic_trait ? " stuffs-entry-trait--magic" : "" ),
+                    "data-value": traits[ t ],
+                    "title"    : is_magic_trait ? "Informations sur l'objet (ce que l'identification a révélé)" : "Informations sur ce trait",
+                    "onclick"  : is_magic_trait
+                        ? "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__item',{'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value')})"
+                        : "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__trait',{'param__trait__name':this.getAttribute('data-value')})"
+                }, traits[ t ] ), traits_box );
             }
         }
     },
 
-    // The « À identifier » chip : clicked WITH a qualifying skill, it opens the
-    // « Identifier une magie » popup (PF2 : compétence selon la tradition, puis
-    // total du jet saisi) and the request goes to the admin — even for the
-    // owner (the reveal always comes from the admin validation). Owner WITHOUT
-    // any qualifying skill : direct reveal (MJ shortcut). No skill and not
-    // owner : the chip stays « disabled » BUT still carries its onclick : the
-    // controller answers with an immediate feedback, no popup.
+    // The runes (and free bonus parts) of a rune-composed name, as chips on
+    // their OWN line under the name — each rune chip opens the rune's item
+    // popup ("Puissance d'arme +1 (rune)"). Unidentified : only the revealed
+    // parts show, plus a "…" chip while some stay hidden
+    _addRunesBox: function ( parent, stuff, name_parts ) {
+        let parts = [];
+        if ( stuff.isUnidentified() ) {
+            let revealed = stuff.revealed_parts || [];
+            let all      = name_parts.bonuses || [];
+            parts        = all.filter( function ( p ) { return revealed.indexOf( p ) !== -1; } );
+            if ( !parts.length ) {
+                return;
+            }
+            if ( all.some( function ( p ) { return revealed.indexOf( p ) === -1; } ) ) {
+                parts = parts.concat( [ "…" ] );
+            }
+        }
+        else {
+            parts = name_parts.bonuses || [];
+        }
+        if ( !parts.length ) {
+            return;
+        }
+        let box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-runes" } ), parent );
+        for ( let i = 0, _size_i = parts.length; i < _size_i; i++ ) {
+            let part        = parts[ i ];
+            let is_rune     = STUFFS.isRuneLabel( part );
+            let is_ellipsis = part === "…";
+            let attrs       = {
+                class      : "stuffs-entry-rune" + ( is_rune ? "" : ( is_ellipsis ? " stuffs-entry-rune--hidden" : " stuffs-entry-rune--free" ) ),
+                "data-value": part,
+                title      : is_ellipsis ? "Runes non encore révélées" : ( is_rune ? "Informations sur cette rune" : "Bonus libre (hors dataset)" )
+            };
+            if ( is_rune ) {
+                attrs[ "data-rune" ] = part + " (rune)";
+                attrs[ "onclick" ]   = "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__item',{'param__stuff__value':this.getAttribute('data-rune')})";
+            }
+            else {
+                attrs[ "onclick" ] = "event.stopPropagation();";
+            }
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", attrs, part ), box );
+        }
+    },
+
+    // The identify chip : « À identifier » (click opens the « Identifier une
+    // magie » popup with a qualifying skill — owner without skill gets the MJ
+    // direct-reveal shortcut ; no skill and not owner : « disabled » but still
+    // carries its onclick, the controller answers with an immediate feedback).
+    // While a request is PENDING (identify_pending, posé au commit) the chip
+    // reads « Identification » + a 🔄 refresh : click = re-read the remote doc
+    // to catch the admin answer (event__stuff__identify_refresh, même canal que
+    // le 🔄 global).
     _addUnidentifiedChip: function ( parent, stuff ) {
         let character      = CONTROLLER.Character.current_character;
         let is_owner       = CONTROLLER.Character.remote_access === "owner";
         let can_identify   = character.canIdentifyAny() || is_owner;
         let owner_shortcut = is_owner && !character.canIdentifyAny();
+        let pending        = stuff.isIdentifyPending();
+        let params         = "{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value'),'param__stuff__serial':this.closest('.stuffs-entry').getAttribute('data-serial')}";
         let chip           = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class: "stuffs-entry-trait stuffs-entry-trait--unidentified" + ( can_identify ? "" : " disabled" ),
-            title: !can_identify
-                ? "Identification impossible ici — il faut être au moins qualifié dans Arcanes, Religion, Occultisme ou Nature"
-                : ( owner_shortcut
-                    ? "Révéler l'objet directement (vous êtes le propriétaire du personnage)"
-                    : "Identifier l'objet (compétence selon la tradition de l'objet, au moins qualifié requis, jet envoyé au MJ)" )
-        }, STUFF.UNIDENTIFIED_TRAIT ), parent );
-        chip.setAttribute( "onclick", "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify',{'param__stuff__kind':this.closest('.stuffs-entry').getAttribute('data-kind'),'param__stuff__value':this.closest('.stuffs-entry').getAttribute('data-value'),'param__stuff__serial':this.closest('.stuffs-entry').getAttribute('data-serial')})" );
+            title: pending
+                ? "Demande d'identification envoyée — cliquez (ou 🔄) pour relire la réponse du MJ"
+                : ( !can_identify
+                    ? "Identification impossible ici — il faut être au moins qualifié dans Arcanes, Religion, Occultisme ou Nature"
+                    : ( owner_shortcut
+                        ? "Révéler l'objet directement (vous êtes le propriétaire du personnage)"
+                        : "Identifier l'objet (compétence selon la tradition de l'objet, au moins qualifié requis, jet envoyé au MJ)" ) )
+        }, pending ? "Identification" : STUFF.UNIDENTIFIED_TRAIT ), parent );
+        if ( pending ) {
+            chip.setAttribute( "onclick", "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify_refresh'," + params + ")" );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class  : "stuffs-identify-refresh",
+                title  : "Relire la demande (le MJ a-t-il répondu ?)",
+                onclick: "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify_refresh'," + params + ")"
+            }, "🔄" ), chip );
+        }
+        else {
+            chip.setAttribute( "onclick", "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify'," + params + ")" );
+        }
     },
 
     _addCharsCell: function ( entry, stuff ) {
@@ -686,11 +770,14 @@ CHARACTER.StuffsWindow.prototype = {
     },
 
     _computeEquipTitle: function ( stuff ) {
+        // The title uses the card name : an unidentified item must not leak
+        // its real name in the tooltip
+        let shown = stuff.getCardName();
         if ( STUFFS.isTwoHanded( stuff.value ) ) {
-            return "Équiper « " + stuff.value + " » à deux mains (occupe Main + Main secondaire, le bouclier repart au sac)";
+            return "Équiper « " + shown + " » à deux mains (occupe Main + Main secondaire, le bouclier repart au sac)";
         }
         let slot_data = STUFF.getSlotData( stuff.getSlot() );
-        return "Équiper « " + stuff.value + " » sur « " + ( slot_data ? slot_data.label : stuff.getSlot() ) + " »";
+        return "Équiper « " + shown + " » sur « " + ( slot_data ? slot_data.label : stuff.getSlot() ) + " »";
     },
     //********************************************  DATA   **************************************************//
     _getEntryDomElement: function ( kind, value, serial ) {

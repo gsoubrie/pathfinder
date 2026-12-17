@@ -22,6 +22,7 @@ CHARACTER.GeneralWindow.prototype = {
                 break;
             case "event__adjustment__add":
             case "event__adjustment__remove":
+            case "event__adjustments__changed":
                 this.computeArea__ancestryInfo( CONTROLLER.Character.current_character );
                 this.computeArea__actionsFeats( CONTROLLER.Character.current_character );
                 this.computeArea__deity( CONTROLLER.Character.current_character );
@@ -191,18 +192,18 @@ CHARACTER.GeneralWindow.prototype = {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "ancestry-info-trait" }, all_traits[ t ] ), traits_row );
         }
         if ( race.sens ) {
-            let senses = [ race.sens ].concat( character_object.getAdjustments().getValuesByKind( "sense" ) );
+            let senses = [ race.sens ].concat( character_object.getAdjustments().getValuesByKind( "sense", character_object ) );
             this._computeAncestryInfoList( "sense", "Sens", senses );
         }
         let languages = ( race.language || [] ).concat(
             character_object.getAncestryHistory().getSelectedLanguages(),
             character_object.getHistoricHistory().getSelectedLanguages(),
-            character_object.getAdjustments().getValuesByKind( "language" )
+            character_object.getAdjustments().getValuesByKind( "language", character_object )
         );
         this._computeAncestryInfoList( "language", "Langues", languages );
         // Les connaissances (lores) viennent des ajustements ; la liste
         // n'apparait que quand elle est non vide
-        let lores = character_object.getAdjustments().getValuesByKind( "lore" );
+        let lores = character_object.getAdjustments().getValuesByKind( "lore", character_object );
         if ( lores.length ) {
             this._computeAncestryInfoList( "lore", "Connaissances", lores );
         }
@@ -260,7 +261,7 @@ CHARACTER.GeneralWindow.prototype = {
         // Vitesse : la marche vient de la race, les autres modes des
         // ajustements (stockés "mode : N mètres", affichés avec les cases)
         let race            = character_object.getRace();
-        let speed_modes     = character_object.getAdjustments().getValuesByKind( "speed" );
+        let speed_modes     = character_object.getAdjustments().getValuesByKind( "speed", character_object );
         let has_speed_line  = false;
         if ( race.isSet() && race.speed !== undefined ) {
 
@@ -329,7 +330,7 @@ CHARACTER.GeneralWindow.prototype = {
         }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "label label--second-group" }, "Actions" ), property );
         let actions_list  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "actions-info-list" } ), property );
-        let action_values = character_object.getAdjustments().getValuesByKind( "action" );
+        let action_values = character_object.getAdjustments().getValuesByKind( "action", character_object );
         if ( !action_values.length ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "actions-list-entry actions-list-entry-empty" }, "—" ), actions_list );
         }
@@ -665,7 +666,7 @@ CHARACTER.GeneralWindow._addJetRow = function ( dom_element_parent, character_ob
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "saves-cell", "data-name": "level" }, character_object.getLevel() ), row );
         // Colonne Bonus : bonus conditionnel (objet, sort, ajustement...) lu
         // dans le domaine — lecture seule, le jet affiché reste le jet brut
-        var bonus_data  = character_object.getAdjustments().getBonusBySlot( slot );
+        var bonus_data  = character_object.getAdjustments().getBonusBySlot( slot, character_object );
         var bonus_text  = bonus_data.value ? ( bonus_data.value > 0 ? "+" : "" ) + bonus_data.value : "—";
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class      : "saves-cell saves-bonus" + ( bonus_data.value ? " has-bonus" : "" ),

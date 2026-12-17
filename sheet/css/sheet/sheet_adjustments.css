@@ -114,6 +114,19 @@
     min-width: 180px;
 }
 
+/* Niveau de déclenchement d'un ajustement (défaut 1) : champ étroit dans
+   la ligne d'ajout, éditable sur l'entrée ; l'entrée est grisée tant que
+   le niveau courant n'atteint pas le seuil (2026-12-17) */
+.adjustments-add-level,
+.adjustments-entry-level {
+    flex : 0 0 52px;
+    width: 52px;
+}
+
+.adjustments-entry--inactive {
+    opacity: 0.45;
+}
+
 .adjustments-add-button {
     align-items    : center;
     background     : var(--g-gold);

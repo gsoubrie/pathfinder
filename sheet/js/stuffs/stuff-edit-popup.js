@@ -110,6 +110,30 @@ CHARACTER.StuffEditPopup.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-label" }, "Objet" ), name_row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-edit-popup-name" }, this.value ), name_row );
 
+        // The runes of a rune-composed name, as chips in the configuration
+        // (read-only : the name is the identity of the entry) — same chips as
+        // the card, each rune chip opens the rune's item popup
+        let name_runes = STUFFS.splitRunesOf( this.value );
+        if ( name_runes.bonuses.length ) {
+            let runes_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-row stuffs-edit-popup-runes" } ), body );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-label" }, "Runes" ), runes_row );
+            let runes_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-runes" } ), runes_row );
+            for ( let r = 0, _size_r = name_runes.bonuses.length; r < _size_r; r++ ) {
+                let rune_part = name_runes.bonuses[ r ];
+                let is_rune   = STUFFS.isRuneLabel( rune_part );
+                let attrs     = {
+                    class      : "stuffs-entry-rune" + ( is_rune ? "" : " stuffs-entry-rune--free" ),
+                    "data-value": rune_part,
+                    title      : is_rune ? "Informations sur cette rune" : "Bonus libre (hors dataset)"
+                };
+                if ( is_rune ) {
+                    attrs[ "data-rune" ] = rune_part + " (rune)";
+                    attrs[ "onclick" ]   = "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__item',{'param__stuff__value':this.getAttribute('data-rune')})";
+                }
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", attrs, rune_part ), runes_box );
+            }
+        }
+
         let location_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-row stuffs-form-popup-location" } ), body );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-label" }, "Emplacement" ), location_row );
         let location_component = new COMPONENT.SingleSelectFromData();

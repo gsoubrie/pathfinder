@@ -62,7 +62,7 @@ CHARACTER.Cantrips.prototype = {
     getMax: function ( character_object ) {
         let slots_data = character_object.getSpellSlots().getSlotsData( character_object );
         let max        = slots_data ? slots_data.cantrips.count : 0;
-        let extras     = character_object.getAdjustments().getValuesByKind( "extra_cantrip" );
+        let extras     = character_object.getAdjustments().getValuesByKind( "extra_cantrip", character_object );
         for ( let i = 0, _size_i = extras.length; i < _size_i; i++ ) {
             max += parseInt( extras[ i ], 10 ) || 0;
         }
