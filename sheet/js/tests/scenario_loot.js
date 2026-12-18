@@ -873,3 +873,67 @@ TEST.RUNNER.register( "[LOOT] templates cumulatifs : resolveTemplate fusionne li
     TEST.ASSERT.ok( _rolled.rolls[ 0 ] === "hérite de Garde, Voleur", "Le journal du tirage cite les hérités en tête, obtenu : [" + _rolled.rolls[ 0 ] + "]" );
     return Promise.resolve();
 } );
+
+TEST.RUNNER.register( "[LOOT] provenance : le commentaire de l'objet pris = champ commentaire du drop, sinon le nom de l'entrée", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _gobelin = TEST_lootEntryGobelin(); // sans champ comment -> la provenance retombe sur le nom
+        let _voleur  = {
+            "uuid"        : "loot__voleur",
+            "name"        : "Voleur",
+            "lines"       : [ { "item": "Dague", "qty": 1, "qty_total": 1 } ],
+            "coins"       : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "coins_total" : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "note"        : "",
+            "rolls"       : [],
+            "comment"     : "voleur - niv1",
+            "found"       : false
+        };
+        TEST_injectLoot( [ _gobelin, _voleur ] );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _entry     = _character.getLoot().getContentByUUID( "loot__voleur" );
+        TEST.ASSERT.notNull( _entry, "L'entrée Voleur devrait exister" );
+        TEST.ASSERT.equal( _entry.getComment(), "voleur - niv1", "getComment relit le champ posé à l'envoi" );
+        TEST.ASSERT.equal( _character.getLoot().getContentByUUID( "loot__test1" ).getComment(), "", "Sans champ comment, getComment = vide (repli sur le nom à la prise)" );
+        // le save de l'entrée loot porte le commentaire
+        let _saved      = _character.getDataToSave();
+        let _loot_saved = null;
+        _saved.loot.forEach( function ( l ) { if ( l.uuid === "loot__voleur" ) { _loot_saved = l; } } );
+        TEST.ASSERT.equal( _loot_saved ? _loot_saved.comment : null, "voleur - niv1", "Le save de l'entrée loot porte comment" );
+        // prise de la dague (ligne 0 du Voleur) hors ligne
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__voleur']" );
+        TEST.ASSERT.notNull( _card, "La carte du Voleur devrait etre rendue" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _dague = TEST_findStuff( "Dague" );
+        TEST.ASSERT.notNull( _dague, "La dague devrait etre au sac à dos" );
+        TEST.ASSERT.equal( _dague ? _dague.comment : null, "voleur - niv1", "Le commentaire de l'objet pris = la provenance du drop, obtenu : " + ( _dague ? JSON.stringify( _dague.comment ) : "null" ) );
+        // prise de l'épée longue (Gobelin, sans champ comment) : repli sur le nom de l'entrée
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        TEST_lootLine( _card, 1 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _epee = TEST_findStuff( "Épée longue" );
+        TEST.ASSERT.notNull( _epee, "L'épée longue devrait etre au sac" );
+        TEST.ASSERT.equal( _epee ? _epee.comment : null, "Gobelin", "Sans champ commentaire, la provenance = le nom de l'entrée (PNJ/coffre), obtenu : " + ( _epee ? JSON.stringify( _epee.comment ) : "null" ) );
+        // persistance : le save de l'objet porte le commentaire de provenance
+        let _saved = CONTROLLER.Character.current_character.getDataToSave();
+        let _found = null;
+        _saved.stuffs.forEach( function ( st ) { if ( st.value === "Dague" ) { _found = st; } } );
+        TEST.ASSERT.notNull( _found, "La dague devrait etre dans le save" );
+        TEST.ASSERT.equal( _found ? _found.comment : null, "voleur - niv1", "Le save de l'objet porte le commentaire de provenance" );
+        // pile empilable : la provenance suit une pile sans commentaire (Flèche, 10x)
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        TEST_lootLine( _card, 2 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _fleche = TEST_findStuff( "Flèche" );
+        TEST.ASSERT.notNull( _fleche, "Les flèches devraient etre au sac" );
+        TEST.ASSERT.equal( _fleche ? _fleche.comment : null, "Gobelin", "La pile créée porte aussi la provenance, obtenu : " + ( _fleche ? JSON.stringify( _fleche.comment ) : "null" ) );
+    } );
+} );

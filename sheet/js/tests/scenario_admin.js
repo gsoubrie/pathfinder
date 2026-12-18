@@ -951,3 +951,59 @@ TEST.RUNNER.register( "[ADMIN] identification : révélations partielles cumulé
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
+
+TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à l'envoi (sendLoot) et à la génération de lot (draft)", function () {
+    let _store = {
+        "characters": {
+            "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [], "loot": [] } }
+        },
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_groups": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Team", "character_ids": [ "perso-1" ] } ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadBase();
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.loadGroups();
+        ADMIN.Main.loadDrafts();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        TEST_clickGroupChip( document.querySelector( "#groups-chips .group-chip" ) );
+        TEST_setChecked( document.querySelector( ".row-check[data-char-id='perso-1']" ), true );
+        // template « Voleur » : 1 ligne Dague à 100 %
+        document.getElementById( "loot-tpl-name" ).value = "Voleur";
+        TEST_setInputValue( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" ), "Dague" );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        // champ commentaire de provenance + envoi du template coché
+        TEST.ASSERT.notNull( document.getElementById( "loot-send-comment" ), "Le champ commentaire existe dans le panneau d'envoi" );
+        TEST_setInputValue( document.getElementById( "loot-send-comment" ), "voleur - niv1" );
+        TEST_setChecked( document.querySelector( ".loot-tpl-check[data-loot-index='0']" ), true );
+        ADMIN.Main.sendLoot();
+        return TEST.wait( 400 );
+    } ).then( function () {
+        let _loot = _store.characters[ "perso-1" ].save.loot;
+        TEST.ASSERT.equal( _loot.length, 1, "Une entrée de loot poussée dans le save du perso coché" );
+        TEST.ASSERT.equal( _loot[ 0 ].name, "Voleur", "Le nom de l'entrée = nom du template" );
+        TEST.ASSERT.equal( _loot[ 0 ].comment, "voleur - niv1", "L'entrée envoyée porte le commentaire de provenance, obtenu : " + JSON.stringify( _loot[ 0 ].comment ) );
+        // lot généré avec son propre commentaire de provenance
+        document.querySelector( "#draft-tpl" ).value = "0";
+        TEST_setInputValue( document.getElementById( "draft-comment" ), "coffre - niv2" );
+        ADMIN.Main.generateDraft();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _drafts = _store[ "admin_loot_drafts" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _drafts.length, 1, "Un lot généré et persisté" );
+        TEST.ASSERT.equal( _drafts[ 0 ].entries[ 0 ].entry.comment, "coffre - niv2", "Le tirage figé porte le commentaire du lot, obtenu : " + JSON.stringify( _drafts[ 0 ].entries[ 0 ].entry.comment ) );
+        TEST.ASSERT.equal( document.getElementById( "draft-comment" ).value, "", "Le champ commentaire du lot est vidé après génération" );
+        // envoi du lot tel quel (« drop ») : le commentaire suit
+        ADMIN.Main.sendDraftEntry( 0, 0 );
+        return TEST.wait( 400 );
+    } ).then( function () {
+        let _loot = _store.characters[ "perso-1" ].save.loot;
+        TEST.ASSERT.equal( _loot.length, 2, "Le tirage du lot est poussé tel quel dans le save" );
+        TEST.ASSERT.equal( _loot[ 1 ].comment, "coffre - niv2", "L'entrée envoyée depuis le lot garde son commentaire de provenance, obtenu : " + JSON.stringify( _loot[ 1 ].comment ) );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );

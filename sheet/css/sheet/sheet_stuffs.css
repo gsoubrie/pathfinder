@@ -1171,6 +1171,29 @@
     font-style: italic;
     margin    : var(--s-xs) 0;
 }
+/* Retour du transfert « Donner à… » (fenêtre Équipement) + feedback de la
+   popup de transfert : data-ok 1 = réussi, 0 = refus */
+.stuffs-transfer-feedback {
+    color     : var(--c-text-muted);
+    font-size : 12px;
+    font-style: italic;
+    margin    : var(--s-xs) 0;
+}
+
+.stuffs-transfer-feedback[data-ok='1'] {
+    color : var(--c-ok);
+}
+
+.stuffs-transfer-feedback[data-ok='0'] {
+    color : var(--c-bulk-error);
+}
+
+/* Bouton « Donner à… » de la popup d'édition (présent seulement quand
+   Firestore est configuré) */
+.stuffs-edit-popup-transfer-button {
+    color : var(--c-text-gold);
+}
+
 
 /* Popup « Identifier une magie » : une ligne par tradition, compétence
    requise + rang actuel, bouton désactivé si pas au moins entraîné */

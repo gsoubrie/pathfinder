@@ -118,6 +118,8 @@ ADMIN.Main = (function () {
         dom.loot_sel_count      = document.getElementById( "loot-sel-count" );
         dom.loot_send_btn       = document.getElementById( "loot-send-btn" );
         dom.loot_send_feedback  = document.getElementById( "loot-feedback" );
+        dom.loot_send_comment  = document.getElementById( "loot-send-comment" );
+        dom.draft_comment       = document.getElementById( "draft-comment" );
         dom.loot_journal        = document.getElementById( "loot-journal-body" );
         dom.identify_list       = document.getElementById( "identify-list" );
         dom.identify_feedback   = document.getElementById( "identify-feedback" );
@@ -1877,6 +1879,9 @@ ADMIN.Main = (function () {
             dom.loot_send_feedback.textContent = LOOT.ERROR_NO_FIREBASE;
             return;
         }
+        // Commentaire de provenance posé sur chaque entrée envoyée (champ du
+        // panneau d'envoi) : il suivra l'objet en commentaire à la prise côté joueur
+        let comment = dom.loot_send_comment ? dom.loot_send_comment.value.trim() : "";
         dom.loot_send_btn.disabled = true;
         // L'aléa est fait ICI, à l'envoi : chaque UTILISATION d'un template
         // est tirée indépendamment, UNE entrée de loot par tirage
@@ -1891,7 +1896,7 @@ ADMIN.Main = (function () {
         let chain = Promise.resolve();
         rolls.forEach( function ( result ) {
             chain = chain.then( function () {
-                return _pushEntryToChars( LOOT.buildLootEntry( result ), ids );
+                return _pushEntryToChars( LOOT.buildLootEntry( result, comment ), ids );
             } );
         } );
 
@@ -1987,16 +1992,18 @@ ADMIN.Main = (function () {
         }
         n = Math.min( 20, n );
         let name = dom.draft_name.value.trim() || ( tpl.name + " ×" + n );
+        let comment = dom.draft_comment ? dom.draft_comment.value.trim() : "";
         // Le tirage est fait ICI, à la génération : chaque tirage est figé (buildLootEntry)
         let entries = [];
         for ( let u = 0; u < n; u++ ) {
             let result = LOOT.rollTemplate( LOOT.resolveTemplate( tpl, loot_templates ) );
-            entries.push( { "entry": LOOT.buildLootEntry( result ), "sent_to": [], "sent_at": null } );
+            entries.push( { "entry": LOOT.buildLootEntry( result, comment ), "sent_to": [], "sent_at": null } );
         }
         drafts.push( { "name": name, "template_name": tpl.name, "createdAt": Date.now(), "entries": entries } );
         _pushDrafts().then( function () {
             _draftsFeedback( "Lot « " + name + " » généré : " + n + " tirage" + ( n > 1 ? "s" : "" ) + " figé" + ( n > 1 ? "s" : "" ) + " (rien d'envoyé).", "ok" );
             dom.draft_name.value = "";
+            if ( dom.draft_comment ) { dom.draft_comment.value = ""; }
             _renderDrafts();
         } ).catch( function ( err ) {
             _draftsError( err, "Écriture refusée" );

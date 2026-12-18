@@ -129,7 +129,6 @@ CHARACTER.CombatWindow.prototype = {
             this._computeHealthBand( character_object );
             this._computeEffectsZone( character_object );
             this._computeReferenceZone( character_object );
-            this._computeEquipmentZone( character_object );
             this._computeSavesZone( character_object );
             this._computeAttacksZone( this.main_column );
             this._computeSpellcastingZone( character_object );
@@ -287,115 +286,6 @@ CHARACTER.CombatWindow.prototype = {
         this.dom_element_armor_class = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-reference-value" } ), armor_class );
     },
 
-    //********************************************  EQUIPMENT ZONE  **************************************************//
-
-    // The character schema : one row per body slot (STUFF.SLOTS order,
-    // every slot shows, the empty ones read "—"), the equipped pieces
-    // grouped by slot, the affixed/etched pieces under their host, the
-    // durability (Solidité · PV −/+ · SR) of the pieces that own HP
-    _computeEquipmentZone: function ( character_object ) {
-        this.equipment_zone = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-equipment-zone" } ), this.main_column );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attacks-title" }, "Équipé" ), this.equipment_zone );
-        this.equipment_list = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-equipment-list combat-schema" } ), this.equipment_zone );
-    },
-
-    _refreshEquipmentZone: function ( character_object ) {
-        SERVICE.DOM.empty( this.equipment_list );
-        let rows = character_object.getCombat().getEquipmentSlotsData( character_object );
-        let rendered = 0;
-        for ( let i = 0, _size_i = rows.length; i < _size_i; i++ ) {
-            // Un emplacement vide ne rend aucune rangée
-            if ( !rows[ i ].items.length && !rows[ i ].orphan_hosts.length ) {
-                continue;
-            }
-            this._buildSchemaRow( this.equipment_list, rows[ i ] );
-            rendered++;
-        }
-        // Rien d'équipé : une ligne grisée le dit sous le titre
-        if ( !rendered ) {
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-empty" }, "Rien d'équipé" ), this.equipment_list );
-        }
-    },
-
-    _buildSchemaRow: function ( parent, row ) {
-        let row_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-row", "data-slot": row.slot_key } ), parent );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-slot-label" }, row.label ), row_dom );
-        let items_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-slot-items" } ), row_dom );
-        for ( let i = 0, _size_i = row.items.length; i < _size_i; i++ ) {
-            this._buildSchemaItem( items_dom, row.items[ i ] );
-        }
-        // The affixed pieces whose host is not equipped still list under
-        // their slot
-        for ( let h = 0, _size_h = row.orphan_hosts.length; h < _size_h; h++ ) {
-            this._buildSchemaHost( items_dom, row.orphan_hosts[ h ] );
-        }
-    },
-
-    _buildSchemaItem: function ( parent, item ) {
-        let entry    = item.entry;
-        let item_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-item" } ), parent );
-        let name_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-item-name" } ), item_dom );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-schema-item-value" }, entry.value ), name_dom );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
-            class      : "combat-attack-info",
-            "data-value": entry.value,
-            title      : "Détails de l'équipement",
-            onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__item',{'param__stuff__value':this.getAttribute('data-value')})"
-        }, "?" ), name_dom );
-        // The display traits of the piece : infobulle + chips sous le nom
-        let traits = STUFFS.getTraits( entry.value );
-        if ( traits.length ) {
-            item_dom.setAttribute( "title", "Traits : " + traits.join( ", " ) );
-            let traits_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-item-traits" } ), item_dom );
-            for ( let t = 0, _size_t = traits.length; t < _size_t; t++ ) {
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-trait", "data-value": traits[ t ], "title": "Informations sur ce trait", "onclick": "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__trait',{'param__trait__name':this.getAttribute('data-value')})" }, traits[ t ] ), traits_box );
-            }
-        }
-        // The durability of the piece : Solidité · PV −/+ · SR — the −/+
-        // send a delta, the identity rides the data attributes (the names
-        // carry apostrophes, jamais inline)
-        if ( item.hp ) {
-            let hp_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-item-hp" + ( item.hp.current <= 0 ? " combat-schema-item-hp--destroyed" : "" ) } ), item_dom );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-schema-item-hardness" }, "Solidité " + item.hp.hardness ), hp_dom );
-            let hp_buttons = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-schema-hp-buttons" } ), hp_dom );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
-                class      : "combat-schema-hp-btn",
-                "data-kind": entry.getKind(),
-                "data-value": entry.value,
-                "data-serial": entry.serial === null || entry.serial === undefined ? "" : String( entry.serial ),
-                "data-delta": "-1",
-                title      : "Un dégât de plus (l'objet perd 1 PV au-delà de sa Solidité)",
-                onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__edit_current_hp',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__stuff__serial':this.getAttribute('data-serial'),'param__delta':this.getAttribute('data-delta')})"
-            }, "−" ), hp_buttons );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-schema-hp-value" }, item.hp.current + " / " + item.hp.max ), hp_buttons );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
-                class      : "combat-schema-hp-btn",
-                "data-kind": entry.getKind(),
-                "data-value": entry.value,
-                "data-serial": entry.serial === null || entry.serial === undefined ? "" : String( entry.serial ),
-                "data-delta": "1",
-                title      : "Réparer (1 PV de plus)",
-                onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__edit_current_hp',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__delta':this.getAttribute('data-delta')})"
-            }, "+" ), hp_buttons );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-schema-item-bt" }, "SR " + item.hp.bt ), hp_dom );
-        }
-        // The affixed/etched pieces ride under their host
-        for ( let h = 0, _size_h = item.hosts.length; h < _size_h; h++ ) {
-            this._buildSchemaHost( item_dom, item.hosts[ h ] );
-        }
-    },
-
-    _buildSchemaHost: function ( parent, host_entry ) {
-        let host_dom = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-schema-host" } ), parent );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-schema-host-name" }, host_entry.value ), host_dom );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
-            class      : "combat-attack-info",
-            "data-value": host_entry.value,
-            title      : "Détails de l'équipement",
-            onclick    : "MANAGER.EventManagerV2.doActionAfter(event,'event__show_information__item',{'param__stuff__value':this.getAttribute('data-value')})"
-        }, "?" ), host_dom );
-    },
-
     //********************************************  SAVES ZONE   **************************************************//
 
     _computeSavesZone: function ( character_object ) {
@@ -540,7 +430,6 @@ CHARACTER.CombatWindow.prototype = {
         }
         this._refreshEffectsZone( character_object );
         this._refreshReferenceZone( character_object );
-        this._refreshEquipmentZone( character_object );
         this._refreshSavesZone( character_object );
         this._refreshAttacksZone( character_object );
         this._refreshActionsZone( character_object );

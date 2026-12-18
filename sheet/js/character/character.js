@@ -512,6 +512,43 @@ CHARACTER.Current.prototype = {
                 // The inventory refreshes with its entries
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
+
+            // « Donner à… » : transfert DIRECT vers un autre personnage —
+            // l'entrée est poussée telle quelle dans le save.stuffs du
+            // destinataire (règle Firestore owner/membre/admin), puis retirée
+            // localement et le save local re-pushé ; le retour part aux
+            // fenêtres (event__stuff__transferred)
+            case "event__stuff__transfer": {
+                let stuff = this.stuffs.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
+                if ( !stuff ) {
+                    return;
+                }
+                let self   = this;
+                let notify = function ( ok, error, to_name ) {
+                    self.windows.doActionAfterContentChildren( "event__stuff__transferred", {
+                        "param__stuff__value"     : stuff.value,
+                        "param__transfer__ok"     : ok ? "1" : "0",
+                        "param__transfer__error"  : error || "",
+                        "param__transfer__to_name": to_name || ""
+                    } );
+                };
+                REMOTE.Save.transferStuffTo( params[ "param__stuff__to_uuid" ], stuff.getDataToSave() ).then( function ( result ) {
+                    let _name = result && result.name ? result.name : ( params[ "param__stuff__to_name" ] || params[ "param__stuff__to_uuid" ] );
+                    if ( result && result.ok ) {
+                        self.stuffs.doActionAfter( "event__stuff__remove", params );
+                        self.stuffs.pushBulkCounters( self );
+                        if ( REMOTE.Save.isConfigured() ) {
+                            REMOTE.Save.push( self.uuid, self.getDataToSave(), self.getNameObject().getValue() );
+                        }
+                        notify( true, "", _name );
+                    }
+                    else {
+                        notify( false, result && result.error ? result.error : "error", _name );
+                    }
+                } );
+                return;
+            }
+
             case "event__spell__add":
             case "event__spell__add_many":
             case "event__spell__remove":
@@ -1237,7 +1274,10 @@ CHARACTER.Current.prototype = {
             let line  = entry.getLine( index );
             if ( line ) {
                 entry.takeLine( index, qty );
-                this.stuffs.addStuffQuantity( line.kind, line.item, qty, STUFF.DEFAULT_LOCATION, line.unidentified );
+                // Provenance : le commentaire posé à l'envoi (champ du
+                // drop admin), sinon le nom de l'entrée (PNJ / coffre)
+                let provenance = entry.getComment() || entry.getName() || "";
+                this.stuffs.addStuffQuantity( line.kind, line.item, qty, STUFF.DEFAULT_LOCATION, line.unidentified, provenance );
             }
         }
         this.stuffs.pushBulkCounters( this );

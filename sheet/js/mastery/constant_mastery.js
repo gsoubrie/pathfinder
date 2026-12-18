@@ -203,6 +203,41 @@ MASTERY.getSlotLabel = function ( slot ) {
 };
 
 /**
+ * Resolves a display label to its normalized mastery slot: the known mastery
+ * labels (defenses, attacks, saves, perception) match their slot first,
+ * anything else falls back to the skill slot.
+ *
+ * @param {string} label  Display label, ex: "Défense sans armure"
+ * @returns {string}      The normalized slot, ex: "defense__unarmored"
+ */
+MASTERY.getSlotByLabel = function ( label ) {
+    for ( let i = 0, _size_i = MASTERY.SLOT_KEYWORDS.length; i < _size_i; i++ ) {
+        if ( MASTERY.SLOT_KEYWORDS[ i ].label === label ) {
+            return MASTERY.SLOT_KEYWORDS[ i ].slot;
+        }
+    }
+    return MASTERY.getSkillSlot( label );
+};
+
+// Defense slots proposed by the manual mastery selector of the Adjustments
+// tab : a feat or an item can grant them, the class lines cover the rest
+MASTERY.MANUAL_DEFENSE_SLOTS = [
+    "defense__unarmored",
+    "defense__light_armor",
+    "defense__medium_armor",
+    "defense__heavy_armor",
+    "defense__all_armor"
+];
+
+MASTERY.getManualSlotOptions = function () {
+    let to_return = [];
+    for ( let i = 0, _size_i = MASTERY.MANUAL_DEFENSE_SLOTS.length; i < _size_i; i++ ) {
+        to_return.push( { "name": MASTERY.getSlotLabel( MASTERY.MANUAL_DEFENSE_SLOTS[ i ] ) } );
+    }
+    return to_return;
+};
+
+/**
  * The qualifier of a slot carries its normalized key ("de_la_pegre") : the
  * display name comes back from the names captured at slot derivation (they
  * keep case and accents), then from the qualifier lists, falling back to the

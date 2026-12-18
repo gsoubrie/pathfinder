@@ -145,12 +145,25 @@ ADJUSTMENT.MASTERY_RANKS = [ "Q", "E", "M", "L" ].map( function ( short ) {
 ADJUSTMENT.EXPLANATION_PLACEHOLDER = "Source ou explication";
 
 // Niveau de déclenchement d'un ajustement (défaut 1) : l'ajustement ne
-// s'applique que quand le niveau du personnage atteint ce seuil
+// s'applique que quand le niveau du personnage atteint ce seuil. Le
+// sélecteur propose 1..20, affiché « Niveau N »
 ADJUSTMENT.DEFAULT_LEVEL = 1;
+ADJUSTMENT.LEVEL_MIN     = 1;
+ADJUSTMENT.LEVEL_MAX     = 20;
 
 ADJUSTMENT.parseLevel = function ( value ) {
     let parsed = parseInt( value, 10 );
-    return ( !isNaN( parsed ) && parsed >= 1 ) ? parsed : ADJUSTMENT.DEFAULT_LEVEL;
+    return ( !isNaN( parsed ) && parsed >= ADJUSTMENT.LEVEL_MIN && parsed <= ADJUSTMENT.LEVEL_MAX ) ? parsed : ADJUSTMENT.DEFAULT_LEVEL;
+};
+
+// Options du sélecteur de niveau : la valeur est le nombre, le libellé
+// affiché est « Niveau N »
+ADJUSTMENT.getLevelOptions = function () {
+    let to_return = [];
+    for ( let level = ADJUSTMENT.LEVEL_MIN; level <= ADJUSTMENT.LEVEL_MAX; level++ ) {
+        to_return.push( { "name": "" + level, "label": "Niveau " + level } );
+    }
+    return to_return;
 };
 
 /**

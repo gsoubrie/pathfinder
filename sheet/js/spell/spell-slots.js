@@ -24,10 +24,17 @@ CHARACTER.SpellSlots.prototype = {
         let base_cantrips       = [];
         let class_ranks         = {};
         let curriculum_by_class = {};
+        let font_contributions  = [];
         for ( let i = 0, _size_i = contributions.length; i < _size_i; i++ ) {
             let contribution = contributions[ i ];
             if ( contribution.type === "curriculum" ) {
                 curriculum_by_class[ contribution.class_name ] = contribution;
+                continue;
+            }
+            // La source divine vit à part : hors des rangs de la grille, au
+            // rang le plus élevé posé ci-dessous
+            if ( contribution.type === "font" ) {
+                font_contributions.push( contribution );
                 continue;
             }
             if ( contribution.rank === 0 ) {
@@ -37,10 +44,10 @@ CHARACTER.SpellSlots.prototype = {
             let ranks_of_class = class_ranks[ contribution.class_name ] = class_ranks[ contribution.class_name ] || {};
             ranks_of_class[ contribution.rank ] = contribution;
         }
-        if ( !base_cantrips.length && !Object.keys( class_ranks ).length ) {
+        if ( !base_cantrips.length && !Object.keys( class_ranks ).length && !font_contributions.length ) {
             return null;
         }
-        let to_return = { "cantrips": this._computeCantrips( base_cantrips, curriculum_by_class ), "ranks": {} };
+        let to_return = { "cantrips": this._computeCantrips( base_cantrips, curriculum_by_class ), "ranks": {}, "font": null };
         let _rank_keys = this._unionRankKeys( class_ranks );
         for ( let r = 0, _size_r = _rank_keys.length; r < _size_r; r++ ) {
             let rank       = _rank_keys[ r ];
@@ -48,6 +55,26 @@ CHARACTER.SpellSlots.prototype = {
             let curriculum = curriculum_by_class[ _rank_keys[ r ].owner ];
             this._accumulateRank( slot_data, rank, class_ranks, curriculum );
             to_return.ranks[ rank.key ] = slot_data;
+        }
+        // La source divine (font) : ses emplacements vont au rang le plus
+        // élevé de la grille, avec les sorts autorisés par la divinité
+        if ( font_contributions.length ) {
+            let max_rank   = 0;
+            let _open_ranks = Object.keys( to_return.ranks );
+            for ( let r = 0, _size_r = _open_ranks.length; r < _size_r; r++ ) {
+                let rank_number = parseInt( _open_ranks[ r ], 10 );
+                if ( rank_number > max_rank ) {
+                    max_rank = rank_number;
+                }
+            }
+            if ( max_rank ) {
+                let font_data = { "count": 0, "rank": max_rank, "sources": [], "spells": SPELLS.getFontSpellsOfCharacter( character_object ) };
+                for ( let i = 0, _size_i = font_contributions.length; i < _size_i; i++ ) {
+                    font_data.count += font_contributions[ i ].count;
+                    font_data.sources.push( { "value": "" + font_contributions[ i ].count, "source": font_contributions[ i ].source } );
+                }
+                to_return.font = font_data;
+            }
         }
         return to_return;
     },

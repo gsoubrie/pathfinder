@@ -359,7 +359,7 @@ TEST.RUNNER.register( "[DOCTRINE] ajustement Divinité gagne toujours sur la Pro
         if ( !_section ) {
             return;
         }
-        let _options = _section.querySelectorAll( ".single-select-option" );
+        let _options = _section.querySelectorAll( ".single-select-option:not(.single-select-option--level)" );
         TEST.ASSERT.equal( _options.length, _deities.length + 1, "Le sélecteur de la section Divinité devrait porter toutes les divinités, obtenu : " + _options.length );
         let _option  = null;
         for ( let i = 0, _size_i = _options.length; i < _size_i; i++ ) {

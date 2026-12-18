@@ -31,7 +31,11 @@ Pré-vérification côté agent (Round 106) : `powershell -NoProfile
 d'image) imprime `REPORT: TESTS : N OK / M ECHECS` ; vert = DEUX runs
 consécutifs. `-Page admin-tests.html` ne lance QUE la suite admin (admin.js,
 templates de loot, demandes d'identification) : à utiliser quand seul
-admin.html / admin.js a changé, sans relancer toute la feuille. Audit
+admin.html / admin.js a changé, sans relancer toute la feuille. Filtre par thème : `-Groups "ajustements,loot"` ne lance que les groupes dont le tag
+`[THEME]` matche (passé en `?groups=` à la page, mis en cache au début du run car
+`TEST.RESET.sheet` nettoie l'URL) — le titre du rapport ajoute « N ignoré(s) ?groups=… » ;
+`-ListThemes` imprime les tags disponibles sans lancer Edge. Attention : les scénarios
+s'enchaînent sur le même personnage, un filtre peut casser les pré-conditions d'une chaîne. Audit
 responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
 
 ## Règles d'affichage et de nommage (décisions utilisateur, non négociables)

@@ -237,6 +237,13 @@
 
             <div class="event-panel">
                 <h2>Envoyer le loot aux personnages cochés (panneau de gauche)</h2>
+                <div class="event-row">
+                    <div class="field" style="flex:1">
+                        <input id="loot-send-comment" type="text" placeholder=" ">
+                        <label for="loot-send-comment">Commentaire de provenance posé sur chaque objet reçu (laissé vide : le nom du template) — ex. « voleur - niv1 »</label>
+                        <span class="broom" data-clear="loot-send-comment" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
                 <div class="event-actions">
                     <span id="loot-sel-count" class="selection-count">0 / 0 cochés</span>
                     <button id="loot-send-btn" class="btn" onclick="ADMIN.Main.sendLoot()">Envoyer le loot</button>
@@ -253,7 +260,7 @@
         <section id="pane-drafts" class="tab-pane">
             <div class="event-panel">
                 <h2>Générer un lot de loot — tirage anticipé (rien n'est envoyé aux personnages)</h2>
-                <div class="event-row" style="grid-template-columns: 220px 120px 1fr auto">
+                <div class="event-row" style="grid-template-columns: 220px 120px 1fr 1fr auto">
                     <div class="field">
                         <select id="draft-tpl"></select>
                         <label for="draft-tpl">Template de loot</label>
@@ -266,6 +273,11 @@
                         <input id="draft-name" type="text" placeholder=" ">
                         <label for="draft-name">Nom du lot (défaut : « template ×N »)</label>
                         <span class="broom" data-clear="draft-name" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                    <div class="field">
+                        <input id="draft-comment" type="text" placeholder=" ">
+                        <label for="draft-comment">Commentaire de provenance (ex. « voleur - niv1 »)</label>
+                        <span class="broom" data-clear="draft-comment" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
                     </div>
                     <button id="draft-gen-btn" class="btn" onclick="ADMIN.Main.generateDraft()">Générer le tirage</button>
                 </div>

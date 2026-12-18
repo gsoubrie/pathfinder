@@ -80,6 +80,10 @@ CHARACTER.DailyPreparation.prototype = {
     // répertoire courant : appelé par la fenêtre à chaque rendu de la zone
     syncWithSlots: function ( slots_data, spells ) {
         let open_ranks = slots_data ? Object.keys( slots_data.ranks ) : [];
+        // La source divine (font) prépare sous sa propre clé "font"
+        if ( slots_data && slots_data.font ) {
+            open_ranks.push( "font" );
+        }
         let _keys      = Object.keys( this.preparation );
         for ( let k = 0, _size_k = _keys.length; k < _size_k; k++ ) {
             if ( open_ranks.indexOf( _keys[ k ] ) === -1 ) {
@@ -89,7 +93,7 @@ CHARACTER.DailyPreparation.prototype = {
         }
         for ( let r = 0, _size_r = open_ranks.length; r < _size_r; r++ ) {
             let rank  = open_ranks[ r ];
-            let count = slots_data.ranks[ rank ].count;
+            let count = rank === "font" ? slots_data.font.count : slots_data.ranks[ rank ].count;
             let values = this.preparation[ rank ] || [];
             let spent  = this.spent[ rank ] || [];
             // Pas d'extension avec des vides : une préparation vide reste {}
@@ -140,9 +144,12 @@ CHARACTER.DailyPreparation.prototype = {
             return to_return;
         }
         let _ranks = Object.keys( slots_data.ranks );
+        if ( slots_data.font ) {
+            _ranks.push( "font" );
+        }
         for ( let r = 0, _size_r = _ranks.length; r < _size_r; r++ ) {
             let rank  = _ranks[ r ];
-            let count = slots_data.ranks[ rank ].count;
+            let count = rank === "font" ? slots_data.font.count : slots_data.ranks[ rank ].count;
             for ( let i = 0; i < count; i++ ) {
                 if ( !this.getSlotValue( rank, i ) ) {
                     to_return++;

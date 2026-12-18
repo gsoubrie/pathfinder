@@ -215,14 +215,10 @@ TEST.RUNNER.register( "[COMBAT] attaques = mains nues + armes équipées, armure
     let _masteries    = _character.getMasteries();
     let _rows         = _pane.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" );
     TEST.ASSERT.equal( _rows.length, 1, "Sans arme équipée la zone ne devrait porter que les mains nues, obtenu : " + _rows.length );
-    // La zone Équipé vit toujours : sans objet équipé le schéma ne rend
-    // AUCUNE rangée (les emplacements vides sont masqués), seule une ligne
-    // « Rien d'équipé » répond sous le titre
-    let _schema_rows = _pane.querySelectorAll( ".combat-schema-row" );
-    TEST.ASSERT.equal( _schema_rows.length, 0, "Sans objet équipé le schéma ne devrait rendre aucune rangée, obtenu : " + _schema_rows.length );
-    let _empty_line  = _pane.querySelector( ".combat-equipment-zone .combat-schema-empty" );
-    TEST.ASSERT.equal( _empty_line ? _empty_line.textContent : null, "Rien d'équipé", "Sans objet équipé la zone devrait afficher « Rien d'équipé », obtenu : [" + ( _empty_line ? _empty_line.textContent : "null" ) + "]" );
-    TEST.ASSERT.equal( _pane.querySelector( ".combat-equipment-zone .combat-attacks-title" ).textContent, "Équipé", "Le titre de la zone devrait être « Équipé »" );
+    // La zone « Équipé » (schéma) n'existe plus : les armes vivent dans la
+    // zone Attaques (décision utilisateur 2026-12-18)
+    TEST.ASSERT.isNull( _pane.querySelector( ".combat-equipment-zone" ), "La zone combat-equipment-zone ne devrait plus etre rendue, les armes sont dans combat-attacks-zone" );
+
     let _fist_roll    = _masteries.getRollModifier( _character, { "slot": COMBAT.UNARMED_SLOT, "characteristic": COMBAT.UNARMED_CHARACTERISTIC } );
     TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".combat-attack-col-roll" ).textContent, COMBAT.formatRoll( _fist_roll ), "Le jet des mains nues devrait valoir le calcul du domaine (signe + si positif), obtenu : [" + _rows[ 0 ].querySelector( ".combat-attack-col-roll" ).textContent + "]" );
     // Le plat des popups d'ajout porte l'inventaire réel : une armure et une
@@ -235,8 +231,6 @@ TEST.RUNNER.register( "[COMBAT] attaques = mains nues + armes équipées, armure
     CONTROLLER.Main.doActionAfter( "event__stuff__equip", { "param__stuff__kind": "weapon", "param__stuff__value": "Arc long" } );
     let _rows_after   = _pane.querySelectorAll( ".combat-attack-row:not(.combat-attack-row--header)" );
     TEST.ASSERT.equal( _rows_after.length, 3, "Chaque arme équipée devrait rejoindre les mains nues, obtenu : " + _rows_after.length );
-    // Dès qu'un objet est équipé la ligne « Rien d'équipé » disparaît
-    TEST.ASSERT.isNull( _pane.querySelector( ".combat-equipment-zone .combat-schema-empty" ), "La ligne « Rien d'équipé » devrait disparaître dès le premier objet équipé" );
     // L'épée longue roule en mêlée sur la Force, l'arc long porte sa Portée
     // scrapée : il roule sur la Dextérité
     let _for_value    = _character.getCharacteristics().getContentByUUID( COMBAT.MELEE_CHARACTERISTIC );
@@ -251,22 +245,9 @@ TEST.RUNNER.register( "[COMBAT] attaques = mains nues + armes équipées, armure
     let _armor_data   = _combat.getArmorClassData( _character );
     TEST.ASSERT.equal( _armor_cell.textContent, "" + _armor_data.value, "La classe d'armure devrait suivre l'armure équipée, obtenu : [" + _armor_cell.textContent + "]" );
     TEST.ASSERT.equal( _armor_data.dex_used, Math.min( _dex_value ? _dex_value.getModifierValue() : 0, COMBAT.parseSignedNumber( _armor_data.armor.getCharacteristicValue( COMBAT.DEX_CAP_FIELD ) ) ), "La dextérité devrait se plafonner au Mod. de dex. max. de l'armure, obtenu : " + _armor_data.dex_used );
-    // Le schéma porte les pièces ÉQUIPÉES à leur emplacement : l'armure en
-    // « armor », les deux armes en « main » (usage scrapé), chacune avec son "?"
     let _armor_entry  = _character.getStuffs().getContentByUUID( "armor__Armure d'écailles" );
     TEST.ASSERT.notNull( _armor_entry, "Pre-condition : armure ajoutée au domaine" );
-    let _armor_row    = _pane.querySelector( ".combat-schema-row[data-slot='armor']" );
-    TEST.ASSERT.equal( _armor_row ? _armor_row.querySelector( ".combat-schema-item-value" ).textContent : null, "Armure d'écailles", "La rangée Armure devrait porter l'armure équipée, obtenu : [" + ( _armor_row ? _armor_row.querySelector( ".combat-schema-item-value" ).textContent : "null" ) + "]" );
-    TEST.ASSERT.ok( _armor_row && _armor_row.querySelector( ".combat-attack-info" ), "La rangée Armure devrait porter le ? de popup de la pièce" );
-    let _main_row     = _pane.querySelector( ".combat-schema-row[data-slot='main']" );
-    let _main_values  = _main_row ? _main_row.querySelectorAll( ".combat-schema-item-value" ) : [];
-    TEST.ASSERT.equal( _main_values.length, 1, "La rangée Main ne devrait porter que l'épée (une case = une pièce), obtenu : " + _main_values.length );
-    let _offhand_row    = _pane.querySelector( ".combat-schema-row[data-slot='off_hand']" );
-    let _offhand_values = _offhand_row ? _offhand_row.querySelectorAll( ".combat-schema-item-value" ) : [];
-    TEST.ASSERT.equal( _offhand_values.length, 1, "La rangée Main secondaire devrait porter l'arc long, obtenu : " + _offhand_values.length );
-    TEST.ASSERT.equal( _offhand_values.length ? _offhand_values[ 0 ].textContent : null, "Arc long", "La rangée Main secondaire devrait porter l'arc, obtenu : [" + ( _offhand_values.length ? _offhand_values[ 0 ].textContent : "null" ) + "]" );
-    TEST.ASSERT.equal( _armor_entry ? _armor_entry.getSlot() : null, "armor", "L'armure devrait prendre son emplacement par défaut (usage scrapé), obtenu : " + ( _armor_entry ? _armor_entry.getSlot() : "null" ) );
-    TEST.ASSERT.isNull( _pane.querySelector( ".combat-schema-row[data-slot='shield']" ), "Sans bouclier équipé la rangée Bouclier ne devrait pas exister" );
+
     // Les traits de l'arme équipée rendent en chips sur sa ligne d'attaque
     let _sword_traits = STUFFS.getTraits( "Épée longue" );
     TEST.ASSERT.ok( _sword_traits.length > 0, "Pre-condition : l'épée longue porte des traits scrapés" );
@@ -274,13 +255,6 @@ TEST.RUNNER.register( "[COMBAT] attaques = mains nues + armes équipées, armure
     TEST.ASSERT.equal( _attack_trait_chips.length, _sword_traits.length, "La ligne d'attaque de l'épée longue devrait porter une chip par trait, attendu : " + _sword_traits.length + ", obtenu : " + _attack_trait_chips.length );
     for ( let t = 0, _size_t = _sword_traits.length; t < _size_t; t++ ) {
         TEST.ASSERT.ok( _rows_after[ 1 ].querySelector( ".combat-attack-traits" ).textContent.indexOf( _sword_traits[ t ] ) !== -1, "La chip du trait « " + _sword_traits[ t ] + " » devrait etre sur la ligne d'attaque" );
-    }
-    // La vignette Équipé porte aussi les traits (chips + infobulle)
-    let _main_item = _main_row ? _main_row.querySelector( ".combat-schema-item" ) : null;
-    TEST.ASSERT.notNull( _main_item, "Pre-condition : vignette de l'épée longue dans la rangée Main" );
-    if ( _main_item ) {
-        TEST.ASSERT.equal( _main_item.querySelectorAll( ".combat-schema-item-traits .combat-attack-trait" ).length, _sword_traits.length, "La vignette devrait porter les chips traits de la pièce, attendu : " + _sword_traits.length + ", obtenu : " + _main_item.querySelectorAll( ".combat-schema-item-traits .combat-attack-trait" ).length );
-        TEST.ASSERT.ok( ( _main_item.getAttribute( "title" ) || "" ).indexOf( "Traits : " + _sword_traits.join( ", " ) ) !== -1, "L'infobulle de la vignette devrait lister les traits, obtenu : [" + _main_item.getAttribute( "title" ) + "]" );
     }
     // Le "?" d'une arme ouvre la popup d'objet (uuid = stuff__<nom>)
     _rows_after[ 1 ].querySelector( ".combat-attack-info" ).click();
@@ -299,11 +273,11 @@ TEST.RUNNER.register( "[COMBAT] attaques = mains nues + armes équipées, armure
     CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "weapon", "param__stuff__value": "Arc long" } );
 } );
 
-// Un bouclier équipé vit dans sa PROPRE ligne : le critère scrapé est sa
-// Solidité (le groupe "Bouclier" appartient aux armes de bouclier), il ne
-// compte PAS comme armure — la CA ne prend pas son +2 (la feuille ne le
-// brandit pas toute seule)
-TEST.RUNNER.register( "[COMBAT] bouclier équipé = ligne Bouclier remplie, pas pris pour armure, CA sans le +2", function () {
+// Un bouclier équipé n'est PAS pris pour une armure : le critère scrapé est
+// sa Solidité (le groupe « Bouclier » appartient aux armes de bouclier) —
+// la CA ne prend pas son +2 (la feuille ne le brandit pas toute seule).
+// (plus de zone Équipé dans Combat depuis 2026-12-18)
+TEST.RUNNER.register( "[COMBAT] bouclier équipé = pas pris pour armure, CA sans le +2", function () {
     let _character = CONTROLLER.Character.current_character;
     let _pane      = TEST_combatPane();
     TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
@@ -315,16 +289,6 @@ TEST.RUNNER.register( "[COMBAT] bouclier équipé = ligne Bouclier remplie, pas 
     let _shield   = _combat.getWornShield( _character );
     TEST.ASSERT.notNull( _shield, "Le bouclier équipé devrait être reconnu (critère Solidité)" );
     TEST.ASSERT.equal( _combat.getWornArmor( _character ), null, "Le bouclier ne devrait PAS compter comme armure, obtenu : " + ( _combat.getWornArmor( _character ) || "null" ) );
-    let _shield_row = _pane.querySelector( ".combat-schema-row[data-slot='shield']" );
-    TEST.ASSERT.isNull( _pane.querySelector( ".combat-schema-row[data-slot='armor']" ), "Sans armure la rangée Armure ne devrait pas exister même avec un bouclier porté" );
-    TEST.ASSERT.equal( _shield_row ? _shield_row.querySelector( ".combat-schema-item-value" ).textContent : null, "Bouclier en acier", "La rangée Bouclier devrait porter le bouclier, obtenu : [" + ( _shield_row ? _shield_row.querySelector( ".combat-schema-item-value" ).textContent : "null" ) + "]" );
-    // La durabilité du bouclier s'affiche : Solidité · PV cur/max · SR
-    if ( _shield ) {
-        TEST.ASSERT.equal( _shield_row.querySelector( ".combat-schema-item-hardness" ).textContent, "Solidité " + _shield.getCharacteristicValue( "Solidité" ), "La rangée Bouclier devrait citer la Solidité, obtenu : [" + _shield_row.querySelector( ".combat-schema-item-hardness" ).textContent + "]" );
-        TEST.ASSERT.equal( _shield_row.querySelector( ".combat-schema-hp-value" ).textContent, _shield.getCurrentHp() + " / " + _shield.getMaxHp(), "La rangée Bouclier devrait afficher PV actuels / max, obtenu : [" + _shield_row.querySelector( ".combat-schema-hp-value" ).textContent + "]" );
-        TEST.ASSERT.equal( _shield_row.querySelector( ".combat-schema-item-bt" ).textContent, "SR " + _shield.getCharacteristicValue( "SR" ), "La rangée Bouclier devrait citer le SR, obtenu : [" + _shield_row.querySelector( ".combat-schema-item-bt" ).textContent + "]" );
-        TEST.ASSERT.equal( _shield_row.querySelectorAll( ".combat-schema-hp-btn" ).length, 2, "La durabilité devrait porter ses deux boutons −/+" );
-    }
     let _armor_data = _combat.getArmorClassData( _character );
     TEST.ASSERT.equal( _armor_data.armor, null, "La CA devrait se calculer sans armure (défense non armée)" );
     let _armor_cell = _pane.querySelector( ".combat-reference-cell[data-name='armor_class'] .combat-reference-value" );
@@ -334,10 +298,11 @@ TEST.RUNNER.register( "[COMBAT] bouclier équipé = ligne Bouclier remplie, pas 
     TEST.ASSERT.equal( _combat.getWornShield( _character ), null, "Après retrait le bouclier ne devrait plus être porté" );
 } );
 
-// Le schéma suit la destruction : les boutons −/+ du bouclier éditent ses
-// PV actuels (clamp [0, max], état sauvegardé), le slot se règle par
-// événement et déplace la pièce dans le schéma
-TEST.RUNNER.register( "[COMBAT] schéma = PV du bouclier −/+, slot réglable, save/load", function () {
+// La durabilité d'un bouclier se règle par l'événement de domaine
+// (event__stuff__edit_current_hp, delta −/+ — comme la popup d'édition de
+// l'onglet Équipement) : clamp [0, max], état sauvegardé ; le slot se règle
+// par événement. La zone Équipé du Combat n'existe plus (2026-12-18).
+TEST.RUNNER.register( "[COMBAT] PV du bouclier éditables (clamp 0/max) + slot réglable, save/load — plus de zone Équipé", function () {
     let _character = CONTROLLER.Character.current_character;
     let _pane      = TEST_combatPane();
     TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
@@ -354,47 +319,40 @@ TEST.RUNNER.register( "[COMBAT] schéma = PV du bouclier −/+, slot réglable, 
     if ( !_shield || !_sword ) {
         return;
     }
+    TEST.ASSERT.isNull( _pane.querySelector( ".combat-equipment-zone" ), "La zone combat-equipment-zone ne devrait plus exister dans Combat" );
     // Emplacement par défaut : bouclier en "shield", épée en "main"
     TEST.ASSERT.equal( _shield.getSlot(), "shield", "Le bouclier devrait prendre l'emplacement scrapé « shield », obtenu : " + _shield.getSlot() );
     TEST.ASSERT.equal( _sword.getSlot(), "main", "L'épée devrait prendre l'emplacement scrapé « main », obtenu : " + _sword.getSlot() );
     // Le slot se règle : l'épée part en main secondaire
     CONTROLLER.Character.doActionAfter( "event__stuff__set_slot", { "param__stuff__kind": "weapon", "param__stuff__value": "Épée longue", "param__stuff__slot": "off_hand" } );
     TEST.ASSERT.equal( _sword.getSlot(), "off_hand", "Le slot de l'épée devrait passer en main secondaire, obtenu : " + _sword.getSlot() );
-    TEST.ASSERT.ok( _pane.querySelector( ".combat-schema-row[data-slot='off_hand'] .combat-schema-item-value" ), "La rangée Main secondaire devrait porter l'épée déplacée" );
-    TEST.ASSERT.isNull( _pane.querySelector( ".combat-schema-row[data-slot='main']" ), "La rangée Main devrait disparaître une fois l'épée déplacée en main secondaire" );
     // Règle de case : le bouclier occupe la Main secondaire — l'épée
     // déplacée en main secondaire renvoie le bouclier au sac à dos
     TEST.ASSERT.equal( _shield.location, "backpack", "Le bouclier (case Main secondaire) devrait retourner au sac quand l'épée y passe, obtenu : [" + _shield.location + "]" );
-    // Les −/+ éditent les PV actuels du bouclier (clamp [0, max]) —
-    // chaque clic rafraîchit la zone, on re-questionne le bouton à chaque fois
+    // Les PV actuels du bouclier (clamp [0, max]) s'éditent par delta
     // On remet l'épée en main et le bouclier équipé (cases distinctes)
     CONTROLLER.Character.doActionAfter( "event__stuff__set_slot", { "param__stuff__kind": "weapon", "param__stuff__value": "Épée longue", "param__stuff__slot": "main" } );
     CONTROLLER.Main.doActionAfter( "event__stuff__equip", { "param__stuff__kind": "armor", "param__stuff__value": "Bouclier en bois" } );
     TEST.ASSERT.equal( _sword.getSlot(), "main", "L'épée devrait revenir en main, obtenu : " + _sword.getSlot() );
     TEST.ASSERT.equal( _shield.location, "equipped", "Le bouclier devrait revenir équipé, obtenu : [" + _shield.location + "]" );
-    let _click_hp_btn = function ( delta ) {
-        let _btn = _pane.querySelector( ".combat-schema-row[data-slot='shield'] .combat-schema-hp-btn[data-delta='" + delta + "']" );
-        if ( _btn ) {
-            _btn.click();
-        }
-        return _btn;
+    // Les PV s'éditent par l'événement de domaine (delta) — plus de boutons
+    // dans Combat depuis la suppression de la zone Équipé
+    let _apply_hp_delta = function ( delta ) {
+        CONTROLLER.Character.doActionAfter( "event__stuff__edit_current_hp", { "param__stuff__kind": "armor", "param__stuff__value": "Bouclier en bois", "param__stuff__serial": "", "param__delta": String( delta ) } );
     };
-    TEST.ASSERT.notNull( _click_hp_btn( "-1" ), "Le bouton − devrait exister" );
-    _click_hp_btn( "-1" );
-    TEST.ASSERT.equal( _shield.getCurrentHp(), _shield.getMaxHp() - 2, "Deux clics sur − devraient retirer 2 PV, obtenu : " + _shield.getCurrentHp() + " contre " + ( _shield.getMaxHp() - 2 ) );
-    let _hp_value_dom = _pane.querySelector( ".combat-schema-row[data-slot='shield'] .combat-schema-hp-value" );
-    TEST.ASSERT.equal( _hp_value_dom ? _hp_value_dom.textContent : null, ( _shield.getMaxHp() - 2 ) + " / " + _shield.getMaxHp(), "L'affichage devrait suivre les PV actuels, obtenu : [" + ( _hp_value_dom ? _hp_value_dom.textContent : "null" ) + "]" );
-    _click_hp_btn( "1" );
+    _apply_hp_delta( "-1" );
+    _apply_hp_delta( "-1" );
+    TEST.ASSERT.equal( _shield.getCurrentHp(), _shield.getMaxHp() - 2, "Deux − devraient retirer 2 PV, obtenu : " + _shield.getCurrentHp() + " contre " + ( _shield.getMaxHp() - 2 ) );
+    _apply_hp_delta( "1" );
     TEST.ASSERT.equal( _shield.getCurrentHp(), _shield.getMaxHp() - 1, "Un clic sur + devrait rendre 1 PV, obtenu : " + _shield.getCurrentHp() );
-    // Le clamp bas : on descend sous 0, l'état ne descend pas sous 0 et la ligne passe « détruit »
+    // Le clamp bas : on descend sous 0, l'état ne descend pas sous 0
     for ( let i = 0; i < 30; i++ ) {
-        _click_hp_btn( "-1" );
+        _apply_hp_delta( "-1" );
     }
     TEST.ASSERT.equal( _shield.getCurrentHp(), 0, "Les PV devraient être clampés à 0, obtenu : " + _shield.getCurrentHp() );
-    TEST.ASSERT.ok( _pane.querySelector( ".combat-schema-row[data-slot='shield'] .combat-schema-item-hp--destroyed" ), "À 0 PV la durabilité devrait porter le style détruit" );
     // Le clamp haut : on remonte au-delà du max
     for ( let i = 0; i < 30; i++ ) {
-        _click_hp_btn( "1" );
+        _apply_hp_delta( "1" );
     }
     TEST.ASSERT.equal( _shield.getCurrentHp(), _shield.getMaxHp(), "Les PV devraient être clampés au max, obtenu : " + _shield.getCurrentHp() + " contre " + _shield.getMaxHp() );
     // Save → load : le slot et les PV actuels survivent

@@ -281,6 +281,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__stuff__identify_commit":
 
+            case "event__stuff__transfer":
+
 
             case "event__coins__operation":
 
@@ -405,6 +407,10 @@ CONTROLLER.Character = (function ( self ) {
             case "event__stuff__commit_edit":
 
             case "event__stuff__commit_remove":
+
+            case "event__stuff__transfer_resolve":
+
+            case "event__stuff__transfer_commit":
 
             case "event__note__commit_edit":
 
@@ -541,6 +547,20 @@ CONTROLLER.Character = (function ( self ) {
             case "event__stuff__open_edit_popup":
 
                 this.edition_popup = new CHARACTER.StuffEditPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
+
+                break;
+
+            // « Donner à… » de la popup d'édition : même slot
+            // edition_popup, l'édition se ferme d'abord, la popup de
+            // transfert s'ouvre avec l'identité passée par le plat
+
+            case "event__stuff__open_transfer_popup":
+
+                if ( this.edition_popup ) {
+                    this.edition_popup.close();
+                    this.edition_popup = null;
+                }
+                this.edition_popup = new CHARACTER.StuffTransferPopup( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
 
                 break;
 

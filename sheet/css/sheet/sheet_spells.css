@@ -556,6 +556,18 @@
     color       : var(--c-text);
 }
 
+/* La source divine (font) se distingue des rangs de classe : dorée, sans
+   popup de détail (pas de rang numérique) */
+.spells-slots-rank--font {
+    border-color : var(--c-gold-dark);
+    color        : var(--c-text-gold);
+    cursor       : default;
+}
+
+.spells-slots-count--font {
+    cursor: default;
+}
+
 .spells-slots-count:hover {
     background  : var(--g-card-hover);
     border-color: var(--c-gold-dark);
@@ -751,6 +763,10 @@
     color     : var(--c-text-muted);
     font-size : 12px;
     padding   : 4px 2px 2px;
+}
+
+.spells-preparation-rank--font .spells-preparation-rank-title {
+    color: var(--c-text-gold);
 }
 
 .spells-preparation-slot {

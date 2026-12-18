@@ -48,6 +48,9 @@ CHARACTER.Loot.prototype = {
             this.coins[ coin_key ]       = remaining;
         }
         this.note         = data.note || "";
+        // Provenance posée à l'envoi (champ commentaire du drop admin),
+        // sinon le nom de l'entrée sert de provenance à la prise
+        this.comment      = data.comment || "";
         this.rolls        = data.rolls || [];
         this.found        = !!data.found;   // old saves only: read, no UI anymore
         this.claims       = null;           // loot_claims doc, null = not read yet
@@ -61,6 +64,9 @@ CHARACTER.Loot.prototype = {
     },
     getNote: function () {
         return this.note;
+    },
+    getComment: function () {
+        return this.comment;
     },
     getLines: function () {
         return this.lines;
@@ -193,6 +199,7 @@ CHARACTER.Loot.prototype = {
             "coins"       : this.coins,
             "coins_total" : this.coins_total,
             "note"        : this.note,
+            "comment"     : this.comment,
             "rolls"       : this.rolls,
             "found"       : this.found
         };

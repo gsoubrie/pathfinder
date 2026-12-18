@@ -73,34 +73,37 @@ TEST.RUNNER.register( "[AJUSTEMENTS] onglet = une section par catégorie avec sa
             TEST.ASSERT.equal( _title_el.textContent, _expected_title, "Le titre de " + _kind_data.key + " devrait afficher " + _expected_title + ", obtenu : " + _title_el.textContent );
             // La valeur se choisit dans un sélecteur quand une liste existe,
             // en champ libre sinon ; l'explication reste toujours libre
+            // (les requêtes excluent le sélecteur de niveau, marqué --level)
             let _expected_selectors     = ( _kind_data.value_picker === "input" ) ? 0 : ( _kind_data.value_picker === "mastery" ? 2 : ( _kind_data.value_picker === "attack" ? 2 : 1 ) );
-            TEST.ASSERT.equal( _section.querySelectorAll( ".single-select-container" ).length, _expected_selectors, "La section " + _kind_data.key + " devrait porter " + _expected_selectors + " sélecteur de valeur, obtenu : " + _section.querySelectorAll( ".single-select-container" ).length );
-            let _expected_inputs        = ( _kind_data.value_picker === "input" ) ? 3 : ( ( _kind_data.value_picker === "speed" || _kind_data.value_picker === "skill_bonus" ) ? 3 : ( _kind_data.value_picker === "attack" ? 4 : 2 ) );
+            TEST.ASSERT.equal( _section.querySelectorAll( ".single-select-container:not(.single-select-container--level)" ).length, _expected_selectors, "La section " + _kind_data.key + " devrait porter " + _expected_selectors + " sélecteur(s) de valeur, obtenu : " + _section.querySelectorAll( ".single-select-container:not(.single-select-container--level)" ).length );
+            let _expected_inputs        = ( _kind_data.value_picker === "input" ) ? 2 : ( ( _kind_data.value_picker === "speed" || _kind_data.value_picker === "skill_bonus" ) ? 2 : ( _kind_data.value_picker === "attack" ? 3 : 1 ) );
             TEST.ASSERT.equal( _section.querySelectorAll( ".adjustments-add-input" ).length, _expected_inputs, "La section " + _kind_data.key + " devrait porter " + _expected_inputs + " champ(s) libre(s), obtenu : " + _section.querySelectorAll( ".adjustments-add-input" ).length );
             TEST.ASSERT.notNull( _section.querySelector( ".adjustments-add-button" ), "La section " + _kind_data.key + " devrait porter son bouton d'ajout" );
-            let _level_input            = _section.querySelector( '.adjustments-add-row [data-name="adjustment-level"]' );
-            TEST.ASSERT.notNull( _level_input, "La ligne d'ajout de " + _kind_data.key + " devrait porter le champ niveau" );
-            TEST.ASSERT.equal( _level_input ? _level_input.value : null, "1", "Le niveau de déclenchement par défaut est 1, obtenu : " + ( _level_input && _level_input.value ) );
+            let _level_select           = _section.querySelector( '.adjustments-add-row [data-name="adjustment-level"] .single-select-container' );
+            TEST.ASSERT.notNull( _level_select, "La ligne d'ajout de " + _kind_data.key + " devrait porter le sélecteur de niveau" );
+            let _level_label            = _level_select ? _level_select.querySelector( ".single-select-selector-label" ) : null;
+            TEST.ASSERT.equal( _level_label ? _level_label.textContent : null, "Niveau 1", "Le niveau de déclenchement par défaut affiche « Niveau 1 », obtenu : " + ( _level_label && _level_label.textContent ) );
+            TEST.ASSERT.equal( _level_select ? _level_select.querySelectorAll( ".single-select-option" ).length : 0, 1 + ADJUSTMENT.LEVEL_MAX, "Le sélecteur de niveau propose l'option vide + les niveaux 1.." + ADJUSTMENT.LEVEL_MAX + ", obtenu : " + ( _level_select ? _level_select.querySelectorAll( ".single-select-option" ).length : 0 ) );
         }
         // Les sélecteurs portent les listes du domaine
         let _known_languages_count         = RACES.getKnownLanguages().length;
-        let _language_options              = _pane.querySelectorAll( ".adjustments-section[data-kind='language'] .single-select-option" );
+        let _language_options              = _pane.querySelectorAll( ".adjustments-section[data-kind='language'] .single-select-option:not(.single-select-option--level)" );
         TEST.ASSERT.equal( _language_options.length, 1 + _known_languages_count, "Le sélecteur de langues devrait proposer l'option vide + les langues connues des donnees, obtenu : " + _language_options.length );
-        let _feat_options               = _pane.querySelectorAll( ".adjustments-section[data-kind='feat'] .single-select-option" );
+        let _feat_options               = _pane.querySelectorAll( ".adjustments-section[data-kind='feat'] .single-select-option:not(.single-select-option--level)" );
         TEST.ASSERT.equal( _feat_options.length, 1 + DON.getKnownFeats().length, "Le sélecteur de dons devrait proposer l'option vide + les dons connus, obtenu : " + _feat_options.length );
-        let _speed_options               = _pane.querySelectorAll( ".adjustments-section[data-kind='speed'] .single-select-option" );
+        let _speed_options               = _pane.querySelectorAll( ".adjustments-section[data-kind='speed'] .single-select-option:not(.single-select-option--level)" );
         TEST.ASSERT.equal( _speed_options.length, 1 + ADJUSTMENT.SPEED_MODES.length, "Le sélecteur de vitesse devrait proposer l'option vide + les modes, obtenu : " + _speed_options.length );
-        let _lore_options                = _pane.querySelectorAll( ".adjustments-section[data-kind='lore'] .single-select-option" );
+        let _lore_options                = _pane.querySelectorAll( ".adjustments-section[data-kind='lore'] .single-select-option:not(.single-select-option--level)" );
         TEST.ASSERT.equal( _lore_options.length, 1 + HISTORICS.getKnownLores().length, "Le sélecteur de connaissances devrait proposer l'option vide + les lores connus des historiques, obtenu : " + _lore_options.length );
         // Tout sélecteur porte sa ligne de filtre (pattern shinken-list)
-        let _filter_input                = _pane.querySelector( ".adjustments-section[data-kind='language'] .single-select-filter" );
+        let _filter_input                = _pane.querySelector( ".adjustments-section[data-kind='language'] .single-select-filter:not(.single-select-filter--level)" );
         TEST.ASSERT.notNull( _filter_input, "La liste ouverte du sélecteur de langues devrait porter sa ligne de filtre" );
         if ( !_filter_input ) {
             return;
         }
         _filter_input.value               = "dracon";
         COMPONENT.SingleSelectFromData.filterOptions( { target: _filter_input } );
-        let _all_options                  = _pane.querySelectorAll( ".adjustments-section[data-kind='language'] .single-select-option" );
+        let _all_options                  = _pane.querySelectorAll( ".adjustments-section[data-kind='language'] .single-select-option:not(.single-select-option--level)" );
         let _visible_count                = 0;
         for ( let _i = 0, _size_i = _all_options.length; _i < _size_i; _i++ ) {
             if ( getComputedStyle( _all_options[ _i ] ).display !== "none" ) {
@@ -125,11 +128,11 @@ TEST.RUNNER.register( "[AJUSTEMENTS] onglet = une section par catégorie avec sa
         TEST.ASSERT.equal( _visible_after_clear, _all_options.length, "Vider le filtre devrait réafficher toutes les options, obtenu : " + _visible_after_clear + " sur " + _all_options.length );
         // L'ouverture du sélecteur pose le focus sur la ligne de filtre :
         // le clavier pilote la liste dès le clic sur le header
-        let _selector_header          = _pane.querySelector( ".adjustments-section[data-kind='language'] .single-select-selector" );
+        let _selector_header          = _pane.querySelector( ".adjustments-section[data-kind='language'] .single-select-selector:not(.single-select-selector--level)" );
         TEST.ASSERT.notNull( _selector_header, "Pre-condition : header du sélecteur de langues rendu" );
         if ( _selector_header ) {
             _selector_header.click();
-            let _selector_container   = _pane.querySelector( ".adjustments-section[data-kind='language'] .single-select-container" );
+            let _selector_container   = _pane.querySelector( ".adjustments-section[data-kind='language'] .single-select-container:not(.single-select-container--level)" );
             TEST.ASSERT.equal( _selector_container.getAttribute( "data-state-selector" ), "1", "Le clic sur le header devrait ouvrir la liste du sélecteur, obtenu : " + _selector_container.getAttribute( "data-state-selector" ) );
             TEST.ASSERT.ok( document.activeElement && document.activeElement.classList.contains( "single-select-filter" ), "La ligne de filtre devrait prendre le focus à l'ouverture du sélecteur, obtenu : " + ( document.activeElement ? document.activeElement.className : "aucun" ) );
         }
@@ -161,15 +164,15 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ? par option (dons, divinité, actions) →
         let _first      = {};
         for ( let k = 0, _size_k = _info_kinds.length; k < _size_k; k++ ) {
             let _kind    = _info_kinds[ k ];
-            let _options = _pane.querySelectorAll( ".adjustments-section[data-kind='" + _kind + "'] .single-select-option:not([data-value=''])" );
-            let _infos   = _pane.querySelectorAll( ".adjustments-section[data-kind='" + _kind + "'] .single-select-option:not([data-value='']) .level-up-row-info" );
+            let _options = _pane.querySelectorAll( ".adjustments-section[data-kind='" + _kind + "'] .single-select-option:not(.single-select-option--level):not([data-value=''])" );
+            let _infos   = _pane.querySelectorAll( ".adjustments-section[data-kind='" + _kind + "'] .single-select-option:not(.single-select-option--level):not([data-value='']) .level-up-row-info" );
             TEST.ASSERT.ok( _options.length > 0, "Pre-condition : la section " + _kind + " devrait avoir des options" );
             TEST.ASSERT.equal( _infos.length, _options.length, "La section " + _kind + " devrait porter un ? par option non vide, obtenu : " + _infos.length + " pour " + _options.length + " options" );
             if ( _options.length ) {
                 _first[ _kind ] = _options[ 0 ];
             }
         }
-        let _no_info = _pane.querySelectorAll( ".adjustments-section[data-kind='language'] .single-select-option:not([data-value='']) .level-up-row-info" );
+        let _no_info = _pane.querySelectorAll( ".adjustments-section[data-kind='language'] .single-select-option:not(.single-select-option--level):not([data-value='']) .level-up-row-info" );
         TEST.ASSERT.equal( _no_info.length, 0, "La section language (pas de popup derrière) ne devrait porter aucun ?, obtenu : " + _no_info.length );
         // Un clic sur le ? de chaque kind
         if ( !_first.feat || !_first.deity || !_first.action ) {
@@ -182,7 +185,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ? par option (dons, divinité, actions) →
     } ).then( function () {
         let _pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
         // Don : popup feat, catégorie résolue par nom
-        let _feat_name     = _pane.querySelector( ".adjustments-section[data-kind='feat'] .single-select-option:not([data-value=''])" ).getAttribute( "data-value" );
+        let _feat_name     = _pane.querySelector( ".adjustments-section[data-kind='feat'] .single-select-option:not(.single-select-option--level):not([data-value=''])" ).getAttribute( "data-value" );
         let _feat_category = DON.getFeatCategoryByName( _feat_name );
         TEST.ASSERT.notNull( _feat_category, "La catégorie du don devrait se résoudre par son nom [" + _feat_name + "]" );
         if ( _feat_category ) {
@@ -196,7 +199,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ? par option (dons, divinité, actions) →
             }
         }
         // Divinité : popup compendium (uuid résolu par nom)
-        let _deity_name     = _pane.querySelector( ".adjustments-section[data-kind='deity'] .single-select-option:not([data-value=''])" ).getAttribute( "data-value" );
+        let _deity_name     = _pane.querySelector( ".adjustments-section[data-kind='deity'] .single-select-option:not(.single-select-option--level):not([data-value=''])" ).getAttribute( "data-value" );
         let _deity_data     = OBJECT.getDeityInformation( _deity_name );
         let _deity_overlay  = _deity_data ? TEST_runningOverlayByUuid( _deity_data.id ) : null;
         TEST.ASSERT.notNull( _deity_overlay, "Le ? de la divinité devrait ouvrir sa popup compendium" );
@@ -206,7 +209,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ? par option (dons, divinité, actions) →
             CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": _deity_data.id } );
         }
         // Action : popup compendium de l'action
-        let _action_name    = _pane.querySelector( ".adjustments-section[data-kind='action'] .single-select-option:not([data-value=''])" ).getAttribute( "data-value" );
+        let _action_name    = _pane.querySelector( ".adjustments-section[data-kind='action'] .single-select-option:not(.single-select-option--level):not([data-value=''])" ).getAttribute( "data-value" );
         let _action_data    = OBJECT.getActionInformation( _action_name );
         let _action_overlay = _action_data ? TEST_runningOverlayByUuid( _action_data.id ) : null;
         TEST.ASSERT.notNull( _action_overlay, "Le ? de l'action devrait ouvrir sa popup action" );
@@ -235,16 +238,16 @@ TEST.RUNNER.register( "[AJUSTEMENTS] bonus de caractéristique par le sélecteur
         return;
     }
     // Le sélecteur propose les six caractéristiques par leur libellé
-    let _options                        = _section.querySelectorAll( ".single-select-option" );
+    let _options                        = _section.querySelectorAll( ".single-select-option:not(.single-select-option--level)" );
     TEST.ASSERT.equal( _options.length - 1, CHARACTERISTICS.ENUM.length, "Le sélecteur devrait proposer les " + CHARACTERISTICS.ENUM.length + " caractéristiques en plus de l'option vide, obtenu : " + ( _options.length - 1 ) );
-    let _force_option                   = _section.querySelector( ".single-select-option[data-value='Force']" );
+    let _force_option                   = _section.querySelector( ".single-select-option:not(.single-select-option--level)[data-value='Force']" );
     TEST.ASSERT.notNull( _force_option, "Le sélecteur devrait proposer Force" );
     if ( !_force_option ) {
         return;
     }
     _force_option.click();
     return TEST.wait().then( function () {
-        let _selector_label             = _section.querySelector( ".single-select-selector-label" );
+        let _selector_label             = _section.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" );
         TEST.ASSERT.equal( _selector_label.textContent, "Force", "Le sélecteur devrait afficher Force en attente, obtenu : [" + _selector_label.textContent + "]" );
         let _explanation_input          = _section.querySelector( '[data-name="adjustment-explanation"]' );
         if ( !_explanation_input ) {
@@ -300,14 +303,14 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ajout langue = entrée + save + affichage G
     if ( !_target_language ) {
         return;
     }
-    let _language_option                = _section.querySelector( ".single-select-option[data-value='" + _target_language + "']" );
+    let _language_option                = _section.querySelector( ".single-select-option:not(.single-select-option--level)[data-value='" + _target_language + "']" );
     TEST.ASSERT.notNull( _language_option, "Le sélecteur de langues devrait proposer " + _target_language + " (langue connue des donnees)" );
     if ( !_language_option ) {
         return;
     }
     _language_option.click();
     return TEST.wait().then( function () {
-        let _selector_label             = _section.querySelector( ".single-select-selector-label" );
+        let _selector_label             = _section.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" );
         TEST.ASSERT.equal( _selector_label.textContent, _target_language, "Le sélecteur devrait afficher le choix en attente, obtenu : [" + _selector_label.textContent + "]" );
         let _explanation_input          = _section.querySelector( '[data-name="adjustment-explanation"]' );
         TEST.ASSERT.notNull( _explanation_input, "La section Langues devrait porter son champ d'explication libre" );
@@ -364,13 +367,13 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ajout langue = entrée + save + affichage G
             // attente sur le sélecteur, l'Entrée ne crée RIEN (le + seul
             // crée), l'explication s'écrit entre les deux
             let _enter_section            = _pane.querySelector( ".adjustments-section[data-kind='language']" );
-            let _enter_filter             = _enter_section.querySelector( ".single-select-filter" );
+            let _enter_filter             = _enter_section.querySelector( ".single-select-filter:not(.single-select-filter--level)" );
             _enter_filter.value           = _target_language;
             _enter_filter.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter" } ) );
             return TEST.wait().then( function () {
                 let _entered_section      = _pane.querySelector( ".adjustments-section[data-kind='language']" );
                 TEST.ASSERT.isNull( _entered_section.querySelector( ".adjustments-entry[data-value='" + _target_language + "']" ), "L'Entrée sur le filtre ne devrait pas creer l'entree : seul le bouton + cree, obtenu : entree rendue" );
-                TEST.ASSERT.equal( _entered_section.querySelector( ".single-select-selector-label" ).textContent, _target_language, "Le sélecteur devrait afficher la langue exacte validée par l'Entrée (valeur en attente), obtenu : [" + _entered_section.querySelector( ".single-select-selector-label" ).textContent + "]" );
+                TEST.ASSERT.equal( _entered_section.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" ).textContent, _target_language, "Le sélecteur devrait afficher la langue exacte validée par l'Entrée (valeur en attente), obtenu : [" + _entered_section.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" ).textContent + "]" );
                 let _enter_explanation     = _entered_section.querySelector( '[data-name="adjustment-explanation"]' );
                 _enter_explanation.value   = "Manuel de campagne";
                 _entered_section.querySelector( ".adjustments-add-button" ).click();
@@ -392,14 +395,14 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ajout langue = entrée + save + affichage G
                 // Entrée avec un nom INCONNU : le texte du filtre devient la
                 // valeur en attente, le + la crée comme si elle existait
                 let _unknown_section      = _pane.querySelector( ".adjustments-section[data-kind='language']" );
-                let _unknown_filter       = _unknown_section.querySelector( ".single-select-filter" );
+                let _unknown_filter       = _unknown_section.querySelector( ".single-select-filter:not(.single-select-filter--level)" );
                 _unknown_filter.value     = "Quenya";
                 _unknown_filter.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter" } ) );
                 return TEST.wait();
             } ).then( function () {
                 let _unknown_section      = _pane.querySelector( ".adjustments-section[data-kind='language']" );
                 TEST.ASSERT.isNull( _unknown_section.querySelector( ".adjustments-entry[data-value='Quenya']" ), "L'Entrée sur nom inconnu ne devrait pas creer l'entree non plus, obtenu : entree rendue" );
-                TEST.ASSERT.equal( _unknown_section.querySelector( ".single-select-selector-label" ).textContent, "Quenya", "Le sélecteur devrait afficher le nom inconnu comme valeur en attente, obtenu : [" + _unknown_section.querySelector( ".single-select-selector-label" ).textContent + "]" );
+                TEST.ASSERT.equal( _unknown_section.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" ).textContent, "Quenya", "Le sélecteur devrait afficher le nom inconnu comme valeur en attente, obtenu : [" + _unknown_section.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" ).textContent + "]" );
                 let _unknown_add_explanation = _unknown_section.querySelector( '[data-name="adjustment-explanation"]' );
                 _unknown_add_explanation.value = "Langue maison";
                 _unknown_section.querySelector( ".adjustments-add-button" ).click();
@@ -460,7 +463,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ajout connaissance (lore) = entrée + affic
         if ( !_section ) {
             return;
         }
-        let _option                     = _section.querySelector( ".single-select-option[data-value='" + _target_lore + "']" );
+        let _option                     = _section.querySelector( ".single-select-option:not(.single-select-option--level)[data-value='" + _target_lore + "']" );
         TEST.ASSERT.notNull( _option, "Le sélecteur de connaissances devrait proposer " + _target_lore );
         if ( !_option ) {
             return;
@@ -519,11 +522,11 @@ TEST.RUNNER.register( "[AJUSTEMENTS] maîtrise manuelle = compétence + rang cho
         if ( !_section ) {
             return;
         }
-        let _containers                 = _section.querySelectorAll( ".single-select-container" );
+        let _containers                 = _section.querySelectorAll( ".single-select-container:not(.single-select-container--level)" );
         TEST.ASSERT.equal( _containers.length, 2, "La section Compétences devrait porter deux sélecteurs (compétence + rang), obtenu : " + _containers.length );
-        TEST.ASSERT.equal( _section.querySelectorAll( ".single-select-option" ).length, 1 + 17 + 1 + ADJUSTMENT.MASTERY_RANKS.length, "Les deux sélecteurs devraient proposer option vide + 17 compétences + option vide + les rangs, obtenu : " + _section.querySelectorAll( ".single-select-option" ).length );
-        let _skill_option               = _containers[ 0 ].querySelector( ".single-select-option[data-value='Arcanes']" );
-        let _rank_option                = _containers[ 1 ].querySelector( ".single-select-option[data-value='Expert (E)']" );
+        TEST.ASSERT.equal( _section.querySelectorAll( ".single-select-option:not(.single-select-option--level)" ).length, 1 + 17 + MASTERY.MANUAL_DEFENSE_SLOTS.length + 1 + ADJUSTMENT.MASTERY_RANKS.length, "Les deux sélecteurs devraient proposer option vide + 17 compétences + les défenses + option vide + les rangs, obtenu : " + _section.querySelectorAll( ".single-select-option:not(.single-select-option--level)" ).length );
+        let _skill_option               = _containers[ 0 ].querySelector( ".single-select-option:not(.single-select-option--level)[data-value='Arcanes']" );
+        let _rank_option                = _containers[ 1 ].querySelector( ".single-select-option:not(.single-select-option--level)[data-value='Expert (E)']" );
         TEST.ASSERT.notNull( _skill_option, "Le sélecteur de compétence devrait proposer Arcanes" );
         TEST.ASSERT.notNull( _rank_option, "Le sélecteur de rang devrait proposer Expert (E), options : " + ( _containers[ 1 ] ? _containers[ 1 ].textContent.slice( 0, 120 ) : "aucun" ) );
         if ( !_skill_option || !_rank_option ) {
@@ -555,7 +558,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] maîtrise manuelle = compétence + rang cho
             // (le re-render synchrone ne doit pas hériter de la valeur en
             // attente) : un second + sans re-pick ne doit rien créer
             let _fresh_sub              = _fresh2.querySelector( ".adjustments-subsection[data-kind='mastery']" );
-            let _headers                = _fresh_sub.querySelectorAll( ".single-select-container .single-select-selector-label" );
+            let _headers                = _fresh_sub.querySelectorAll( ".single-select-container:not(.single-select-container--level) .single-select-selector:not(.single-select-selector--level) .single-select-selector-label" );
             TEST.ASSERT.equal( _headers.length, 2, "Deux sélecteurs devraient être rendus (compétence + rang), obtenu : " + _headers.length );
             for ( let _h = 0, _size_h = _headers.length; _h < _size_h; _h++ ) {
                 TEST.ASSERT.equal( _headers[ _h ].textContent, "--", "Le header du sélecteur #" + _h + " devrait revenir à '--' après l'ajout, obtenu : [" + _headers[ _h ].textContent + "]" );
@@ -575,6 +578,58 @@ TEST.RUNNER.register( "[AJUSTEMENTS] maîtrise manuelle = compétence + rang cho
     } );
 } );
 
+TEST.RUNNER.register( "[AJUSTEMENTS] maîtrise de défense manuelle = « Défense sans armure » alimente la CA", function () {
+    let _character                      = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
+    if ( !_character ) {
+        return;
+    }
+    TEST.ASSERT.isNull( _character.getMasteries().getFinalRank( _character, "defense__unarmored" ), "Pré-condition : aucun rang defense__unarmored, obtenu : " + _character.getMasteries().getFinalRank( _character, "defense__unarmored" ) );
+    let _dex_mod                        = _character.getCharacteristics().getContentByUUID( CHARACTERISTICS.DEX.key ).getModifierValue();
+    let _ca_before                      = _character.getCombat().getArmorClassData( _character ).value;
+    TEST.ASSERT.equal( _ca_before, COMBAT.BASE_ARMOR_CLASS + _dex_mod, "Pré-condition : CA sans rang = base + Dexité, obtenu : " + _ca_before );
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.AdjustmentsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _section                    = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-subsection[data-kind='mastery']" );
+        let _containers                 = _section.querySelectorAll( ".single-select-container:not(.single-select-container--level)" );
+        let _defense_option             = _containers[ 0 ].querySelector( ".single-select-option:not(.single-select-option--level)[data-value='Défense sans armure']" );
+        TEST.ASSERT.notNull( _defense_option, "Le sélecteur de maîtrise devrait proposer « Défense sans armure »" );
+        if ( !_defense_option ) {
+            return;
+        }
+        _defense_option.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _section                    = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-subsection[data-kind='mastery']" );
+        let _containers                 = _section.querySelectorAll( ".single-select-container:not(.single-select-container--level)" );
+        TEST.ASSERT.isNull( _section.querySelector( ".adjustments-mastery-qualifier .single-select-container" ), "Une défense ne porte pas de sous-sélecteur de type (Artisanat/Connaissance)" );
+        _containers[ 1 ].querySelector( ".single-select-option:not(.single-select-option--level)[data-value='Qualifié (Q)']" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _section                    = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-subsection[data-kind='mastery']" );
+        _section.querySelector( '[data-name="adjustment-explanation"]' ).value = "Don de l'objet";
+        _section.querySelector( ".adjustments-add-button" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( _character.getMasteries().getFinalRank( _character, "defense__unarmored" ), "Q", "La défense posée en Ajustements devrait porter le rang Q dans l'agrégation, obtenu : " + _character.getMasteries().getFinalRank( _character, "defense__unarmored" ) );
+        let _sources                    = _character.getMasteries().getDataBySlot( _character )[ "defense__unarmored" ];
+        TEST.ASSERT.ok( _sources && _sources.sources.indexOf( "Don de l'objet" ) !== -1, "La source de la défense manuelle devrait porter l'explication, obtenu : " + JSON.stringify( _sources ) );
+        let _ca_expected                = COMBAT.BASE_ARMOR_CLASS + _dex_mod + 2 + _character.getLevel();
+        TEST.ASSERT.equal( _character.getCombat().getArmorClassData( _character ).value, _ca_expected, "CA = base + Dexité + rang Q (2) + niveau, obtenu : " + _character.getCombat().getArmorClassData( _character ).value );
+        let _saved                      = _character.getDataToSave();
+        TEST.ASSERT.ok( _saved.adjustments && _saved.adjustments.some( function ( a ) { return a.kind === "mastery" && a.value === "Défense sans armure — Qualifié (Q)"; } ), "Le save devrait porter la défense assemblée, obtenu : " + JSON.stringify( _saved.adjustments ) );
+        let _reloaded                    = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        TEST.ASSERT.equal( _reloaded.getMasteries().getFinalRank( _reloaded, "defense__unarmored" ), "Q", "save → load : le rang Q de la défense est relu, obtenu : " + _reloaded.getMasteries().getFinalRank( _reloaded, "defense__unarmored" ) );
+        CONTROLLER.Character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "mastery", "param__adjustment__value": "Défense sans armure — Qualifié (Q)" } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( _character.getMasteries().getFinalRank( _character, "defense__unarmored" ), "Nettoyage : le rang de défense devrait être retiré" );
+        TEST.ASSERT.equal( _character.getCombat().getArmorClassData( _character ).value, _ca_before, "Nettoyage : la CA revient à sa valeur d'avant, obtenu : " + _character.getCombat().getArmorClassData( _character ).value );
+    } );
+} );
+
 TEST.RUNNER.register( "[AJUSTEMENTS] bonus de compétence = sélecteur + champ bonus, colonne Bonus en Progression", function () {
     let _character                      = CONTROLLER.Character.current_character;
     TEST.ASSERT.notNull( _character, "Pre-condition : personnage charge" );
@@ -590,15 +645,15 @@ TEST.RUNNER.register( "[AJUSTEMENTS] bonus de compétence = sélecteur + champ b
         if ( !_section ) {
             return;
         }
-        let _container                  = _section.querySelector( ".single-select-container" );
+        let _container                  = _section.querySelector( ".single-select-container:not(.single-select-container--level)" );
         TEST.ASSERT.notNull( _container, "La section devrait porter son sélecteur de compétence" );
-        TEST.ASSERT.equal( _section.querySelectorAll( ".single-select-option" ).length, 1 + 17, "Le sélecteur devrait proposer option vide + les 17 compétences, obtenu : " + _section.querySelectorAll( ".single-select-option" ).length );
+        TEST.ASSERT.equal( _section.querySelectorAll( ".single-select-option:not(.single-select-option--level)" ).length, 1 + 17, "Le sélecteur devrait proposer option vide + les 17 compétences, obtenu : " + _section.querySelectorAll( ".single-select-option:not(.single-select-option--level)" ).length );
         let _bonus_input                = _section.querySelector( '[data-name="adjustment-bonus"]' );
         TEST.ASSERT.notNull( _bonus_input, "La ligne d'ajout devrait porter le champ bonus (placeholder +2)" );
         if ( !_container || !_bonus_input ) {
             return;
         }
-        let _skill_option               = _container.querySelector( ".single-select-option[data-value='Arcanes']" );
+        let _skill_option               = _container.querySelector( ".single-select-option:not(.single-select-option--level)[data-value='Arcanes']" );
         TEST.ASSERT.notNull( _skill_option, "Le sélecteur devrait proposer Arcanes" );
         if ( !_skill_option ) {
             return;
@@ -704,21 +759,21 @@ TEST.RUNNER.register( "[AJUSTEMENTS] maîtrise qualifiée = type révélé par l
         if ( !_section ) {
             return;
         }
-        let _skill_option               = _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Connaissance']" );
+        let _skill_option               = _section.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Connaissance']" );
         TEST.ASSERT.notNull( _skill_option, "Le sélecteur de compétence devrait proposer Connaissance" );
         if ( !_skill_option ) {
             return;
         }
-        TEST.ASSERT.isNull( _section.querySelector( ".adjustments-mastery-qualifier .single-select-container" ), "Aucun sélecteur de type ne devrait exister avant le choix de la compétence" );
+        TEST.ASSERT.isNull( _section.querySelector( ".adjustments-mastery-qualifier .single-select-container:not(.single-select-container--level)" ), "Aucun sélecteur de type ne devrait exister avant le choix de la compétence" );
         _skill_option.click();
         return TEST.wait().then( function () {
             // Le choix de Connaissance révéle le sélecteur de type, entre la
             // compétence et le rang
             let _fresh_section          = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='mastery']" );
-            let _qualifier              = _fresh_section.querySelector( ".adjustments-mastery-qualifier .single-select-container" );
+            let _qualifier              = _fresh_section.querySelector( ".adjustments-mastery-qualifier .single-select-container:not(.single-select-container--level)" );
             TEST.ASSERT.notNull( _qualifier, "Choisir Connaissance devrait révéler le sélecteur de type" );
-            TEST.ASSERT.ok( _qualifier.querySelectorAll( ".single-select-option" ).length >= 2, "Le sélecteur de type devrait proposer l'option vide + les types connus, obtenu : " + _qualifier.querySelectorAll( ".single-select-option" ).length );
-            let _rank_option           = _fresh_section.querySelector( ".adjustments-add-row .single-select-option[data-value='Qualifié (Q)']" );
+            TEST.ASSERT.ok( _qualifier.querySelectorAll( ".single-select-option:not(.single-select-option--level)" ).length >= 2, "Le sélecteur de type devrait proposer l'option vide + les types connus, obtenu : " + _qualifier.querySelectorAll( ".single-select-option:not(.single-select-option--level)" ).length );
+            let _rank_option           = _fresh_section.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Qualifié (Q)']" );
             if ( _rank_option ) {
                 _rank_option.click();
             }
@@ -730,7 +785,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] maîtrise qualifiée = type révélé par l
                 let _entries            = _character.getAdjustments().getValuesByKind( "mastery" );
                 TEST.ASSERT.equal( _entries.length, 0, "Le + sans type ne devrait créer aucune entrée, obtenu : " + JSON.stringify( _entries ) );
                 // Entrée sur un type LIBRE : liste + libre (pattern du filtre)
-                let _filter_input       = _qualifier.querySelector( ".single-select-filter" );
+                let _filter_input       = _qualifier.querySelector( ".single-select-filter:not(.single-select-filter--level)" );
                 TEST.ASSERT.notNull( _filter_input, "Le sélecteur de type devrait porter sa ligne de filtre" );
                 _filter_input.value     = "sous le Quart-Monde";
                 _filter_input.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter" } ) );
@@ -785,7 +840,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] Artisanat = spécialité optionnelle, le ch
         if ( !_section ) {
             return;
         }
-        let _skill_option               = _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Artisanat']" );
+        let _skill_option               = _section.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Artisanat']" );
         TEST.ASSERT.notNull( _skill_option, "Le sélecteur de compétence devrait proposer Artisanat" );
         if ( !_skill_option ) {
             return;
@@ -795,13 +850,13 @@ TEST.RUNNER.register( "[AJUSTEMENTS] Artisanat = spécialité optionnelle, le ch
             // Le choix d'Artisanat révèle le sélecteur de type, qui ouvre sur
             // le choix explicite "Sans spécialité"
             let _fresh_section          = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='mastery']" );
-            let _qualifier              = _fresh_section.querySelector( ".adjustments-mastery-qualifier .single-select-container" );
+            let _qualifier              = _fresh_section.querySelector( ".adjustments-mastery-qualifier .single-select-container:not(.single-select-container--level)" );
             TEST.ASSERT.notNull( _qualifier, "Choisir Artisanat devrait révéler le sélecteur de type" );
             if ( !_qualifier ) {
                 return;
             }
-            let _no_specialty_option    = _qualifier.querySelector( ".single-select-option[data-value='" + SKILLS.NO_QUALIFIER_LABEL + "']" );
-            TEST.ASSERT.notNull( _no_specialty_option, "Le sélecteur de type d'Artisanat devrait proposer 'Sans spécialité', obtenu : " + Array.prototype.map.call( _qualifier.querySelectorAll( ".single-select-option" ), function ( o ) { return o.getAttribute( "data-value" ); } ).join( " | " ) );
+            let _no_specialty_option    = _qualifier.querySelector( ".single-select-option:not(.single-select-option--level)[data-value='" + SKILLS.NO_QUALIFIER_LABEL + "']" );
+            TEST.ASSERT.notNull( _no_specialty_option, "Le sélecteur de type d'Artisanat devrait proposer 'Sans spécialité', obtenu : " + Array.prototype.map.call( _qualifier.querySelectorAll( ".single-select-option:not(.single-select-option--level)" ), function ( o ) { return o.getAttribute( "data-value" ); } ).join( " | " ) );
             // Le + ne crée RIEN sans le choix de type (cohérence Progression)
             _fresh_section.querySelector( ".adjustments-add-button" ).click();
             TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "mastery" ).length, 0, "Le + sans type ne devrait créer aucune entrée, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "mastery" ) ) );
@@ -810,7 +865,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] Artisanat = spécialité optionnelle, le ch
             }
             return TEST.wait().then( function () {
                 let _fresh2             = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='mastery']" );
-                let _rank_option        = _fresh2.querySelector( ".adjustments-add-row .single-select-option[data-value='Qualifié (Q)']" );
+                let _rank_option        = _fresh2.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Qualifié (Q)']" );
                 if ( _rank_option ) {
                     _rank_option.click();
                 }
@@ -873,7 +928,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] attaque naturelle = nom + dégâts + caract
         // Le + sans caractéristique choisie ne crée rien
         _section.querySelector( ".adjustments-add-button" ).click();
         TEST.ASSERT.equal( _character.getAdjustments().getValuesByKind( "attack" ).length, 0, "Le + sans caractéristique ne devrait créer aucune entrée, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "attack" ) ) );
-        let _char_option                = _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Force']" );
+        let _char_option                = _section.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Force']" );
         TEST.ASSERT.notNull( _char_option, "Le sélecteur de caractéristique devrait proposer Force" );
         if ( _char_option ) {
             _char_option.click();
@@ -917,14 +972,14 @@ TEST.RUNNER.register( "[AJUSTEMENTS] attaque naturelle : traits choisis en chips
             return;
         }
         // Le sélecteur de traits propose la liste des traits d'attaque
-        let _trait_option               = _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Agile']" );
+        let _trait_option               = _section.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Agile']" );
         TEST.ASSERT.notNull( _trait_option, "Le sélecteur de traits devrait exister et proposer Agile" );
         _section.querySelector( '[data-name="adjustment-attack-name"]' ).value   = "Griffe";
         _section.querySelector( '[data-name="adjustment-attack-damage"]' ).value = "1d6 tranchant";
-        _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Force']" ).click();
+        _section.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Force']" ).click();
         // Deux picks de traits = deux chips en attente
-        _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Agile']" ).click();
-        _section.querySelector( ".adjustments-add-row .single-select-option[data-value='Finesse']" ).click();
+        _section.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Agile']" ).click();
+        _section.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Finesse']" ).click();
         return TEST.wait().then( function () {
             let _fresh    = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='attack']" );
             let _chips    = _fresh.querySelectorAll( ".adjustments-attack-trait" );
@@ -940,7 +995,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] attaque naturelle : traits choisis en chips
                 let _chips2   = _fresh2.querySelectorAll( ".adjustments-attack-trait" );
                 TEST.ASSERT.equal( _chips2.length, 1, "Apres retrait du chip, un seul trait devrait rester, obtenu : " + _chips2.length );
                 // Re-pick de Finesse puis commit
-                _fresh2.querySelector( ".adjustments-add-row .single-select-option[data-value='Finesse']" ).click();
+                _fresh2.querySelector( ".adjustments-add-row .single-select-option:not(.single-select-option--level)[data-value='Finesse']" ).click();
                 return TEST.wait().then( function () {
                     let _fresh3 = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='attack']" );
                     _fresh3.querySelector( ".adjustments-add-button" ).click();
@@ -977,7 +1032,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] connaissance : label personnalisé accepté
             return;
         }
         // Label inconnu au filtre : Entrée = valeur en attente normalisée
-        let _filter                     = _section.querySelector( ".single-select-filter" );
+        let _filter                     = _section.querySelector( ".single-select-filter:not(.single-select-filter--level)" );
         TEST.ASSERT.notNull( _filter, "Le sélecteur de connaissances devrait porter sa ligne de filtre" );
         if ( !_filter ) {
             return;
@@ -986,7 +1041,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] connaissance : label personnalisé accepté
         _filter.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter" } ) );
         return TEST.wait().then( function () {
             let _fresh                = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "'] .adjustments-section[data-kind='lore']" );
-            TEST.ASSERT.equal( _fresh.querySelector( ".single-select-selector-label" ).textContent, "Connaissance tissulien", "Le label libre devrait etre normalisé en « Connaissance tissulien » en attente, obtenu : [" + _fresh.querySelector( ".single-select-selector-label" ).textContent + "]" );
+            TEST.ASSERT.equal( _fresh.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" ).textContent, "Connaissance tissulien", "Le label libre devrait etre normalisé en « Connaissance tissulien » en attente, obtenu : [" + _fresh.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" ).textContent + "]" );
             _fresh.querySelector( ".adjustments-add-button" ).click();
             return TEST.wait().then( function () {
                 TEST.ASSERT.ok( _character.getAdjustments().getValuesByKind( "lore" ).indexOf( "Connaissance tissulien" ) !== -1, "Le lore personnalisé devrait vivre dans les ajustements, obtenu : " + JSON.stringify( _character.getAdjustments().getValuesByKind( "lore" ) ) );
@@ -1032,7 +1087,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] action = sélecteur compendium + zone Actio
         if ( !_section ) {
             return;
         }
-        let _action_option               = _section.querySelector( ".single-select-option[data-value='Préparation rapide']" );
+        let _action_option               = _section.querySelector( ".single-select-option:not(.single-select-option--level)[data-value='Préparation rapide']" );
         TEST.ASSERT.notNull( _action_option, "Le sélecteur d'actions devrait proposer Préparation rapide (compendium), obtenu : absence" );
         if ( !_action_option ) {
             return;
@@ -1130,10 +1185,10 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ajout sens = sélecteur des sens connus + a
             }
         }
         TEST.ASSERT.ok( _has_target, "La liste des sens devrait contenir \"" + _target_sense + "\"" );
-        let _options                    = _section.querySelectorAll( ".single-select-option" );
+        let _options                    = _section.querySelectorAll( ".single-select-option:not(.single-select-option--level)" );
         TEST.ASSERT.equal( _options.length, _known.length + 1, "Le sélecteur devrait proposer l'option vide + les " + _known.length + " sens connus, obtenu : " + _options.length );
         TEST.ASSERT.isNull( _section.querySelector( '[data-name="adjustment-value"]' ), "La section Sens ne devrait plus porter de champ libre de valeur (sélecteur a la place)" );
-        let _option                     = _section.querySelector( ".single-select-option[data-value='" + _target_sense + "']" );
+        let _option                     = _section.querySelector( ".single-select-option:not(.single-select-option--level)[data-value='" + _target_sense + "']" );
         TEST.ASSERT.notNull( _option, "Le sélecteur de sens devrait proposer " + _target_sense );
         if ( !_option ) {
             return;
@@ -1143,7 +1198,7 @@ TEST.RUNNER.register( "[AJUSTEMENTS] ajout sens = sélecteur des sens connus + a
     } ).then( function () {
         let _pane                       = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
         let _section                    = _pane.querySelector( ".adjustments-section[data-kind='sense']" );
-        TEST.ASSERT.equal( _section.querySelector( ".single-select-selector-label" ).textContent, _target_sense, "Le sélecteur devrait afficher le sens choisi en attente, obtenu : [" + _section.querySelector( ".single-select-selector-label" ).textContent + "]" );
+        TEST.ASSERT.equal( _section.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" ).textContent, _target_sense, "Le sélecteur devrait afficher le sens choisi en attente, obtenu : [" + _section.querySelector( ".single-select-selector:not(.single-select-selector--level) .single-select-selector-label" ).textContent + "]" );
         let _explanation_input          = _section.querySelector( '[data-name="adjustment-explanation"]' );
         TEST.ASSERT.notNull( _explanation_input, "La section Sens devrait porter son champ d'explication" );
         if ( !_explanation_input ) {
@@ -1222,10 +1277,10 @@ TEST.RUNNER.register( "[AJUSTEMENTS] niveau de déclenchement (défaut 1) : filt
     } ).then( function () {
         let _pane        = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
         let _section     = _pane.querySelector( ".adjustments-section[data-kind='sense']" );
-        let _level_input = _section.querySelector( '[data-name="adjustment-level"]' );
-        TEST.ASSERT.notNull( _level_input, "La ligne d'ajout porte le champ niveau" );
-        _level_input.value = "5";
-        _section.querySelector( ".single-select-option[data-value='Odorat']" ).click();
+        let _level_option = _section.querySelector( '.adjustments-add-row [data-name="adjustment-level"] .single-select-option[data-value="5"]' );
+        TEST.ASSERT.notNull( _level_option, "La ligne d'ajout porte le sélecteur de niveau" );
+        _level_option.click();
+        _section.querySelector( ".single-select-option:not(.single-select-option--level)[data-value='Odorat']" ).click();
         return TEST.wait();
     } ).then( function () {
         let _pane    = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
@@ -1246,7 +1301,8 @@ TEST.RUNNER.register( "[AJUSTEMENTS] niveau de déclenchement (défaut 1) : filt
         let _entry = _pane.querySelector( ".adjustments-section[data-kind='sense'] .adjustments-entry[data-value='Odorat']" );
         TEST.ASSERT.notNull( _entry, "L'entrée est rendue" );
         TEST.ASSERT.ok( _entry && _entry.classList.contains( "adjustments-entry--inactive" ), "Entrée grisée tant que le niveau 5 n'est pas atteint" );
-        TEST.ASSERT.equal( _entry ? _entry.querySelector( ".adjustments-entry-level" ).value : null, "5", "L'entrée porte son niveau éditable (5)" );
+        let _entry_level_label = _entry ? _entry.querySelector( ".adjustments-entry-level .single-select-selector-label" ) : null;
+        TEST.ASSERT.equal( _entry_level_label ? _entry_level_label.textContent : null, "Niveau 5", "L'entrée porte son niveau (Niveau 5), obtenu : " + ( _entry_level_label && _entry_level_label.textContent ) );
         return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME ).then( function () { return TEST.wait(); } ).then( function () {
             let _general = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
             TEST.ASSERT.isNull( TEST_ancestryInfoEntry( _general, "Odorat" ), "Niveau 1 : le sens niveau 5 n'apparaît PAS dans le Général" );
@@ -1280,9 +1336,9 @@ TEST.RUNNER.register( "[AJUSTEMENTS] niveau de déclenchement (défaut 1) : filt
         let _character = CONTROLLER.Character.current_character;
         let _pane      = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
         let _entry     = _pane.querySelector( ".adjustments-section[data-kind='sense'] .adjustments-entry[data-value='Odorat']" );
-        let _level_in  = _entry.querySelector( ".adjustments-entry-level" );
-        _level_in.value = "8";
-        _level_in.dispatchEvent( new Event( "change", { "bubbles": true } ) );
+        let _level_option = _entry.querySelector( ".adjustments-entry-level .single-select-option[data-value='8']" );
+        TEST.ASSERT.notNull( _level_option, "L'entrée porte son sélecteur de niveau éditable" );
+        _level_option.click();
         return TEST.wait();
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;

@@ -37,7 +37,28 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 return;
             }
             case "event__adjustment__pick": {
-                this._pickValue( params[ "param__adjustment__kind" ], params[ "param__choice_value" ] );
+                let pick_kind  = params[ "param__adjustment__kind" ];
+                let pick_value = params[ "param__choice_value" ];
+                // Sélecteur de niveau d'une entrée existante : la cible du
+                // rendu (entry_level_targets) donne le kind/la valeur réels,
+                // jamais inline — le changement part tout de suite par edit_level
+                if ( pick_kind.indexOf( "entry_level_" ) === 0 ) {
+                    let target = this.entry_level_targets[ pick_kind ];
+                    if ( target ) {
+                        CONTROLLER.Character.current_character.doActionAfter( "event__adjustment__edit_level", {
+                            "param__adjustment__kind" : target.kind,
+                            "param__adjustment__value": target.value,
+                            "param__adjustment__level": pick_value
+                        } );
+                    }
+                    let entry_component = this.selector_components[ pick_kind ];
+                    if ( entry_component ) {
+                        entry_component.setSelectedName( pick_value );
+                        entry_component.hidePopup();
+                    }
+                    return;
+                }
+                this._pickValue( pick_kind, pick_value );
                 return;
             }
             case "event__adjustment__commit": {
@@ -116,8 +137,10 @@ CHARACTER.AdjustmentsWindow.prototype = {
 
     //********************************************  HTML   **************************************************//
     computeHtmlWithData: function ( character_object ) {
-        this.selector_components = {};
+        this.selector_components  = {};
         this.pending_values       = {};
+        this.entry_level_targets  = {};
+        this._entry_level_counter = 0;
         this.content_dom_element_target = SERVICE.DOM.createElement( "div", { class: "adjustments-window" } );
         SERVICE.DOM.addElementToAfterEmpty( this.content_dom_element_target, this.dom_element_target );
         this._buildContent();
@@ -125,7 +148,9 @@ CHARACTER.AdjustmentsWindow.prototype = {
 
     _refreshContent: function () {
         SERVICE.DOM.empty( this.content_dom_element_target );
-        this.selector_components = {};
+        this.selector_components  = {};
+        this.entry_level_targets  = {};
+        this._entry_level_counter = 0;
         this._buildContent();
     },
 
@@ -206,17 +231,11 @@ CHARACTER.AdjustmentsWindow.prototype = {
             section
         );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "adjustments-entry-value" }, adjustment.value ), entry );
-        // Le niveau de déclenchement se modifie sur l'entrée même, comme
-        // l'explication : le changement part par le plat (kind et valeur lus
-        // sur le parent, niveau lu dans l'input, jamais inline)
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
-            class   : "adjustments-entry-level",
-            type    : "number",
-            min     : "1",
-            value   : "" + adjustment.level,
-            title   : "Niveau à partir duquel cet ajustement s'applique",
-            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__adjustment__edit_level',{'param__adjustment__kind':this.parentNode.getAttribute('data-kind'),'param__adjustment__value':this.parentNode.getAttribute('data-value'),'param__adjustment__level':this.value})"
-        } ), entry );
+        // Le niveau de déclenchement se choisit sur l'entrée même, dans un
+        // sélecteur 1..20 affiché « Niveau N » : le choix part par le plat
+        // (case pick, branche entry_level_ — kind et valeur résolus depuis
+        // la cible du rendu, jamais inline)
+        this._buildEntryLevelSelector( entry, adjustment );
         // L'explication reste modifiable sur l'entrée même, après création :
         // le changement part par le plat (kind et valeur lus sur le parent,
         // texte lu dans l'input au moment de l'événement, jamais inline)
@@ -231,6 +250,29 @@ CHARACTER.AdjustmentsWindow.prototype = {
             title  : "Retirer",
             onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__adjustment__remove',{'param__adjustment__kind':'" + adjustment.kind + "','param__adjustment__value':this.parentNode.getAttribute('data-value')})"
         }, "×" ), entry );
+    },
+
+    // Sélecteur de niveau d'une entrée existante : clé positionnelle
+    // (entry_level_N, embarquée en dur — sans apostrophe), la cible réelle
+    // { kind, value } vit dans entry_level_targets et n'est lue qu'au pick
+    _buildEntryLevelSelector: function ( entry, adjustment ) {
+        let level_key = "entry_level_" + this._entry_level_counter;
+        this._entry_level_counter++;
+        this.entry_level_targets[ level_key ] = { "kind": adjustment.kind, "value": adjustment.value };
+        let level_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+            class: "adjustments-entry-level",
+            title: "Niveau à partir duquel cet ajustement s'applique"
+        } ), entry );
+        let component = new COMPONENT.SingleSelectFromData();
+        component.addParamsForEvents( { "param__adjustment__kind": level_key } );
+        component.setToggleEventName( "event__adjustment__toggle_selector" );
+        component.setClickEventName( "event__adjustment__pick" );
+        component.setOptions( ADJUSTMENT.getLevelOptions() );
+        component.setSelectedName( "" + adjustment.level );
+        component.computeHtml();
+        this._markLevelSelector( component );
+        SERVICE.DOM.addElementTo( component.getDomElement(), level_box );
+        this.selector_components[ level_key ] = component;
     },
 
     // The add row follows the kind: selector when a list exists, free input
@@ -303,16 +345,16 @@ CHARACTER.AdjustmentsWindow.prototype = {
             placeholder: ADJUSTMENT.EXPLANATION_PLACEHOLDER,
             "data-name": "adjustment-explanation"
         } ), add_row );
-        // Niveau de déclenchement de l'ajustement (défaut 1), lu au commit
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
-            class      : "adjustments-add-input adjustments-add-level",
-            type       : "number",
-            min        : "1",
-            value      : "" + ADJUSTMENT.DEFAULT_LEVEL,
-            placeholder: "Niv.",
+        // Niveau de déclenchement de l'ajustement : sélecteur 1..20 affiché
+        // « Niveau N » (défaut 1), en attente comme les autres sélecteurs,
+        // lu au commit
+        let level_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+            class      : "adjustments-add-level",
             title      : "Niveau à partir duquel cet ajustement s'applique (défaut 1)",
             "data-name": "adjustment-level"
         } ), add_row );
+        this.pending_values[ "level" ] = "" + ADJUSTMENT.DEFAULT_LEVEL;
+        this._buildSelector( level_box, "level" );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
             class  : "adjustments-add-button",
             title  : "Ajouter",
@@ -320,12 +362,36 @@ CHARACTER.AdjustmentsWindow.prototype = {
         }, "+" ), add_row );
     },
 
+    // Le sélecteur de niveau porte une classe marquee sur son conteneur, son
+    // header, son filtre et ses options : les requêtes qui visent un
+    // sélecteur de valeur l'excluent par :not(.single-select-*--level)
+    _markLevelSelector: function ( component ) {
+        let dom_element = component.getDomElement();
+        dom_element.classList.add( "single-select-container--level" );
+        let header = dom_element.querySelector( ".single-select-selector" );
+        if ( header ) {
+            header.classList.add( "single-select-selector--level" );
+        }
+        let filter = dom_element.querySelector( ".single-select-filter" );
+        if ( filter ) {
+            filter.classList.add( "single-select-filter--level" );
+        }
+        let options = dom_element.querySelectorAll( ".single-select-option" );
+        for ( let i = 0, _size_i = options.length; i < _size_i; i++ ) {
+            options[ i ].classList.add( "single-select-option--level" );
+        }
+    },
+
     _buildSelector: function ( add_row, kind_key ) {
         let component = new COMPONENT.SingleSelectFromData();
         component.addParamsForEvents( { "param__adjustment__kind": kind_key } );
         component.setToggleEventName( "event__adjustment__toggle_selector" );
         component.setClickEventName( "event__adjustment__pick" );
-        component.setFilterEnterEventName( "event__adjustment__filter_enter" );
+        // Le niveau n'a pas de valeur libre hors liste : pas d'Enter custom,
+        // le comportement générique du filtre suffit
+        if ( kind_key !== "level" ) {
+            component.setFilterEnterEventName( "event__adjustment__filter_enter" );
+        }
         // Le "?" par option quand une popup de données existe derrière le kind
         // (dons, divinité, actions) — la valeur de l'option part par
         // data-value au clic, jamais inline
@@ -341,6 +407,9 @@ CHARACTER.AdjustmentsWindow.prototype = {
         component.setOptions( this._getKindOptions( kind_key ) );
         component.setSelectedName( this.pending_values[ kind_key ] );
         component.computeHtml();
+        if ( kind_key === "level" ) {
+            this._markLevelSelector( component );
+        }
         SERVICE.DOM.addElementTo( component.getDomElement(), add_row );
         this.selector_components[ kind_key ] = component;
     },
@@ -437,6 +506,10 @@ CHARACTER.AdjustmentsWindow.prototype = {
     },
 
     _getKindOptions: function ( kind_key ) {
+        // Niveau de déclenchement : 1..20, affiché « Niveau N »
+        if ( kind_key === "level" ) {
+            return ADJUSTMENT.getLevelOptions();
+        }
         if ( kind_key === "language" ) {
             return RACES.getKnownLanguages();
         }
@@ -471,9 +544,11 @@ CHARACTER.AdjustmentsWindow.prototype = {
             }
             return to_return;
         }
-        // Manual mastery: the 17 skills, then the qualification rank
+        // Manual mastery: the 17 skills plus the defense masteries (a manual
+        // entry can carry "Défense sans armure", consumed by the armor class),
+        // then the qualification rank
         if ( kind_key === "mastery" ) {
-            return CLASSES.getChoices( null, "amelioration_de_competence" ).entries;
+            return CLASSES.getChoices( null, "amelioration_de_competence" ).entries.concat( MASTERY.getManualSlotOptions() );
         }
         if ( kind_key === "mastery__rank" ) {
             return ADJUSTMENT.MASTERY_RANKS;
@@ -571,8 +646,7 @@ CHARACTER.AdjustmentsWindow.prototype = {
             }
         }
         let explanation_input = section.querySelector( '[data-name="adjustment-explanation"]' );
-        let level_input       = section.querySelector( '[data-name="adjustment-level"]' );
-        let level             = level_input ? ADJUSTMENT.parseLevel( level_input.value ) : ADJUSTMENT.DEFAULT_LEVEL;
+        let level             = ADJUSTMENT.parseLevel( this.pending_values[ "level" ] );
         if ( value ) {
             let explanation = explanation_input ? explanation_input.value : "";
             // The picked values are consumed BEFORE the dispatch : the add
@@ -583,6 +657,7 @@ CHARACTER.AdjustmentsWindow.prototype = {
             this.pending_values[ kind_key + "__rank" ]            = null;
             this.pending_values[ kind_key + "__characteristic" ]  = null;
             this.pending_values[ kind_key + "__traits" ]          = null;
+            this.pending_values[ "level" ]                        = null;
             CONTROLLER.Character.current_character.doActionAfter( "event__adjustment__add", {
                 "param__adjustment__kind"       : kind_key,
                 "param__adjustment__value"      : value,

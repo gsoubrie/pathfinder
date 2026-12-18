@@ -261,6 +261,51 @@ SPELLS.getSpellListData = function () {
     return to_return;
 };
 
+//********************************************  SOURCE DIVINE (FONT)  **************************************************//
+// La source divine du prêtre : emplacements SUPPLÉMENTAIRES au rang le
+// plus élevé de la grille de classe, réservés au sort de font de la
+// divinité (texte scrapé : 4 emplacements au niveau 1, 5 au niveau 5,
+// 6 au niveau 15). Cartes écrites à la main, elles survivent au re-scrap.
+SPELL.FONT_SPELLS_BY_FONT = { "Soins": "Guérison", "Dégâts": "Mise à mal" };
+SPELL.FONT_ALL_SPELLS      = [ "Guérison", "Mise à mal" ];
+
+/**
+ * @param {number} class_level  Niveau de la classe avec font
+ * @returns {number}            Emplacements de source divine quotidiens
+ */
+SPELLS.getFontSlotCount = function ( class_level ) {
+    if ( class_level >= 15 ) {
+        return 6;
+    }
+    if ( class_level >= 5 ) {
+        return 5;
+    }
+    return 4;
+};
+
+/**
+ * Les sorts de source divine autorisés pour le personnage, d'après la
+ * font de sa divinité choisie ("Soins" -> Guérison, "Dégâts" -> Mise à
+ * mal) ; les deux si la divinité indique les deux, ou si aucune divinité
+ * n'est posée.
+ *
+ * @param {Object} character_object  The character
+ * @returns {Array}                  Allowed font spell names
+ */
+SPELLS.getFontSpellsOfCharacter = function ( character_object ) {
+    let deity_choice = character_object.getDeityChoice ? character_object.getDeityChoice() : null;
+    let deity_data   = deity_choice ? OBJECT.getDeityInformation( deity_choice.name ) : null;
+    let fonts        = deity_data && deity_data.deity_font ? deity_data.deity_font : [];
+    let to_return    = [];
+    for ( let i = 0, _size_i = fonts.length; i < _size_i; i++ ) {
+        let spell = SPELL.FONT_SPELLS_BY_FONT[ fonts[ i ] ];
+        if ( spell && to_return.indexOf( spell ) === -1 ) {
+            to_return.push( spell );
+        }
+    }
+    return to_return.length ? to_return : SPELL.FONT_ALL_SPELLS.slice();
+};
+
 // The spell popup data (renderer "spell" : name, type label badge, action
 // cost, traits, description) — static data, the popup caches by its
 // scraped uuid

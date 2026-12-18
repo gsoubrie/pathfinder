@@ -45,7 +45,7 @@ CHARACTER.Adjustment.prototype = {
         if ( !rank_match ) {
             return null;
         }
-        let slot = MASTERY.getSkillSlot( value_parts[ 0 ] );
+        let slot = MASTERY.getSlotByLabel( value_parts[ 0 ] );
         return {
             slot  : slot,
             rank  : rank_match[ 1 ],

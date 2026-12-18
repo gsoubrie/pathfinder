@@ -281,6 +281,47 @@ REMOTE.Save = (function ( self ) {
         } );
     };
 
+    // Transfert DIRECT d'un objet vers un autre personnage : lit le doc du
+    // destinataire (get autorisé à tout connecté), pousse l'entrée dans son
+    // save.stuffs par update() — la règle characters autorise owner, membre
+    // ou admin. Résout { ok, name, doc_id } ou { ok:false, error } avec
+    // error = "offline" | "notfound" | "denied" | "error"
+    self.transferStuffTo = function ( to_uuid, stuff_data ) {
+        return self.whenAuth().then( function ( user ) {
+            if ( !user || !self.ready ) {
+                return { "ok": false, "error": "offline" };
+            }
+            let _candidates = self._docIdVariants( to_uuid );
+            let _try = function ( index ) {
+                if ( index >= _candidates.length ) {
+                    return Promise.resolve( { "ok": false, "error": "notfound" } );
+                }
+                let _doc_id = _candidates[ index ];
+                return self.db.collection( self.COLLECTION ).doc( _doc_id ).get().then( function ( snap ) {
+                    if ( !snap.exists ) {
+                        return _try( index + 1 );
+                    }
+                    let _doc_data    = snap.data();
+                    let _remote_save = _doc_data.save || {};
+                    _remote_save.stuffs = _remote_save.stuffs || [];
+                    _remote_save.stuffs.push( stuff_data );
+                    return self.db.collection( self.COLLECTION ).doc( _doc_id ).update( {
+                        "save"     : _remote_save,
+                        "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
+                    } ).then( function () {
+                        console.log( "[REMOTE] transfert OK:", _doc_data.name || _doc_id );
+                        return { "ok": true, "name": _doc_data.name || _doc_id, "doc_id": _doc_id };
+                    } );
+                } );
+            };
+            return _try( 0 ).catch( function ( err ) {
+                console.warn( "[REMOTE] transfert refusé:", to_uuid, err && err.message ? err.message : err );
+                let _error = err && err.code === "permission-denied" ? "denied" : "error";
+                return { "ok": false, "error": _error };
+            } );
+        } );
+    };
+
     self.isMember = function ( doc_data, uid ) {
         if ( !doc_data || !uid ) {
             return false;

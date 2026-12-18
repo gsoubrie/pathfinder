@@ -36,6 +36,19 @@ CLASSES.Class.prototype = {
             // The base spell slot grid of a casting class, each day, at its
             // current class level: rank 0 carries the tours de magie
             case "event__get__slot_contributions": {
+                // La source divine (font) : emplacements SUPPLÉMENTAIRES
+                // (le rang le plus élevé de la grille est posé à l'agrégation),
+                // réservés au sort de font de la divinité
+                let class_data = CLASSES.getDataByName( this.getName() );
+                let class_key  = class_data ? class_data.key : null;
+                if ( class_key && CLASSES.FONT_CLASS_KEYS.indexOf( class_key ) !== -1 ) {
+                    params[ "param__slot_contributions" ].push( {
+                        "type"      : "font",
+                        "class_name": this.getName(),
+                        "count"     : SPELLS.getFontSlotCount( this.getLevel() ),
+                        "source"    : "Source divine — " + this.getName() + " (niveau " + this.getLevel() + ")"
+                    } );
+                }
                 let slots_row = CLASSES.getSpellSlotsForLevel( this.getName(), this.getLevel() );
                 if ( !slots_row ) {
                     return;

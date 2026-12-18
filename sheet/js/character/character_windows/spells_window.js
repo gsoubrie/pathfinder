@@ -357,6 +357,17 @@ CHARACTER.SpellsWindow.prototype = {
         for ( let r = 0, _size_r = _ranks.length; r < _size_r; r++ ) {
             this._buildSlotColumn( grid, parseInt( _ranks[ r ], 10 ), "Rang " + _ranks[ r ], slots_data.ranks[ _ranks[ r ] ].count );
         }
+        // La source divine (font) en colonne dédiée, hors des rangs
+        if ( slots_data.font ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+                class: "spells-slots-rank spells-slots-rank--font",
+                title: "Source divine — rang " + slots_data.font.rank + " (réservée : " + slots_data.font.spells.join( " / " ) + ")"
+            }, "Font" ), grid );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+                class: "spells-slots-count spells-slots-count--font",
+                title: "Emplacements de source divine"
+            }, "" + slots_data.font.count ), grid );
+        }
     },
 
     // Une colonne = cellule d'entete rang puis cellule de compte : le DOM suit
@@ -422,7 +433,19 @@ CHARACTER.SpellsWindow.prototype = {
                 SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-preparation-rank-title" },
                     "Rang " + rank + " — " + count + ( count > 1 ? " emplacements" : " emplacement" ) + ( spent_count ? ", " + spent_count + " dépensé" + ( spent_count > 1 ? "s" : "" ) : "" ) ), section );
                 for ( let i = 0; i < count; i++ ) {
-                    this._buildPreparationSlot( section, rank, i, daily, spells );
+                    this._buildPreparationSlot( section, rank, i, daily, spells, parseInt( rank, 10 ), null );
+                }
+            }
+            // La source divine (font) : sa propre partie, sous la clé "font",
+            // réservée aux sorts de la font de la divinité
+            if ( slots_data.font ) {
+                let font        = slots_data.font;
+                let font_spent  = daily.getSpentCountOfRank( "font" );
+                let font_section = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-preparation-rank spells-preparation-rank--font", "data-rank": "font" } ), area );
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-preparation-rank-title" },
+                    "Source divine — rang " + font.rank + " — " + font.count + ( font.count > 1 ? " emplacements" : " emplacement" ) + ( font_spent ? ", " + font_spent + " dépensé" + ( font_spent > 1 ? "s" : "" ) : "" ) + " (" + font.spells.join( " / " ) + ")" ), font_section );
+                for ( let i = 0; i < font.count; i++ ) {
+                    this._buildPreparationSlot( font_section, "font", i, daily, spells, font.rank, font.spells );
                 }
             }
         }
@@ -430,7 +453,7 @@ CHARACTER.SpellsWindow.prototype = {
         this.setCounterValue( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS, "daily_preparation", empty_count );
     },
 
-    _buildPreparationSlot: function ( parent, rank, index, daily, spells ) {
+    _buildPreparationSlot: function ( parent, rank, index, daily, spells, max_rank, allowed_spells ) {
         let slot_value = daily.getSlotValue( rank, index );
         let slot_spent = daily.isSpent( rank, index );
         let slot       = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
@@ -453,7 +476,7 @@ CHARACTER.SpellsWindow.prototype = {
         component.setToggleEventName( "event__daily_spell__toggle_selector" );
         component.setClickEventName( "event__daily_spell__select_choice" );
         component.setInfoEvent( "event__show_information__spell", {}, "param__spell__value" );
-        component.setOptions( this._getPreparationOptions( rank, spells ) );
+        component.setOptions( this._getPreparationOptions( max_rank, spells, allowed_spells ) );
         component.setSelectedName( slot_value );
         component.computeHtml();
         SERVICE.DOM.addElementTo( component.getDomElement(), slot );
@@ -469,24 +492,28 @@ CHARACTER.SpellsWindow.prototype = {
         }, "?" ), slot );
     },
 
-    // Les options d'un emplacement de rang N : les sorts de rang du répertoire
-    // dont le rang vaut au plus N (sort surclassé autorisé) — ni tours de
-    // magie, ni focalisés, ni rituels, ni entrées hors dataset. Le libellé
-    // porte le rang du sort quand il est surclassé
-    _getPreparationOptions: function ( rank, spells ) {
+    // Les options d'un emplacement de rang max N : les sorts de rang du
+    // répertoire dont le rang vaut au plus N (sort surclassé autorisé) —
+    // ni tours de magie, ni focalisés, ni rituels, ni entrées hors dataset.
+    // allowed_spells restreint la source divine (font) au sort de la
+    // divinité. Le libellé porte le rang du sort quand il est surclassé
+    _getPreparationOptions: function ( max_rank, spells, allowed_spells ) {
         let to_return = [];
         for ( let i = 0, _size_i = spells.getSize(); i < _size_i; i++ ) {
             let spell = spells.getContent( i );
             if ( SPELLS.getNatureKeyOfName( spell.value ) !== "spell" ) {
                 continue;
             }
+            if ( allowed_spells && allowed_spells.indexOf( spell.value ) === -1 ) {
+                continue;
+            }
             let spell_rank = SPELLS.getRankOfName( spell.value );
-            if ( !spell_rank || spell_rank > rank ) {
+            if ( !spell_rank || spell_rank > max_rank ) {
                 continue;
             }
             to_return.push( {
                 "name" : spell.value,
-                "label": spell_rank < rank ? spell.value + " (rang " + spell_rank + ")" : spell.value,
+                "label": spell_rank < max_rank ? spell.value + " (rang " + spell_rank + ")" : spell.value,
                 "rank" : spell_rank
             } );
         }

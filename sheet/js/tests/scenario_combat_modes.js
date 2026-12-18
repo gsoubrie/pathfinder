@@ -81,7 +81,8 @@ TEST.RUNNER.register( "[COMBAT MODES] trois puces, Exploration actif par défaut
         TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 0 ], "backgroundColor" ), "rgb(74, 53, 32)", "La puce active devrait être peinte (--c-bg-card-light #4A3520), obtenu : " + TEST.computedStyleInstant( _tabs[ 0 ], "backgroundColor" ) );
         TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 0 ], "color" ), "rgb(212, 175, 55)", "La puce active devrait être en doré (--c-gold #D4AF37), obtenu : " + TEST.computedStyleInstant( _tabs[ 0 ], "color" ) );
         TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 1 ], "fontWeight" ), "400", "La puce inactive ne devrait pas être grasse, obtenu : " + TEST.computedStyleInstant( _tabs[ 1 ], "fontWeight" ) );
-        TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 1 ], "backgroundColor" ), "rgba(0, 0, 0, 0)", "La puce inactive devrait être transparente, obtenu : " + TEST.computedStyleInstant( _tabs[ 1 ], "backgroundColor" ) );
+        TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 1 ], "backgroundColor" ), "rgb(61, 40, 23)", "La puce inactive devrait porter un fond de carte (--c-bg-card #3D2817), obtenu : " + TEST.computedStyleInstant( _tabs[ 1 ], "backgroundColor" ) );
+        TEST.ASSERT.equal( TEST.computedStyleInstant( _tabs[ 1 ], "color" ), "rgb(232, 212, 168)", "La puce inactive devrait se lire en texte plein (--c-text #E8D4A8), obtenu : " + TEST.computedStyleInstant( _tabs[ 1 ], "color" ) );
     } );
 } );
 

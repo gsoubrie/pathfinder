@@ -516,7 +516,7 @@ LOOT.correlateLine = function ( line ) {
 // The entry pushed into save.loot of each checked character: one entry per
 // roll, the uuid makes it unique (no dedup — each send is a new corpse).
 // qty = remaining (pickable), qty_total = rolled total; same for the coins.
-LOOT.buildLootEntry = function ( result ) {
+LOOT.buildLootEntry = function ( result, comment ) {
     let lines = [];
     for ( let i = 0, _size_i = result.lines.length; i < _size_i; i++ ) {
         lines.push( LOOT.correlateLine( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": LOOT.effectiveUnidentified( result.lines[ i ].item, result.lines[ i ].unidentified ) } ) );
@@ -533,6 +533,9 @@ LOOT.buildLootEntry = function ( result ) {
         "coins"       : coins,
         "coins_total" : coins_total,
         "note"        : result.note || "",
+        // Provenance stampée à l'envoi (champ « commentaire » du drop admin) :
+        // posée sur le COMMENTAIRE de l'objet à la prise ; vide = nom de l'entrée
+        "comment"     : comment ? String( comment ) : "",
         "rolls"       : result.rolls,
         "found"       : false
     };

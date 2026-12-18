@@ -19,18 +19,24 @@
     padding : 0 var( --s-sm, 4px );
 }
 
-/* Une puce de mode se voit comme un bouton (recette des puces de filtre de
-   l'onglet Équipement) : la puce active est peinte + grasse (l'actif porte
-   le gras, règle des onglets), l'état vit dans data-selected, pas une classe */
+/* Une puce de mode se voit comme un bouton : fond de carte + texte plein
+   même inactive (retour utilisateur : transparente sur le fond sombre du
+   combat, elle se voyait mal), la puce active est peinte + grasse (l'actif
+   porte le gras, règle des onglets), l'état vit dans data-selected */
 .combat-mode-tab {
-    background     : transparent;
+    background     : var( --c-bg-card, #3D2817 );
     border         : var( --b-thin, 1px ) solid var( --c-border-dark, #6B4E2A );
     border-radius  : var( --r-md, 6px );
-    color          : var( --c-text-muted, #C8B89A );
+    color          : var( --c-text, #E8D4A8 );
     cursor         : pointer;
     font-size      : 13px;
     padding        : 3px 12px;
     transition     : all 0.15s ease;
+}
+
+.combat-mode-tab:hover {
+    border-color : var( --c-gold-dark, #8B6914 );
+    color        : var( --c-gold-light, #FFD700 );
 }
 
 .combat-mode-tab[data-selected='true'] {
@@ -569,120 +575,6 @@
     color : var( --c-text-gold, #F0D890 );
 }
 
-/* ===== Équipement : le schéma du personnage (emplacements + durabilité) ===== */
-.combat-equipment-zone {
-    display        : flex;
-    flex-direction : column;
-    gap            : var( --s-xs, 2px );
-    padding        : var( --s-md, 8px );
-    background     : var( --g-panel-dark, linear-gradient(135deg, #2C1810 0%, #1A0F08 100%) );
-    border         : var( --b-thin, 1px ) solid var( --c-border-dark, #6B4E2A );
-    border-radius  : var( --r-sm, 4px );
-}
-
-.combat-schema {
-    display        : flex;
-    flex-direction : column;
-}
-
-/* Une rangée par emplacement du corps, séparées par un filet */
-.combat-schema-row {
-    display              : grid;
-    grid-template-columns : 110px 1fr;
-    gap                  : var( --s-sm, 4px );
-    align-items          : start;
-    padding              : var( --s-xs, 2px ) var( --s-sm, 4px );
-    border-top           : var( --b-thin, 1px ) solid var( --c-border-dark, #6B4E2A );
-}
-
-.combat-schema-row:first-child {
-    border-top : none;
-}
-
-.combat-schema-slot-label {
-    color          : var( --c-text-muted, #C8B89A );
-    font-size      : 12px;
-    letter-spacing : 0.3px;
-    padding-top    : var( --s-sm, 4px );
-}
-
-.combat-schema-empty {
-    color      : var( --c-text-muted, #C8B89A );
-    font-style : italic;
-    padding    : var( --s-xs, 2px ) var( --s-sm, 4px );
-}
-
-.combat-schema-slot-items {
-    display        : flex;
-    flex-direction : column;
-    gap            : var( --s-xs, 2px );
-}
-
-/* Une pièce équipée rend en carte en retrait dans son emplacement */
-.combat-schema-item {
-    display        : flex;
-    flex-direction : column;
-    gap            : var( --s-xs, 2px );
-    padding        : var( --s-sm, 4px ) var( --s-md, 8px );
-    background     : var( --g-panel, linear-gradient(135deg, #3D2817 0%, #2A1B10 100%) );
-    border         : var( --b-thin, 1px ) solid var( --c-border-dark, #6B4E2A );
-    border-radius  : var( --r-sm, 4px );
-}
-
-.combat-schema-item-name {
-    display     : flex;
-    align-items : center;
-    gap         : var( --s-xs, 2px );
-}
-
-.combat-schema-item-value {
-    color : var( --c-text, #E8D4A8 );
-}
-
-/* La durabilité en ligne compacte sous le nom : Solidité · PV −/+ · SR */
-.combat-schema-item-hp {
-    display     : flex;
-    align-items : center;
-    gap         : var( --s-xs, 2px );
-    color       : var( --c-text-muted, #C8B89A );
-    font-size   : 12px;
-}
-
-.combat-schema-item-hp--destroyed .combat-schema-hp-value {
-    color           : var( --c-danger, #e07070 );
-    text-decoration : line-through;
-}
-
-.combat-schema-hp-buttons {
-    display     : flex;
-    align-items : center;
-    gap         : 2px;
-}
-
-.combat-schema-hp-btn {
-    border        : var( --b-thin, 1px ) solid var( --c-border-dark, #6B4E2A );
-    border-radius : var( --r-sm, 4px );
-    cursor        : pointer;
-    line-height   : 1.4;
-    padding       : 0 6px;
-}
-
-.combat-schema-hp-btn:hover {
-    border-color : var( --c-gold, #D4AF37 );
-    color        : var( --c-gold, #D4AF37 );
-}
-
-/* La pièce fixée se lit en retrait sous son hôte, filet d'accentuation */
-.combat-schema-host {
-    display      : flex;
-    align-items  : center;
-    gap          : var( --s-xs, 2px );
-    padding-left : var( --s-md, 8px );
-    border-left  : var( --b-normal, 2px ) solid var( --c-gold-dark, #8B6914 );
-    color        : var( --c-text-muted, #C8B89A );
-    font-size    : 12px;
-}
-
 /* ===== Incantation ===== */
 .combat-spellcasting-line {
     display         : flex;
@@ -776,9 +668,6 @@
         grid-template-columns : 1.6fr 0.5fr 0.5fr 0.4fr 1.1fr;
     }
 
-    .combat-schema-row {
-        grid-template-columns : 90px 1fr;
-    }
 }
 
 /* Traits d'une attaque naturelle, en chips à côté du nom */
@@ -815,11 +704,3 @@
 
 }
 
-/* Traits de la pièce équipée sur sa vignette (les chips réutilisent
-   .combat-attack-trait) */
-.combat-schema-item-traits {
-    display    : flex;
-    flex-wrap  : wrap;
-    gap        : var(--s-xs, 4px);
-    margin-top : var(--s-xs, 2px);
-}

@@ -114,13 +114,23 @@
     min-width: 180px;
 }
 
-/* Niveau de déclenchement d'un ajustement (défaut 1) : champ étroit dans
-   la ligne d'ajout, éditable sur l'entrée ; l'entrée est grisée tant que
-   le niveau courant n'atteint pas le seuil (2026-12-17) */
+/* Niveau de déclenchement d'un ajustement (défaut 1) : sélecteur « Niveau
+   N » étroit dans la ligne d'ajout, éditable sur l'entrée ; l'entrée est
+   grisée tant que le niveau courant n'atteint pas le seuil (2026-12-17) */
 .adjustments-add-level,
 .adjustments-entry-level {
-    flex : 0 0 52px;
-    width: 52px;
+    flex : 0 0 110px;
+    width: 110px;
+}
+
+/* Le sélecteur de niveau reste étroit : il surcharge la largeur fluide du
+   sélecteur de valeur (spécificité supérieure, cf. règle popup) */
+.adjustments-window .adjustments-add-level .single-select-container,
+.adjustments-window .adjustments-entry-level .single-select-container {
+    flex     : none;
+    max-width: none;
+    min-width: 0;
+    width    : 100%;
 }
 
 .adjustments-entry--inactive {

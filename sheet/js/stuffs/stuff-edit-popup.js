@@ -246,6 +246,19 @@ CHARACTER.StuffEditPopup.prototype = {
         let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "popup-up-actions" } ), container );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "button popup-up-valid", onclick: "CONTROLLER.Character.doActionAfter('event__stuff__commit_edit')" }, "Valider" ), actions );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "button stuffs-edit-popup-remove-button", onclick: "CONTROLLER.Character.doActionAfter('event__stuff__commit_remove')" }, "Retirer" ), actions );
+        // « Donner à… » : le bouton n'existe que quand Firestore est
+        // configuré (le transfert écrit directement dans la feuille du
+        // destinataire) ; l'identité de l'objet voyage en data-* (les
+        // noms portent des apostrophes, jamais inline)
+        if ( REMOTE.Save.isConfigured() ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
+                class       : "button stuffs-edit-popup-transfer-button",
+                "data-kind" : this.kind,
+                "data-value": this.value,
+                "data-serial": this.serial || "",
+                onclick     : "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__open_transfer_popup',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__stuff__serial':this.getAttribute('data-serial')})"
+            }, "Donner à…" ), actions );
+        }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "button popup-up-cancel", onclick: "CONTROLLER.Character.doActionAfter('event__form__reset')" }, "Quitter" ), actions );
         SERVICE.DOM.addElementTo( this.getDomElement(), document.querySelector( "body" ) );
     },

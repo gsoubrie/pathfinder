@@ -7,6 +7,9 @@ TEST.RUNNER                             = (function ( self ) {
     self.tests                           = [];
     self.results                         = [];
     self.page_errors                      = [];
+    self.skipped                         = [];
+    self.groups_filter                   = null;
+    self.groups_filter_raw               = "";
 
     window.onerror                       = function ( message, source, line, column ) {
         self.page_errors.push( String( message ) + " (" + String( source || "?" ) + ":" + String( line ) + ")" );
@@ -23,6 +26,10 @@ TEST.RUNNER                             = (function ( self ) {
     // (callbackForPhase) passe par un setTimeout, les assertions sur la
     // visibilite doivent donc attendre le tick suivant.
     self.run                             = function () {
+        // Filtre par thème lu UNE fois ici : TEST.RESET.sheet nettoie l'URL
+        // (replaceState sur le pathname seul), location.search ne porterait
+        // plus ?groups= après le premier reset
+        self.groups_filter               = self.getGroupsFilter();
         return self._runNext( 0 ).then( function () {
             for ( let j = 0, _size_j = self.page_errors.length; j < _size_j; j++ ) {
                 self.results.push( { name: "[CHARGEMENT PAGE] erreur JS pendant le chargement", ok: false, message: self.page_errors[ j ] } );
@@ -32,11 +39,49 @@ TEST.RUNNER                             = (function ( self ) {
         } );
     };
 
+    // ?groups=ajustements,loot ne lance que les groupes dont le tag
+    // [THEME] est listé (match insensible à la casse sur "[theme]"). Les
+    // scénarios s'enchaînent sur le même personnage : un filtre peut casser
+    // les pré-conditions d'une chaîne, les ignorés sont comptés à part
+    self.getGroupsFilter                 = function () {
+        let _raw                          = new URLSearchParams( location.search ).get( "groups" );
+        if ( !_raw ) {
+            return null;
+        }
+        self.groups_filter_raw             = _raw;
+        let _to_return                    = [];
+        let _parts                        = _raw.split( "," );
+        for ( let i = 0, _size_i = _parts.length; i < _size_i; i++ ) {
+            let _part                     = _parts[ i ].trim().toLowerCase();
+            if ( _part ) {
+                _to_return.push( "[" + _part + "]" );
+            }
+        }
+        return _to_return.length ? _to_return : null;
+    };
+
+    self.isActive                        = function ( name ) {
+        if ( !self.groups_filter ) {
+            return true;
+        }
+        let _lower                       = name.toLowerCase();
+        for ( let i = 0, _size_i = self.groups_filter.length; i < _size_i; i++ ) {
+            if ( _lower.indexOf( self.groups_filter[ i ] ) !== -1 ) {
+                return true;
+            }
+        }
+        return false;
+    };
+
     self._runNext                        = function ( index ) {
         if ( index >= self.tests.length ) {
             return Promise.resolve();
         }
         let _current                      = self.tests[ index ];
+        if ( !self.isActive( _current.name ) ) {
+            self.skipped.push( _current.name );
+            return self._runNext( index + 1 );
+        }
         let _result;
         try {
             _result                      = _current[ "function" ]();
@@ -78,7 +123,7 @@ TEST.RUNNER                             = (function ( self ) {
                 _failures++;
             }
         }
-        return { total: self.results.length, failures: _failures, passes: self.results.length - _failures };
+        return { total: self.results.length, failures: _failures, passes: self.results.length - _failures, skipped: self.skipped.length };
     };
 
     //********************************************  REPORT  **************************************************//
@@ -91,7 +136,8 @@ TEST.RUNNER                             = (function ( self ) {
         _container.innerHTML              = "";
         let _title                        = document.createElement( "div" );
         _title.className                  = "test-report-title";
-        _title.innerText                  = "TESTS : " + _summary.passes + " OK / " + _summary.failures + " ECHECS (" + _summary.total + ")";
+        _title.innerText                  = "TESTS : " + _summary.passes + " OK / " + _summary.failures + " ECHECS (" + _summary.total + ")"
+            + ( _summary.skipped ? " — " + _summary.skipped + " ignoré(s) ?groups=" + self.groups_filter_raw : "" );
         _container.appendChild( _title );
         let _close                        = document.createElement( "div" );
         _close.className                  = "test-report-close";

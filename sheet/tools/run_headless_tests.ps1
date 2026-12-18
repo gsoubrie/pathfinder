@@ -10,11 +10,17 @@
       - cleanup must never go by image name: only the process tree carrying
         the dedicated --user-data-dir profile of this run gets killed.
 
-    Usage : powershell -NoProfile -ExecutionPolicy Bypass -File run_headless_tests.ps1 [-Page tests.html|admin-tests.html]
+    Usage : powershell -NoProfile -ExecutionPolicy Bypass -File run_headless_tests.ps1 [-Page tests.html|admin-tests.html] [-Groups "ajustements,loot"] [-ListThemes]
       -Page tests.html (default) : full character-sheet suite (tests.html)
       -Page admin-tests.html     : admin suite ONLY (admin.js + LOOT + identify
         requests) — use it when only admin.html / admin.js changed, no need
         to re-run the whole sheet suite.
+      -Groups "tag1,tag2"        : run ONLY the test groups whose [TAG] matches
+        (case-insensitive, ex. -Groups "ajustements" runs just [AJUSTEMENTS]).
+        Beware : scenarios chain on the same character, a filter can break a
+        chain's pre-conditions. The report title lists the skipped count.
+      -ListThemes                : print the available [TAG] groups of
+        sheet/js/tests/*.js and exit, without launching Edge.
     The parsed report title is written to the standard output, the raw dump
     stays in .<page>_dom_dump.html (removed at the start of the next run of
     the same page).
@@ -22,6 +28,8 @@
 param(
     [string] $ProjectDir    = "C:\dev\workspace\Perso\Pathfinder",
     [string] $Page          = "tests.html",
+    [string] $Groups        = "",
+    [switch] $ListThemes,
     [int]    $MaxWaitSeconds = 300,
     [int]    $PollMs         = 1000,
     [int]    $VirtualTimeBudgetMs = 180000,
@@ -30,12 +38,25 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# List the available [TAG] groups of the scenario files and exit (no Edge)
+if ( $ListThemes ) {
+    $tags = Get-ChildItem ( Join-Path $ProjectDir "sheet\js\tests\*.js" ) |
+        Select-String -Pattern 'TEST\.RUNNER\.register\(\s*"\[([^\]]+)\]' |
+        ForEach-Object { $_.Matches[ 0 ].Groups[ 1 ].Value } |
+        Sort-Object -Unique
+    Write-Output ( "THEMES (" + $tags.Count + ") : " + ( $tags -join ", " ) )
+    exit 0
+}
+
 $edgeExe    = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 $pageKey    = $Page -replace '\.html$', ''
 $dumpFile   = Join-Path $ProjectDir ( "." + $pageKey + "_dom_dump.html" )
 $errFile    = Join-Path $ProjectDir ( "." + $pageKey + "_dom_err.txt" )
 $profileDir = Join-Path $ProjectDir ( "." + $pageKey + "_edge_profile" )
 $testsUrl   = "file:///" + $ProjectDir.Replace( "\", "/" ) + "/" + $Page
+if ( $Groups -ne "" ) {
+    $testsUrl += "?groups=" + [Uri]::EscapeDataString( $Groups )
+}
 
 # Kill a leftover tree of a previous run FIRST : it still holds the dump
 # file open, and a fresh run on the same profile would conflict with it.

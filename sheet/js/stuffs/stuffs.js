@@ -249,7 +249,7 @@ CHARACTER.Stuffs.prototype = {
     },
     // The loot pickup adds a whole QUANTITY at once (the plain add stacks
     // the consumables by one only)
-    addStuffQuantity: function ( kind, value, quantity, location, unidentified ) {
+    addStuffQuantity: function ( kind, value, quantity, location, unidentified, comment ) {
         if ( !value ) {
             return;
         }
@@ -265,13 +265,17 @@ CHARACTER.Stuffs.prototype = {
             let existing = this._findStackable( kind, value );
             if ( existing ) {
                 existing.setData( "quantity", existing.quantity + parsed );
+                // la provenance suit la pile si elle n'a pas encore de commentaire
+                if ( comment && !existing.comment ) {
+                    existing.setData( "comment", comment );
+                }
                 return;
             }
-            this.add( new CHARACTER.Stuff( kind, value, parsed, target_location, null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
+            this.add( new CHARACTER.Stuff( kind, value, parsed, target_location, comment || null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
             return;
         }
         for ( let q = 0; q < parsed; q++ ) {
-            this.add( new CHARACTER.Stuff( kind, value, 1, target_location, null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
+            this.add( new CHARACTER.Stuff( kind, value, 1, target_location, comment || null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
         }
     },
     // The bulk of the asked locations only : the bar counts the carried

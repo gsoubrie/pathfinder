@@ -104,6 +104,8 @@ TEST.RUNNER.register( "[PREPARATION] Magicien 5 + répertoire = zone par rang, o
     } ).then( function () {
         let _pane       = TEST_prepPane();
         let _slots_data = TEST_prepSlotsData();
+        let _no_font = TEST_prepSlotsData();
+        TEST.ASSERT.isNull( _no_font ? _no_font.font : "font", "Un magicien ne devrait pas avoir de source divine (font null), obtenu : " + JSON.stringify( _no_font && _no_font.font ) );
         TEST.ASSERT.notNull( _slots_data, "Pre-condition : le Magicien 5 devrait avoir des emplacements" );
         if ( !_pane || !_slots_data ) {
             return;
@@ -477,4 +479,91 @@ TEST.RUNNER.register( "[PREPARATION] ajustement « tour de magie supplémentaire
         // La feuille est laissée propre pour la suite
         TEST.RESET.sheet();
     } );
+} );
+
+TEST.RUNNER.register( "[PREPARATION] source divine du prêtre = emplacements font réservés au sort de la divinité", function () {
+    TEST.RESET.sheet();
+    TEST_openRacePopup();
+    let _promise = TEST.clickTab( "body > .popup", "Elfe" ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__form__element_changed" );
+        return TEST_AjouterClasse( "Prêtre" );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getLevel(), 1, "Pré-condition : Prêtre niveau 1, obtenu : " + _character.getLevel() );
+        let _slots = TEST_prepSlotsData();
+        TEST.ASSERT.notNull( _slots && _slots.font, "La source divine devrait exister pour un prêtre" );
+        if ( !_slots || !_slots.font ) {
+            return;
+        }
+        TEST.ASSERT.equal( _slots.font.count, 4, "Niveau 1 : 4 emplacements de font, obtenu : " + _slots.font.count );
+        TEST.ASSERT.equal( _slots.font.rank, 1, "La font va au rang le plus élevé de la grille (1), obtenu : " + _slots.font.rank );
+        TEST.ASSERT.deepEqual( _slots.font.spells, [ "Guérison", "Mise à mal" ], "Sans divinité : les deux sorts de font autorisés, obtenu : " + JSON.stringify( _slots.font.spells ) );
+        // Divinité Acavna (font Soins) : seul Guérison est autorisé
+        CONTROLLER.Character.doActionAfter( "event__adjustment__add", { "param__adjustment__kind": "deity", "param__adjustment__value": "Acavna", "param__adjustment__explanation": "Test font", "param__adjustment__level": 1 } );
+        return TEST.wait().then( function () {
+            let _slots2 = TEST_prepSlotsData();
+            TEST.ASSERT.deepEqual( _slots2.font.spells, [ "Guérison" ], "Acavna (Soins) : seul Guérison autorisé, obtenu : " + JSON.stringify( _slots2.font.spells ) );
+            CONTROLLER.Character.doActionAfter( "event__spell__add", { "param__spell__value": "Guérison", "param__spell__comment": null } );
+            CONTROLLER.Character.doActionAfter( "event__spell__add", { "param__spell__value": "Sommeil", "param__spell__comment": null } );
+            return TEST.clickTab( ".character-sheet-windows", CHARACTER.SpellsWindow.NAME );
+        } );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane       = TEST_prepPane();
+        let _font_rank  = _pane.querySelector( ".spells-slots-rank--font" );
+        TEST.ASSERT.notNull( _font_rank, "La grille des emplacements devrait porter la colonne Font" );
+        let _font_count = _pane.querySelector( ".spells-slots-count--font" );
+        TEST.ASSERT.equal( _font_count ? _font_count.textContent : null, "4", "La colonne Font devrait compter 4 emplacements, obtenu : [" + ( _font_count && _font_count.textContent ) + "]" );
+        let _font_section = _pane.querySelector( ".spells-preparation-rank[data-rank='font']" );
+        TEST.ASSERT.notNull( _font_section, "La zone de préparation devrait porter la partie Source divine" );
+        if ( !_font_section ) {
+            return;
+        }
+        TEST.ASSERT.equal( _font_section.querySelectorAll( ".spells-preparation-slot" ).length, 4, "La partie font devrait rendre 4 emplacements, obtenu : " + _font_section.querySelectorAll( ".spells-preparation-slot" ).length );
+        TEST.ASSERT.ok( _font_section.querySelector( ".spells-preparation-rank-title" ).textContent.indexOf( "Guérison" ) !== -1, "Le titre de la partie font devrait citer le sort autorisé (Guérison), obtenu : [" + _font_section.querySelector( ".spells-preparation-rank-title" ).textContent + "]" );
+        // Options du slot font 0 : vide + Guérison seul (Sommeil exclu)
+        let _slot0   = TEST_prepSlot( "font", 0 );
+        let _values  = Array.prototype.map.call( _slot0.querySelectorAll( ".single-select-option" ), function ( o ) { return o.getAttribute( "data-value" ); } );
+        TEST.ASSERT.deepEqual( _values, [ "", "Guérison" ], "Les options du slot font devraient être vide + Guérison, obtenu : " + JSON.stringify( _values ) );
+        TEST.ASSERT.ok( TEST_prepClickOption( "font", 0, "Guérison" ), "L'option Guérison devrait exister dans le slot font 0" );
+        return TEST.wait().then( function () {
+            return TEST.waitCounterValue( TEST_prepTabCounter(), 5 );
+        } );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getDailyPreparation().getSlotValue( "font", 0 ), "Guérison", "Le slot font 0 devrait porter Guérison, obtenu : " + _character.getDailyPreparation().getSlotValue( "font", 0 ) );
+        let _entry = TEST_prepPane().querySelector( ".spells-entry[data-value='Guérison'] .spells-entry-prepared" );
+        TEST.ASSERT.ok( _entry && _entry.textContent === "Préparé ×1", "L'entrée Guérison devrait porter le badge Préparé ×1, obtenu : [" + ( _entry && _entry.textContent ) + "]" );
+        let _counter = TEST_prepTabCounter();
+        TEST.ASSERT.equal( _counter ? _counter.getAttribute( "data-number" ) : null, "5", "Badge onglet : 2 rang 1 + 4 font - 1 préparé = 5 vides, obtenu : [" + ( _counter && _counter.getAttribute( "data-number" ) ) + "]" );
+        // Niveau 5 : la font passe à 5 emplacements au rang 3
+        for ( let i = 0; i < 4; i++ ) {
+            _character.doActionAfter( "event__level_up__take_level", { "param__class_name": "Prêtre" } );
+        }
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getLevel(), 5, "Pré-condition : niveau 5, obtenu : " + _character.getLevel() );
+        let _slots = TEST_prepSlotsData();
+        TEST.ASSERT.equal( _slots.font.count, 5, "Niveau 5 : 5 emplacements de font, obtenu : " + _slots.font.count );
+        TEST.ASSERT.equal( _slots.font.rank, 3, "Niveau 5 : la font va au rang 3, obtenu : " + _slots.font.rank );
+        // save → load
+        let _saved    = _character.getDataToSave();
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        TEST.ASSERT.equal( _reloaded.getDailyPreparation().getSlotValue( "font", 0 ), "Guérison", "save → load : la préparation font est relue, obtenu : " + _reloaded.getDailyPreparation().getSlotValue( "font", 0 ) );
+        TEST.ASSERT.equal( _reloaded.getSpellSlots().getSlotsData( _reloaded ).font.count, 5, "save → load : font 5 relue, obtenu : " + _reloaded.getSpellSlots().getSlotsData( _reloaded ).font.count );
+        // Retrait de la divinité : les deux sorts de font reviennent
+        CONTROLLER.Character.doActionAfter( "event__adjustment__remove", { "param__adjustment__kind": "deity", "param__adjustment__value": "Acavna" } );
+        return TEST.wait();
+    } ).then( function () {
+        let _slots = TEST_prepSlotsData();
+        TEST.ASSERT.deepEqual( _slots.font.spells, [ "Guérison", "Mise à mal" ], "Sans divinité : les deux sorts de font reviennent, obtenu : " + JSON.stringify( _slots.font.spells ) );
+        // Non-prêtre : pas de font
+        CONTROLLER.Character.doActionAfter( "event__spell__remove", { "param__spell__value": "Guérison" } );
+        CONTROLLER.Character.doActionAfter( "event__spell__remove", { "param__spell__value": "Sommeil" } );
+        TEST.RESET.sheet();
+    } );
+    return _promise;
 } );

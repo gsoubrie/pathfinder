@@ -127,6 +127,35 @@ TEST.RUNNER.register( "[PHOTO] import d'un fichier image = dataURL JPEG redimens
     } );
 } );
 
+TEST.RUNNER.register( "[PHOTO] la croix « × » passe sous une popup d'édition ouverte", function () {
+    let _pane   = document.querySelector( ".property-tab-pane[data-name='" + CHARACTER.GeneralWindow.NAME + "']" );
+    let _remove = _pane ? _pane.querySelector( ".area-photo .photo-remove" ) : null;
+    TEST.ASSERT.notNull( _remove, "Pre-condition : photo posée par le test précédent, croix rendue" );
+    if ( !_remove ) {
+        return;
+    }
+    let _rect = _remove.getBoundingClientRect();
+    let _x    = _rect.left + _rect.width / 2;
+    let _y    = _rect.top + _rect.height / 2;
+    let _el   = document.elementFromPoint( _x, _y );
+    TEST.ASSERT.ok( _el === _remove || _remove.contains( _el ), "Popup fermée : la croix devrait être au premier plan, élément au point : " + ( _el ? _el.className : "aucun" ) );
+    TEST_openRacePopup();
+    return TEST.wait().then( function () {
+        let _popup = document.querySelector( "body > .popup" );
+        TEST.ASSERT.notNull( _popup, "La popup d'édition de l'ascendance devrait être ouverte (body > .popup)" );
+        let _el2 = document.elementFromPoint( _x, _y );
+        TEST.ASSERT.ok( _el2 && _el2.closest( ".popup" ) && !_el2.closest( ".area-photo" ), "Popup ouverte : la croix ne devrait PAS être au premier plan, élément au point : " + ( _el2 ? ( _el2.className + " (" + ( _el2.closest( ".popup" ) ? "dans .popup" : "hors popup" ) + ")" ) : "aucun" ) );
+        if ( _popup ) {
+            _popup.querySelector( ".popup-up-cancel" ).click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( document.querySelector( "body > .popup" ), "Quitter devrait refermer la popup" );
+        let _el3 = document.elementFromPoint( _x, _y );
+        TEST.ASSERT.ok( _el3 === _remove || _remove.contains( _el3 ), "Popup refermée : la croix devrait revenir au premier plan, élément au point : " + ( _el3 ? _el3.className : "aucun" ) );
+    } );
+} );
+
 TEST.RUNNER.register( "[PHOTO] save -> relecture en mémoire : la photo est conservée", function () {
     let _character = CONTROLLER.Character.current_character;
     let _photo     = _character ? _character.getPhoto() : null;

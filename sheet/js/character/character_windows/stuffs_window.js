@@ -46,6 +46,8 @@ CHARACTER.StuffsWindow.prototype = {
         this._coins_journal_open = false;
         // Dernier retour du clic « À identifier » (envoyé / révélé / refusé)
         this._identify_feedback  = null;
+        // Dernier retour du transfert direct « Donner à… » (ok / refus)
+        this._transfer_feedback  = null;
     },
 
     //********************************************  EVENT LISTENER  **************************************************//
@@ -156,6 +158,31 @@ CHARACTER.StuffsWindow.prototype = {
                 this._refreshContent();
                 return;
             }
+            // Retour du transfert direct « Donner à… » : feedback sous la
+            // barre d'ajout + re-rendu (l'objet part de la liste sur un OK)
+            case "event__stuff__transferred": {
+                let _ok   = params[ "param__transfer__ok" ] === "1";
+                let _item = params[ "param__stuff__value" ] || "";
+                let _to   = params[ "param__transfer__to_name" ] || "";
+                let _err  = params[ "param__transfer__error" ] || "";
+                if ( _ok ) {
+                    this._transfer_feedback = { "text": "« " + _item + " » donné à " + _to + ".", "ok": true };
+                }
+                else if ( _err === "denied" ) {
+                    this._transfer_feedback = { "text": "Transfert refusé : " + _to + " doit d'abord vous ajouter comme membre (💾 → Partage).", "ok": false };
+                }
+                else if ( _err === "notfound" ) {
+                    this._transfer_feedback = { "text": "Personnage introuvable — vérifiez le lien (?id=…).", "ok": false };
+                }
+                else if ( _err === "offline" ) {
+                    this._transfer_feedback = { "text": "Hors ligne — Firestore injoignable, réessayez.", "ok": false };
+                }
+                else {
+                    this._transfer_feedback = { "text": "Transfert de « " + _item + " » échoué.", "ok": false };
+                }
+                this._refreshContent();
+                return;
+            }
             // La fouille (onglet Notifications) a landed dans le domaine :
             // soldes, journal et sac à dos suivent (la prise part à la
             // bourse / au sac à dos)
@@ -199,6 +226,10 @@ CHARACTER.StuffsWindow.prototype = {
         if ( this._identify_feedback ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-identify-feedback" }, this._identify_feedback ), this.content_dom_element_target );
             this._identify_feedback = null;
+        }
+        if ( this._transfer_feedback ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-transfer-feedback", "data-ok": this._transfer_feedback.ok ? "1" : "0" }, this._transfer_feedback.text ), this.content_dom_element_target );
+            this._transfer_feedback = null;
         }
         this._buildCoinsZone( this.content_dom_element_target );
         for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
