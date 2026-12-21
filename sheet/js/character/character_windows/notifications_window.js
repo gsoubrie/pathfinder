@@ -37,6 +37,8 @@ CHARACTER.NotificationsWindow.prototype = {
             case "event__note__remove":
             case "event__note__edit":
             case "event__note__transfer":
+            // Le repos long pousse une notification système (section Événements)
+            case "event__rest__long":
                 this._refreshContent();
                 break;
             // Résultat du 🔄 de la page : relit notes (infos) + loot + claims
@@ -93,13 +95,47 @@ CHARACTER.NotificationsWindow.prototype = {
     _buildContent: function () {
         this._buildHeader( this.content_dom_element_target );
         this._buildInfosSection( this.content_dom_element_target );
+        this._buildEventsSection( this.content_dom_element_target );
         this._buildLootSection( this.content_dom_element_target );
-        // Les deux sections vides : un seul état vide pour l'onglet (recréé à
+        // Les sections vides : un seul état vide pour l'onglet (recréé à
         // chaque build : le empty() du refresh détache l'ancien)
-        let has_infos = CONTROLLER.Character.current_character.getNotes().getServerNotes().length > 0;
+        let has_infos = CONTROLLER.Character.current_character.getNotes().getServerNotes().length + CONTROLLER.Character.current_character.getNotes().getSystemNotes().length > 0;
         let has_loot  = CONTROLLER.Character.current_character.getLoot().getSize() > 0 || this.loot_status || this.loot_cleaned || REMOTE.Save.isConfigured();
         this.notif_empty_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-empty hidden" }, NOTES.NOTIFICATIONS_EMPTY ), this.content_dom_element_target );
         this.notif_empty_dom_element.classList.toggle( "hidden", has_infos || has_loot );
+        // Le badge de l'onglet (compteur WARNINGS porté par le tab) compte les
+        // notifications NON traitées — recalculé à chaque rendu de la page
+        this.setCounterValue( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS, "untreated_notifications", this._countUntreated() );
+    },
+
+    // Notifications non traitées : infos serveur pas encore transférées
+    // « → Notes » + notes système pas encore rejetées (✕, ex. repos long)
+    // + lignes de loot avec du restant (la ligne argent compte pour une
+    // ligne quand il reste des pièces)
+    _countUntreated: function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _notes     = _character.getNotes();
+        let count       = _notes.getServerNotes().length + _notes.getSystemNotes().length;
+        let loot        = _character.getLoot();
+        for ( let i = 0, _size_i = loot.getSize(); i < _size_i; i++ ) {
+            let entry = loot.getContent( i );
+            let lines = entry.getLines();
+            for ( let l = 0, _size_l = lines.length; l < _size_l; l++ ) {
+                if ( entry.getDisplayRemaining( l ) > 0 ) {
+                    count++;
+                }
+            }
+            if ( entry.hasCoinsTotal() ) {
+                let remaining = entry.getDisplayCoins();
+                for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+                    if ( ( remaining[ LOOT.COIN_KEYS[ c ] ] || 0 ) > 0 ) {
+                        count++;
+                        break;
+                    }
+                }
+            }
+        }
+        return count;
     },
 
     // En-tête de la page : le 🔄 relit TOUTES les notifications non
@@ -166,11 +202,43 @@ CHARACTER.NotificationsWindow.prototype = {
         }
     },
 
+    //********************************************  ÉVÉNEMENTS (notes système, ex. repos long)  **************************************************//
+    // Les notes système (poussées par la feuille elle-même) ont leur propre
+    // section, en lecture seule, rejetables par ✕ — même rendu dépliable
+    _buildEventsSection: function ( parent ) {
+        let self = this;
+        this.events_section_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-infos-section notif-events-section" } ), parent );
+        this.events_section_dom_element.addEventListener( "click", function ( event ) {
+            let entry_dom = event.target.closest( ".notif-info-entry" );
+            if ( !entry_dom ) {
+                return;
+            }
+            let info_uuid       = entry_dom.getAttribute( "data-uuid" );
+            self.open_info_uuid = self.open_info_uuid === info_uuid ? null : info_uuid;
+            self._renderEventsSection();
+        } );
+        this._renderEventsSection();
+    },
+
+    _renderEventsSection: function () {
+        let system_notes = CONTROLLER.Character.current_character.getNotes().getSystemNotes();
+        SERVICE.DOM.empty( this.events_section_dom_element );
+        let has_events = system_notes.length > 0;
+        this.events_section_dom_element.classList.toggle( "hidden", !has_events );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-infos-title" }, NOTES.EVENTS_SECTION_TITLE + ( has_events ? " (" + system_notes.length + ")" : "" ) ), this.events_section_dom_element );
+        if ( !has_events ) {
+            return;
+        }
+        for ( let i = 0, _size_i = system_notes.length; i < _size_i; i++ ) {
+            this._buildInfoEntry( this.events_section_dom_element, system_notes[ i ], true );
+        }
+    },
+
     // Une info reçue du serveur : catégorie + titre, le texte se déplie au
-    // clic. Lecture seule (pas de roue crantée, pas de croix) : seul le
-    // bouton « → Notes » transfère l'info dans l'onglet Notes — le bus
-    // stoppe la propagation, le clic ne déplie pas l'entrée
-    _buildInfoEntry: function ( parent, note ) {
+    // clic. Lecture seule (pas de roue crantée) : seul le bouton « → Notes »
+    // transfère l'info dans l'onglet Notes (✕ la rejette si c'est une note
+    // système) — le bus stoppe la propagation, le clic ne déplie pas l'entrée
+    _buildInfoEntry: function ( parent, note, is_system ) {
         let is_open = this.open_info_uuid === note.getUUID();
         let entry   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-info-entry" + ( is_open ? " open" : "" ), "data-uuid": note.getUUID() } ), parent );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-info-category", title: note.getCategory() }, "[" + note.getCategory() + "]" ), entry );
@@ -183,6 +251,15 @@ CHARACTER.NotificationsWindow.prototype = {
         }
         // L'uuid est lu sur l'entrée au clic, jamais embarqué inline
         let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-info-actions" } ), entry );
+        if ( is_system ) {
+            // Note système (repos long…) : rejetable par ✕, pas de transfert
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class  : "notif-info-dismiss",
+                title  : NOTES.DISMISS_TITLE,
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__remove',{'param__note__uuid':this.closest('.notif-info-entry').getAttribute('data-uuid')})"
+            }, NOTES.DISMISS_LABEL ), actions );
+            return;
+        }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class  : "notif-info-transfer",
             title  : NOTES.TRANSFER_TITLE,

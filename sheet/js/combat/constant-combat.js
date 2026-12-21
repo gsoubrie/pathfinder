@@ -37,6 +37,9 @@ COMBAT.WEAPON_CATEGORY_SLOTS = {
 
 // The scraped category of an ARMOR -> the defense slot of the character
 COMBAT.ARMOR_CATEGORY_SLOTS = {
+    // Les vêtements (CA bonus 0) sont catégorie « Sans armure » : ils ne
+    // comptent pas comme armure, la maîtrise retombe sur defense__unarmored
+    "Sans armure"          : "defense__unarmored",
     "Armure légère"        : "defense__light_armor",
     "Armure intermédiaire": "defense__medium_armor",
     "Armure lourde"        : "defense__heavy_armor"

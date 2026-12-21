@@ -72,12 +72,16 @@ ADMIN.Main = (function () {
         dom.search              = document.getElementById( "search-input" );
         dom.sel_list            = document.getElementById( "sel-list" );
         dom.prep_name           = document.getElementById( "prep-name" );
+        dom.prep_name_datalist  = document.getElementById( "prep-name-datalist" );
         dom.prep_category       = document.getElementById( "prep-category" );
+        dom.prep_category_datalist = document.getElementById( "prep-category-datalist" );
         dom.prep_title          = document.getElementById( "prep-title" );
         dom.prep_text           = document.getElementById( "prep-text" );
         dom.prep_save_btn       = document.getElementById( "prep-save-btn" );
         dom.prep_cancel_btn     = document.getElementById( "prep-cancel-btn" );
         dom.preps_feedback      = document.getElementById( "preps-feedback" );
+        dom.preps_send_btn      = document.getElementById( "preps-send-btn" );
+        dom.preps_send_feedback = document.getElementById( "preps-send-feedback" );
         dom.preps_count         = document.getElementById( "preps-count" );
         dom.preps_list          = document.getElementById( "preps-list" );
         dom.preps_empty         = document.getElementById( "preps-empty" );
@@ -387,6 +391,7 @@ ADMIN.Main = (function () {
         if ( dom.loot_send_btn ) {
             dom.loot_send_btn.disabled = nb === 0;
         }
+        _renderPrepsSendBtn();
         _renderGroupChips();
     }
 
@@ -562,7 +567,35 @@ ADMIN.Main = (function () {
         _renderCheckedPreps();
     }
 
+    function _renderPrepDatalists() {
+
+        if ( dom.prep_name_datalist ) {
+            let names = [];
+            preparations.forEach( function ( prep ) {
+                if ( prep.name && names.indexOf( prep.name ) === -1 ) {
+                    names.push( prep.name );
+                }
+            } );
+            names.sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+            dom.prep_name_datalist.innerHTML = names.map( function ( n ) {
+                return "<option value=\"" + _esc( n ) + "\"></option>";
+            } ).join( "" );
+        }
+        if ( dom.prep_category_datalist ) {
+            let cats = [ "PNJ", "Lieux", "Info" ];
+            preparations.forEach( function ( prep ) {
+                if ( prep.category && cats.indexOf( prep.category ) === -1 ) {
+                    cats.push( prep.category );
+                }
+            } );
+            dom.prep_category_datalist.innerHTML = cats.map( function ( c ) {
+                return "<option value=\"" + _esc( c ) + "\"></option>";
+            } ).join( "" );
+        }
+    }
+
     function _renderPreps() {
+        _renderPrepDatalists();
         dom.preps_count.textContent = preparations.length;
         dom.preps_empty.hidden      = preparations.length > 0;
         let rows = "";
@@ -593,6 +626,24 @@ ADMIN.Main = (function () {
         dom.checked_preps_row.hidden       = names.length === 0;
         dom.checked_preps_count.textContent = names.length;
         dom.checked_preps_list.textContent  = names.join( " · " );
+        _renderPrepsSendBtn();
+    }
+
+    function _renderPrepsSendBtn() {
+
+        if ( !dom.preps_send_btn ) {
+            return;
+        }
+        let nb_notes = 0;
+        for ( let k in checked_preps ) {
+            let i = parseInt( k, 10 );
+            if ( checked_preps[ k ] && preparations[ i ] ) {
+                nb_notes++;
+            }
+        }
+        let nb_sel = _selectedIds().length;
+        dom.preps_send_btn.disabled    = !( nb_notes > 0 && nb_sel > 0 );
+        dom.preps_send_btn.textContent = "Envoyer " + nb_notes + " note" + ( nb_notes > 1 ? "s" : "" ) + " à " + nb_sel + " personnage" + ( nb_sel > 1 ? "s" : "" ) + " sélectionné" + ( nb_sel > 1 ? "s" : "" );
     }
 
     //********************************************  GROUPES DE PERSONNAGES  **************************************************//
@@ -1563,7 +1614,16 @@ ADMIN.Main = (function () {
                     row.revealed = [];
                     if ( char_snap.exists ) {
 
-                        let save = char_snap.data().save || {};
+                        let doc_data = char_snap.data();
+                        // Source de vérité des révélations : identify_reveals, champ
+                        // hors « save » que le 💾 du joueur n'écrase jamais (un save
+                        // local poussé sans 🔄 ferait sinon perdre les runes révélées)
+                        let reveals  = doc_data.identify_reveals || {};
+                        if ( Array.isArray( reveals[ row.data.stuff_uuid ] ) ) {
+
+                            row.revealed = reveals[ row.data.stuff_uuid ];
+                        }
+                        let save = doc_data.save || {};
                         ( save.stuffs || [] ).forEach( function ( st ) {
 
                             if ( stuffUUIDOfSave( st ) === row.data.stuff_uuid ) {
@@ -1573,8 +1633,11 @@ ADMIN.Main = (function () {
 
                                     row.parts = m[ 2 ].split( ", " );
                                 }
-                                // runes déjà révélées (révélations partielles précédentes)
-                                row.revealed = Array.isArray( st.revealed_parts ) ? st.revealed_parts : [];
+                                // fallback : vieux documents sans identify_reveals
+                                if ( !row.revealed.length && Array.isArray( st.revealed_parts ) ) {
+
+                                    row.revealed = st.revealed_parts;
+                                }
                             }
                         } );
                     }
@@ -1708,6 +1771,9 @@ ADMIN.Main = (function () {
                 }
                 let data  = snap.data();
                 let save  = data.save || {};
+                // identify_reveals : historique des runes révélées par le MJ, champ
+                // hors « save » (un 💾 du joueur sans 🔄 ne l'écrase pas)
+                let reveals = data.identify_reveals || {};
                 let found = false;
                 ( save.stuffs || [] ).forEach( function ( st ) {
 
@@ -1716,6 +1782,8 @@ ADMIN.Main = (function () {
                         found = true;
                         // la demande est répondue : plus d'attente côté joueur
                         st.identify_pending = false;
+                        let m   = String( st.value || "" ).match( /^(.+) \(([^()]+)\)$/ );
+                        let all = m ? m[ 2 ].split( ", " ) : [];
                         if ( mode === "parts" ) {
 
                             let row   = dom.identify_list.querySelector( ".identify-row[data-req-id='" + req_id + "']" );
@@ -1727,8 +1795,6 @@ ADMIN.Main = (function () {
                                     parts.push( cb.getAttribute( "data-part" ) );
                                 } );
                             }
-                            let m   = String( st.value || "" ).match( /^(.+) \(([^()]+)\)$/ );
-                            let all = m ? m[ 2 ].split( ", " ) : [];
                             // UNION avec les runes déjà révélées : une nouvelle
                             // révélation partielle ne doit rien écraser
                             let merged = Array.isArray( st.revealed_parts ) ? st.revealed_parts.slice() : [];
@@ -1740,6 +1806,7 @@ ADMIN.Main = (function () {
                                 }
                             } );
                             st.revealed_parts = merged;
+                            reveals[ req.stuff_uuid ] = merged;
                             // Sélection complète = révélation totale
                             st.unidentified = st.revealed_parts.length < all.length;
                         }
@@ -1747,6 +1814,7 @@ ADMIN.Main = (function () {
 
                             st.unidentified    = false;
                             st.revealed_parts = [];
+                            reveals[ req.stuff_uuid ] = all;
                         }
                     }
                 } );
@@ -1754,7 +1822,7 @@ ADMIN.Main = (function () {
 
                     throw { "code": "stuff-not-found" };
                 }
-                return ref.update( { "save": save, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } ).then( function () {
+                return ref.update( { "save": save, "identify_reveals": reveals, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } ).then( function () {
 
                     return REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).delete();
                 } ).then( function () {
@@ -2157,9 +2225,9 @@ ADMIN.Main = (function () {
         dom.journal.appendChild( entry );
     }
 
-    function sendEvent() {
-        // Les notes cochées d'abord, puis la note ponctuelle si remplie
-        let notes_to_send = [];
+    function _checkedPrepsNotes() {
+
+        let notes = [];
         for ( let k in checked_preps ) {
             let i = parseInt( k, 10 );
             if ( checked_preps[ k ] && preparations[ i ] ) {
@@ -2167,35 +2235,35 @@ ADMIN.Main = (function () {
                 // Objet frais : le nom interne (name) ne part JAMAIS dans save.notes.
                 // from_server marque la note poussée par le MJ : elle s'affiche dans
                 // l'onglet Notifications du joueur, pas dans sa liste Notes perso
-                notes_to_send.push( { "category": prep.category, "title": prep.title, "text": prep.text, "from_server": true } );
+                notes.push( { "category": prep.category, "title": prep.title, "text": prep.text, "from_server": true } );
             }
         }
-        let category = dom.event_category.value.trim();
-        let title    = dom.event_title.value.trim();
-        let text     = dom.event_text.value.trim();
-        if ( category && title && text ) {
-            notes_to_send.push( { "category": category, "title": title, "text": text, "from_server": true } );
-        }
-        if ( !notes_to_send.length ) {
-            dom.feedback.className    = "feedback error";
-            dom.feedback.textContent  = "Cochez au moins une note ou remplissez catégorie, titre et texte.";
-            return;
-        }
+        return notes;
+    }
+
+    function _selectedIds() {
+
         let ids = [];
         for ( let id in selected ) {
             if ( selected[ id ] ) {
                 ids.push( id );
             }
         }
+        return ids;
+    }
+
+    function _sendNotes( notes_to_send, feedback_el, btn_el, clear_event_form ) {
+
+        let ids = _selectedIds();
         if ( !ids.length ) {
             return;
         }
         if ( !REMOTE.Save.ready ) {
-            dom.feedback.className   = "feedback error";
-            dom.feedback.textContent = "Firebase non initialisé — connectez-vous et chargez la base d'abord.";
+            feedback_el.className   = "feedback error";
+            feedback_el.textContent = "Firebase non initialisé — connectez-vous et chargez la base d'abord.";
             return;
         }
-        dom.send_btn.disabled = true;
+        btn_el.disabled = true;
         let done = 0, ok = 0, failed = [];
         ids.forEach( function ( id ) {
             let ref = REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( id );
@@ -2237,20 +2305,50 @@ ADMIN.Main = (function () {
                     notes_to_send.forEach( function ( note ) {
                         _journal( note.category, note.title, ok, failed );
                     } );
-                    dom.feedback.className   = ok ? "feedback ok" : "feedback error";
-                    dom.feedback.textContent = notes_to_send.length + " note" + ( notes_to_send.length > 1 ? "s" : "" ) + " envoyée" + ( notes_to_send.length > 1 ? "s" : "" ) + " à " + ok + " personnage" + ( ok > 1 ? "s" : "" ) + ( failed.length ? ", " + failed.length + " refusé" + ( failed.length > 1 ? "s" : "" ) : "" ) + ".";
-                    dom.event_category.value = "";
-                    dom.event_title.value    = "";
-                    dom.event_text.value     = "";
+                    feedback_el.className   = ok ? "feedback ok" : "feedback error";
+                    feedback_el.textContent = notes_to_send.length + " note" + ( notes_to_send.length > 1 ? "s" : "" ) + " envoyée" + ( notes_to_send.length > 1 ? "s" : "" ) + " à " + ok + " personnage" + ( ok > 1 ? "s" : "" ) + ( failed.length ? ", " + failed.length + " refusé" + ( failed.length > 1 ? "s" : "" ) : "" ) + ".";
+                    if ( clear_event_form ) {
+                        dom.event_category.value = "";
+                        dom.event_title.value    = "";
+                        dom.event_text.value     = "";
+                    }
                     selected      = {};
                     checked_preps = {};
                     _renderTable();
                     _renderCount();
                     _renderCheckedPreps();
-                    dom.send_btn.disabled = false;
                 }
             } );
         } );
+    }
+
+    function sendEvent() {
+        // Les notes cochées d'abord, puis la note ponctuelle si remplie
+        let notes_to_send = _checkedPrepsNotes();
+        let category = dom.event_category.value.trim();
+        let title    = dom.event_title.value.trim();
+        let text     = dom.event_text.value.trim();
+        if ( category && title && text ) {
+            notes_to_send.push( { "category": category, "title": title, "text": text, "from_server": true } );
+        }
+        if ( !notes_to_send.length ) {
+            dom.feedback.className    = "feedback error";
+            dom.feedback.textContent  = "Cochez au moins une note ou remplissez catégorie, titre et texte.";
+            return;
+        }
+        _sendNotes( notes_to_send, dom.feedback, dom.send_btn, true );
+    }
+
+    // Envoi depuis l'onglet Notes : uniquement les préparations cochées
+    function sendCheckedPreps() {
+
+        let notes_to_send = _checkedPrepsNotes();
+        if ( !notes_to_send.length ) {
+            dom.preps_send_feedback.className   = "feedback error";
+            dom.preps_send_feedback.textContent = "Cochez au moins une note à envoyer.";
+            return;
+        }
+        _sendNotes( notes_to_send, dom.preps_send_feedback, dom.preps_send_btn, false );
     }
 
     //********************************************  FIRESTORE  **************************************************//
@@ -2455,6 +2553,7 @@ ADMIN.Main = (function () {
         "closeTabByEl": closeTabByEl,
         "reopenAll": reopenAll,
         "sendEvent": sendEvent,
+        "sendCheckedPreps": sendCheckedPreps,
         "loadPreparations": loadPreparations,
         "loadGroups": loadGroups,
         "toggleGroupsPanel": toggleGroupsPanel,

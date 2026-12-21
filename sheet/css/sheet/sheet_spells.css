@@ -31,6 +31,12 @@
     padding      : var(--s-sm) var(--s-md);
 }
 
+/* Le détail par catégorie vit entre le + et le total, discrètement */
+.spells-count-by-nature {
+    color     : var(--c-text-muted);
+    font-size : 12px;
+}
+
 /* Le compte du répertoire vit à côté du +, discrètement */
 .spells-count {
     color      : var(--c-text-muted);

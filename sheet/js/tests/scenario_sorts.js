@@ -382,6 +382,37 @@ TEST.RUNNER.register( "[SORTS] Bouclier = tours de magie + popup sort + sections
     } );
 } );
 
+TEST.RUNNER.register( "[SORTS] compte par catégorie en haut de la liste + compte dans le titre de chaque section", function () {
+    let _pane      = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.SpellsWindow.NAME + "']" );
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Sorts ouvert" );
+    if ( !_pane || !_character ) {
+        return;
+    }
+    let _spells = _character.getSpells();
+    // le détail attendu, calculé du domaine avec les mêmes règles que l'affichage
+    let _expected_parts = [];
+    for ( let n = 0, _size_n = SPELL.NATURES.length; n < _size_n; n++ ) {
+        let _count = _spells.getSpellsByNature( SPELL.NATURES[ n ].key ).length;
+        if ( _count ) {
+            _expected_parts.push( ( SPELL.NATURES[ n ].key === "spell" ? "Sorts" : SPELL.NATURES[ n ].label ) + " " + _count );
+        }
+    }
+    let _expected  = _expected_parts.join( " · " );
+    let _counts_el = _pane.querySelector( ".spells-count-by-nature" );
+    TEST.ASSERT.notNull( _counts_el, "La barre devrait porter le détail par catégorie (en haut de la liste)" );
+    TEST.ASSERT.equal( _counts_el ? _counts_el.textContent : null, _expected, "Détail par catégorie, attendu : [" + _expected + "], obtenu : [" + ( _counts_el ? _counts_el.textContent : "null" ) + "]" );
+    TEST.ASSERT.equal( _pane.querySelector( ".spells-count" ).textContent, _spells.getSize() + " sorts", "Le total du répertoire reste affiché à droite, obtenu : [" + _pane.querySelector( ".spells-count" ).textContent + "]" );
+    // chaque titre de section porte le compte de ses entrées
+    let _sections = _pane.querySelectorAll( ".spells-section" );
+    TEST.ASSERT.equal( _sections.length, 5, "5 sections (une par nature habitée), obtenu : " + _sections.length );
+    for ( let s = 0, _size_s = _sections.length; s < _size_s; s++ ) {
+        let _nb   = _sections[ s ].querySelectorAll( ".spells-entry" ).length;
+        let _text = _sections[ s ].querySelector( ".spells-section-title" ).textContent;
+        TEST.ASSERT.ok( _text.indexOf( "(" + _nb + ")" ) !== -1, "Le titre de la section " + _sections[ s ].getAttribute( "data-nature" ) + " devrait porter son compte (" + _nb + "), obtenu : [" + _text + "]" );
+    }
+} );
+
 TEST.RUNNER.register( "[SORTS] roue crantée = commentaire en place + retrait + save → load", function () {
     let _pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.SpellsWindow.NAME + "']" );
     TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Sorts ouvert" );

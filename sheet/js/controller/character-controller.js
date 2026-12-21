@@ -302,6 +302,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__daily_spell__long_rest":
 
+            case "event__rest__long":
+
             case "event__daily_spell__new_day":
 
             case "event__archetype__select":

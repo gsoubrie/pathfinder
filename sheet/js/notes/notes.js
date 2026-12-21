@@ -66,7 +66,7 @@ CHARACTER.Notes.prototype = {
         let to_return = [];
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
             let note = this.getContent( i );
-            if ( note.isFromServer() ) {
+            if ( note.isFromServer() || note.isSystem() ) {
                 continue;
             }
             if ( to_return.indexOf( note.getCategory() ) === -1 ) {
@@ -79,7 +79,7 @@ CHARACTER.Notes.prototype = {
         let to_return = [];
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
             let note = this.getContent( i );
-            if ( !note.isFromServer() && note.getCategory() === category ) {
+            if ( !note.isFromServer() && !note.isSystem() && note.getCategory() === category ) {
                 to_return.push( note );
             }
         }
@@ -89,7 +89,7 @@ CHARACTER.Notes.prototype = {
     getLocalNotes: function () {
         let to_return = [];
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
-            if ( !this.getContent( i ).isFromServer() ) {
+            if ( !this.getContent( i ).isFromServer() && !this.getContent( i ).isSystem() ) {
                 to_return.push( this.getContent( i ) );
             }
         }
@@ -104,20 +104,41 @@ CHARACTER.Notes.prototype = {
         }
         return to_return;
     },
+    // System notes (pushed by the sheet itself, e.g. long rest) : events
+    // section of the Notifications tab, transient (excluded from the save)
+    getSystemNotes: function () {
+        let to_return = [];
+        for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            if ( this.getContent( i ).isSystem() ) {
+                to_return.push( this.getContent( i ) );
+            }
+        }
+        return to_return;
+    },
     //********************************************  DATA   **************************************************//
-    addNote: function ( category, title, text, from_server ) {
+    addNote: function ( category, title, text, from_server, system ) {
         category = ( category || "" ).trim();
         title    = ( title || "" ).trim();
         if ( !category || !title || this.getContentByUUID( category + "__" + title ) ) {
             return;
         }
-        this.add( new CHARACTER.Note( category, title, text, from_server ) );
+        this.add( new CHARACTER.Note( category, title, text, from_server, system ) );
+    },
+    // A system note replaces a previous one with the same title (the uuid
+    // derives from category__title) : only the latest event of a kind shows
+    addSystemNote: function ( title, text ) {
+        this.removeContent( NOTES.SYSTEM_CATEGORY + "__" + title, null, true );
+        this.addNote( NOTES.SYSTEM_CATEGORY, title, text, false, true );
     },
     //********************************************  SAVE   **************************************************//
     getDataToSave: function () {
         let to_return  = {};
         to_return[ "notes" ] = [];
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            // Les notes système sont transitoires : jamais sauvegardées
+            if ( this.getContent( i ).isSystem() ) {
+                continue;
+            }
             to_return[ "notes" ].push( this.getContent( i ).getDataToSave() );
         }
         return to_return;
@@ -128,7 +149,7 @@ CHARACTER.Notes.prototype = {
             return;
         }
         for ( let i = 0, _size_i = data.length; i < _size_i; i++ ) {
-            this.addNote( data[ i ][ "category" ], data[ i ][ "title" ], data[ i ][ "text" ], data[ i ][ "from_server" ] );
+            this.addNote( data[ i ][ "category" ], data[ i ][ "title" ], data[ i ][ "text" ], data[ i ][ "from_server" ], data[ i ][ "system" ] );
         }
     },
     //********************************************  RECHARGE DISTANTE  **************************************************//

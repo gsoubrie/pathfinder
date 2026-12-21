@@ -149,9 +149,30 @@ CHARACTER.SpellsWindow.prototype = {
             onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__spell__open_add_popup',{})"
         }, "+" ), add_bar );
         SERVICE.DOM.addElementTo(
+            SERVICE.DOM.createElement( "div", { class: "spells-count-by-nature" }, this._computeCountsByNatureText( spells ) ),
+            add_bar
+        );
+        SERVICE.DOM.addElementTo(
             SERVICE.DOM.createElement( "div", { class: "spells-count" }, this._computeCountText( spells ) ),
             add_bar
         );
+    },
+
+    // Le détail du répertoire par catégorie (nature), en haut de la liste :
+    // seules les catégories habitées apparaissent, « Sorts » pour la nature rang
+    _computeCountsByNatureText: function ( spells ) {
+
+        let parts = [];
+        for ( let n = 0, _size_n = SPELL.NATURES.length; n < _size_n; n++ ) {
+
+            let nature_data = SPELL.NATURES[ n ];
+            let count       = spells.getSpellsByNature( nature_data.key ).length;
+            if ( count ) {
+
+                parts.push( ( nature_data.key === "spell" ? "Sorts" : nature_data.label ) + " " + count );
+            }
+        }
+        return parts.join( " · " );
     },
 
     _buildSection: function ( parent, nature_data, section_spells, section_label, rank_value ) {
@@ -159,7 +180,7 @@ CHARACTER.SpellsWindow.prototype = {
             SERVICE.DOM.createElement( "div", { class: "spells-section", "data-nature": nature_data.key, "data-rank": rank_value || "" } ),
             parent
         );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-section-title" }, section_label ), section );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-section-title" }, section_label + " (" + section_spells.length + ")" ), section );
         // The columns carry their titles : the header shares the grid
         // template of the rows
         this._buildEntriesHeader( section );
@@ -412,11 +433,6 @@ CHARACTER.SpellsWindow.prototype = {
             let header = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-preparation-header" } ), area );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-preparation-title" }, "Préparation du jour" ), header );
             let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "spells-preparation-actions" } ), header );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
-                class  : "spells-preparation-button",
-                title  : "Repos long : réallume tous les emplacements dépensés (la préparation reste)",
-                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__daily_spell__long_rest',{})"
-            }, "Repos long" ), actions );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
                 class  : "spells-preparation-button",
                 title  : "Nouveau jour : vide la préparation et les dépenses",

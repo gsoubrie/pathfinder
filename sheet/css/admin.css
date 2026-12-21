@@ -272,6 +272,15 @@ body {
     margin-bottom         : var(--s-md);
 }
 
+.prep-form .event-row,
+.event-row-single {
+    grid-template-columns : 1fr;
+}
+
+.preps-send-row {
+    margin : var(--s-sm) 0 var(--s-md) 0;
+}
+
 .event-actions {
     display     : flex;
     align-items : center;

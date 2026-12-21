@@ -939,15 +939,31 @@ TEST.RUNNER.register( "[ADMIN] identification : révélations partielles cumulé
         TEST.ASSERT.ok( _checks[ 0 ].checked && _checks[ 0 ].disabled, "La rune déjà révélée est cochée + grisée (pas tout à ré-identifier), obtenu : checked=" + _checks[ 0 ].checked + " disabled=" + _checks[ 0 ].disabled );
         TEST.ASSERT.ok( _row.querySelector( ".identify-part.already-revealed" ) !== null, "La rune déjà révélée porte la classe already-revealed" );
         TEST.ASSERT.ok( !_checks[ 1 ].checked && !_checks[ 1 ].disabled, "La rune restante reste à cocher" );
-        // le joueur redemande : on coche la seconde rune et « Révéler la sélection »
-        TEST_setChecked( _checks[ 1 ], true );
+        // Révélation partielle : seule la rune déjà révélée est cochée (la 2e
+        // reste à identifier) — « Révéler la sélection »
         _row.querySelectorAll( "button" )[ 0 ].click();
         return TEST.wait( 300 );
     } ).then( function () {
         let _st = _store.characters[ "perso-1" ].save.stuffs[ 0 ];
-        TEST.ASSERT.equal( JSON.stringify( _st.revealed_parts ), JSON.stringify( [ "Puissance d'arme +1", "Enflammée" ] ), "UNION : les runes déjà révélées sont conservées (pas écrasées), obtenu : " + JSON.stringify( _st.revealed_parts ) );
-        TEST.ASSERT.equal( _st.unidentified, false, "Toutes les runes révélées = révélation totale (unidentified=false), obtenu : " + _st.unidentified );
+        TEST.ASSERT.equal( JSON.stringify( _st.revealed_parts ), JSON.stringify( [ "Puissance d'arme +1" ] ), "UNION : la rune déjà révélée est conservée (pas écrasée), obtenu : " + JSON.stringify( _st.revealed_parts ) );
+        TEST.ASSERT.equal( _st.unidentified, true, "Révélation partielle : l'objet reste « À identifier » (1 rune sur 2), obtenu : " + _st.unidentified );
+        TEST.ASSERT.equal( JSON.stringify( _store.characters[ "perso-1" ].identify_reveals ), JSON.stringify( { "weapon__Dague (Puissance d'arme +1, Enflammée)": [ "Puissance d'arme +1" ] } ), "La révélation est aussi écrite dans identify_reveals (champ hors save, que le 💾 du joueur n'écrase pas), obtenu : " + JSON.stringify( _store.characters[ "perso-1" ].identify_reveals ) );
         TEST.ASSERT.ok( !_store.identify_requests[ "req-9" ], "La demande est supprimée après réponse" );
+        // Le joueur sauvegarde SANS avoir fait 🔄 : son save local (sans
+        // revealed_parts) écrase save.stuffs côté Firestore — identify_reveals
+        // doit protéger la révélation à la prochaine demande
+        _st.revealed_parts = [];
+        _store.identify_requests[ "req-10" ] = { "character": "perso-1", "character_name": "Perso 1", "stuff_uuid": "weapon__Dague (Puissance d'arme +1, Enflammée)", "item": "Dague", "status": "pending", "createdAt": { "toMillis": function () { return 10; } } };
+        ADMIN.Main.renderIdentifyRequests();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _row    = document.querySelector( "#identify-list .identify-row" );
+        TEST.ASSERT.notNull( _row, "La nouvelle demande est listée" );
+        if ( !_row ) { return; }
+        let _checks = _row.querySelectorAll( ".identify-part-check" );
+        TEST.ASSERT.equal( _checks.length, 2, "2 runes proposées, obtenues : " + _checks.length );
+        TEST.ASSERT.ok( _checks[ 0 ].checked && _checks[ 0 ].disabled, "Même après un save joueur sans 🔄, la rune révélée reste cochée + grisée (identify_reveals), obtenu : checked=" + _checks[ 0 ].checked + " disabled=" + _checks[ 0 ].disabled );
+        TEST.ASSERT.ok( !_checks[ 1 ].checked && !_checks[ 1 ].disabled, "La rune restante reste à cocher" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
@@ -978,6 +994,8 @@ TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à l
     } ).then( function () {
         // champ commentaire de provenance + envoi du template coché
         TEST.ASSERT.notNull( document.getElementById( "loot-send-comment" ), "Le champ commentaire existe dans le panneau d'envoi" );
+        let _comment_row = document.getElementById( "loot-send-comment" ).closest( ".event-row" );
+        TEST.ASSERT.equal( getComputedStyle( _comment_row ).gridTemplateColumns.split( " " ).length, 1, "Le champ commentaire prend toute la largeur (1 seule colonne), obtenu : " + getComputedStyle( _comment_row ).gridTemplateColumns );
         TEST_setInputValue( document.getElementById( "loot-send-comment" ), "voleur - niv1" );
         TEST_setChecked( document.querySelector( ".loot-tpl-check[data-loot-index='0']" ), true );
         ADMIN.Main.sendLoot();
@@ -1004,6 +1022,78 @@ TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à l
         let _loot = _store.characters[ "perso-1" ].save.loot;
         TEST.ASSERT.equal( _loot.length, 2, "Le tirage du lot est poussé tel quel dans le save" );
         TEST.ASSERT.equal( _loot[ 1 ].comment, "coffre - niv2", "L'entrée envoyée depuis le lot garde son commentaire de provenance, obtenu : " + JSON.stringify( _loot[ 1 ].comment ) );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] notes : formulaire pleine largeur, datalists dynamiques, envoi des notes cochées depuis l'onglet Notes", function () {
+
+    let _store = {
+        "characters": {
+            "p1": { "name": "Perso Un", "owner": "mj-uid", "save": { "uuid": "p1", "notes": [] } },
+            "p2": { "name": "Perso Deux", "owner": "mj-uid", "save": { "uuid": "p2", "notes": [] } }
+        },
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "Le PNJ arrive par la porte nord." },
+            { "name": "Note B", "category": "Quête", "title": "La taverne", "text": "Elle est bruyante." }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+
+        ADMIN.Main.loadBase();
+        ADMIN.Main.loadGroups();
+        ADMIN.Main.loadPreparations();
+        return TEST.wait( 250 );
+    } ).then( function () {
+
+        // formulaire : un champ par ligne, chaque ligne en pleine largeur
+        let _rows = document.querySelectorAll( "#pane-preparations .prep-form .event-row" );
+        TEST.ASSERT.equal( _rows.length, 4, "4 lignes de formulaire (nom/catégorie/titre/texte), obtenu : " + _rows.length );
+        TEST.ASSERT.equal( getComputedStyle( _rows[ 0 ] ).gridTemplateColumns.split( " " ).length, 1, "Chaque ligne = 1 seule colonne (pleine largeur), obtenu : " + getComputedStyle( _rows[ 0 ] ).gridTemplateColumns );
+        TEST.ASSERT.equal( document.getElementById( "prep-text" ).tagName, "TEXTAREA", "Le champ texte est un textarea" );
+        TEST.ASSERT.ok( parseInt( document.getElementById( "prep-text" ).getAttribute( "rows" ), 10 ) >= 4, "Le textarea fait plusieurs lignes (rows >= 4), obtenu : " + document.getElementById( "prep-text" ).getAttribute( "rows" ) );
+
+        // datalists remplies depuis les préparations existantes
+        let _names = document.querySelectorAll( "#prep-name-datalist option" );
+        TEST.ASSERT.equal( _names.length, 2, "Datalist des noms internes remplie depuis l'existant (2), obtenu : " + _names.length );
+        let _cats = Array.prototype.map.call( document.querySelectorAll( "#prep-category-datalist option" ), function ( o ) { return o.value; } );
+        TEST.ASSERT.deepEqual( _cats, [ "PNJ", "Lieux", "Info", "Quête" ], "Datalist des catégories = base + existantes dédupliquées, obtenu : " + JSON.stringify( _cats ) );
+
+        // bouton d'envoi désactivé tant qu'aucun personnage n'est sélectionné
+        let _btn = document.getElementById( "preps-send-btn" );
+        TEST.ASSERT.ok( _btn.disabled, "Bouton d'envoi désactivé sans sélection" );
+
+        // chip « Tous » = les 2 persos cochés
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ] );
+        return TEST.wait( 50 );
+    } ).then( function () {
+
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "2 / 2 cochés", "La chip « Tous » coche les 2 persos, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        let _btn = document.getElementById( "preps-send-btn" );
+        TEST.ASSERT.ok( _btn.disabled, "Toujours désactivé sans note cochée, obtenu : " + _btn.textContent );
+
+        // coche la première note
+        TEST_setChecked( document.querySelector( "#preps-list .prep-check" ), true );
+        TEST.ASSERT.ok( !_btn.disabled, "Bouton activé : 1 note cochée + 2 persos sélectionnés" );
+        TEST.ASSERT.ok( _btn.textContent.indexOf( "1 note" ) !== -1 && _btn.textContent.indexOf( "2 personnages" ) !== -1, "Libellé du bouton avec les compteurs, obtenu : " + _btn.textContent );
+
+        _btn.click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+
+        let _notes_p1 = _store.characters.p1.save.notes;
+        TEST.ASSERT.equal( _notes_p1.length, 1, "La note cochée est arrivée dans save.notes de p1, obtenu : " + _notes_p1.length );
+        TEST.ASSERT.equal( _notes_p1[ 0 ].title, "Rencontre 1", "Titre de la note envoyée" );
+        TEST.ASSERT.equal( _notes_p1[ 0 ].from_server, true, "from_server posé (note MJ → onglet Notifications du joueur)" );
+        TEST.ASSERT.ok( !( "name" in _notes_p1[ 0 ] ), "Le nom interne ne part JAMAIS dans save.notes" );
+        TEST.ASSERT.equal( _store.characters.p2.save.notes.length, 1, "La note est aussi arrivée chez p2" );
+
+        TEST.ASSERT.ok( document.getElementById( "preps-send-feedback" ).textContent.indexOf( "1 note envoyée à 2 personnages" ) !== -1, "Feedback d'envoi dans l'onglet Notes, obtenu : " + document.getElementById( "preps-send-feedback" ).textContent );
+        TEST.ASSERT.ok( document.getElementById( "preps-send-btn" ).disabled, "Bouton re-désactivé après l'envoi (coches et sélection vidées)" );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "0 / 2 cochés", "Sélection vidée après l'envoi, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        TEST.ASSERT.ok( document.querySelectorAll( "#journal-body .journal-entry" ).length >= 1, "Une ligne de journal pour l'envoi" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );

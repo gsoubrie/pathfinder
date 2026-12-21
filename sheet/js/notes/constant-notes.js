@@ -45,3 +45,13 @@ NOTES.NOTIFICATIONS_EMPTY      = "Aucune notification pour le moment.";
 NOTES.TRANSFER_LABEL           = "→ Notes";
 NOTES.TRANSFER_TITLE           = "Transférer dans mes notes (l'info quitte les notifications)";
 NOTES.RELOAD_ALL_TITLE         = "Relire les notifications (infos + loot) depuis le serveur";
+
+// Notes « système » (poussées par la feuille elle-même, ex. repos long) :
+// section Événements de l'onglet Notifications, transitoires (non
+// sauvegardées), rejetables par ✕
+NOTES.SYSTEM_CATEGORY          = "Système";
+NOTES.EVENTS_SECTION_TITLE     = "Événements";
+NOTES.DISMISS_LABEL            = "✕";
+NOTES.DISMISS_TITLE            = "Retirer cette notification";
+NOTES.LONG_REST_TITLE          = "Repos long";
+NOTES.LONG_REST_TEXT           = "PV au maximum, PV temporaires remis à 0, tous les emplacements de sorts réallumés (la préparation est conservée).";

@@ -3939,7 +3939,12 @@ Run : 265 OK / 0 ECHEC ×2.
   avec des explications courtes, copiable telle quelle dans PyCharm — PAS de
   paragraphe introductif, PAS de bloc de code markdown, PAS de phrase de
   conclusion. Un bullet par feature, pas par fichier, le plus court possible :
-  UN SEUL sujet par ligne, jamais de retour à la ligne dans un bullet. Les modifications
+  UN SEUL sujet par ligne, jamais de retour à la ligne dans un bullet. Chaque
+  bullet occupe SA PROPRE ligne, séparée par un vrai retour à la ligne (jamais
+  tous les bullets collés sur une seule ligne) — exemple :
+  • sujet un : ce qui change
+  • sujet deux : ce qui change
+  Les modifications
   d'AGENTS.md lui-même et les scénarios de test (`sheet/js/tests/`) ne
   figurent JAMAIS dans le message de commit.
 - Le test de la partie la plus avancée appartient à l'UTILISATEUR : les

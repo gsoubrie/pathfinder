@@ -103,6 +103,12 @@ CHARACTER.CombatWindow.prototype = {
             case "event__cantrip__toggle":
                 this._refreshRemainingSpellsZone( CONTROLLER.Character.current_character );
                 break;
+            // Le repos long (bouton de la bande PV de l'Aventure) remet les PV
+            // au maximum et les PV temporaires à 0 : la bande suit en place
+            // (la zone des sorts restants suit déjà via event__daily_spell__long_rest)
+            case "event__rest__long":
+                this._refreshHealthBand( CONTROLLER.Character.current_character );
+                break;
             case "click_on__window_navigation__done":
                 if ( this.name === params[ "window_name" ] ) {
                     this._refreshHealthBand( CONTROLLER.Character.current_character );
@@ -170,6 +176,11 @@ CHARACTER.CombatWindow.prototype = {
             class  : "combat-health-button combat-health-button--damage",
             onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__open_modal__hp_damage')"
         }, "Dégâts" ), actions );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
+            class  : "combat-health-button combat-health-button--rest",
+            title  : "Repos long : PV au maximum, PV temporaires à 0, tous les emplacements de sorts réallumés (la préparation reste)",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__rest__long',{})"
+        }, "Repos long" ), actions );
         // Points d'héroïsme : édition −/+ en jeu (max 3), la valeur vit sur
         // le personnage (save "point_heroism") ; le champ du Général suit
         let heroism = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-heroism" } ), this.band_element );

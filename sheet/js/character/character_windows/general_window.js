@@ -41,6 +41,11 @@ CHARACTER.GeneralWindow.prototype = {
             case "event__health__max_changed":
                 this._updateHealthPointsField( CONTROLLER.Character.current_character );
                 break;
+            // Repos long (onglet Aventure) : les PV courants remontent au
+            // maximum, le champ PV du Général suit en place
+            case "event__rest__long":
+                this._updateHealthPointsField( CONTROLLER.Character.current_character );
+                break;
             // Les points d'héroïsme ont bougé (−/+ dans l'onglet Aventure) :
             // le champ suit en place
             case "event__heroism__changed":

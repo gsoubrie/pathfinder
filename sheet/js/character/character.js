@@ -613,6 +613,25 @@ CHARACTER.Current.prototype = {
                 this.windows.doActionAfterContentChildren( event_name, params );
 
                 break;
+
+            // Repos long (bouton de la bande PV de l'onglet Aventure) : PV au
+            // maximum, PV temporaires remis à 0, tous les emplacements de
+            // sorts réallumés (la préparation reste) — les fenêtres suivent
+            // sur les deux événements
+            case "event__rest__long":
+
+                this.health.setCurrentHP( this.health.getMaxHP() );
+                this.health.setTempHP( 0 );
+                // Le joueur est informé par une notification (note système
+                // transitoire) dans l'onglet Notifications
+                let _now  = new Date();
+                let _time = ( "0" + _now.getHours() ).slice( -2 ) + ":" + ( "0" + _now.getMinutes() ).slice( -2 );
+                this.notes.addSystemNote( NOTES.LONG_REST_TITLE, "Effectué à " + _time + " — " + NOTES.LONG_REST_TEXT );
+                this.daily_preparation.doActionAfter( "event__daily_spell__long_rest", params );
+                this.windows.doActionAfterContentChildren( "event__daily_spell__long_rest", params );
+                this.windows.doActionAfterContentChildren( event_name, params );
+
+                break;
             // La photo (dataURL) vit sur le personnage, pas dans les
             // children : pose/retrait puis broadcast aux fenetres
             case "event__photo__set":

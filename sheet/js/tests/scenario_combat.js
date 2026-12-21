@@ -587,6 +587,88 @@ TEST.RUNNER.register( "[COMBAT] CA = 10 + dex + armure + rang + NIVEAU (bonus de
     TEST.ASSERT.equal( _ca_untrained.value, COMBAT.BASE_ARMOR_CLASS + 3, "Sans rang de défense, la CA devrait valoir 10 + dex (pas de niveau), obtenu : " + _ca_untrained.value );
 } );
 
+// Un vêtement de catégorie « Sans armure » porté ne compte PAS comme une
+// armure pour la maîtrise : le slot retombe sur defense__unarmored, la CA
+// garde rang + niveau (bug utilisateur : CA restait à 10 + dex)
+TEST.RUNNER.register( "[COMBAT] vêtement « Sans armure » porté = la CA garde rang sans armure + niveau", function () {
+    let _character = CONTROLLER.Character.current_character;
+    let _pane      = TEST_combatPane();
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Combat ouvert" );
+    if ( !_pane || !_character ) {
+        return;
+    }
+    CONTROLLER.Main.doActionAfter( "event__stuff__add", { "param__stuff__kind": "armor", "param__stuff__value": "Vêtements d'explorateur", "param__stuff__location": "equipped", "param__stuff__comment": null, "param__stuff__place": null } );
+    let _combat     = _character.getCombat();
+    let _armor      = _combat.getWornArmor( _character );
+    TEST.ASSERT.notNull( _armor, "Le vêtement équipé devrait être vu comme pièce portée" );
+    if ( _armor ) {
+        TEST.ASSERT.equal( _armor.getCharacteristicValue( COMBAT.CATEGORY_FIELD ), "Sans armure", "Pre-condition : catégorie du vêtement = « Sans armure », obtenu : " + _armor.getCharacteristicValue( COMBAT.CATEGORY_FIELD ) );
+    }
+    let _data       = _combat.getArmorClassData( _character );
+    let _rank       = _character.getMasteries().getFinalRank( _character, COMBAT.UNARMORED_DEFENSE_SLOT );
+    TEST.ASSERT.equal( _rank, "Q", "Pre-condition : défense sans armure Qualifiée, obtenu : " + _rank );
+    let _dex_value  = _character.getCharacteristics().getContentByUUID( CHARACTERISTICS.DEX.key );
+    let _dex_mod    = _dex_value ? _dex_value.getModifierValue() : 0;
+    let _dex_cap    = _armor ? COMBAT.parseSignedNumber( _armor.getCharacteristicValue( COMBAT.DEX_CAP_FIELD ) ) : null;
+    let _dex_used   = _dex_cap !== null ? Math.min( _dex_mod, _dex_cap ) : _dex_mod;
+    let _expected   = COMBAT.BASE_ARMOR_CLASS + _dex_used + MASTERY.getByShort( _rank ).bonus + _character.getLevel();
+    TEST.ASSERT.equal( _data.value, _expected, "Avec un vêtement « Sans armure », la CA devrait garder rang " + _rank + " + niveau = " + _expected + ", obtenu : " + _data.value );
+    let _armor_cell = _pane.querySelector( ".combat-reference-cell[data-name='armor_class'] .combat-reference-value" );
+    TEST.ASSERT.equal( _armor_cell.textContent, "" + _data.value, "La CA affichée devrait suivre le domaine, obtenu : [" + _armor_cell.textContent + "]" );
+    // La suite reprend un inventaire propre (règle : laisser la suite propre)
+    CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "armor", "param__stuff__value": "Vêtements d'explorateur" } );
+    TEST.ASSERT.equal( _combat.getWornArmor( _character ), null, "Après retrait, plus de pièce d'armure portée" );
+} );
+
+// Le repos long vit dans l'onglet Aventure (bouton de la bande PV), plus dans
+// l'onglet Sorts : son effet est répercuté partout — PV au maximum, PV
+// temporaires à 0, tous les emplacements de sorts réallumés (préparation
+// gardée), champ PV du Général à jour
+TEST.RUNNER.register( "[COMBAT] repos long dans Aventure : PV max + sorts réallumés, plus de bouton dans Sorts", function () {
+    let _character = CONTROLLER.Character.current_character;
+    let _pane      = TEST_combatPane();
+    TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Aventure ouvert" );
+    if ( !_pane || !_character ) {
+        return;
+    }
+    // le bouton est dans la bande PV de l'Aventure, plus dans la préparation de Sorts
+    let _rest_btn  = _pane.querySelector( ".combat-health-button--rest" );
+    TEST.ASSERT.notNull( _rest_btn, "Le bouton « Repos long » devrait être dans la bande PV de l'onglet Aventure" );
+    let _sort_btns = Array.prototype.map.call( document.querySelectorAll( ".spells-preparation-button" ), function ( b ) { return b.textContent; } );
+    TEST.ASSERT.ok( _sort_btns.indexOf( "Repos long" ) === -1, "Plus de bouton « Repos long » dans l'onglet Sorts, obtenu : " + JSON.stringify( _sort_btns ) );
+
+    // état avant : PV blessés, PV temporaires, un emplacement de sort dépensé
+    // le test pose lui-même un sort au répertoire (la chaîne peut avoir un répertoire vide ici)
+    CONTROLLER.Character.doActionAfter( "event__spell__add", { "param__spell__value": "Boule de feu" } );
+    let _health  = _character.getHealth();
+    let _daily   = _character.getDailyPreparation();
+    let _first   = "Boule de feu";
+    _health.setCurrentHP( 2 );
+    _health.setTempHP( 5 );
+    if ( _first ) {
+        _daily.setSlotValue( "1", 0, _first );
+        _daily.toggleSpent( "1", 0 );
+    }
+    TEST.ASSERT.ok( _daily.isSpent( "1", 0 ), "Pre-condition : un emplacement de rang 1 dépensé" );
+    TEST.ASSERT.ok( _health.getCurrentHP() < _health.getMaxHP(), "Pre-condition : PV sous le maximum (" + _health.getCurrentHP() + " / " + _health.getMaxHP() + ")" );
+
+    _rest_btn.click();
+
+    TEST.ASSERT.equal( _health.getCurrentHP(), _health.getMaxHP(), "Après repos long, les PV devraient être au maximum, obtenu : " + _health.getCurrentHP() + " / " + _health.getMaxHP() );
+    TEST.ASSERT.equal( _health.getTempHP(), 0, "Après repos long, les PV temporaires devraient être à 0, obtenu : " + _health.getTempHP() );
+    TEST.ASSERT.notOk( _daily.isSpent( "1", 0 ), "Après repos long, l'emplacement de sort devrait être réallumé" );
+    TEST.ASSERT.equal( _daily.getSlotValue( "1", 0 ), _first, "Le repos long devrait GARDER la préparation, obtenu : [" + _daily.getSlotValue( "1", 0 ) + "]" );
+    // répercussion affichée : bande PV de l'Aventure + champ PV du Général
+    let _hp_cell   = _pane.querySelector( ".combat-health-points-value" );
+    TEST.ASSERT.equal( _hp_cell.textContent, _health.getCurrentHP() + " / " + _health.getMaxHP(), "La bande PV de l'Aventure devrait afficher courant / max, obtenu : [" + _hp_cell.textContent + "]" );
+    let _general_hp = document.querySelector( ".property[data-name='health_points'] input" );
+    TEST.ASSERT.equal( _general_hp.value, _health.getMaxHP() + " / " + _health.getMaxHP(), "Le champ PV du Général devrait suivre, obtenu : [" + _general_hp.value + "]" );
+    // laisser la suite propre : vider la préparation par l'event (les fenêtres
+    // suivent) puis retirer le sort du répertoire
+    CONTROLLER.Character.doActionAfter( "event__daily_spell__select_choice", { "param__daily_spell__rank": "1", "param__daily_spell__index": "0", "param__choice_value": "" } );
+    CONTROLLER.Character.doActionAfter( "event__spell__remove", { "param__spell__value": "Boule de feu" } );
+} );
+
 // Le total de PV de la bande Combat ouvre au clic la popup du détail du
 // calcul : tableau par niveau (classe / CON / dons / total) + sources
 TEST.RUNNER.register( "[COMBAT] clic sur le total PV de la bande = popup détail (tableau par niveau)", function () {

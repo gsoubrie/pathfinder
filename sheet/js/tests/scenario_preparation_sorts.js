@@ -117,9 +117,8 @@ TEST.RUNNER.register( "[PREPARATION] Magicien 5 + répertoire = zone par rang, o
         }
         TEST.ASSERT.equal( _area.querySelector( ".spells-preparation-title" ).textContent, "Préparation du jour", "Le titre de la zone, obtenu : [" + _area.querySelector( ".spells-preparation-title" ).textContent + "]" );
         let _buttons = _area.querySelectorAll( ".spells-preparation-button" );
-        TEST.ASSERT.equal( _buttons.length, 2, "Les deux boutons Repos long / Nouveau jour, obtenu : " + _buttons.length );
-        TEST.ASSERT.equal( _buttons[ 0 ].textContent, "Repos long", "Le premier bouton devrait etre Repos long, obtenu : [" + _buttons[ 0 ].textContent + "]" );
-        TEST.ASSERT.equal( _buttons[ 1 ].textContent, "Nouveau jour", "Le second bouton devrait etre Nouveau jour, obtenu : [" + _buttons[ 1 ].textContent + "]" );
+        TEST.ASSERT.equal( _buttons.length, 1, "Un seul bouton dans Sorts (Nouveau jour — le repos long vit dans l'onglet Aventure), obtenu : " + _buttons.length );
+        TEST.ASSERT.equal( _buttons[ 0 ].textContent, "Nouveau jour", "Le bouton restant devrait etre Nouveau jour, obtenu : [" + _buttons[ 0 ].textContent + "]" );
         // Une partie par rang ouvert, avec le compte calculé du domaine
         let _ranks   = Object.keys( _slots_data.ranks ).sort( function ( a, b ) { return parseInt( a, 10 ) - parseInt( b, 10 ); } );
         let _sections = _area.querySelectorAll( ".spells-preparation-rank" );
@@ -265,7 +264,8 @@ TEST.RUNNER.register( "[PREPARATION] dépense + repos long + save/load + retrait
         TEST.ASSERT.ok( _reloaded_daily.isSpent( "3", 0 ), "La relecture devrait rendre la dépense" );
         TEST.ASSERT.notOk( _reloaded_daily.isSpent( "1", 0 ), "La relecture ne devrait pas inventer de dépense" );
         // Repos long : réallume les dépenses, la préparation reste
-        TEST_prepPane().querySelectorAll( ".spells-preparation-button" )[ 0 ].click();
+        // Repos long depuis l'onglet Aventure (plus de bouton dans Sorts)
+        CONTROLLER.Character.doActionAfter( "event__rest__long", {} );
         return TEST.wait();
     } ).then( function () {
         TEST.ASSERT.notOk( _daily.isSpent( "3", 0 ), "Le repos long devrait réallumer l'emplacement dépensé" );
@@ -278,7 +278,7 @@ TEST.RUNNER.register( "[PREPARATION] dépense + repos long + save/load + retrait
         TEST.ASSERT.equal( _daily.getSlotValue( "2", 0 ), "", "Un sort retiré du répertoire devrait quitter la préparation, obtenu : [" + _daily.getSlotValue( "2", 0 ) + "]" );
         TEST.ASSERT.isNull( TEST_prepPane().querySelector( ".spells-entry[data-value='Sommeil']" ), "La ligne Sommeil devrait avoir quitté le répertoire" );
         // Nouveau jour : tout est vidé, le badge de l'onglet revient au total
-        TEST_prepPane().querySelectorAll( ".spells-preparation-button" )[ 1 ].click();
+        TEST_prepPane().querySelectorAll( ".spells-preparation-button" )[ 0 ].click();
         return TEST.wait();
     } ).then( function () {
         TEST.ASSERT.equal( _daily.getSlotValue( "3", 0 ), "", "Nouveau jour devrait vider la préparation, obtenu : [" + _daily.getSlotValue( "3", 0 ) + "]" );
