@@ -13,6 +13,13 @@
  *  4. Bouton « → Notes » sur une info : transfert en note perso (domaine,
  *     DOM des deux onglets, save + relecture), le clic ne déplie pas l'entrée.
  *  5. Firestore configuré = la section loot reste visible (bouton 🔄).
+ *  6. Badge warning de l'onglet = notifications non traitées (infos non
+ *     transférées + lignes de loot restantes), retombe à vide une fois tout
+ *     traité.
+ *  7. Repos long = notifications-ACTIONS : AUCUN effet avant le ✓ d'une
+ *     notification (acceptation une à une), ✕ refuse sans effet ; badge +1
+ *     par notification non traitée ; transitoire (pas dans Notes, pas dans le
+ *     save).
  */
 
 function TEST_notifPane() {
@@ -246,4 +253,241 @@ TEST.RUNNER.register( "[NOTIFICATIONS] 🔄 en tête de page, liste vide = relit
         } );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+function TEST_notifBadge() {
+    return document.querySelector( ".character-sheet-windows .gs-window-element-V2[data-name='" + CHARACTER.NotificationsWindow.NAME + "'] .gs-counter.gs-warnings-counter" );
+}
+
+TEST.RUNNER.register( "[NOTIFICATIONS] badge warning de l'onglet = notifications non traitées (infos non transférées + lignes de loot restantes)", function () {
+    let _promise = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _badge = TEST_notifBadge();
+        TEST.ASSERT.notNull( _badge, "Le badge warning devrait exister sur l'onglet Notifications" );
+        if ( !_badge ) {
+            return;
+        }
+        return TEST.waitCounterValue( _badge, "" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "", "Page vide : badge vide, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } ).then( function () {
+        // 2 infos serveur non transférées
+        let _character = CONTROLLER.Character.current_character;
+        _character.getNotes().updateData( [
+            { "category": "PNJ", "title": "Gobelin chef", "text": "Dort près du pont.", "from_server": true },
+            { "category": "Lieux", "title": "Pont de pierre", "text": "Garde à l'est.", "from_server": true }
+        ] );
+        // comme le 🔄 réel : les fenêtres sont prévenues par event__notes__reloaded
+        _character.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "ok", "param__notes__count": 2 } );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "2" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "2", "2 infos non transférées = badge 2, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } ).then( function () {
+        // + loot : 2 lignes avec restant + la ligne argent = +3 → badge 5
+        let _character = CONTROLLER.Character.current_character;
+        _character.getLoot().updateData( [ {
+            "uuid"        : "loot__badge",
+            "name"        : "Coffre",
+            "lines"       : [
+                { "item": "Épée longue", "qty": 1, "qty_total": 1 },
+                { "item": "Flèche", "qty": 10, "qty_total": 10 }
+            ],
+            "coins"       : { "pp": 0, "po": 0, "pa": 3, "pc": 0 },
+            "coins_total" : { "pp": 0, "po": 0, "pa": 3, "pc": 0 },
+            "note"        : "",
+            "rolls"       : [],
+            "found"       : false
+        } ] );
+        _character.doActionAfter( "event__loot__reloaded", { "param__loot__status": "ok", "param__loot__count": 1, "param__loot__kept": 0 } );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "5" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "5", "2 infos + 2 lignes + argent = badge 5, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } ).then( function () {
+        // Traitement d'une info (transfert « → Notes » au niveau domaine) → badge 4
+        let _character = CONTROLLER.Character.current_character;
+        _character.doActionAfter( "event__note__transfer", { "param__note__uuid": "PNJ__Gobelin chef" } );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "4" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "4", "Après transfert d'une info : badge 4, obtenu : " + _badge.getAttribute( "data-number" ) );
+            TEST.ASSERT.equal( CONTROLLER.Character.current_character.getNotes().getServerNotes().length, 1, "Une seule info serveur restante" );
+        } );
+    } ).then( function () {
+        // « Tout » sur la ligne Flèche (10×, ligne 1) la vide → badge 3
+        let _card = TEST_notifPane().querySelector( ".notes-loot-card[data-uuid='loot__badge']" );
+        TEST.ASSERT.notNull( _card, "La carte de loot devrait être rendue" );
+        if ( !_card ) {
+            return;
+        }
+        let _lines = _card.querySelectorAll( ".notes-loot-line" );
+        TEST.ASSERT.equal( _lines.length, 3, "3 lignes (2 objets + argent), obtenues : " + _lines.length );
+        let _btn = _lines[ 1 ].querySelector( ".notes-loot-take-btn.all" );
+        TEST.ASSERT.notNull( _btn, "Le bouton « Tout » de la ligne Flèche" );
+        if ( _btn ) {
+            _btn.click();
+        }
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "3" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "3", "Ligne Flèche vidée : badge 3, obtenu : " + _badge.getAttribute( "data-number" ) );
+            let _entry = CONTROLLER.Character.current_character.getLoot().getContentByUUID( "loot__badge" );
+            TEST.ASSERT.equal( _entry.getLineRemaining( 1 ), 0, "Restant 0 sur la ligne Flèche" );
+        } );
+    } ).then( function () {
+        // « Tout » sur la ligne argent → badge 2
+        let _card      = TEST_notifPane().querySelector( ".notes-loot-card[data-uuid='loot__badge']" );
+        let _coins_btn = _card ? _card.querySelector( ".notes-loot-coins .notes-loot-take-btn.all" ) : null;
+        if ( _coins_btn ) {
+            _coins_btn.click();
+        }
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "2" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "2", "Argent pris : badge 2, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } ).then( function () {
+        // « Tout » sur la ligne Épée (ligne 0) → badge 1 (reste l'info serveur)
+        let _card      = TEST_notifPane().querySelector( ".notes-loot-card[data-uuid='loot__badge']" );
+        let _line0_btn = _card ? _card.querySelectorAll( ".notes-loot-line" )[ 0 ].querySelector( ".notes-loot-take-btn.all" ) : null;
+        if ( _line0_btn ) {
+            _line0_btn.click();
+        }
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "1" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "1", "Épée prise : badge 1, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } ).then( function () {
+        // Transfert de la dernière info → tout est traité → badge vide
+        let _character = CONTROLLER.Character.current_character;
+        _character.doActionAfter( "event__note__transfer", { "param__note__uuid": "Lieux__Pont de pierre" } );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "", "Tout traité : badge retombe à vide, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } );
+    return TEST.withCleanup( _promise, function () { TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[NOTIFICATIONS] repos long = notifications-ACTIONS : aucun effet avant le ✓ (une à une), ✕ refuse sans effet", function () {
+    let _promise = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "", "Badge vide avant repos, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } ).then( function () {
+        // État partiel : PV -5, 3 PV temporaires, 1 emplacement dépensé
+        let _character = CONTROLLER.Character.current_character;
+        let _health    = _character.getHealth();
+        _health.setCurrentHP( _health.getMaxHP() - 5 );
+        _health.setTempHP( 3 );
+        let _daily = _character.getDailyPreparation();
+        _daily.setSlotValue( "1", 0, "Boule de feu" );
+        _daily.toggleSpent( "1", 0 );
+        // Le geste du bouton « Repos long » (bande PV de l'Aventure)
+        _character.doActionAfter( "event__rest__long", {} );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _badge     = TEST_notifBadge();
+        // 3 notifications-actions, AUCUN effet appliqué pour l'instant
+        let _sys    = _character.getNotes().getSystemNotes();
+        let _titles = _sys.map( function ( n ) { return n.getTitle(); } ).sort().join( "|" );
+        TEST.ASSERT.equal( _sys.length, 3, "3 événements = 3 notes système, obtenues : " + _sys.length );
+        TEST.ASSERT.equal( _titles, [ "Gains de PV", "PV temporaires perdus", "Sorts réallumés" ].sort().join( "|" ), "Un titre par événement, obtenus : " + _titles );
+        TEST.ASSERT.equal( _character.getHealth().getCurrentHP(), _character.getHealth().getMaxHP() - 5, "Le repos long N'applique PAS les PV tant que non accepté, obtenu : " + _character.getHealth().getCurrentHP() );
+        TEST.ASSERT.equal( _character.getHealth().getTempHP(), 3, "PV temp inchangés avant acceptation" );
+        TEST.ASSERT.ok( _character.getDailyPreparation().isSpent( "1", 0 ), "Emplacement toujours dépensé avant acceptation" );
+        // Le gain chiffré + l'action embarquée sur la note
+        let _pv_note = _character.getNotes().getContentByUUID( "Système__Gains de PV" );
+        TEST.ASSERT.ok( _pv_note && _pv_note.getText().indexOf( "+5 PV" ) !== -1, "Le gain chiffré dans le texte, obtenu : " + ( _pv_note && _pv_note.getText() ) );
+        TEST.ASSERT.ok( _pv_note && _pv_note.getAction() && _pv_note.getAction().kind === "rest_pv_max", "L'action est embarquée sur la note" );
+        // Transitoire : pas perso, pas sauvegardé
+        TEST.ASSERT.equal( _character.getNotes().getLocalNotes().length, 0, "Les notes système ne sont PAS des notes perso" );
+        TEST.ASSERT.equal( _character.getDataToSave().notes.length, 0, "Les notes système ne sont pas sauvegardées" );
+        // Badge 3 + 3 entrées avec ✓ au DOM
+        return TEST.waitCounterValue( _badge, "3" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "3", "Badge 3 (une par action non traitée), obtenu : " + _badge.getAttribute( "data-number" ) );
+            let _section = TEST_notifPane().querySelector( ".notif-events-section" );
+            TEST.ASSERT.equal( _section.querySelectorAll( ".notif-info-entry" ).length, 3, "3 entrées rendues" );
+            TEST.ASSERT.equal( _section.querySelectorAll( ".notif-info-accept" ).length, 3, "3 boutons ✓ (un par action), obtenus : " + _section.querySelectorAll( ".notif-info-accept" ).length );
+        } );
+    } ).then( function () {
+        // ✓ sur « Gains de PV » (geste réel) → effet appliqué, note retirée, badge 2
+        TEST_notifPane().querySelector( ".notif-info-entry[data-uuid='Système__Gains de PV'] .notif-info-accept" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getHealth().getCurrentHP(), _character.getHealth().getMaxHP(), "✓ « Gains de PV » applique l'effet : PV au max, obtenu : " + _character.getHealth().getCurrentHP() );
+        TEST.ASSERT.isNull( _character.getNotes().getContentByUUID( "Système__Gains de PV" ), "La notification acceptée a quitté le domaine" );
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "2" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "2", "Badge 2 après acceptation, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } ).then( function () {
+        // ✓ sur « Sorts réallumés » → emplacement réallumé, préparation gardée, badge 1
+        TEST_notifPane().querySelector( ".notif-info-entry[data-uuid='Système__Sorts réallumés'] .notif-info-accept" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.notOk( _character.getDailyPreparation().isSpent( "1", 0 ), "✓ « Sorts réallumés » applique l'effet" );
+        TEST.ASSERT.equal( _character.getDailyPreparation().getSlotValue( "1", 0 ), "Boule de feu", "La préparation est conservée" );
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "1" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "1", "Badge 1, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } ).then( function () {
+        // ✕ sur « PV temporaires perdus » → REFUS : pas d'effet, note retirée, badge vide
+        TEST_notifPane().querySelector( ".notif-info-entry[data-uuid='Système__PV temporaires perdus'] .notif-info-dismiss" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _character.getHealth().getTempHP(), 3, "✕ refuse : les PV temporaires restent à 3, obtenus : " + _character.getHealth().getTempHP() );
+        TEST.ASSERT.equal( _character.getNotes().getSystemNotes().length, 0, "Toutes les notifications traitées" );
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "", "Badge vide une fois toutes les actions acceptées/refusées, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } ).then( function () {
+        // Repos long avec RIEN en attente : note générique SANS action (pas de ✓)
+        let _character = CONTROLLER.Character.current_character;
+        _character.getHealth().setTempHP( 0 );
+        _character.doActionAfter( "event__rest__long", {} );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _sys       = _character.getNotes().getSystemNotes();
+        TEST.ASSERT.equal( _sys.length, 1, "Repos sans aucun changement = une seule note, obtenues : " + _sys.length );
+        TEST.ASSERT.equal( _sys[ 0 ].getTitle(), NOTES.LONG_REST_TITLE, "Note générique « Repos long », obtenu : " + _sys[ 0 ].getTitle() );
+        TEST.ASSERT.isNull( _sys[ 0 ].getAction(), "Pas d'action sur la note générique" );
+        let _entry = TEST_notifPane().querySelector( ".notif-info-entry[data-uuid='Système__Repos long']" );
+        TEST.ASSERT.notNull( _entry && _entry.querySelector( ".notif-info-dismiss" ), "La note générique a son ✕" );
+        TEST.ASSERT.isNull( _entry && _entry.querySelector( ".notif-info-accept" ), "Pas de ✓ sans action" );
+        let _badge = TEST_notifBadge();
+        return TEST.waitCounterValue( _badge, "1" ).then( function () {
+            TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "1", "Badge 1 pour la note info, obtenu : " + _badge.getAttribute( "data-number" ) );
+        } );
+    } );
+    return TEST.withCleanup( _promise, function () { TEST.RESET.sheet(); } );
 } );

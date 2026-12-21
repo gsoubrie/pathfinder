@@ -137,6 +137,15 @@ CHARACTER.DailyPreparation.prototype = {
         }
         return to_return;
     },
+    // Total des emplacements dépensés, tous rangs confondus
+    getSpentCountTotal: function () {
+        let to_return = 0;
+        let _ranks    = Object.keys( this.spent );
+        for ( let r = 0, _size_r = _ranks.length; r < _size_r; r++ ) {
+            to_return += this.getSpentCountOfRank( _ranks[ r ] );
+        }
+        return to_return;
+    },
     // Emplacements ouverts laissés vides — badge de l'onglet Sorts
     getEmptySlotsCount: function ( slots_data ) {
         let to_return = 0;

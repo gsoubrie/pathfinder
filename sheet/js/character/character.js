@@ -614,24 +614,73 @@ CHARACTER.Current.prototype = {
 
                 break;
 
-            // Repos long (bouton de la bande PV de l'onglet Aventure) : PV au
-            // maximum, PV temporaires remis à 0, tous les emplacements de
-            // sorts réallumés (la préparation reste) — les fenêtres suivent
-            // sur les deux événements
-            case "event__rest__long":
+            // Repos long (bouton de la bande PV de l'onglet Aventure) : AUCUN
+            // effet n'est appliqué ici — chaque événement part en
+            // notification-action (onglet Notifications) et ne produit son
+            // effet qu'au clic sur ✓ (acceptation une à une ; ✕ = refus)
+            case "event__rest__long": {
+                let _pv_before    = this.health.getCurrentHP();
+                let _pv_max       = this.health.getMaxHP();
+                let _pv_gain      = Math.max( 0, _pv_max - _pv_before );
+                let _temp_before  = this.health.getTempHP();
+                let _spent_before = this.daily_preparation.getSpentCountTotal();
 
-                this.health.setCurrentHP( this.health.getMaxHP() );
-                this.health.setTempHP( 0 );
-                // Le joueur est informé par une notification (note système
-                // transitoire) dans l'onglet Notifications
-                let _now  = new Date();
-                let _time = ( "0" + _now.getHours() ).slice( -2 ) + ":" + ( "0" + _now.getMinutes() ).slice( -2 );
-                this.notes.addSystemNote( NOTES.LONG_REST_TITLE, "Effectué à " + _time + " — " + NOTES.LONG_REST_TEXT );
-                this.daily_preparation.doActionAfter( "event__daily_spell__long_rest", params );
-                this.windows.doActionAfterContentChildren( "event__daily_spell__long_rest", params );
+                // Les notifications partent AVANT le broadcast : la fenêtre se
+                // rafraîchit sur l'état frais (notes système comprises)
+                let _now    = new Date();
+                let _time   = ( "0" + _now.getHours() ).slice( -2 ) + ":" + ( "0" + _now.getMinutes() ).slice( -2 );
+                let _prefix = "Repos long " + _time + " — ";
+                let _events = 0;
+                if ( _pv_gain > 0 ) {
+                    this.notes.addSystemNote( NOTES.REST_PV_GAIN_TITLE, _prefix + "+" + _pv_gain + " PV (" + _pv_before + " → " + _pv_max + ")", { "kind": "rest_pv_max" } );
+                    _events++;
+                }
+                if ( _temp_before > 0 ) {
+                    this.notes.addSystemNote( NOTES.REST_TEMP_LOST_TITLE, _prefix + "−" + _temp_before + " PV temporaires retombés à 0", { "kind": "rest_temp_zero" } );
+                    _events++;
+                }
+                if ( _spent_before > 0 ) {
+                    this.notes.addSystemNote( NOTES.REST_SPELLS_RELIT_TITLE, _prefix + _spent_before + " emplacement" + ( _spent_before > 1 ? "s" : "" ) + " de sort réallumé" + ( _spent_before > 1 ? "s" : "" ) + ", préparation conservée", { "kind": "rest_spells_relit" } );
+                    _events++;
+                }
+                if ( !_events ) {
+                    // Rien à récupérer : une seule note générique (sans action)
+                    this.notes.addSystemNote( NOTES.LONG_REST_TITLE, "Effectué à " + _time + " — " + NOTES.LONG_REST_TEXT );
+                }
+
                 this.windows.doActionAfterContentChildren( event_name, params );
 
                 break;
+            }
+            // Acceptation d'une notification-action (bouton ✓) : l'effet est
+            // appliqué UNE FOIS, puis la notification quitte le domaine (et le
+            // badge de non traitées redescend)
+            case "event__notification__accept": {
+                let note = this.notes.getContentByUUID( params[ "param__note__uuid" ] );
+                if ( !note ) {
+                    return;
+                }
+                let action = note.getAction();
+                if ( action ) {
+                    switch ( action.kind ) {
+                        case "rest_pv_max":
+                            this.health.setCurrentHP( this.health.getMaxHP() );
+                            this.windows.doActionAfterContentChildren( "event__health__current_changed", { "param__current_character__object": this } );
+                            break;
+                        case "rest_temp_zero":
+                            this.health.setTempHP( 0 );
+                            this.windows.doActionAfterContentChildren( "event__health__current_changed", { "param__current_character__object": this } );
+                            break;
+                        case "rest_spells_relit":
+                            this.daily_preparation.doActionAfter( "event__daily_spell__long_rest", params );
+                            this.windows.doActionAfterContentChildren( "event__daily_spell__long_rest", params );
+                            break;
+                    }
+                }
+                this.notes.removeContent( note.getUUID(), null, true );
+                this.windows.doActionAfterContentChildren( "event__note__remove", params );
+                break;
+            }
             // La photo (dataURL) vit sur le personnage, pas dans les
             // children : pose/retrait puis broadcast aux fenetres
             case "event__photo__set":

@@ -266,9 +266,15 @@ TEST.RUNNER.register( "[PREPARATION] dépense + repos long + save/load + retrait
         // Repos long : réallume les dépenses, la préparation reste
         // Repos long depuis l'onglet Aventure (plus de bouton dans Sorts)
         CONTROLLER.Character.doActionAfter( "event__rest__long", {} );
-        return TEST.wait();
+        return TEST.wait( 150 ).then( function () {
+            // Le repos long pousse une notification-action « Sorts réallumés » :
+            // l'effet n'est appliqué qu'à son acceptation (✓)
+            TEST.ASSERT.ok( _daily.isSpent( "3", 0 ), "Avant acceptation, l'emplacement reste dépensé" );
+            CONTROLLER.Character.doActionAfter( "event__notification__accept", { "param__note__uuid": "Système__Sorts réallumés" } );
+            return TEST.wait( 150 );
+        } );
     } ).then( function () {
-        TEST.ASSERT.notOk( _daily.isSpent( "3", 0 ), "Le repos long devrait réallumer l'emplacement dépensé" );
+        TEST.ASSERT.notOk( _daily.isSpent( "3", 0 ), "Après acceptation ✓, l'emplacement dépensé est réallumé" );
         TEST.ASSERT.equal( _daily.getSlotValue( "3", 0 ), "Boule de feu", "Le repos long devrait GARDER la préparation, obtenu : [" + _daily.getSlotValue( "3", 0 ) + "]" );
         TEST.ASSERT.equal( TEST_prepSlot( "3", 0 ).getAttribute( "data-spent" ), "0", "Le data-spent devrait etre revenu à 0 au DOM" );
         // Retirer Sommeil du répertoire : il quitte la préparation au rendu

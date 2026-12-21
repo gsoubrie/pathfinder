@@ -258,6 +258,21 @@
     color     : var(--c-gold-light);
 }
 
+.notif-info-accept {
+    border-radius: var(--r-sm);
+    color        : var(--c-text-gold);
+    cursor       : pointer;
+    flex         : 0 0 auto;
+    font-size    : 13px;
+    line-height  : 1;
+    padding      : 2px 4px;
+}
+
+.notif-info-accept:hover {
+    background: var(--c-bg-card);
+    color     : var(--c-gold-light);
+}
+
 .notif-header {
     align-items   : center;
     display       : flex;

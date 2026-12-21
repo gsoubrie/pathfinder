@@ -252,7 +252,15 @@ CHARACTER.NotificationsWindow.prototype = {
         // L'uuid est lu sur l'entrée au clic, jamais embarqué inline
         let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-info-actions" } ), entry );
         if ( is_system ) {
-            // Note système (repos long…) : rejetable par ✕, pas de transfert
+            // Note système avec action (repos long…) : ✓ applique l'EFFET
+            // (acceptation une à une), ✕ rejette sans effet, pas de transfert
+            if ( note.getAction() ) {
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                    class  : "notif-info-accept",
+                    title  : NOTES.ACCEPT_TITLE,
+                    onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__notification__accept',{'param__note__uuid':this.closest('.notif-info-entry').getAttribute('data-uuid')})"
+                }, NOTES.ACCEPT_LABEL ), actions );
+            }
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
                 class  : "notif-info-dismiss",
                 title  : NOTES.DISMISS_TITLE,

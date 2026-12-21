@@ -1188,6 +1188,29 @@
     color : var(--c-bulk-error);
 }
 
+/* Popup « Donner à… » : liste des personnages du groupe (même owner, libellé du
+   groupe admin) — la ligne est masquée quand la liste est vide (data-empty=1),
+   la saisie manuelle lien/uuid reste en repli */
+.stuffs-transfer-recipients-row[data-empty='1'] {
+    display: none;
+}
+
+.stuffs-transfer-popup .stuffs-transfer-to-select {
+    background   : var(--c-bg-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text);
+    flex         : 1 1 auto;
+    font-size    : 13px;
+    max-width    : 400px;
+    padding      : 2px 6px;
+}
+
+.stuffs-transfer-popup .stuffs-transfer-to-select:focus {
+    border-color: var(--c-gold-dark);
+    outline     : none;
+}
+
 /* Bouton « Donner à… » de la popup d'édition (présent seulement quand
    Firestore est configuré) */
 .stuffs-edit-popup-transfer-button {

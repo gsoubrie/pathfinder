@@ -55,3 +55,10 @@ NOTES.DISMISS_LABEL            = "✕";
 NOTES.DISMISS_TITLE            = "Retirer cette notification";
 NOTES.LONG_REST_TITLE          = "Repos long";
 NOTES.LONG_REST_TEXT           = "PV au maximum, PV temporaires remis à 0, tous les emplacements de sorts réallumés (la préparation est conservée).";
+// Repos long : UNE notification système PAR ÉVÉNEMENT (les titres ci-dessous)
+NOTES.REST_PV_GAIN_TITLE       = "Gains de PV";
+NOTES.REST_TEMP_LOST_TITLE     = "PV temporaires perdus";
+NOTES.REST_SPELLS_RELIT_TITLE  = "Sorts réallumés";
+// Bouton ✓ d'une notification-action : applique l'effet, une à une
+NOTES.ACCEPT_LABEL            = "✓";
+NOTES.ACCEPT_TITLE            = "Appliquer l'effet de cette action (la notification quitte alors les non traitées)";

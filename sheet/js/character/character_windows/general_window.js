@@ -39,6 +39,7 @@ CHARACTER.GeneralWindow.prototype = {
             // (validation d'une ligne de don « PV par niveau » dans la Progression,
             // niveau pris/retiré/désactivé) : le champ PV suit en place
             case "event__health__max_changed":
+            case "event__health__current_changed":
                 this._updateHealthPointsField( CONTROLLER.Character.current_character );
                 break;
             // Repos long (onglet Aventure) : les PV courants remontent au

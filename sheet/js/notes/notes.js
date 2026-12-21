@@ -116,19 +116,20 @@ CHARACTER.Notes.prototype = {
         return to_return;
     },
     //********************************************  DATA   **************************************************//
-    addNote: function ( category, title, text, from_server, system ) {
+    addNote: function ( category, title, text, from_server, system, action ) {
         category = ( category || "" ).trim();
         title    = ( title || "" ).trim();
         if ( !category || !title || this.getContentByUUID( category + "__" + title ) ) {
             return;
         }
-        this.add( new CHARACTER.Note( category, title, text, from_server, system ) );
+        this.add( new CHARACTER.Note( category, title, text, from_server, system, action ) );
     },
     // A system note replaces a previous one with the same title (the uuid
-    // derives from category__title) : only the latest event of a kind shows
-    addSystemNote: function ( title, text ) {
+    // derives from category__title) : only the latest event of a kind shows.
+    // L'action (si fournie) n'est appliquée qu'au clic sur ✓ (acceptation)
+    addSystemNote: function ( title, text, action ) {
         this.removeContent( NOTES.SYSTEM_CATEGORY + "__" + title, null, true );
-        this.addNote( NOTES.SYSTEM_CATEGORY, title, text, false, true );
+        this.addNote( NOTES.SYSTEM_CATEGORY, title, text, false, true, action );
     },
     //********************************************  SAVE   **************************************************//
     getDataToSave: function () {

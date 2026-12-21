@@ -58,13 +58,17 @@ service cloud.firestore {
       allow list: if false;
     }
 
-    // Groupes de personnages admin : idem (id = uid, champs owner/items,
-    // items = [{ name, character_ids: [...] }]) — rangée de chips « Groupes : »
+    // Groupes de personnages admin : id = uid du compte, champs owner/items,
+    // items = [{ name, character_ids: [...] }] — rangée de chips « Groupes : »
     // dans l'onglet Administration d'admin.html (clic = cocher/décocher les
     // membres du groupe), panneau « Gérer » pour créer/éditer/supprimer.
+    // Le GET est ouvert à tout compte connecté : la feuille de perso lit les
+    // noms de groupes du MJ pour la liste des destinataires de « Donner à… »
+    // (l'écriture reste réservée au propriétaire).
     match /admin_groups/{uid} {
-      allow get, create, update, delete: if request.auth != null && request.auth.uid == uid;
-      allow list: if false;
+      allow get:    if request.auth != null;
+      allow create, update, delete: if request.auth != null && request.auth.uid == uid;
+      allow list:   if false;
     }
 
     // Lots de loot tirés à l'avance (tirages anticipés) admin : idem (id = uid,

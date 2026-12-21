@@ -228,6 +228,53 @@ REMOTE.Save = (function ( self ) {
         } );
     };
 
+    //********************************************  GROUPE (destinataires « Donner à… »)  **************************************************//
+    // Le list de characters est autorisé à tout compte connecté (règle Firestore,
+    // « Charger la base » d'admin.html l'utilise déjà) : la feuille liste les
+    // personnages du MÊME owner pour proposer les destinataires d'un transfert.
+    // admin_groups/{owner_uid} : get ouvert à tout connecté (les noms de groupes
+    // servent de libellé), écriture réservée au propriétaire.
+    self.GROUPS_COLLECTION = "admin_groups";
+
+    // Tous les documents personnages : [ { id, name, owner, members } ] — []
+    // si pas connecté ou refus (la saisie manuelle de la popup reste dispo)
+    self.listCharacters = function () {
+        return self.whenAuth().then( function ( user ) {
+            if ( !user || !self.ready ) {
+                return [];
+            }
+            return self.db.collection( self.COLLECTION ).get().then( function ( snap ) {
+                let to_return = [];
+                snap.forEach( function ( doc ) {
+                    let _data = doc.data();
+                    to_return.push( {
+                        "id"     : doc.id,
+                        "name"   : _data.name || doc.id,
+                        "owner"  : _data.owner || null,
+                        "members": _data.members || []
+                    } );
+                } );
+                return to_return;
+            } );
+        } ).catch( function () {
+            return [];
+        } );
+    };
+
+    // Les groupes nommés d'un compte admin : [ { name, character_ids } ] — [] si refus
+    self.fetchAdminGroups = function ( owner_uid ) {
+        self._ensure();
+        if ( !self.ready || !owner_uid ) {
+            return Promise.resolve( [] );
+        }
+        return self.db.collection( self.GROUPS_COLLECTION ).doc( owner_uid ).get().then( function ( snap ) {
+            let _data = snap.exists ? snap.data() : null;
+            return ( _data && _data.items ) ? _data.items : [];
+        } ).catch( function () {
+            return [];
+        } );
+    };
+
     //********************************************  SHARING (membres)  **************************************************//
     // Un personnage appartient à un propriétaire (owner) et peut être
     // partagé en écriture à des membres (tableau d'uids). users/{uid} porte

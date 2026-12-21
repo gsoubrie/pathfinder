@@ -269,6 +269,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__note__transfer":
 
+            case "event__notification__accept":
+
             case "event__notes__reload_remote":
 
             case "event__health_history__remove_entry":
@@ -411,6 +413,8 @@ CONTROLLER.Character = (function ( self ) {
             case "event__stuff__commit_remove":
 
             case "event__stuff__transfer_resolve":
+
+            case "event__stuff__transfer_pick":
 
             case "event__stuff__transfer_commit":
 

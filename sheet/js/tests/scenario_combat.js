@@ -621,9 +621,10 @@ TEST.RUNNER.register( "[COMBAT] vêtement « Sans armure » porté = la CA garde
 } );
 
 // Le repos long vit dans l'onglet Aventure (bouton de la bande PV), plus dans
-// l'onglet Sorts : son effet est répercuté partout — PV au maximum, PV
-// temporaires à 0, tous les emplacements de sorts réallumés (préparation
-// gardée), champ PV du Général à jour
+// l'onglet Sorts : le clic pousse des notifications-actions (PV max, PV temp
+// à 0, sorts réallumés) — chaque effet n'est appliqué qu'au ✓ de sa
+// notification (acceptation une à une), puis répercuté partout (bande
+// Aventure, champ PV du Général)
 TEST.RUNNER.register( "[COMBAT] repos long dans Aventure : PV max + sorts réallumés, plus de bouton dans Sorts", function () {
     let _character = CONTROLLER.Character.current_character;
     let _pane      = TEST_combatPane();
@@ -654,19 +655,40 @@ TEST.RUNNER.register( "[COMBAT] repos long dans Aventure : PV max + sorts réall
 
     _rest_btn.click();
 
-    TEST.ASSERT.equal( _health.getCurrentHP(), _health.getMaxHP(), "Après repos long, les PV devraient être au maximum, obtenu : " + _health.getCurrentHP() + " / " + _health.getMaxHP() );
-    TEST.ASSERT.equal( _health.getTempHP(), 0, "Après repos long, les PV temporaires devraient être à 0, obtenu : " + _health.getTempHP() );
-    TEST.ASSERT.notOk( _daily.isSpent( "1", 0 ), "Après repos long, l'emplacement de sort devrait être réallumé" );
-    TEST.ASSERT.equal( _daily.getSlotValue( "1", 0 ), _first, "Le repos long devrait GARDER la préparation, obtenu : [" + _daily.getSlotValue( "1", 0 ) + "]" );
-    // répercussion affichée : bande PV de l'Aventure + champ PV du Général
-    let _hp_cell   = _pane.querySelector( ".combat-health-points-value" );
-    TEST.ASSERT.equal( _hp_cell.textContent, _health.getCurrentHP() + " / " + _health.getMaxHP(), "La bande PV de l'Aventure devrait afficher courant / max, obtenu : [" + _hp_cell.textContent + "]" );
-    let _general_hp = document.querySelector( ".property[data-name='health_points'] input" );
-    TEST.ASSERT.equal( _general_hp.value, _health.getMaxHP() + " / " + _health.getMaxHP(), "Le champ PV du Général devrait suivre, obtenu : [" + _general_hp.value + "]" );
-    // laisser la suite propre : vider la préparation par l'event (les fenêtres
-    // suivent) puis retirer le sort du répertoire
-    CONTROLLER.Character.doActionAfter( "event__daily_spell__select_choice", { "param__daily_spell__rank": "1", "param__daily_spell__index": "0", "param__choice_value": "" } );
-    CONTROLLER.Character.doActionAfter( "event__spell__remove", { "param__spell__value": "Boule de feu" } );
+    return TEST.wait( 150 ).then( function () {
+        // Le clic ne fait QUE pousser les notifications-actions : aucun effet
+        TEST.ASSERT.equal( _health.getCurrentHP(), 2, "Après le clic, les PV ne sont PAS encore soignés (✓ requis), obtenus : " + _health.getCurrentHP() );
+        TEST.ASSERT.equal( _health.getTempHP(), 5, "PV temp pas encore perdus" );
+        TEST.ASSERT.ok( _daily.isSpent( "1", 0 ), "Emplacement pas encore réallumé" );
+        TEST.ASSERT.equal( _character.getNotes().getSystemNotes().length, 3, "3 notifications-actions poussées, obtenues : " + _character.getNotes().getSystemNotes().length );
+        // Acceptation une à une par le bouton ✓ de chaque notification
+        let _notif_pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.NotificationsWindow.NAME + "']" );
+        _notif_pane.querySelector( ".notif-info-entry[data-uuid='Système__Gains de PV'] .notif-info-accept" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _health.getCurrentHP(), _health.getMaxHP(), "✓ « Gains de PV » applique : PV au maximum, obtenu : " + _health.getCurrentHP() + " / " + _health.getMaxHP() );
+        let _notif_pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.NotificationsWindow.NAME + "']" );
+        _notif_pane.querySelector( ".notif-info-entry[data-uuid='Système__PV temporaires perdus'] .notif-info-accept" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _health.getTempHP(), 0, "✓ « PV temporaires perdus » applique : temp à 0, obtenu : " + _health.getTempHP() );
+        let _notif_pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.NotificationsWindow.NAME + "']" );
+        _notif_pane.querySelector( ".notif-info-entry[data-uuid='Système__Sorts réallumés'] .notif-info-accept" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        TEST.ASSERT.notOk( _daily.isSpent( "1", 0 ), "✓ « Sorts réallumés » applique : emplacement réallumé" );
+        TEST.ASSERT.equal( _daily.getSlotValue( "1", 0 ), _first, "Le repos long devrait GARDER la préparation, obtenu : [" + _daily.getSlotValue( "1", 0 ) + "]" );
+        TEST.ASSERT.equal( _character.getNotes().getSystemNotes().length, 0, "Toutes les notifications acceptées ont quitté le domaine" );
+        // répercussion affichée : bande PV de l'Aventure + champ PV du Général
+        let _hp_cell   = _pane.querySelector( ".combat-health-points-value" );
+        TEST.ASSERT.equal( _hp_cell.textContent, _health.getCurrentHP() + " / " + _health.getMaxHP(), "La bande PV de l'Aventure devrait afficher courant / max, obtenu : [" + _hp_cell.textContent + "]" );
+        let _general_hp = document.querySelector( ".property[data-name='health_points'] input" );
+        TEST.ASSERT.equal( _general_hp.value, _health.getMaxHP() + " / " + _health.getMaxHP(), "Le champ PV du Général devrait suivre, obtenu : [" + _general_hp.value + "]" );
+        // laisser la suite propre : vider la préparation par l'event (les fenêtres
+        // suivent) puis retirer le sort du répertoire
+        CONTROLLER.Character.doActionAfter( "event__daily_spell__select_choice", { "param__daily_spell__rank": "1", "param__daily_spell__index": "0", "param__choice_value": "" } );
+        CONTROLLER.Character.doActionAfter( "event__spell__remove", { "param__spell__value": "Boule de feu" } );
+    } );
 } );
 
 // Le total de PV de la bande Combat ouvre au clic la popup du détail du

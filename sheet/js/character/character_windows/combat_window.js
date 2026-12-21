@@ -61,6 +61,9 @@ CHARACTER.CombatWindow.prototype = {
             // Le max PV a été recalculé hors des événements déjà suivis ici :
             // la bande PV suit en place
             case "event__health__max_changed":
+            // PV courant / PV temporaires changés hors modal (acceptation
+            // d'une notification-action, ex. repos long) : la bande suit
+            case "event__health__current_changed":
                 this._refreshHealthBand( CONTROLLER.Character.current_character );
                 break;
             // Les points d'héroïsme ont bougé (−/+ dans la bande) : la bande suit
