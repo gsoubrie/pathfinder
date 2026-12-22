@@ -52,9 +52,10 @@ CHARACTER.Effects.prototype = {
     },
     // Sum of the ACTIVE effects on a field, with one contribution per effect
     // (the markers cite them in their tooltip) — consumed by the Combat tab
-    // and the CA calculation
+    // and the CA calculation. A contribution may also carry extra dice
+    // (degats) : dice_text aggregates them as "+1d6 +2d4"
     getActiveBonusByField: function ( field_key ) {
-        let to_return = { "value": 0, "contributions": [] };
+        let to_return = { "value": 0, "contributions": [], "dice_text": "" };
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
             let effect = this.getContent( i );
             if ( !effect.isActive() ) {
@@ -63,8 +64,12 @@ CHARACTER.Effects.prototype = {
             let mods = effect.getMods();
             for ( let m = 0, _size_m = mods.length; m < _size_m; m++ ) {
                 if ( mods[ m ].field === field_key ) {
+                    let dice = mods[ m ].dice || null;
                     to_return[ "value" ] += mods[ m ].value;
-                    to_return[ "contributions" ].push( { "name": effect.getName(), "value": mods[ m ].value } );
+                    if ( dice ) {
+                        to_return[ "dice_text" ] += ( to_return[ "dice_text" ] ? " " : "" ) + EFFECT.formatDice( dice );
+                    }
+                    to_return[ "contributions" ].push( { "name": effect.getName(), "value": mods[ m ].value, "dice": dice } );
                 }
             }
         }

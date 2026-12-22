@@ -46,6 +46,7 @@ CHARACTER.Health.prototype = {
                 this.history_entries.doActionAfter( event_name, params );
                 break;
             case "event__health_history__remove_entry":
+            case "event__health_history__add":
                 this.history_entries.doActionAfter( event_name, params );
                 break;
         }
@@ -257,6 +258,22 @@ CHARACTER.HealthHistoryEntries.prototype = {
             // sauvegardée, le journal n'est qu'un log (cf. applyToHealth)
             case "event__health_history__remove_entry":
                 this.removeContent( params[ "param__health_history_entry__uuid" ], null, true );
+                this.refresh();
+                return;
+            // Ajout en LOG seul (ex. acceptation de la notification « repos
+            // long » : les PV sont déjà posés par l'appelant — l'entrée ne
+            // rejoue rien, cf. applyToHealth)
+            case "event__health_history__add":
+                let add_data       = params[ "param__health_history_entry__data" ] || {};
+                let add_entry_data = {
+                    value      : parseInt( add_data.value ) || 0,
+                    comment    : add_data.comment || "",
+                    damage_type: add_data.damage_type || "",
+                    source     : add_data.source || "",
+                    timestamp  : this._getEntryTimestamp(),
+                    type       : add_data.type || "heal"
+                };
+                this.add( new CHARACTER.HealthHistoryEntry( add_entry_data ) );
                 this.refresh();
                 return;
         }

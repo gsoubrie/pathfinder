@@ -521,6 +521,25 @@
     padding        : var( --s-sm, 4px );
 }
 
+/* Compteur d'actions par tour en tête de la colonne Actions (mode Combats) :
+   libellé estompé + valeur en gras, le marqueur d'effet doré suit la valeur */
+.combat-actions-count {
+    display     : flex;
+    align-items : center;
+    gap         : var( --s-sm, 4px );
+    padding     : var( --s-xs, 2px ) var( --s-sm, 4px );
+}
+
+.combat-actions-count-label {
+    color     : var( --c-text-muted, #C8B89A );
+    font-size : 12px;
+}
+
+.combat-actions-count-value {
+    font-size   : 13px;
+    font-weight : bold;
+}
+
 /* Une partie = un bloc carte, titre CENTRÉ en doré clair (petite différence
    visuelle, pas de gras ni de majuscules — règles d'affichage) */
 .combat-actions-section {

@@ -73,7 +73,7 @@ CHARACTER.Effect.prototype = {
             let chip  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-mod-chip" } ), box );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-mod-index" }, ( i + 1 ) + ")" ), chip );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-mod-field" }, ( field ? field.label : mod.field ) + " " ), chip );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-mod-value" }, EFFECT.formatSigned( mod.value ) + ( field && field.unit ? field.unit : "" ) ), chip );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-mod-value" }, EFFECT.formatModBonus( mod ) + ( field && field.unit ? field.unit : "" ) ), chip );
             if ( mod.note ) {
                 SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "effect-mod-note" }, " — " + mod.note ), chip );
             }

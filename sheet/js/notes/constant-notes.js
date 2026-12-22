@@ -62,3 +62,16 @@ NOTES.REST_SPELLS_RELIT_TITLE  = "Sorts réallumés";
 // Bouton ✓ d'une notification-action : applique l'effet, une à une
 NOTES.ACCEPT_LABEL            = "✓";
 NOTES.ACCEPT_TITLE            = "Appliquer l'effet de cette action (la notification quitte alors les non traitées)";
+
+// Sous-onglet « Communes » de l'onglet Notes : notes partagées du groupe
+// (collection Firestore shared_notes), modifiables par tous les membres du
+// groupe — dernier gagne. Scoping au groupe via admin_groups, comme la liste
+// des destinataires « Donner à… ».
+NOTES.SUBTAB_PERSONAL_LABEL     = "Personnelles";
+NOTES.SUBTAB_SHARED_LABEL       = "Communes";
+NOTES.SHARED_AUTHOR_LABEL       = "Auteur";
+NOTES.SHARED_EMPTY_LABEL        = "Aucune note commune pour le moment.";
+NOTES.SHARED_ADD_TITLE          = "Ajouter la note commune (visible par tout le groupe)";
+NOTES.SHARED_EDIT_TITLE         = "Modifier la note commune (dernier gagne)";
+NOTES.SHARED_REMOVE_TITLE       = "Supprimer la note commune pour tout le groupe";
+NOTES.SHARED_RELOAD_TITLE       = "Recharger les notes communes du groupe depuis Firestore";

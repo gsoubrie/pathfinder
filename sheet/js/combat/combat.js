@@ -197,10 +197,11 @@ CHARACTER.Combat.prototype = {
         return COMBAT.MELEE_CHARACTERISTIC;
     },
     getAttackRoll: function ( character_object, attack_line ) {
+        // Le bonus de « Touché » des effets actifs s'ajoute au jet d'attaque
         return character_object.getMasteries().getRollModifier( character_object, {
             "slot"         : attack_line.slot,
             "characteristic": attack_line.characteristic
-        } );
+        } ) + character_object.getEffects().getActiveBonusByField( "touche" ).value;
     },
     //********************************************  SPELLCASTING  **************************************************//
     // The spellcasting lines ride ONLY when the character owns the ranks (a
@@ -221,7 +222,7 @@ CHARACTER.Combat.prototype = {
                 "slot"         : "spell_attack",
                 "characteristic": key_characteristic,
                 "rank"         : attack_rank,
-                "value"        : character_object.getMasteries().getRollModifier( character_object, { "slot": "spell_attack", "characteristic": key_characteristic } )
+                "value"        : character_object.getMasteries().getRollModifier( character_object, { "slot": "spell_attack", "characteristic": key_characteristic } ) + character_object.getEffects().getActiveBonusByField( "touche_sort" ).value
             } );
         }
         if ( dc_rank ) {
@@ -229,6 +230,7 @@ CHARACTER.Combat.prototype = {
             let dc_characteristic = character_object.getCharacteristics().getContentByUUID( key_characteristic );
             dc_value += dc_characteristic ? dc_characteristic.getModifierValue() : 0;
             dc_value += MASTERY.getByShort( dc_rank ).bonus;
+            dc_value += character_object.getEffects().getActiveBonusByField( "dd_sorts" ).value;
             to_return.push( {
                 "label"        : "DD des sorts",
                 "slot"         : "spell_dc",

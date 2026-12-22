@@ -57,6 +57,18 @@ CONTROLLER.Character = (function ( self ) {
                         }
                         self.remote_access = !doc ? "local" : ( doc.owner === ( logged_user ? logged_user.uid : null ) ? "owner" : "member" );
                         self._boot( canonical_uuid, doc ? doc.save : null );
+                        // Listener temps réel : un don/loot/note arrivé pendant la
+                        // session déclenche la relecture (pas de F5) — owner/member
+                        // seulement, jamais en lecture seule
+                        if ( ( self.remote_access === "owner" || self.remote_access === "member" ) && typeof REMOTE.Save.listenDoc === "function" ) {
+                            REMOTE.Save.listenDoc( canonical_uuid, function ( doc ) {
+                                if ( self.current_character ) {
+                                    self.current_character.notifyRemoteDocChanged( doc );
+                                }
+                            } ).then( function ( unsub ) {
+                                self._doc_unsub = unsub;
+                            } );
+                        }
                     } );
                 };
                 if ( !user ) {
@@ -81,6 +93,12 @@ CONTROLLER.Character = (function ( self ) {
     };
 
     self._boot              = function ( asked_uuid, remote_data ) {
+
+        // Reboot : le listener temps réel du doc précédent est lâché
+        if ( self._doc_unsub ) {
+            self._doc_unsub();
+            self._doc_unsub = null;
+        }
 
         self.current_uuid      = SERVICE.DATA.getExistingUUID( asked_uuid ) || asked_uuid;
 
@@ -273,6 +291,14 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__notes__reload_remote":
 
+            case "event__shared_notes__reload":
+
+            case "event__shared_note__add":
+
+            case "event__shared_note__edit":
+
+            case "event__shared_note__remove":
+
             case "event__health_history__remove_entry":
 
             case "event__stuff__add":
@@ -374,11 +400,17 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__note__commit":
 
+            case "event__shared_note__commit":
+
             case "event__effect__add_mod_row":
 
             case "event__effect__commit":
 
             case "event__effect__remove_mod_row":
+
+            case "event__effect__mod_field_changed":
+
+            case "event__effect__mod_mode_changed":
 
                 self.current_character.windows.doActionAfterContentChildren( event_name, params );
 
@@ -412,8 +444,6 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__stuff__commit_remove":
 
-            case "event__stuff__transfer_resolve":
-
             case "event__stuff__transfer_pick":
 
             case "event__stuff__transfer_commit":
@@ -422,6 +452,10 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__note__commit_remove":
 
+            case "event__shared_note__commit_edit":
+
+            case "event__shared_note__commit_remove":
+
             case "event__effect__commit_edit":
 
             case "event__effect__commit_remove":
@@ -429,6 +463,10 @@ CONTROLLER.Character = (function ( self ) {
             case "event__effect__edit_add_mod_row":
 
             case "event__effect__edit_remove_mod_row":
+
+            case "event__effect__edit_field_changed":
+
+            case "event__effect__edit_mode_changed":
 
 
             case "event__spell__pick":
@@ -616,6 +654,15 @@ CONTROLLER.Character = (function ( self ) {
             case "event__note__open_edit_popup":
 
                 this.edition_popup = new CHARACTER.NoteEditPopup( params[ "param__note__uuid" ] );
+
+                break;
+
+            // La roue crantée d'une note COMMUNE ouvre sa popup d'édition :
+            // l'id du document Firestore voyage par le plat, jamais inline
+
+            case "event__shared_note__open_edit_popup":
+
+                this.edition_popup = new CHARACTER.NoteSharedEditPopup( params[ "param__shared_note__id" ] );
 
                 break;
 

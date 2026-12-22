@@ -248,9 +248,11 @@ CHARACTER.StuffEditPopup.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "button stuffs-edit-popup-remove-button", onclick: "CONTROLLER.Character.doActionAfter('event__stuff__commit_remove')" }, "Retirer" ), actions );
         // « Donner à… » : le bouton n'existe que quand Firestore est
         // configuré (le transfert écrit directement dans la feuille du
-        // destinataire) ; l'identité de l'objet voyage en data-* (les
-        // noms portent des apostrophes, jamais inline)
-        if ( REMOTE.Save.isConfigured() ) {
+        // destinataire) et qu'aucune identification n'est en cours sur
+        // l'objet (une demande envoyée au MJ bloque le don) ; l'identité
+        // de l'objet voyage en data-* (les noms portent des apostrophes,
+        // jamais inline)
+        if ( REMOTE.Save.isConfigured() && !( entry && entry.isIdentifyPending() ) ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
                 class       : "button stuffs-edit-popup-transfer-button",
                 "data-kind" : this.kind,

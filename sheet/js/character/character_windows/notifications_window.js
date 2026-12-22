@@ -235,9 +235,9 @@ CHARACTER.NotificationsWindow.prototype = {
     },
 
     // Une info reçue du serveur : catégorie + titre, le texte se déplie au
-    // clic. Lecture seule (pas de roue crantée) : seul le bouton « → Notes »
-    // transfère l'info dans l'onglet Notes (✕ la rejette si c'est une note
-    // système) — le bus stoppe la propagation, le clic ne déplie pas l'entrée
+    // clic. Lecture seule (pas de roue crantée) : « → Notes » transfère
+    // l'info dans l'onglet Notes, ✕ la supprime — le bus stoppe la
+    // propagation, un clic sur un bouton ne déplie pas l'entrée
     _buildInfoEntry: function ( parent, note, is_system ) {
         let is_open = this.open_info_uuid === note.getUUID();
         let entry   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notif-info-entry" + ( is_open ? " open" : "" ), "data-uuid": note.getUUID() } ), parent );
@@ -251,28 +251,29 @@ CHARACTER.NotificationsWindow.prototype = {
         }
         // L'uuid est lu sur l'entrée au clic, jamais embarqué inline
         let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notif-info-actions" } ), entry );
-        if ( is_system ) {
+        if ( is_system && note.getAction() ) {
             // Note système avec action (repos long…) : ✓ applique l'EFFET
-            // (acceptation une à une), ✕ rejette sans effet, pas de transfert
-            if ( note.getAction() ) {
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
-                    class  : "notif-info-accept",
-                    title  : NOTES.ACCEPT_TITLE,
-                    onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__notification__accept',{'param__note__uuid':this.closest('.notif-info-entry').getAttribute('data-uuid')})"
-                }, NOTES.ACCEPT_LABEL ), actions );
-            }
+            // (acceptation une à une)
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
-                class  : "notif-info-dismiss",
-                title  : NOTES.DISMISS_TITLE,
-                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__remove',{'param__note__uuid':this.closest('.notif-info-entry').getAttribute('data-uuid')})"
-            }, NOTES.DISMISS_LABEL ), actions );
-            return;
+                class  : "notif-info-accept",
+                title  : NOTES.ACCEPT_TITLE,
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__notification__accept',{'param__note__uuid':this.closest('.notif-info-entry').getAttribute('data-uuid')})"
+            }, NOTES.ACCEPT_LABEL ), actions );
         }
+        // ✕ supprime la notification (info serveur comme note système)
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
-            class  : "notif-info-transfer",
-            title  : NOTES.TRANSFER_TITLE,
-            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__transfer',{'param__note__uuid':this.closest('.notif-info-entry').getAttribute('data-uuid')})"
-        }, NOTES.TRANSFER_LABEL ), actions );
+            class  : "notif-info-dismiss",
+            title  : NOTES.DISMISS_TITLE,
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__remove',{'param__note__uuid':this.closest('.notif-info-entry').getAttribute('data-uuid')})"
+        }, NOTES.DISMISS_LABEL ), actions );
+        if ( !is_system ) {
+            // Info serveur : « → Notes » la transfère dans l'onglet Notes
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class  : "notif-info-transfer",
+                title  : NOTES.TRANSFER_TITLE,
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__transfer',{'param__note__uuid':this.closest('.notif-info-entry').getAttribute('data-uuid')})"
+            }, NOTES.TRANSFER_LABEL ), actions );
+        }
     },
 
     //********************************************  LOOT (notifications du serveur)  **************************************************//

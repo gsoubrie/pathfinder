@@ -257,20 +257,28 @@ CHARACTER.CombatWindow.prototype = {
     },
 
     // Pose la valeur d'une zone + le marqueur doré des effets actifs qui la
-    // modifient (l'infobulle du marqueur cite chaque source et sa valeur)
+    // modifient (l'infobulle du marqueur cite chaque source et sa valeur ;
+    // un bonus de dégâts en dés s'affiche « (+1d6) » à côté du bonus fixe)
     _setZoneValue: function ( dom_element, text, effect_bonus ) {
 
         SERVICE.DOM.empty( dom_element );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-zone-value-text" }, text ), dom_element );
-        if ( effect_bonus && effect_bonus.value ) {
+        if ( effect_bonus && ( effect_bonus.value || effect_bonus.dice_text ) ) {
             let titles = [];
             for ( let i = 0, _size_i = effect_bonus.contributions.length; i < _size_i; i++ ) {
-                titles.push( effect_bonus.contributions[ i ].name + " : " + EFFECT.formatSigned( effect_bonus.contributions[ i ].value ) );
+                titles.push( effect_bonus.contributions[ i ].name + " : " + EFFECT.formatContribution( effect_bonus.contributions[ i ] ) );
+            }
+            let marker_parts = [];
+            if ( effect_bonus.value ) {
+                marker_parts.push( EFFECT.formatSigned( effect_bonus.value ) );
+            }
+            if ( effect_bonus.dice_text ) {
+                marker_parts.push( effect_bonus.dice_text );
             }
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
                 class: "effect-marker",
                 title: titles.join( "\n" )
-            }, "(" + EFFECT.formatSigned( effect_bonus.value ) + ")" ), dom_element );
+            }, "(" + marker_parts.join( " " ) + ")" ), dom_element );
         }
     },
 
@@ -375,6 +383,15 @@ CHARACTER.CombatWindow.prototype = {
 
     _refreshActionsZone: function ( character_object ) {
         SERVICE.DOM.empty( this.actions_list );
+        // Compteur d'actions par tour en tête de colonne (mode Combats) :
+        // 3 actions de base en PF2, les effets actifs peuvent en ajouter
+        if ( this.current_mode === "combat" ) {
+            let count_row     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-actions-count" } ), this.actions_list );
+            let label_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-actions-count-label" }, COMBAT.ACTIONS_PER_TURN_LABEL ), count_row );
+            let count_value   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-actions-count-value" } ), count_row );
+            let actions_bonus = character_object.getEffects().getActiveBonusByField( "actions" );
+            this._setZoneValue( count_value, "" + ( COMBAT.BASE_ACTIONS_PER_TURN + actions_bonus.value ), actions_bonus );
+        }
         let sections = character_object.getCombat().getModeSections( character_object, this.current_mode );
         for ( let i = 0, _size_i = sections.length; i < _size_i; i++ ) {
             // Chaque catégorie est une PARTIE : bloc carte séparé des autres
@@ -536,8 +553,13 @@ CHARACTER.CombatWindow.prototype = {
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-rank " + rank_data.css }, rank_data.short ), rank_cell );
         let characteristic_value = character_object.getCharacteristics().getContentByUUID( attack_line.characteristic );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-modifier" }, attack_line.characteristic + " " + ( characteristic_value ? characteristic_value.getModifierValue() : 0 ) ), row );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-roll" }, COMBAT.formatRoll( combat.getAttackRoll( character_object, attack_line ) ) ), row );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-damage" }, attack_line.damage || "—" ), row );
+        // Jet et dégâts suivis des marqueurs d'effets actifs (Touché / Dégâts)
+        let roll_cell    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-roll" } ), row );
+        let touche_bonus = character_object.getEffects().getActiveBonusByField( "touche" );
+        this._setZoneValue( roll_cell, COMBAT.formatRoll( combat.getAttackRoll( character_object, attack_line ) ), touche_bonus );
+        let damage_cell  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-attack-col combat-attack-col-damage" } ), row );
+        let degats_bonus = character_object.getEffects().getActiveBonusByField( "degats" );
+        this._setZoneValue( damage_cell, attack_line.damage || "—", degats_bonus );
     },
 
     _refreshSpellcastingZone: function ( character_object ) {
@@ -552,7 +574,10 @@ CHARACTER.CombatWindow.prototype = {
             let rank_data = MASTERY.getByShort( lines[ i ].rank );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-spellcasting-label" }, lines[ i ].label ), line );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-attack-rank " + rank_data.css }, rank_data.short ), line );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-spellcasting-value" }, lines[ i ].slot === "spell_dc" ? "" + EFFECT.formatNumber( lines[ i ].value ) : COMBAT.formatRoll( lines[ i ].value ) ), line );
+            let value_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "combat-spellcasting-value" } ), line );
+            let field_key     = lines[ i ].slot === "spell_dc" ? "dd_sorts" : "touche_sort";
+            let spell_bonus   = character_object.getEffects().getActiveBonusByField( field_key );
+            this._setZoneValue( value_element, lines[ i ].slot === "spell_dc" ? "" + EFFECT.formatNumber( lines[ i ].value ) : COMBAT.formatRoll( lines[ i ].value ), spell_bonus );
         }
     },
 
@@ -626,11 +651,14 @@ CHARACTER.CombatWindow.prototype = {
         let hp_bonus = character_object.getEffects().getActiveBonusByField( "pv_max" );
         this._setZoneValue( this.dom_element_current_hp, EFFECT.formatNumber( health.getCurrentHP() ) + " / " + EFFECT.formatNumber( health.getMaxHP() ), hp_bonus );
         this.dom_element_health_percentage.textContent = health.getHealthPercentage() + "%";
-        this.dom_element_temp_hp.textContent           = "" + health.getTempHP();
+        // Les PV temporaires des effets actifs s'ajoutent à ceux posés en jeu
+        let temp_bonus = character_object.getEffects().getActiveBonusByField( "pv_temp" );
+        let temp_total = health.getTempHP() + temp_bonus.value;
+        this._setZoneValue( this.dom_element_temp_hp, "" + temp_total, temp_bonus );
         // Mode mort : PV < 0, l'état vit dans la data de la bande, le CSS peint
         SERVICE.DOM.setDataSet( this.band_element, "healthState", health.isDead() ? "dead" : "ok" );
         // La cellule ne se montre qu'avec des PV temporaires (0 = masquée)
-        this.dom_element_temp_cell.classList.toggle( "combat-health-temp--hidden", health.getTempHP() <= 0 );
+        this.dom_element_temp_cell.classList.toggle( "combat-health-temp--hidden", temp_total <= 0 );
         let heroism_value = character_object.getPointHeroism();
         this.dom_element_heroism_value.textContent = heroism_value + " / " + HEROISM.max;
         this.dom_element_heroism_less.disabled = heroism_value <= 0;

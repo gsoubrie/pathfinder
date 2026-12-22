@@ -13,9 +13,11 @@
 // ligne porte sa roue crantée (popup d'édition, comme l'Équipement) + sa
 // croix de retrait, et se déplie au clic pour lire le texte complet.
 // L'état de vue (tri, filtre, tags posés, ligne dépliée) vit sur la fenêtre
-// et survit aux re-rendus. Cet onglet n'affiche que les notes PERSONNELLES :
-// les notes poussées par le serveur (from_server) et le loot vivent dans
-// l'onglet Notifications.
+// et survit aux re-rendus. Deux sous-onglets : « Personnelles » (notes perso
+// seules — les notes serveur (from_server) et le loot vivent dans l'onglet
+// Notifications) et « Communes » (notes partagées du groupe, collection
+// Firestore shared_notes, DERNIER GAGNE — affiché seulement si Firestore est
+// configuré), avec une colonne « Auteur » toujours visible.
 // ─────────────────────────────────────────────────────────────────────────────
 /**
  * @class CHARACTER.NotesWindow
@@ -28,6 +30,8 @@ CHARACTER.NotesWindow = function ( parent_name ) {
     this.search_filters  = [];
     this.open_uuid       = null;
     this.reload_status   = null;
+    this.sub_tab           = "personal";
+    this.shared_loaded_once = false;
     this.initSpecific( CHARACTER.NotesWindow.NAME, parent_name, "Notes" );
 };
 CHARACTER.NotesWindow.prototype = {
@@ -40,6 +44,14 @@ CHARACTER.NotesWindow.prototype = {
             case "event__note__remove":
             case "event__note__edit":
             case "event__note__transfer":
+                this._refreshContent();
+                break;
+            // Notes communes relues (Firestore) ou modifiées : la liste est
+            // déjà posée sur le personnage, la fenêtre se contente de relire
+            case "event__shared_notes__reloaded":
+            case "event__shared_note__add":
+            case "event__shared_note__edit":
+            case "event__shared_note__remove":
                 this._refreshContent();
                 break;
             // Résultat du rechargement Firestore (bouton 🔄) : le statut est
@@ -57,7 +69,8 @@ CHARACTER.NotesWindow.prototype = {
                 break;
             // The add row reads its own inputs at the click, then passes the
             // plate to the character : no value ever travels inline
-            case "event__note__commit": {
+            case "event__note__commit":
+            case "event__shared_note__commit": {
                 this._commitAddRow();
                 return;
             }
@@ -78,38 +91,68 @@ CHARACTER.NotesWindow.prototype = {
     },
 
     _buildContent: function () {
-        this._buildAddRow( this.content_dom_element_target );
+        this._buildSubTabs( this.content_dom_element_target );
+        let _shared = this.sub_tab === "shared";
+        this._buildAddRow( this.content_dom_element_target, _shared );
         this._buildSearchRow( this.content_dom_element_target );
         this._buildToolbar( this.content_dom_element_target );
-        this._buildList( this.content_dom_element_target );
+        this._buildList( this.content_dom_element_target, _shared );
         this._renderChips();
         this._renderSearchTags();
         this._renderList();
     },
 
-    _buildAddRow: function ( parent ) {
+    // Barre de sous-onglets : « Personnelles » (toujours) + « Communes »
+    // (seulement quand Firestore est configuré)
+    _buildSubTabs: function ( parent ) {
+        let bar = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-subtabs" } ), parent );
+        this._buildSubTab( bar, "personal", NOTES.SUBTAB_PERSONAL_LABEL );
+        if ( REMOTE.Save.isConfigured() ) {
+            this._buildSubTab( bar, "shared", NOTES.SUBTAB_SHARED_LABEL );
+        }
+    },
+
+    _buildSubTab: function ( bar, key, label ) {
+        let self = this;
+        let tab  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-subtab" + ( this.sub_tab === key ? " active" : "" ), "data-subtab": key }, label ), bar );
+        tab.addEventListener( "click", function () {
+            if ( self.sub_tab === key ) {
+                return;
+            }
+            self.sub_tab = key;
+            // Premier passage sur « Communes » : charge les notes du groupe
+            if ( key === "shared" && !self.shared_loaded_once ) {
+                self.shared_loaded_once = true;
+                CONTROLLER.Character.current_character.doActionAfter( "event__shared_notes__reload", {} );
+            }
+            self._refreshContent();
+        } );
+    },
+
+    _buildAddRow: function ( parent, is_shared ) {
         let add_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-add-row" } ), parent );
+        let _prefix = is_shared ? "shared-" : "";
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
             class      : "notes-add-input",
             placeholder: NOTES.CATEGORY_PLACEHOLDER,
             list       : NOTES.CATEGORY_DATALIST_ID,
-            "data-name": "note-category"
+            "data-name": _prefix + "note-category"
         } ), add_row );
         this._buildCategoryDatalist( add_row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
             class      : "notes-add-input",
             placeholder: NOTES.TITLE_PLACEHOLDER,
-            "data-name": "note-title"
+            "data-name": _prefix + "note-title"
         } ), add_row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "textarea", {
             class      : "notes-add-text",
             placeholder: NOTES.TEXT_PLACEHOLDER,
-            "data-name": "note-text"
+            "data-name": _prefix + "note-text"
         } ), add_row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
             class  : "notes-add-button",
-            title  : NOTES.ADD_BUTTON_TITLE,
-            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__commit')"
+            title  : is_shared ? NOTES.SHARED_ADD_TITLE : NOTES.ADD_BUTTON_TITLE,
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'" + ( is_shared ? "event__shared_note__commit" : "event__note__commit" ) + "')"
         }, "Valider" ), add_row );
     },
 
@@ -224,14 +267,32 @@ CHARACTER.NotesWindow.prototype = {
     },
 
     _renderChips: function () {
-        // Personal notes only : the server-pushed ones live in Notifications
-        let notes = CONTROLLER.Character.current_character.getNotes().getLocalNotes();
+        let _shared = this.sub_tab === "shared";
+        // Personal notes only : the server-pushed ones live in Notifications.
+        // Communes : la liste Firestore scopée au groupe du personnage
+        let _notes = _shared ? CONTROLLER.Character.current_character.getSharedNotes() : CONTROLLER.Character.current_character.getNotes().getLocalNotes();
+        let _cats  = [];
+        if ( _shared ) {
+            for ( let i = 0, _size_i = _notes.length; i < _size_i; i++ ) {
+                if ( _notes[ i ].category && _cats.indexOf( _notes[ i ].category ) === -1 ) {
+                    _cats.push( _notes[ i ].category );
+                }
+            }
+        }
+        else {
+            _cats = CONTROLLER.Character.current_character.getNotes().getCategories();
+        }
         SERVICE.DOM.empty( this.chips_dom_element );
-        this._buildChip( NOTES.FILTER_ALL, NOTES.ALL_CATEGORIES_LABEL + " (" + notes.length + ")" );
-        let categories = CONTROLLER.Character.current_character.getNotes().getCategories();
-        for ( let c = 0, _size_c = categories.length; c < _size_c; c++ ) {
-            let count = CONTROLLER.Character.current_character.getNotes().getEntriesByCategory( categories[ c ] ).length;
-            this._buildChip( categories[ c ], categories[ c ] + " (" + count + ")" );
+        this._buildChip( NOTES.FILTER_ALL, NOTES.ALL_CATEGORIES_LABEL + " (" + _notes.length + ")" );
+        for ( let c = 0, _size_c = _cats.length; c < _size_c; c++ ) {
+            let count = 0;
+            for ( let i = 0, _size_i = _notes.length; i < _size_i; i++ ) {
+                let _cat = _shared ? _notes[ i ].category : _notes[ i ].getCategory();
+                if ( _cat === _cats[ c ] ) {
+                    count++;
+                }
+            }
+            this._buildChip( _cats[ c ], _cats[ c ] + " (" + count + ")" );
         }
     },
 
@@ -252,16 +313,20 @@ CHARACTER.NotesWindow.prototype = {
     },
 
     // The list : a clickable head (sort) over the rows, sharing the same grid
-    _buildList: function ( parent ) {
+    _buildList: function ( parent, is_shared ) {
         let self                        = this;
-        this.notes_list_dom_element     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-list" } ), parent );
+        this.notes_list_dom_element     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-list" + ( is_shared ? " shared" : "" ) } ), parent );
         let head                        = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-list-head" } ), this.notes_list_dom_element );
         this.sort_arrow_category        = this._buildSortableHead( head, NOTES.SORT_KEY.CATEGORY, NOTES.SORT_CATEGORY_LABEL );
         this.sort_arrow_title           = this._buildSortableHead( head, NOTES.SORT_KEY.TITLE, NOTES.SORT_TITLE_LABEL );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-head-preview" }, NOTES.PREVIEW_LABEL ), head );
+        if ( is_shared ) {
+            // Colonne toujours visible en « Communes » : dernier auteur
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-head-author" }, NOTES.SHARED_AUTHOR_LABEL ), head );
+        }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-head-actions" } ), head );
         this.notes_rows_dom_element     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-list-rows" } ), this.notes_list_dom_element );
-        this.notes_empty_dom_element    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-empty hidden" }, NOTES.EMPTY_LABEL ), parent );
+        this.notes_empty_dom_element    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-empty hidden" }, is_shared ? NOTES.SHARED_EMPTY_LABEL : NOTES.EMPTY_LABEL ), parent );
         this.notes_no_result_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-no-result hidden" }, NOTES.NO_RESULT_LABEL ), parent );
         // One delegated click on the rows : expand/collapse. The gear and the
         // cross carry their own inline handlers (the bus stops propagation)
@@ -299,9 +364,22 @@ CHARACTER.NotesWindow.prototype = {
     },
 
     _renderList: function () {
-        let self  = this;
-        // Personal notes only : the server-pushed ones live in Notifications
-        let notes = CONTROLLER.Character.current_character.getNotes().getLocalNotes();
+        let self    = this;
+        let _shared = this.sub_tab === "shared";
+        // Personal : notes perso seules (serveur -> Notifications). Communes :
+        // liste Firestore scopée au groupe, aplatie en pseudo-notes
+        let notes = _shared ? CONTROLLER.Character.current_character.getSharedNotes() : CONTROLLER.Character.current_character.getNotes().getLocalNotes();
+        if ( _shared ) {
+            notes = notes.map( function ( n ) {
+                return {
+                    "id": n.id, "category": n.category, "title": n.title, "text": n.text, "author": n.author, "updatedAt": n.updatedAt,
+                    getUUID: function () { return this.id; },
+                    getCategory: function () { return this.category; },
+                    getTitle: function () { return this.title; },
+                    getText: function () { return this.text; }
+                };
+            } );
+        }
         // Arrows of the active head only
         this.sort_arrow_category.textContent = this.sort_key === NOTES.SORT_KEY.CATEGORY ? ( this.sort_dir === 1 ? "▲" : "▼" ) : "";
         this.sort_arrow_title.textContent    = this.sort_key === NOTES.SORT_KEY.TITLE ? ( this.sort_dir === 1 ? "▲" : "▼" ) : "";
@@ -330,7 +408,7 @@ CHARACTER.NotesWindow.prototype = {
         }
         SERVICE.DOM.empty( this.notes_rows_dom_element );
         for ( let i = 0, _size_i = visible_notes.length; i < _size_i; i++ ) {
-            this._buildEntry( this.notes_rows_dom_element, visible_notes[ i ] );
+            this._buildEntry( this.notes_rows_dom_element, visible_notes[ i ], _shared );
         }
         let has_notes = notes.length > 0;
         this.notes_list_dom_element.classList.toggle( "hidden", !has_notes || visible_notes.length === 0 );
@@ -356,7 +434,7 @@ CHARACTER.NotesWindow.prototype = {
         return true;
     },
 
-    _buildEntry: function ( parent, note ) {
+    _buildEntry: function ( parent, note, is_shared ) {
         // The entry identity rides its data-uuid, read at the click by the
         // gear and the cross handlers, never inline (apostrophes)
         let is_open = this.open_uuid === note.getUUID();
@@ -373,33 +451,44 @@ CHARACTER.NotesWindow.prototype = {
         else {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-entry-preview", title: note.getText() }, note.getText() ), entry );
         }
+        if ( is_shared ) {
+            // Colonne toujours visible : dernier auteur + date de modification
+            let _author = note.author || "";
+            if ( note.updatedAt && typeof note.updatedAt.toDate === "function" ) {
+                let _d = note.updatedAt.toDate();
+                _author += ( _author ? " · " : "" ) + _d.toLocaleDateString( "fr-FR", { "day": "2-digit", "month": "2-digit" } );
+            }
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-entry-author", title: _author }, _author ), entry );
+        }
         let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-entry-actions" } ), entry );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class  : "notes-entry-edit",
-            title  : NOTES.EDIT_TITLE,
-            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__open_edit_popup',{'param__note__uuid':this.closest('.notes-entry').getAttribute('data-uuid')})"
+            title  : is_shared ? NOTES.SHARED_EDIT_TITLE : NOTES.EDIT_TITLE,
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'" + ( is_shared ? "event__shared_note__open_edit_popup" : "event__note__open_edit_popup" ) + "',{ '" + ( is_shared ? "param__shared_note__id" : "param__note__uuid" ) + "':this.closest('.notes-entry').getAttribute('data-uuid') })"
         }, "⚙" ), actions );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class  : "notes-entry-remove",
-            title  : NOTES.REMOVE_TITLE,
-            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__note__remove',{'param__note__uuid':this.closest('.notes-entry').getAttribute('data-uuid')})"
+            title  : is_shared ? NOTES.SHARED_REMOVE_TITLE : NOTES.REMOVE_TITLE,
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'" + ( is_shared ? "event__shared_note__remove" : "event__note__remove" ) + "',{ '" + ( is_shared ? "param__shared_note__id" : "param__note__uuid" ) + "':this.closest('.notes-entry').getAttribute('data-uuid') })"
         }, "×" ), actions );
     },
 
     _commitAddRow: function () {
+        let _shared        = this.sub_tab === "shared";
+        let _prefix        = _shared ? "shared-" : "";
         let row            = this.content_dom_element_target.querySelector( ".notes-add-row" );
         if ( !row ) {
             return;
         }
-        let category_input = row.querySelector( '[data-name="note-category"]' );
-        let title_input    = row.querySelector( '[data-name="note-title"]' );
-        let text_input     = row.querySelector( '[data-name="note-text"]' );
+        let category_input = row.querySelector( '[data-name="' + _prefix + 'note-category"]' );
+        let title_input    = row.querySelector( '[data-name="' + _prefix + 'note-title"]' );
+        let text_input     = row.querySelector( '[data-name="' + _prefix + 'note-text"]' );
         let category       = category_input ? category_input.value.trim() : "";
         let title          = title_input ? title_input.value.trim() : "";
         if ( !category || !title ) {
             return;
         }
-        CONTROLLER.Character.current_character.doActionAfter( "event__note__add", {
+        CONTROLLER.Character.current_character.doActionAfter( _shared ? "event__shared_note__add" : "event__note__add", {
             "param__note__category": category,
             "param__note__title"   : title,
             "param__note__text"    : text_input ? text_input.value : ""

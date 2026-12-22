@@ -33,7 +33,7 @@ CHARACTER.Loot.prototype = {
             }
             // kind posé à l'envoi (LOOT.correlateLine) ; les vieux saves sans
             // kind le résolvent ici via la base (même repli qu'à la prise)
-            this.lines.push( { "item": saved_lines[ i ].item || "", "qty": qty, "qty_total": qty_total, "unidentified": LOOT.effectiveUnidentified( saved_lines[ i ].item, saved_lines[ i ].unidentified ), "kind": saved_lines[ i ].kind || LOOT.getKindOfName( saved_lines[ i ].item || "" ) } );
+            this.lines.push( { "item": saved_lines[ i ].item || "", "qty": qty, "qty_total": qty_total, "unidentified": LOOT.effectiveUnidentified( saved_lines[ i ].item, saved_lines[ i ].unidentified ), "kind": saved_lines[ i ].kind || LOOT.getKindOfName( saved_lines[ i ].item || "" ), "stuff": saved_lines[ i ].stuff || null } );
         }
         this.coins       = {};
         this.coins_total = {};
@@ -79,6 +79,13 @@ CHARACTER.Loot.prototype = {
     getLineKind: function ( index ) {
         let line = this.lines[ index ];
         return line ? line.kind : null;
+    },
+    // Données complètes de l'objet transféré (don « Donner à… », champ
+    // "stuff" posé à l'envoi) — reprises telles quelles à la prise ; null
+    // pour un loot classique (reconstruit depuis le nom de l'objet)
+    getLineStuff: function ( index ) {
+        let line = this.lines[ index ];
+        return line && line.stuff ? line.stuff : null;
     },
     // Remaining (still pickable) quantity of a line
     getLineRemaining: function ( index ) {

@@ -168,6 +168,9 @@ CHARACTER.StuffsWindow.prototype = {
                 if ( _ok ) {
                     this._transfer_feedback = { "text": "« " + _item + " » donné à " + _to + ".", "ok": true };
                 }
+                else if ( _err === "pending" ) {
+                    this._transfer_feedback = { "text": "Transfert refusé : « " + _item + " » est en cours d'identification (demande envoyée au MJ).", "ok": false };
+                }
                 else if ( _err === "denied" ) {
                     this._transfer_feedback = { "text": "Transfert refusé : " + _to + " doit d'abord vous ajouter comme membre (💾 → Partage).", "ok": false };
                 }

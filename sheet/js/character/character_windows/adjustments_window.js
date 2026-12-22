@@ -128,6 +128,20 @@ CHARACTER.AdjustmentsWindow.prototype = {
                 }
                 return;
             }
+            // Le champ d'une ligne change : la cellule Valeur se rebâtit
+            // (select de mode présent ou non selon le champ)
+            case "event__effect__mod_field_changed":
+                EFFECT.buildModValueCell( params[ "param__dom_element" ], null, "event__effect__mod_mode_changed" );
+                return;
+            // Le mode de valeur change (fixe <-> dés) : seul l'attribut
+            // data-value-mode de la cellule bascule, les saisies sont gardées
+            case "event__effect__mod_mode_changed": {
+                let row = params[ "param__dom_element" ];
+                if ( row ) {
+                    SERVICE.DOM.setDataSet( row.querySelector( ".effect-mod-value-cell" ), "valueMode", row.querySelector( ".effect-mod-value-mode" ).value );
+                }
+                return;
+            }
             case "event__effect__commit":
                 this._commitEffectForm();
                 return;
@@ -732,8 +746,12 @@ CHARACTER.AdjustmentsWindow.prototype = {
             options += "<option value=\"" + field.key + "\">" + field.label + ( field.unit ? " (" + field.unit.trim() + ")" : "" ) + "</option>";
         }
         let row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-mod-row effect-mod-grid" } ), this.effect_mod_rows );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "select", { class: "effect-mod-field adjustments-add-input" }, options ), row );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { class: "effect-mod-value adjustments-add-input", type: "text" } ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "select", {
+            class   : "effect-mod-field adjustments-add-input",
+            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__effect__mod_field_changed',{'param__dom_element':this.closest('.effect-mod-row')})"
+        }, options ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "effect-mod-value-cell" } ), row );
+        EFFECT.buildModValueCell( row, null, "event__effect__mod_mode_changed" );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", { class: "effect-mod-note adjustments-add-input", type: "text" } ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class  : "effect-mod-remove",
@@ -760,18 +778,14 @@ CHARACTER.AdjustmentsWindow.prototype = {
         let mods = [];
         let rows = section.querySelectorAll( ".effect-mod-row" );
         for ( let i = 0, _size_i = rows.length; i < _size_i; i++ ) {
-            let field = rows[ i ].querySelector( ".effect-mod-field" ).value;
-            let raw   = rows[ i ].querySelector( ".effect-mod-value" ).value;
-            let note  = rows[ i ].querySelector( ".effect-mod-note" ).value.trim();
-            if ( raw.trim() === "" ) {
-                continue;
-            }
-            let value = EFFECT.parseSigned( raw );
-            if ( value === null ) {
-                error_box.textContent = "Valeur invalide « " + raw.trim() + " » — ex. +4, -3 ou 1,5.";
+            let parsed = EFFECT.parseModRow( rows[ i ] );
+            if ( parsed && parsed.error ) {
+                error_box.textContent = parsed.error;
                 return;
             }
-            mods.push( { "field": field, "value": value, "note": note || null } );
+            if ( parsed && parsed.mod ) {
+                mods.push( parsed.mod );
+            }
         }
         if ( !mods.length ) {
             error_box.textContent = "Ajoutez au moins un champ modifié (ex. CA +4).";

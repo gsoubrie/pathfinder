@@ -136,7 +136,7 @@
     align-items       : center;
     display           : grid;
     gap               : var(--s-md);
-    grid-template-columns: 200px 90px 1fr 30px;
+    grid-template-columns: 200px 260px 1fr 30px;
 }
 
 .effect-mod-grid--head {
@@ -146,6 +146,30 @@
 
 .effect-mod-row { margin-bottom: var(--s-sm); }
 .effect-mod-field, .effect-mod-value, .effect-mod-note { width: 100%; }
+
+/* La cellule Valeur se module (comme le formulaire loot de l'admin) : un
+   select de mode + les deux groupes de saisie, le data-value-mode de la
+   cellule montre le groupe actif */
+.effect-mod-value-cell {
+    align-items : center;
+    display     : flex;
+    gap         : var(--s-xs);
+}
+
+.effect-mod-value-cell .effect-mod-value { flex: 1 1 auto; min-width: 0; width: auto; }
+
+.effect-mod-dice {
+    align-items : center;
+    display     : inline-flex;
+    gap         : 2px;
+}
+
+.effect-mod-dice-n { width: 34px; }
+
+.effect-mod-dice-sep { color: var(--c-text-muted); }
+
+.effect-mod-value-cell[data-value-mode="flat"] .effect-mod-dice { display: none; }
+.effect-mod-value-cell[data-value-mode="dice"] .effect-mod-value { display: none; }
 
 .effect-mod-remove {
     color      : var(--c-text-muted);

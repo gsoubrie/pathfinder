@@ -479,3 +479,59 @@
     border-color: var(--c-gold-dark);
     color       : var(--c-gold);
 }
+
+/* Sous-onglets de l'onglet Notes : Personnelles / Communes */
+.notes-subtabs {
+    display      : flex;
+    gap          : var(--s-sm);
+    margin-bottom: var(--s-sm);
+}
+
+.notes-subtab {
+    background   : var(--c-bg-inset);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-full);
+    color        : var(--c-text-muted);
+    cursor       : pointer;
+    font-size    : 12px;
+    padding      : 3px 10px;
+}
+
+.notes-subtab:hover {
+    color: var(--c-gold-light);
+}
+
+.notes-subtab.active {
+    background  : var(--c-gold);
+    border-color: var(--c-gold);
+    color       : var(--c-bg-dark);
+}
+
+/* Mode « Communes » : colonne Auteur toujours visible (5 colonnes) */
+.notes-list.shared .notes-list-head,
+.notes-list.shared .notes-entry {
+    grid-template-columns: 150px 1.2fr 2fr 110px 56px;
+}
+
+.notes-list.shared .notes-head-author {
+    color      : var(--c-text-muted);
+    font-size  : 12px;
+    grid-column: 4;
+}
+
+.notes-list.shared .notes-head-actions {
+    grid-column: 5;
+}
+
+.notes-entry-author {
+    color       : var(--c-text-muted);
+    font-size   : 12px;
+    grid-column : 4;
+    overflow    : hidden;
+    text-overflow: ellipsis;
+    white-space : nowrap;
+}
+
+.notes-list.shared .notes-entry-actions {
+    grid-column: 5;
+}

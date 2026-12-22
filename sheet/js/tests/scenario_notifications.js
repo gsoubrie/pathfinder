@@ -441,6 +441,12 @@ TEST.RUNNER.register( "[NOTIFICATIONS] repos long = notifications-ACTIONS : aucu
         let _character = CONTROLLER.Character.current_character;
         TEST.ASSERT.equal( _character.getHealth().getCurrentHP(), _character.getHealth().getMaxHP(), "✓ « Gains de PV » applique l'effet : PV au max, obtenu : " + _character.getHealth().getCurrentHP() );
         TEST.ASSERT.isNull( _character.getNotes().getContentByUUID( "Système__Gains de PV" ), "La notification acceptée a quitté le domaine" );
+        // Le gain est logué dans le journal PV (entrée « soins », source « Repos long »)
+        let _history = _character.getHealth().getHistoryEntries();
+        TEST.ASSERT.equal( _history.getSize(), 1, "Le ✓ « Gains de PV » devrait loguer une entrée de journal, obtenu : " + _history.getSize() );
+        let _entry = _history.getContent( 0 );
+        TEST.ASSERT.equal( _entry.getType(), "heal", "L'entrée loguée devrait être de type « heal », obtenu : " + _entry.getType() );
+        TEST.ASSERT.equal( _entry.getValue(), 5, "L'entrée devrait porter le gain de 5 PV, obtenu : " + _entry.getValue() );
         let _badge = TEST_notifBadge();
         return TEST.waitCounterValue( _badge, "2" ).then( function () {
             TEST.ASSERT.equal( _badge.getAttribute( "data-number" ), "2", "Badge 2 après acceptation, obtenu : " + _badge.getAttribute( "data-number" ) );

@@ -70,6 +70,8 @@ CHARACTER.Current.prototype = {
     // a local save script
     initWithData: function ( uuid, data ) {
         this.uuid = uuid || SERVICE.STRING.buildUUID();
+        // Notes communes relues depuis Firestore (jamais dans le save)
+        this.shared_notes = [];
         this.addParamForEvents( "param__current_character__uuid", this.uuid );
         if ( data ) {
             this.updateData( data );
@@ -319,6 +321,21 @@ CHARACTER.Current.prototype = {
             case "event__notes__reload_remote":
                 this._reloadRemoteNotes();
                 break;
+            // Notes COMMUNES (sous-onglet « Communes » de l'onglet Notes) :
+            // rechargement + ajout/édition/suppression via Firestore, scoping
+            // au(x) groupe(s) du personnage (admin_groups)
+            case "event__shared_notes__reload":
+                this._reloadSharedNotes();
+                break;
+            case "event__shared_note__add":
+                this._addSharedNote( params );
+                break;
+            case "event__shared_note__edit":
+                this._editSharedNote( params );
+                break;
+            case "event__shared_note__remove":
+                this._removeSharedNote( params );
+                break;
             // Le loot reçu (PNJ à fouiller) : chaque ligne se ramasse par son
             // bouton « Tout » / un raccourci (qty choisie). En groupe la prise passe par
             // le claim serveur (collection loot_claims, transaction) : premier
@@ -345,6 +362,11 @@ CHARACTER.Current.prototype = {
                     let line = entry.getLine( parseInt( line_key, 10 ) );
                     if ( !line ) {
                         return;
+                    }
+                    // Un objet transféré (donné par un autre perso) se prend
+                    // ENTIER : pas de prise partielle sur une ligne "stuff"
+                    if ( entry.getLineStuff( parseInt( line_key, 10 ) ) ) {
+                        qty = line.qty;
                     }
                     qty = Math.min( qty, line.qty );
                     if ( qty <= 0 ) {
@@ -532,7 +554,13 @@ CHARACTER.Current.prototype = {
                         "param__transfer__to_name": to_name || ""
                     } );
                 };
-                REMOTE.Save.transferStuffTo( params[ "param__stuff__to_uuid" ], stuff.getDataToSave() ).then( function ( result ) {
+                // Un objet dont l'identification est en cours (demande envoyée
+                // au MJ, en attente de réponse) ne se donne pas
+                if ( stuff.isIdentifyPending() ) {
+                    notify( false, "pending", params[ "param__stuff__to_name" ] || params[ "param__stuff__to_uuid" ] || "" );
+                    return;
+                }
+                REMOTE.Save.transferStuffTo( params[ "param__stuff__to_uuid" ], stuff.getDataToSave(), this.getNameObject().getValue() ).then( function ( result ) {
                     let _name = result && result.name ? result.name : ( params[ "param__stuff__to_name" ] || params[ "param__stuff__to_uuid" ] );
                     if ( result && result.ok ) {
                         self.stuffs.doActionAfter( "event__stuff__remove", params );
@@ -664,7 +692,20 @@ CHARACTER.Current.prototype = {
                 if ( action ) {
                     switch ( action.kind ) {
                         case "rest_pv_max":
+                            // Le gain est logué dans le journal PV (entrée « soins »,
+                            // source « Repos long ») : les PV sont posés ici, l'entrée
+                            // ne rejoue rien (log seul)
+                            let _pv_gain = this.health.getMaxHP() - this.health.getCurrentHP();
                             this.health.setCurrentHP( this.health.getMaxHP() );
+                            if ( _pv_gain > 0 ) {
+                                this.health.doActionAfter( "event__health_history__add", {
+                                    "param__health_history_entry__data": {
+                                        "value" : _pv_gain,
+                                        "type"  : "heal",
+                                        "source": NOTES.LONG_REST_TITLE
+                                    }
+                                } );
+                            }
                             this.windows.doActionAfterContentChildren( "event__health__current_changed", { "param__current_character__object": this } );
                             break;
                         case "rest_temp_zero":
@@ -1206,8 +1247,135 @@ CHARACTER.Current.prototype = {
     // conservée. Le reste de la feuille non sauvegardée est conservé. La
     // fenêtre Notes affiche le résultat via event__notes__reloaded et
     // event__loot__reloaded.
+    //********************************************  NOTES COMMUNES (shared_notes)  **************************************************//
+    // Les notes communes vivent UNIQUEMENT côté Firestore (jamais dans le
+    // save du personnage) : la feuille ne garde que la liste relue, scopée
+    // aux groupes admin du personnage via admin_groups/{owner}
+    getSharedNotes: function () {
+        return this.shared_notes || [];
+    },
+    // Owner du personnage + noms des groupes admin auxquels il appartient
+    _mySharedContext: function () {
+        let self = this;
+        return REMOTE.Save.fetchDoc( this.uuid ).then( function ( doc ) {
+            let _owner          = doc ? doc.owner : null;
+            let _groups_promise = ( _owner && typeof REMOTE.Save.fetchAdminGroups === "function" ) ? REMOTE.Save.fetchAdminGroups( _owner ) : Promise.resolve( [] );
+            return _groups_promise.then( function ( groups ) {
+                let _self_ids  = ( self.uuid && REMOTE.Save._docIdVariants ) ? REMOTE.Save._docIdVariants( self.uuid ) : ( self.uuid ? [ self.uuid ] : [] );
+                let _my_groups = [];
+                for ( let g = 0, _size_g = groups.length; g < _size_g; g++ ) {
+                    let _ids = groups[ g ].character_ids || [];
+                    for ( let i = 0, _size_i = _ids.length; i < _size_i; i++ ) {
+                        if ( _self_ids.indexOf( String( _ids[ i ] ) ) !== -1 && _my_groups.indexOf( groups[ g ].name ) === -1 ) {
+                            _my_groups.push( groups[ g ].name );
+                        }
+                    }
+                }
+                return { "owner": _owner, "groups": _my_groups };
+            } );
+        } );
+    },
+    // Relit les notes communes des groupes de la feuille, les stocke sur le
+    // personnage et prévient les fenêtres (event__shared_notes__reloaded)
+    _reloadSharedNotes: function () {
+        let self = this;
+        if ( !REMOTE.Save.isConfigured() || typeof REMOTE.Save.listSharedNotes !== "function" ) {
+            self.shared_notes = [];
+            self.windows.doActionAfterContentChildren( "event__shared_notes__reloaded", { "param__shared__status": "offline", "param__shared__notes": [] } );
+            return;
+        }
+        Promise.all( [ self._mySharedContext(), REMOTE.Save.listSharedNotes() ] ).then( function ( results ) {
+            let _ctx  = results[ 0 ];
+            let _all  = results[ 1 ] || [];
+            let _mine = [];
+            for ( let i = 0, _size_i = _all.length; i < _size_i; i++ ) {
+                let _note = _all[ i ];
+                if ( _ctx.owner && _note.owner && _note.owner !== _ctx.owner ) {
+                    continue;
+                }
+                let _note_groups = _note.groups || [];
+                let _hit         = false;
+                for ( let g = 0, _size_g = _note_groups.length; g < _size_g; g++ ) {
+                    if ( _ctx.groups.indexOf( _note_groups[ g ] ) !== -1 ) {
+                        _hit = true;
+                        break;
+                    }
+                }
+                if ( _hit ) {
+                    _mine.push( _note );
+                }
+            }
+            self.shared_notes = _mine;
+            self.windows.doActionAfterContentChildren( "event__shared_notes__reloaded", { "param__shared__status": "ok", "param__shared__notes": _mine } );
+        } );
+    },
+    _addSharedNote: function ( params ) {
+        let self = this;
+        self._mySharedContext().then( function ( ctx ) {
+            return REMOTE.Save.addSharedNote( {
+                "owner"   : ctx.owner,
+                "groups"  : ctx.groups,
+                "category": params[ "param__note__category" ] || "",
+                "title"   : params[ "param__note__title" ] || "",
+                "text"    : params[ "param__note__text" ] || ""
+            } );
+        } ).then( function () {
+            self._reloadSharedNotes();
+        } );
+    },
+    // Édition d'une note commune — DERNIER GAGNE : update() écrase category/title/text
+    _editSharedNote: function ( params ) {
+        let self = this;
+        REMOTE.Save.saveSharedNote( params[ "param__shared_note__id" ], {
+            "category": params[ "param__note__category" ] || "",
+            "title"   : params[ "param__note__title" ] || "",
+            "text"    : params[ "param__note__text" ] || ""
+        } ).then( function () {
+            self._reloadSharedNotes();
+        } );
+    },
+    _removeSharedNote: function ( params ) {
+        let self = this;
+        REMOTE.Save.removeSharedNote( params[ "param__shared_note__id" ] ).then( function () {
+            self._reloadSharedNotes();
+        } );
+    },
+    // Appelé par le listener temps réel du doc Firestore (REMOTE.Save.listenDoc,
+    // posé par le contrôleur) : ne déclenche la relecture (🔄) que si le doc
+    // distant apporte des entrées INCONNUES localement (nouveau uuid de note
+    // ou de loot) — un push local ne relit rien, sinon la fusion écraserait
+    // une édition locale non sauvegardée
+    notifyRemoteDocChanged: function ( doc ) {
+        let _save  = doc && doc.save ? doc.save : {};
+        let _known = {};
+        for ( let i = 0, _size_i = this.notes.getSize(); i < _size_i; i++ ) {
+            _known[ this.notes.getContent( i ).getUUID() ] = true;
+        }
+        for ( let i = 0, _size_i = this.loot.getSize(); i < _size_i; i++ ) {
+            _known[ this.loot.getContent( i ).getUUID() ] = true;
+        }
+        let _arrived      = false;
+        let _remote_notes = _save[ "notes" ] || [];
+        for ( let i = 0, _size_i = _remote_notes.length; i < _size_i; i++ ) {
+            let _uuid = _remote_notes[ i ][ "category" ] + "__" + _remote_notes[ i ][ "title" ];
+            if ( !_known[ _uuid ] ) {
+                _arrived = true;
+            }
+        }
+        let _remote_loot  = _save[ "loot" ] || [];
+        for ( let i = 0, _size_i = _remote_loot.length; i < _size_i; i++ ) {
+            if ( _remote_loot[ i ].uuid && !_known[ _remote_loot[ i ].uuid ] ) {
+                _arrived = true;
+            }
+        }
+        if ( _arrived ) {
+            this.doActionAfter( "event__notes__reload_remote", {} );
+        }
+    },
     _reloadRemoteNotes: function () {
         let self = this;
+        // Le 🔄 relit aussi les notes communes du groupe
+        self._reloadSharedNotes();
         if ( !REMOTE.Save.isConfigured() ) {
             this.windows.doActionAfterContentChildren( "event__notes__reloaded", { "param__notes__status": "offline" } );
             this.windows.doActionAfterContentChildren( "event__loot__reloaded", { "param__loot__status": "offline" } );
@@ -1345,7 +1513,15 @@ CHARACTER.Current.prototype = {
                 // Provenance : le commentaire posé à l'envoi (champ du
                 // drop admin), sinon le nom de l'entrée (PNJ / coffre)
                 let provenance = entry.getComment() || entry.getName() || "";
-                this.stuffs.addStuffQuantity( line.kind, line.item, qty, STUFF.DEFAULT_LOCATION, line.unidentified, provenance );
+                let line_stuff = entry.getLineStuff( index );
+                if ( line_stuff ) {
+                    // Transfert « Donner à… » : l'objet est posé tel quel
+                    // (données complètes sur la ligne), au sac à dos
+                    this.stuffs.addStuffFromData( line_stuff, provenance );
+                }
+                else {
+                    this.stuffs.addStuffQuantity( line.kind, line.item, qty, STUFF.DEFAULT_LOCATION, line.unidentified, provenance );
+                }
             }
         }
         this.stuffs.pushBulkCounters( this );

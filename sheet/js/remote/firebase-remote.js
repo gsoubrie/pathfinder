@@ -275,6 +275,98 @@ REMOTE.Save = (function ( self ) {
         } );
     };
 
+    //********************************************  NOTES COMMUNES (shared_notes)  **************************************************//
+    // Un document par note commune du groupe : { owner, groups, category,
+    // title, text, author, updatedAt }. Lecture/écriture à tout compte
+    // connecté ; le filtrage « membres du groupe » se fait côté feuille
+    // (admin_groups), comme la liste des destinataires « Donner à… ».
+    self.SHARED_NOTES_COLLECTION = "shared_notes";
+
+    // Toutes les notes communes : [ { id, owner, groups, category, title, text, author, updatedAt } ] — [] si refus
+    self.listSharedNotes = function () {
+        return self.whenAuth().then( function ( user ) {
+            if ( !user || !self.ready ) {
+                return [];
+            }
+            return self.db.collection( self.SHARED_NOTES_COLLECTION ).get().then( function ( snap ) {
+                let to_return = [];
+                snap.forEach( function ( doc ) {
+                    let _data = doc.data();
+                    to_return.push( {
+                        "id"       : doc.id,
+                        "owner"    : _data.owner || null,
+                        "groups"   : _data.groups || [],
+                        "category" : _data.category || "",
+                        "title"    : _data.title || "",
+                        "text"     : _data.text || "",
+                        "author"   : _data.author || "",
+                        "updatedAt": _data.updatedAt || null
+                    } );
+                } );
+                return to_return;
+            } );
+        } ).catch( function () {
+            return [];
+        } );
+    };
+
+    // Ajoute une note commune (author = compte connecté, updatedAt serveur)
+    self.addSharedNote = function ( data ) {
+        return self.whenAuth().then( function ( user ) {
+            if ( !user || !self.ready ) {
+                return { "ok": false, "error": "offline" };
+            }
+            let _data = {};
+            let _keys = Object.keys( data || {} );
+            for ( let i = 0, _size_i = _keys.length; i < _size_i; i++ ) {
+                _data[ _keys[ i ] ] = data[ _keys[ i ] ];
+            }
+            _data.author    = user.email || user.uid;
+            _data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+            return self.db.collection( self.SHARED_NOTES_COLLECTION ).add( _data ).then( function ( ref ) {
+                return { "ok": true, "id": ref.id };
+            } );
+        } ).catch( function () {
+            return { "ok": false, "error": "error" };
+        } );
+    };
+
+    // Écrase une note commune — DERNIER GAGNE : update() remplace les champs
+    // donnés (category/title/text), owner/groups du doc sont conservés
+    self.saveSharedNote = function ( note_id, data ) {
+        return self.whenAuth().then( function ( user ) {
+            if ( !user || !self.ready ) {
+                return { "ok": false, "error": "offline" };
+            }
+            let _data = {};
+            let _keys = Object.keys( data || {} );
+            for ( let i = 0, _size_i = _keys.length; i < _size_i; i++ ) {
+                _data[ _keys[ i ] ] = data[ _keys[ i ] ];
+            }
+            _data.author    = user.email || user.uid;
+            _data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+            return self.db.collection( self.SHARED_NOTES_COLLECTION ).doc( note_id ).update( _data ).then( function () {
+                return { "ok": true };
+            } );
+        } ).catch( function () {
+            return { "ok": false, "error": "error" };
+        } );
+    };
+
+    // Supprime une note commune pour tout le groupe
+    self.removeSharedNote = function ( note_id ) {
+        return self.whenAuth().then( function ( user ) {
+            if ( !user || !self.ready ) {
+                return { "ok": false, "error": "offline" };
+            }
+            return self.db.collection( self.SHARED_NOTES_COLLECTION ).doc( note_id ).delete().then( function () {
+                return { "ok": true };
+            } );
+        } ).catch( function () {
+            return { "ok": false, "error": "error" };
+        } );
+    };
+
     //********************************************  SHARING (membres)  **************************************************//
     // Un personnage appartient à un propriétaire (owner) et peut être
     // partagé en écriture à des membres (tableau d'uids). users/{uid} porte
@@ -333,11 +425,17 @@ REMOTE.Save = (function ( self ) {
     // save.stuffs par update() — la règle characters autorise owner, membre
     // ou admin. Résout { ok, name, doc_id } ou { ok:false, error } avec
     // error = "offline" | "notfound" | "denied" | "error"
-    self.transferStuffTo = function ( to_uuid, stuff_data ) {
+    // « Donner à… » : l'objet part en LOOT du destinataire (section
+    // Notifications de sa feuille) — il le voit arriver, peut le PRENDRE
+    // (→ sac à dos, données conservées via le champ "stuff" de la ligne) ou
+    // le REFUSER (✕ nettoyer) ; il n'est jamais posé directement dans son
+    // équipement
+    self.transferStuffTo = function ( to_uuid, stuff_data, from_name ) {
         return self.whenAuth().then( function ( user ) {
             if ( !user || !self.ready ) {
                 return { "ok": false, "error": "offline" };
             }
+            let _entry      = self.buildTransferLootEntry( stuff_data, from_name || "" );
             let _candidates = self._docIdVariants( to_uuid );
             let _try = function ( index ) {
                 if ( index >= _candidates.length ) {
@@ -348,14 +446,16 @@ REMOTE.Save = (function ( self ) {
                     if ( !snap.exists ) {
                         return _try( index + 1 );
                     }
-                    let _doc_data    = snap.data();
-                    let _remote_save = _doc_data.save || {};
-                    _remote_save.stuffs = _remote_save.stuffs || [];
-                    _remote_save.stuffs.push( stuff_data );
+                    let _doc_data     = snap.data();
+                    let _remote_save  = _doc_data.save || {};
+                    _remote_save.loot = _remote_save.loot || [];
+                    _remote_save.loot.push( _entry );
                     return self.db.collection( self.COLLECTION ).doc( _doc_id ).update( {
                         "save"     : _remote_save,
                         "updatedAt": firebase.firestore.FieldValue.serverTimestamp()
                     } ).then( function () {
+                        // Doc de claims (même canal que l'envoi admin de loot)
+                        self.db.collection( "loot_claims" ).doc( _entry.uuid ).set( LOOT.buildClaimsDoc( _entry, 1 ) ).catch( function () {} );
                         console.log( "[REMOTE] transfert OK:", _doc_data.name || _doc_id );
                         return { "ok": true, "name": _doc_data.name || _doc_id, "doc_id": _doc_id };
                     } );
@@ -365,6 +465,69 @@ REMOTE.Save = (function ( self ) {
                 console.warn( "[REMOTE] transfert refusé:", to_uuid, err && err.message ? err.message : err );
                 let _error = err && err.code === "permission-denied" ? "denied" : "error";
                 return { "ok": false, "error": _error };
+            } );
+        } );
+    };
+
+    // Entrée de loot construite pour un transfert joueur → joueur : une seule
+    // ligne portant l'objet ENTIER (champ "stuff" = son save complet, repris
+    // tel quel à la prise côté destinataire)
+    self.buildTransferLootEntry = function ( stuff_data, from_name ) {
+        let coins       = {};
+        let coins_total = {};
+        for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+            coins[ LOOT.COIN_KEYS[ c ] ]       = 0;
+            coins_total[ LOOT.COIN_KEYS[ c ] ] = 0;
+        }
+        let qty = parseInt( stuff_data.quantity, 10 ) || 1;
+        return {
+            "uuid"        : "loot__transfer__" + Date.now() + "__" + Math.floor( Math.random() * 1000000000 ).toString( 36 ),
+            "name"        : "Don de " + ( from_name || "un autre personnage" ),
+            "lines"       : [ {
+                "item"       : stuff_data.value,
+                "qty"        : qty,
+                "qty_total"  : qty,
+                "unidentified": !!stuff_data.unidentified,
+                "kind"       : stuff_data.kind,
+                "stuff"      : stuff_data
+            } ],
+            "coins"       : coins,
+            "coins_total" : coins_total,
+            "note"        : "",
+            "comment"     : from_name ? "Donné par " + from_name : "",
+            "rolls"       : [],
+            "found"       : false
+        };
+    };
+
+    // Listener temps réel sur le doc du personnage : toute écriture DISTANTE
+    // (don d'un membre, loot admin, réponse MJ) appelle on_change( doc_data ) —
+    // la feuille se rafraîchit sans F5. Retourne une promesse de la fonction
+    // de désinscription
+    self.listenDoc = function ( uuid, on_change ) {
+        return self.whenAuth().then( function ( user ) {
+            if ( !user || !self.ready ) {
+                return function () {};
+            }
+            let _candidates = self._docIdVariants( uuid );
+            let _try = function ( index ) {
+                if ( index >= _candidates.length ) {
+                    return Promise.resolve( function () {} );
+                }
+                let _doc_id = _candidates[ index ];
+                return self.db.collection( self.COLLECTION ).doc( _doc_id ).get().then( function ( snap ) {
+                    if ( !snap.exists ) {
+                        return _try( index + 1 );
+                    }
+                    return self.db.collection( self.COLLECTION ).doc( _doc_id ).onSnapshot( function ( snap2 ) {
+                        if ( snap2.exists ) {
+                            on_change( snap2.data() );
+                        }
+                    } );
+                } );
+            };
+            return _try( 0 ).catch( function () {
+                return function () {};
             } );
         } );
     };

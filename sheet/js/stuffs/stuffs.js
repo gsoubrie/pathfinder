@@ -330,6 +330,33 @@ CHARACTER.Stuffs.prototype = {
         return to_return;
     },
     //********************************************  UPDATE DATA   **************************************************//
+    // Ajoute un objet à partir de son save COMPLET (transfert « Donner à… » :
+    // l'objet arrive en loot chez le destinataire et n'est posé tel quel qu'à
+    // la prise — au sac à dos, jamais directement équipé)
+    addStuffFromData: function ( stuff_data, provenance ) {
+        if ( !stuff_data || !stuff_data.value ) {
+            return null;
+        }
+        let added = this.add( new CHARACTER.Stuff(
+            stuff_data.kind,
+            stuff_data.value,
+            stuff_data.quantity,
+            STUFF.DEFAULT_LOCATION,
+            stuff_data.comment || provenance || null,
+            stuff_data.place || null,
+            stuff_data.characteristics || null,
+            null,
+            stuff_data.current_hp !== undefined ? stuff_data.current_hp : null,
+            !!stuff_data.unidentified,
+            this._nextSerialFor( stuff_data.kind, stuff_data.value )
+        ) );
+        if ( added ) {
+            added.setData( "revealed_parts", stuff_data.revealed_parts || [] );
+            added.setData( "identify_pending", !!stuff_data.identify_pending );
+        }
+        return added;
+    },
+
     updateData: function ( data ) {
         if ( !data ) {
             return;

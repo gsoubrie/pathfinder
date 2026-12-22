@@ -106,6 +106,11 @@ COMBAT.parseSignedNumber = function ( text_value ) {
 
 //********************************************  ACTIONS  **************************************************//
 
+// PF2 : trois actions par tour de combat — les effets actifs peuvent en
+// ajouter ; le compteur vit en tête de la zone Actions (mode Combats)
+COMBAT.BASE_ACTIONS_PER_TURN  = 3;
+COMBAT.ACTIONS_PER_TURN_LABEL = "Actions par tour :";
+
 // The sections of the Actions zone, in display order. The key of a line is
 // derived from the scraped traits of its compendium entry (see
 // getActionSectionKey), the hand-written card below only picks WHICH basic

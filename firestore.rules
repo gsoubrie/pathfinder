@@ -89,6 +89,16 @@ service cloud.firestore {
       allow read, write: if request.auth != null;
     }
 
+    // Notes COMMUNES du groupe (sous-onglet « Communes » de l'onglet Notes) :
+    // un document par note { owner, groups, category, title, text, author,
+    // updatedAt } — « dernier gagne » (update écrase). Lecture/écriture à
+    // tout compte connecté (comme identify_requests) : le filtrage
+    // « membres du groupe » se fait côté feuille via admin_groups, comme la
+    // liste des destinataires « Donner à… ».
+    match /shared_notes/{id} {
+      allow read, write: if request.auth != null;
+    }
+
     // Demandes d'identification d'objets magiques « À identifier » (clic du
     // joueur avec le sort « Identification ») : lues et traitées par l'admin
     // (onglet « Identification » d'admin.html, qui révèle l'objet réel dans le
