@@ -24,8 +24,10 @@ CHARACTER.Coins.prototype = {
         this.last_timestamp    = 0;
         // Transient (never saved) : the moved map of the last operation,
         // null when it moved nothing — the window reads it to feed the
-        // user back when an operation is impossible
+        // user back when an operation is impossible ; last_operation_error
+        // carries the specific refusal message (dream world rule, …)
         this.last_operation_moved = null;
+        this.last_operation_error = null;
     },
 
     _zeroCoins: function () {
@@ -102,6 +104,9 @@ CHARACTER.Coins.prototype = {
     getLastOperationMoved: function () {
         return this.last_operation_moved;
     },
+    getLastOperationError: function () {
+        return this.last_operation_error;
+    },
 
     //********************************************  DATA   **************************************************//
     // A coin operation : from -> to, either side may be the outside (gain /
@@ -114,6 +119,15 @@ CHARACTER.Coins.prototype = {
     // signed (negative when the money leaves, positive on a gain)
     applyOperation: function ( from_key, to_key, coins, label ) {
         let outside = STUFF.COIN_OPERATION_OUTSIDE.key;
+        this.last_operation_error = null;
+        // Dream world rule : the vestibule purse can only be SPENT in that
+        // world (towards the outside, against magic items) — never moved to
+        // a real location
+        if ( from_key === STUFF.DREAM_LOCATION && to_key !== outside && to_key !== STUFF.DREAM_LOCATION ) {
+            this.last_operation_moved = null;
+            this.last_operation_error = "Refusé : l'argent du Vestibule des songes ne se dépense que dans le monde des songes (contre des objets magiques) — « Vestibule → Extérieur » autorisé.";
+            return false;
+        }
         let entered = this._zeroCoins();
         for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
             let coin_key = STUFF.COINS[ c ].key;

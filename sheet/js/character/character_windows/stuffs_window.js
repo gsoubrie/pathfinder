@@ -43,7 +43,12 @@ CHARACTER.StuffsWindow.prototype = {
 
         // View state of the window : the journal <details> keeps its
         // open/closed state across the content rebuilds
-        this._coins_journal_open = false;
+        this._coins_journal_open   = false;
+        this._stuffs_journal_open = false;
+        // Refus de sortie du Vestibule des songes (objet non magique) et
+        // retour du « Fin du rêve » : rendus une fois puis consommés
+        this._move_refusal         = null;
+        this._dream_feedback       = null;
         // Dernier retour du clic « À identifier » (envoyé / révélé / refusé)
         this._identify_feedback  = null;
         // Dernier retour du transfert direct « Donner à… » (ok / refus)
@@ -55,9 +60,25 @@ CHARACTER.StuffsWindow.prototype = {
         switch ( event_name ) {
             case "event__stuff__add":
             case "event__stuff__remove":
-            case "event__stuff__equip":
+            case "event__stuff__equip": {
+                let move_refusal = CONTROLLER.Character.current_character.getStuffs().getLastMoveRefusal();
+                if ( move_refusal ) {
+                    this._move_refusal = move_refusal;
+                }
                 this._refreshContent();
                 return;
+            }
+            // « Fin du rêve » : conversion des objets non magiques du
+            // Vestibule en argent (bourse du Vestibule) — feedback + re-rendu
+            case "event__stuff__end_dream": {
+                let count  = parseInt( params[ "param__dream__count" ], 10 ) || 0;
+                let gained = parseInt( params[ "param__dream__gained_pc" ], 10 ) || 0;
+                this._dream_feedback = count
+                    ? "Fin du rêve : " + count + " objet(s) non magique(s) converti(s) en " + gained + " pc — bourse du Vestibule des songes. Les objets magiques restent."
+                    : "Fin du rêve : rien à convertir (que des objets magiques au Vestibule).";
+                this._refreshContent();
+                return;
+            }
             // The location move and the characteristics overrides
             // change the rendering : the whole content rebuilds (a
             // discrete gesture — the quantity typing stays in place, it
@@ -65,6 +86,12 @@ CHARACTER.StuffsWindow.prototype = {
             case "event__stuff__set_location":
             case "event__stuff__edit_characteristics": {
                 CONTROLLER.Character.current_character.doActionAfter( event_name, params );
+                if ( event_name === "event__stuff__set_location" ) {
+                    let move_refusal = CONTROLLER.Character.current_character.getStuffs().getLastMoveRefusal();
+                    if ( move_refusal ) {
+                        this._move_refusal = move_refusal;
+                    }
+                }
                 this._refreshContent();
                 return;
             }
@@ -100,6 +127,7 @@ CHARACTER.StuffsWindow.prototype = {
                         }
                     }
                 }
+                this._refreshJournalList();
                 return;
             }
             case "event__stuff__edit_quantity": {
@@ -107,6 +135,16 @@ CHARACTER.StuffsWindow.prototype = {
                 // The bulk total counts the consumables by unit : it
                 // follows the quantity change in place
                 this._updateBulkTotal();
+                this._refreshJournalList();
+                return;
+            }
+            // The current HP of a piece is not displayed here : only the
+            // journal line follows the gesture
+            case "event__stuff__edit_current_hp":
+                this._refreshJournalList();
+                return;
+            case "event__stuffs_journal__remove_entry": {
+                this._refreshContent();
                 return;
             }
             // The categories only filter the rendering, the window keeps
@@ -122,7 +160,9 @@ CHARACTER.StuffsWindow.prototype = {
             // leaving location) gets a user feedback under the zone title
             case "event__coins__operation": {
                 let coins = CONTROLLER.Character.current_character.getCoins();
-                this._coins_operation_error = coins.getLastOperationMoved() ? null : "Opération impossible — pas assez de pièces à l'emplacement de départ";
+                this._coins_operation_error = coins.getLastOperationMoved()
+                    ? null
+                    : ( coins.getLastOperationError() || "Opération impossible — pas assez de pièces à l'emplacement de départ" );
                 this._refreshContent();
                 return;
             }
@@ -219,6 +259,10 @@ CHARACTER.StuffsWindow.prototype = {
         if ( details ) {
             this._coins_journal_open = details.hasAttribute( "open" );
         }
+        let stuffs_details = this.content_dom_element_target ? SERVICE.DOM.findChildWithCssSelector( this.content_dom_element_target, ".stuffs-journal-details" ) : null;
+        if ( stuffs_details ) {
+            this._stuffs_journal_open = stuffs_details.hasAttribute( "open" );
+        }
         SERVICE.DOM.empty( this.content_dom_element_target );
         this._buildContent();
     },
@@ -234,6 +278,14 @@ CHARACTER.StuffsWindow.prototype = {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-transfer-feedback", "data-ok": this._transfer_feedback.ok ? "1" : "0" }, this._transfer_feedback.text ), this.content_dom_element_target );
             this._transfer_feedback = null;
         }
+        if ( this._move_refusal ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-add-error" }, this._move_refusal ), this.content_dom_element_target );
+            this._move_refusal = null;
+        }
+        if ( this._dream_feedback ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-dream-feedback" }, this._dream_feedback ), this.content_dom_element_target );
+            this._dream_feedback = null;
+        }
         this._buildCoinsZone( this.content_dom_element_target );
         for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
             let location_data = STUFF.LOCATIONS[ l ];
@@ -244,7 +296,21 @@ CHARACTER.StuffsWindow.prototype = {
                 SERVICE.DOM.createElement( "div", { class: "stuffs-section", "data-location": location_data.key } ),
                 this.content_dom_element_target
             );
-            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-section-title" }, location_data.label ), section );
+            let section_title = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-section-title" }, location_data.label ), section );
+            // Le Vestibule des songes porte son bouton « Fin du rêve » :
+            // conversion des objets non magiques en argent (sa bourse)
+            if ( location_data.key === STUFF.DREAM_LOCATION ) {
+                let convertible  = stuffs.getDreamConvertibleCount();
+                let dream_attrs  = {
+                    class  : "stuffs-dream-end",
+                    title  : "Convertir les objets non magiques du Vestibule en argent (bourse du Vestibule) ; les objets magiques restent (droit de passage)",
+                    onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__end_dream',{})"
+                };
+                if ( !convertible ) {
+                    dream_attrs[ "disabled" ] = "disabled";
+                }
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", dream_attrs, "🌙 Fin du rêve (" + convertible + ")" ), section_title );
+            }
             // Refonte cartes : les entrées vivent dans une grille de cartes
             // (plus d'entête de colonnes titrées) ; une section vide
             // n'affiche qu'une ligne pointillée compacte
@@ -269,6 +335,70 @@ CHARACTER.StuffsWindow.prototype = {
                 }
             }
         }
+        this._buildStuffsJournal( this.content_dom_element_target );
+    },
+
+    //********************************************  EQUIPMENT JOURNAL   **************************************************//
+    // Le journal de l'équipement en pied de l'onglet : un <details> replié
+    // (l'état ouvert survit aux re-rendus) listant les gestes sur
+    // l'inventaire du plus récent au plus ancien — ajout, retrait,
+    // modification, don (« Donner à… »), fouille (drop de loot)
+    _buildStuffsJournal: function ( parent ) {
+        let stuffs  = CONTROLLER.Character.current_character.getStuffs();
+        let journal  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-journal" } ), parent );
+
+        let details_attributes = { class: "stuffs-journal-details" };
+        if ( this._stuffs_journal_open ) {
+            details_attributes[ "open" ] = "open";
+        }
+        let details = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "details", details_attributes ), journal );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "summary", { class: "stuffs-journal-title" }, "Journal de l'équipement" ), details );
+
+        let list = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-journal-list" } ), details );
+        this._renderJournalEntries( list, stuffs.getJournalEntries() );
+    },
+
+    // Re-render of the journal list alone (the discrete gestures — comment,
+    // quantity, HP — update it in place, a full rebuild would cost too much)
+    _refreshJournalList: function () {
+        if ( !this.content_dom_element_target ) {
+            return;
+        }
+        let list = SERVICE.DOM.findChildWithCssSelector( this.content_dom_element_target, ".stuffs-journal-list" );
+        if ( list ) {
+            SERVICE.DOM.empty( list );
+            this._renderJournalEntries( list, CONTROLLER.Character.current_character.getStuffs().getJournalEntries() );
+        }
+    },
+
+    _renderJournalEntries: function ( list, entries ) {
+        for ( let i = entries.length - 1; i >= 0; i-- ) {
+            this._buildStuffsJournalEntry( list, entries[ i ] );
+        }
+    },
+
+    _buildStuffsJournalEntry: function ( parent, entry ) {
+        let row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-journal-entry", "data-action": entry.action, "data-entry-uuid": entry.timestamp } ), parent );
+
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-journal-entry-date" }, this._formatJournalDate( entry.timestamp ) ), row );
+
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+            class        : "stuffs-journal-entry-action",
+            "data-action": entry.action,
+            title        : STUFF.getJournalActionLabel( entry.action )
+        }, STUFF.getJournalActionLabel( entry.action ) ), row );
+
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-journal-entry-icon", title: entry.kind && STUFF.getKindData( entry.kind ) ? STUFF.getKindData( entry.kind ).label : "" }, STUFF.ICONS[ entry.kind ] || "" ), row );
+
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-journal-entry-label" }, entry.label ), row );
+
+        // La croix retire l'entrée du journal : l'uuid (timestamp) se lit du
+        // data-attribute au clic, jamais inline
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+            class  : "stuffs-journal-entry-remove",
+            title  : "Retirer cette entrée du journal (l'inventaire reste inchangé)",
+            onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__stuffs_journal__remove_entry',{'param__stuffs_journal_entry__uuid':this.closest('.stuffs-journal-entry').getAttribute('data-entry-uuid')})"
+        }, "×" ), row );
     },
 
     // The bar of the window : the « + » FIRST lands the sheet on the
@@ -377,7 +507,7 @@ CHARACTER.StuffsWindow.prototype = {
 
     _buildCoinsJournalEntry: function ( parent, entry ) {
         let row           = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-entry", "data-location": entry.location, "data-entry-uuid": entry.timestamp } ), parent );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-date" }, this._formatCoinsDate( entry.timestamp ) ), row );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-date" }, this._formatJournalDate( entry.timestamp ) ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-icon", title: STUFF.getCoinsLocationLabel( entry.location ) }, STUFF.getCoinsLocationIcon( entry.location ) ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-amount" }, STUFF.formatCoinsDelta( entry.coins ) ), row );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-entry-label" }, entry.label ), row );
@@ -391,7 +521,7 @@ CHARACTER.StuffsWindow.prototype = {
     },
 
     // JJ/MM HH:MM
-    _formatCoinsDate: function ( timestamp ) {
+    _formatJournalDate: function ( timestamp ) {
         let date = new Date( timestamp );
         let pad  = function ( nb ) { return ( nb < 10 ? "0" : "" ) + nb; };
         return pad( date.getDate() ) + "/" + pad( date.getMonth() + 1 ) + " " + pad( date.getHours() ) + ":" + pad( date.getMinutes() );
@@ -409,6 +539,16 @@ CHARACTER.StuffsWindow.prototype = {
         for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
             let location_data = STUFF.LOCATIONS[ l ];
             this._buildLocationFilter( location_filters, location_data.key, location_data.label, stuffs.getStuffsByLocation( location_data.key ).length );
+        }
+        // Le 🔄 de l'onglet Équipement : relit les notifications (et donc les
+        // réponses du MJ aux demandes d'identification), même canal que le 🔄
+        // de l'onglet Notifications — visible dès que Firestore est configuré
+        if ( REMOTE.Save.isConfigured() ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class  : "stuffs-refresh notes-loot-icon-btn",
+                title  : NOTES.RELOAD_ALL_TITLE,
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__notes__reload_remote',{})"
+            }, "🔄" ), add_bar );
         }
         // La jauge visuelle de l'encombrement vit à droite de la barre :
         // un range en lecture seule (pointer-events none en CSS), borné à
@@ -679,7 +819,9 @@ CHARACTER.StuffsWindow.prototype = {
             let revealed = stuff.revealed_parts || [];
             let all      = name_parts.bonuses || [];
             parts        = all.filter( function ( p ) { return revealed.indexOf( p ) !== -1; } );
-            if ( !parts.length ) {
+            // l'objet lui-même révélé mais aucune rune : la box porte « … »
+            let object_revealed = revealed.indexOf( name_parts.item ) !== -1;
+            if ( !parts.length && !object_revealed ) {
                 return;
             }
             if ( all.some( function ( p ) { return revealed.indexOf( p ) === -1; } ) ) {

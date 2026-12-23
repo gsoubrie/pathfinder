@@ -13,21 +13,46 @@ CHARACTER.Stuffs.prototype = {
         this.initCounter( "bulk" );
         this.initCounter( GS.OBJECT.COUNTER_V2_CONST.TYPE.WARNINGS );
         this.initCounter( GS.OBJECT.COUNTER_V2_CONST.TYPE.ERRORS );
+        // The equipment journal : append-only lines { timestamp, action,
+        // kind, value, label } recording every gesture on the inventory
+        // (add, remove, edit, gift, loot pickup) — saved data, never
+        // replayed, same contract as the coins journal
+        this.journal                = [];
+        this.last_journal_timestamp = 0;
+        // Transient (never saved) : the refusal message of the last blocked
+        // move out of the dream world — the window reads it once to feed back
+        this.last_move_refusal      = null;
     },
     //********************************************  EVENT LISTENER  **************************************************//
     doActionAfter: function ( event_name, params ) {
         switch ( event_name ) {
             case "event__stuff__add": {
                 this.addStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__location" ], params[ "param__stuff__comment" ], params[ "param__stuff__place" ], params[ "param__stuff__unidentified" ] );
+                let add_location = STUFF.getLocationData( params[ "param__stuff__location" ] ) ? params[ "param__stuff__location" ] : STUFF.DEFAULT_LOCATION;
+                this._addJournalEntry( "add", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Ajout : " + params[ "param__stuff__value" ] + " → " + STUFF.getLocationData( add_location ).label );
                 return;
             }
             case "event__stuff__remove": {
+                // A gift (« Donner à… ») rides the same remove with the
+                // recipient name on the plat : it journals as a « Don »
+                let to_name = params[ "param__stuff__to_name" ] || "";
+                if ( to_name ) {
+                    this._addJournalEntry( "transfer", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Donné à " + to_name + " : " + params[ "param__stuff__value" ] );
+                }
+                else {
+                    this._addJournalEntry( "remove", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Retrait : " + params[ "param__stuff__value" ] );
+                }
                 let removed_stuff = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( removed_stuff ) {
                     this.removeContent( removed_stuff.getUUID(), null, true );
                 }
                 return;
             }
+            // A journal line is removed : the inventory is saved data, never
+            // replayed from the journal — the log is only amputated
+            case "event__stuffs_journal__remove_entry":
+                this.removeJournalEntry( params[ "param__stuffs_journal_entry__uuid" ] );
+                return;
             // The location of an entry moves it between the sections, the
             // place free text describes where a stored stuff sits, the
             // comment is edited in place, the quantity and the
@@ -38,7 +63,13 @@ CHARACTER.Stuffs.prototype = {
             // the piece on the same case, a two-handed weapon takes both
             // hands and sends the shield back)
             case "event__stuff__equip": {
+                let equip_entry = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
+                // Dream world rule : only magic items have a right of passage
+                if ( equip_entry && !this._canLeaveDreamWorld( equip_entry ) ) {
+                    return;
+                }
                 this.equipStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
+                this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Équipé : " + params[ "param__stuff__value" ] );
                 return;
             }
             case "event__stuff__set_location":
@@ -51,36 +82,51 @@ CHARACTER.Stuffs.prototype = {
                 let entry = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( entry ) {
                     if ( event_name === "event__stuff__set_location" ) {
+                        // Dream world rule : a non-magic item of the vestibule
+                        // stays there (converted to coins at the end of the
+                        // dream) — only magic items have a right of passage
+                        if ( params[ "param__stuff__location" ] !== STUFF.DREAM_LOCATION && !this._canLeaveDreamWorld( entry ) ) {
+                            return;
+                        }
                         entry.setData( "location", params[ "param__stuff__location" ] );
                         if ( params[ "param__stuff__location" ] === "equipped" ) {
                             this._resolveEquipConflicts( entry );
                         }
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Déplacé : " + params[ "param__stuff__value" ] + " → " + STUFF.getLocationData( params[ "param__stuff__location" ] ).label );
                     }
                     else if ( event_name === "event__stuff__edit_place" ) {
                         entry.setData( "place", params[ "param__stuff__place" ] );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Lieu : " + params[ "param__stuff__value" ] + " — " + ( params[ "param__stuff__place" ] || "(vide)" ) );
                     }
                     else if ( event_name === "event__stuff__edit_comment" ) {
                         entry.setData( "comment", params[ "param__stuff__comment" ] );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Commentaire : " + params[ "param__stuff__value" ] + ( params[ "param__stuff__comment" ] ? " — « " + params[ "param__stuff__comment" ] + " »" : " — vidé" ) );
                     }
                     else if ( event_name === "event__stuff__edit_characteristics" ) {
                         entry.setData( "characteristics", params[ "param__stuff__characteristics" ] );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Caractéristiques modifiées : " + params[ "param__stuff__value" ] );
                     }
                     else if ( event_name === "event__stuff__set_slot" ) {
                         entry.setSlot( params[ "param__stuff__slot" ] );
                         this._resolveEquipConflicts( entry );
+                        let slot_data = STUFF.getSlotData( params[ "param__stuff__slot" ] );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Emplacement : " + params[ "param__stuff__value" ] + " — " + ( slot_data ? slot_data.label : params[ "param__stuff__slot" ] ) );
                     }
                     else if ( event_name === "event__stuff__edit_current_hp" ) {
                         // The −/+ buttons of the Combat schema send a
                         // delta, the edit popup sends an absolute value
                         if ( params[ "param__delta" ] !== undefined ) {
                             entry.setCurrentHp( entry.getCurrentHp() + parseInt( params[ "param__delta" ], 10 ) );
+                            this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "PV : " + params[ "param__stuff__value" ] + " (" + ( parseInt( params[ "param__delta" ], 10 ) >= 0 ? "+" : "" ) + parseInt( params[ "param__delta" ], 10 ) + ")" );
                         }
                         else {
                             entry.setCurrentHp( params[ "param__stuff__current_hp" ] );
+                            this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "PV : " + params[ "param__stuff__value" ] + " → " + entry.getCurrentHp() );
                         }
                     }
                     else {
                         entry.setData( "quantity", params[ "param__stuff__quantity" ] );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Quantité : " + params[ "param__stuff__value" ] + " × " + entry.quantity );
                     }
                 }
                 return;
@@ -99,6 +145,76 @@ CHARACTER.Stuffs.prototype = {
             }
         }
         return to_return;
+    },
+    getJournalEntries: function () {
+        return this.journal;
+    },
+    removeJournalEntry: function ( entry_uuid ) {
+        let timestamp = parseInt( entry_uuid, 10 );
+        for ( let i = 0, _size_i = this.journal.length; i < _size_i; i++ ) {
+            if ( this.journal[ i ].timestamp === timestamp ) {
+                this.journal.splice( i, 1 );
+                return;
+            }
+        }
+    },
+    // Appends one line to the equipment journal : the inventory entries are
+    // saved data, the journal only records the gesture (never replayed)
+    _addJournalEntry: function ( action, kind, value, label ) {
+        let now = new Date().getTime();
+        this.last_journal_timestamp = Math.max( now, this.last_journal_timestamp + 1 );
+        this.journal.push( {
+            "timestamp": this.last_journal_timestamp,
+            "action"   : action,
+            "kind"     : kind || "",
+            "value"    : value || "",
+            "label"    : label || ""
+        } );
+    },
+    setData: function ( key, value ) {
+        switch ( key ) {
+            case "journal":
+                this.journal                = Array.isArray( value ) ? value : [];
+                this.last_journal_timestamp = 0;
+                for ( let i = 0, _size_i = this.journal.length; i < _size_i; i++ ) {
+                    this.last_journal_timestamp = Math.max( this.last_journal_timestamp, this.journal[ i ].timestamp || 0 );
+                }
+                break;
+            default:
+                console.warn( "[IGNORED DATA]", key, value );
+        }
+    },
+    getLastMoveRefusal: function () {
+        let to_return           = this.last_move_refusal;
+        this.last_move_refusal  = null;
+        return to_return;
+    },
+    // Dream world : a stuff locked in the vestibule leaves it only when it is
+    // magic (right of passage) ; the refusal message rides the transient
+    _canLeaveDreamWorld: function ( entry ) {
+        if ( entry.location !== STUFF.DREAM_LOCATION ) {
+            return true;
+        }
+        if ( STUFF.canLeaveDreamWorld( entry.value ) ) {
+            return true;
+        }
+        this.last_move_refusal = "Refusé : « " + entry.value + " » n'est pas magique — il reste dans le Vestibule des songes (converti en argent à la fin du rêve). Seuls les objets magiques ont un droit de passage.";
+        return false;
+    },
+    // The vestibule entries, and the count of the non-magic ones (converted
+    // to coins at the « Fin du rêve »)
+    getDreamEntries: function () {
+        return this.getStuffsByLocation( STUFF.DREAM_LOCATION );
+    },
+    getDreamConvertibleCount: function () {
+        let entries = this.getDreamEntries();
+        let count   = 0;
+        for ( let i = 0, _size_i = entries.length; i < _size_i; i++ ) {
+            if ( !STUFF.canLeaveDreamWorld( entries[ i ].value ) ) {
+                count++;
+            }
+        }
+        return count;
     },
     //********************************************  DATA   **************************************************//
     // The uuid of an entry address : kind__value for the canonical entry,
@@ -257,7 +373,8 @@ CHARACTER.Stuffs.prototype = {
         if ( isNaN( parsed ) || parsed <= 0 ) {
             return;
         }
-        let target_location = location || STUFF.DEFAULT_LOCATION;
+        let target_location = STUFF.getLocationData( location ) ? location : STUFF.DEFAULT_LOCATION;
+        this._addJournalEntry( "loot", kind, value, "Fouille : " + parsed + "× " + value + ( comment ? " (" + comment + ")" : "" ) + ( target_location !== STUFF.DEFAULT_LOCATION ? " → " + STUFF.getLocationData( target_location ).label : "" ) );
         // A light (bulk < 1), non-equipped item stacks its whole quantity
         // on a single entry ; anything else lands as N DISTINCT entries,
         // one per unit, each quantity 1 (retour utilisateur 2026-12-16)
@@ -322,26 +439,31 @@ CHARACTER.Stuffs.prototype = {
     },
     //********************************************  SAVE   **************************************************//
     getDataToSave: function () {
-        let to_return          = {};
-        to_return[ "stuffs" ] = [];
+        let to_return              = {};
+        to_return[ "stuffs" ]      = [];
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
             to_return[ "stuffs" ].push( this.getContent( i ).getDataToSave() );
         }
+        to_return[ "stuffs_journal" ] = this.journal;
         return to_return;
     },
     //********************************************  UPDATE DATA   **************************************************//
     // Ajoute un objet à partir de son save COMPLET (transfert « Donner à… » :
     // l'objet arrive en loot chez le destinataire et n'est posé tel quel qu'à
     // la prise — au sac à dos, jamais directement équipé)
-    addStuffFromData: function ( stuff_data, provenance ) {
+    addStuffFromData: function ( stuff_data, provenance, location ) {
         if ( !stuff_data || !stuff_data.value ) {
             return null;
         }
+        let target_location = STUFF.getLocationData( location ) ? location : STUFF.DEFAULT_LOCATION;
+        // A whole object received as a loot line (« Don de <donneur> » pris
+        // dans les Notifications) : journaled as a pickup too
+        this._addJournalEntry( "loot", stuff_data.kind, stuff_data.value, "Reçu : " + stuff_data.value + ( provenance ? " (" + provenance + ")" : "" ) + ( target_location !== STUFF.DEFAULT_LOCATION ? " → " + STUFF.getLocationData( target_location ).label : "" ) );
         let added = this.add( new CHARACTER.Stuff(
             stuff_data.kind,
             stuff_data.value,
             stuff_data.quantity,
-            STUFF.DEFAULT_LOCATION,
+            target_location,
             stuff_data.comment || provenance || null,
             stuff_data.place || null,
             stuff_data.characteristics || null,

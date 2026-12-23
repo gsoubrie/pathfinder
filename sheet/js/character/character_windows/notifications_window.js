@@ -361,6 +361,14 @@ CHARACTER.NotificationsWindow.prototype = {
         let card = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-card", "data-uuid": entry.getUUID() } ), parent );
         let head = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-card-head" } ), card );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-card-name" }, LOOT.CARD_PREFIX + entry.getName() ), head );
+        // Traits du loot (« onirique »…) : affichés comme des traits normaux,
+        // juste leur nom
+        let _traits = entry.getTraits();
+        if ( _traits.length ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class : "notes-loot-card-dest"
+            }, _traits.join( ", " ) ), head );
+        }
         if ( entry.getNote() ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-card-note" }, entry.getNote() ), head );
         }

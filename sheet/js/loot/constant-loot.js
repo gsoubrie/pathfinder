@@ -24,6 +24,84 @@ LOOT.COIN_KEYS = [ "pp", "po", "pa", "pc" ];
 //                                 " / " is given instead (simple name, coin ok)
 // The name is FREE TEXT (the admin can write anything); " / " inside a line
 // now means "fallback", it can no longer appear in an item name.
+// Traits de loot (« onirique »…) : liste des traits DISPONIBLES posables au
+// tirage (UI = chips dans « Générer un lot »). Un trait peut mapper une
+// location : à la prise, les objets atterrissent à cette location et l'argent
+// dans sa bourse. Sans trait mappé = inventaire normal (sac à dos / bourse).
+LOOT.TRAITS = [
+    { "key": "onirique", "label": "🌙 Onirique — Vestibule des songes", "location": "dream_vestibule" }
+];
+
+// compat : ancienne carte destination (clé → label / location)
+LOOT.DESTINATIONS = LOOT.TRAITS.map( function ( t ) { return { "key": t.key, "label": t.label }; } );
+LOOT.DESTINATION_LOCATIONS = {};
+LOOT.TRAITS.forEach( function ( t ) { if ( t.location ) { LOOT.DESTINATION_LOCATIONS[ t.key ] = t.location; } } );
+
+LOOT.destinationLabel = function ( key ) {
+    for ( let i = 0, _size_i = LOOT.TRAITS.length; i < _size_i; i++ ) {
+        if ( LOOT.TRAITS[ i ].key === key ) {
+            return LOOT.TRAITS[ i ].label;
+        }
+    }
+    return "";
+};
+
+// The stuff location a trait key maps to, null = default inventory
+LOOT.destinationLocation = function ( key ) {
+    return LOOT.DESTINATION_LOCATIONS[ key ] || null;
+};
+
+// The location a LIST of traits maps to (first trait with a mapping wins),
+// null = default inventory
+LOOT.traitsLocation = function ( traits ) {
+    let list = traits || [];
+    for ( let i = 0, _size_i = list.length; i < _size_i; i++ ) {
+        let loc = LOOT.destinationLocation( list[ i ] );
+        if ( loc ) {
+            return loc;
+        }
+    }
+    return null;
+};
+
+// The first trait of the list carrying a location mapping, "" if none
+LOOT.firstMappedTrait = function ( traits ) {
+    let list = traits || [];
+    for ( let i = 0, _size_i = list.length; i < _size_i; i++ ) {
+        if ( LOOT.destinationLocation( list[ i ] ) ) {
+            return list[ i ];
+        }
+    }
+    return "";
+};
+
+// A rolled entry that gives NOTHING (no line with qty > 0, no coin) :
+// nothing may be sent to the player, the drop button stays greyed out
+LOOT.isEmptyEntry = function ( entry ) {
+    if ( !entry ) {
+        return true;
+    }
+    let has_line = ( entry.lines || [] ).some( function ( l ) { return ( parseInt( l.qty, 10 ) || 0 ) > 0; } );
+    if ( has_line ) {
+        return false;
+    }
+    let coins = entry.coins || {};
+    for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {
+        if ( ( parseInt( coins[ LOOT.COIN_KEYS[ c ] ], 10 ) || 0 ) > 0 ) {
+            return false;
+        }
+    }
+    return true;
+};
+
+// Normalise the traits argument of buildLootEntry (array or single string)
+LOOT.normalizeTraits = function ( traits ) {
+    if ( typeof traits === "string" ) {
+        return traits ? [ traits ] : [];
+    }
+    return ( traits || [] ).slice();
+};
+
 LOOT.parseLootLine = function ( text ) {
     let to_return = { "pct": 0, "dice": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "alternatives": [] };
     let rest      = String( text || "" ).trim();
@@ -408,11 +486,11 @@ LOOT.resolveTemplate = function ( template, all_templates ) {
 // result   = { name, lines: [{ item, qty }], coins, note, rolls: [detail strings] }
 LOOT.rollTemplate = function ( template ) {
     let result = {
-        "name" : template.name,
-        "lines": [],
-        "coins": {},
-        "note" : template.note || "",
-        "rolls": []
+        "name"       : template.name,
+        "lines"      : [],
+        "coins"      : {},
+        "note"       : template.note || "",
+        "rolls"      : []
     };
     if ( template.inherited_names && template.inherited_names.length ) {
         result.rolls.push( "hérite de " + template.inherited_names.join( ", " ) );
@@ -516,7 +594,11 @@ LOOT.correlateLine = function ( line ) {
 // The entry pushed into save.loot of each checked character: one entry per
 // roll, the uuid makes it unique (no dedup — each send is a new corpse).
 // qty = remaining (pickable), qty_total = rolled total; same for the coins.
-LOOT.buildLootEntry = function ( result, comment ) {
+// traits = liste de traits posés AU TIRAGE (« Générer un lot »), ex.
+// ["onirique"] : où l'entrée entière part à la prise côté joueur
+// (un string seul est accepté pour compat, ex. "onirique")
+LOOT.buildLootEntry = function ( result, comment, traits ) {
+    let trait_list = LOOT.normalizeTraits( traits );
     let lines = [];
     for ( let i = 0, _size_i = result.lines.length; i < _size_i; i++ ) {
         lines.push( LOOT.correlateLine( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": LOOT.effectiveUnidentified( result.lines[ i ].item, result.lines[ i ].unidentified ) } ) );
@@ -533,6 +615,10 @@ LOOT.buildLootEntry = function ( result, comment ) {
         "coins"       : coins,
         "coins_total" : coins_total,
         "note"        : result.note || "",
+        // traits posés au tirage + destination dérivée (compat anciens saves :
+        // premier trait mappé, vide = inventaire normal)
+        "traits"      : trait_list,
+        "destination" : LOOT.firstMappedTrait( trait_list ),
         // Provenance stampée à l'envoi (champ « commentaire » du drop admin) :
         // posée sur le COMMENTAIRE de l'objet à la prise ; vide = nom de l'entrée
         "comment"     : comment ? String( comment ) : "",
@@ -710,7 +796,7 @@ LOOT.TEMPLATES_EMPTY             = "Aucun template pour le moment.";
 LOOT.COUNT_TITLE                 = "Utiliser ce template N fois à l'envoi (un tirage indépendant par utilisation)";
 LOOT.SEND_TITLE                  = "Envoyer aux personnages cochés de l'onglet Administration";
 LOOT.SEND_LABEL                  = "Envoyer le loot";
-LOOT.JOURNAL_TITLE               = "Derniers tirages — faits UNE FOIS à l'envoi, partagés par tous les destinataires";
+LOOT.JOURNAL_TITLE               = "Derniers tirages";
 LOOT.JOURNAL_EMPTY               = "Aucun envoi pour le moment.";
 LOOT.SELECTED_LABEL              = "Personnages cochés (onglet Administration) : ";
 LOOT.ERROR_NO_TEMPLATE           = "Cochez au moins un template.";

@@ -569,6 +569,11 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 
 .loot-tpl-edit, .loot-tpl-remove { flex-shrink: 0; }
 
+/* Badge de destination « onirique » dans la liste des templates */
+.loot-tpl-dest {
+    color: var(--c-gold, #C9A227);
+}
+
 .loot-journal-entry {
     align-items: baseline;
     flex-wrap  : wrap;
@@ -596,6 +601,37 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     gap         : 4px;
     user-select : none;
 }
+
+/* Traits du lot (« Générer un lot ») : chips texte + popup d'ajout */
+.loot-traits-row {
+    align-items : center;
+    display     : flex;
+    flex-wrap   : wrap;
+    gap         : var(--s-sm);
+}
+.loot-traits-label { color: var(--c-text-muted); font-size: 12px; }
+.loot-traits-chips { display: inline-flex; flex-wrap: wrap; gap: var(--s-xs); }
+.loot-trait-chip {
+    align-items   : center;
+    background    : var(--c-bg-inset);
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-md);
+    color         : var(--c-text);
+    display       : inline-flex;
+    font-size     : 12px;
+    gap           : 6px;
+    padding       : 3px 6px 3px 10px;
+}
+.loot-trait-remove {
+    background    : none;
+    border        : none;
+    color         : var(--c-text-muted);
+    cursor        : pointer;
+    font-size     : 12px;
+    padding       : 0 2px;
+}
+.loot-trait-remove:hover { color: var(--c-gold-light); }
+.loot-trait-popup-panel { width: min(420px, 92vw); }
 
 .identify-list {
     display       : flex;
@@ -630,6 +666,12 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 
 .identify-part input { margin: 0; }
+
+/* la 1re case = l'objet lui-même (son nom), pas une rune : repérée en doré */
+.identify-part.identify-part--object {
+    border-color : var(--c-gold, #C9A227);
+    color        : var(--c-gold, #C9A227);
+}
 
 /* rune déjà révélée (révélation partielle précédente) : cochée et verrouillée */
 .identify-part.already-revealed {
@@ -750,6 +792,23 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 .loot-form-line--legacy .loot-line-syntax { font-style: italic; }
 
+/* bloc « coller une configuration texte » du formulaire de template */
+.loot-import { margin-top: var(--s-md); }
+.loot-import summary {
+    cursor        : pointer;
+    color         : var(--c-text-muted);
+    font-size     : 12px;
+    margin-bottom : var(--s-sm);
+}
+.loot-import summary:hover { color: var(--c-gold); }
+.loot-import textarea {
+    width      : 100%;
+    font-size  : 12px;
+    font-family: monospace;
+    resize     : vertical;
+}
+.loot-import .field textarea { padding-top: 16px; }
+
 /* ============================ LOOT PICKER (selecteur d'objets du loot) ============================ */
 .loot-picker-overlay {
     position         : fixed;
@@ -759,6 +818,27 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     display          : flex;
     align-items      : center;
     justify-content  : center;
+}
+/* Popup du formulaire de template de loot (nouveau / édition / clone) */
+.loot-tpl-overlay {
+    position         : fixed;
+    inset            : 0;
+    z-index          : 1000;
+    background       : rgba(13, 6, 4, 0.82);
+    display          : flex;
+    align-items      : flex-start;
+    justify-content  : center;
+    overflow-y       : auto;
+    padding          : 4vh 0;
+}
+.loot-tpl-popup-panel {
+    width          : min(880px, 94vw);
+    max-height     : 92vh;
+    overflow-y     : auto;
+    background     : var(--g-card);
+    border         : 1px solid var(--c-gold-dark);
+    border-radius  : var(--r-lg);
+    padding        : var(--s-lg) var(--s-lg) var(--s-md);
 }
 .loot-picker {
     width          : min(880px, 94vw);

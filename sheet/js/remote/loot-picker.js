@@ -14,6 +14,9 @@ var LOOTPICKER = (function () {
     let on_pick        = null;
     let picker_mode    = "item";    // "item" | "rune"
     let state          = null;
+    // dernier état connu PAR MODE : rouvrir le picker ne perd plus les filtres
+    // (puce de type, tags posés, cases Magique/Consommable, niveau/prix/tri)
+    let last_state     = { "item": null, "rune": null };
     let current_list   = [];
     let rendered_count = 0;
     let treasure_set   = {};
@@ -431,24 +434,36 @@ var LOOTPICKER = (function () {
         if ( !overlay ) {
             _buildOverlay();
         }
-        state = {
+        // état restauré du dernier usage de ce mode, sinon état neuf
+        state = last_state[ picker_mode ] ? JSON.parse( JSON.stringify( last_state[ picker_mode ] ) ) : {
             "kind": picker_mode === "rune" ? "rune" : "all",
             "filters": [], "magic": false, "consumable": false,
             "level": "all", "price": "all", "sort": "name"
         };
+        if ( picker_mode === "rune" ) {
+            state.kind = "rune";
+        }
         overlay.querySelector( ".loot-picker-title" ).textContent =
             ( picker_mode === "rune" ? "Choisir une rune" : "Choisir un objet" ) + ( options.titleSuffix || "" );
-        overlay.querySelector( ".lp-q" ).value = "";
-        overlay.querySelector( "#lp-f-magic" ).checked      = false;
-        overlay.querySelector( "#lp-f-consumable" ).checked = false;
-        overlay.querySelector( ".lp-f-level" ).value  = "all";
-        overlay.querySelector( ".lp-f-price" ).value = "all";
-        overlay.querySelector( ".lp-f-sort" ).value   = "name";
+        _syncInputsFromState();
         overlay.style.display = "flex";
         _renderAll();
         overlay.querySelector( ".lp-q" ).focus();
     }
+    // recopie l'état courant dans les contrôles du DOM (puces/tags rendus par
+    // _renderAll, le reste ici)
+    function _syncInputsFromState() {
+        overlay.querySelector( ".lp-q" ).value = "";
+        overlay.querySelector( "#lp-f-magic" ).checked      = !!state.magic;
+        overlay.querySelector( "#lp-f-consumable" ).checked = !!state.consumable;
+        overlay.querySelector( ".lp-f-level" ).value  = state.level || "all";
+        overlay.querySelector( ".lp-f-price" ).value  = state.price || "all";
+        overlay.querySelector( ".lp-f-sort" ).value   = state.sort  || "name";
+    }
     function close() {
+        if ( state ) {
+            last_state[ picker_mode ] = JSON.parse( JSON.stringify( state ) );
+        }
         if ( overlay ) {
             overlay.style.display = "none";
         }
@@ -457,6 +472,8 @@ var LOOTPICKER = (function () {
 
     return {
         "open": open,
-        "close": close
+        "close": close,
+        // oublie les filtres mémorisés (par mode) — prochaine ouverture = état neuf
+        "resetState": function () { last_state = { "item": null, "rune": null }; }
     };
 })();

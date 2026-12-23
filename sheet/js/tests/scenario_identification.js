@@ -775,3 +775,36 @@ TEST.RUNNER.register( "[IDENTIFY] objet nommé (artefact) non identifié = nom �
         TEST.ASSERT.isNull( _card.querySelector( ".stuffs-entry-trait--unidentified" ), "Révélé : plus de puce « À identifier »" );
     } );
 } );
+
+TEST.RUNNER.register( "[IDENTIFY] révélation de « l'objet lui-même » (case Objet du MJ) : le vrai nom s'affiche, les runes restent masquées", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": "Arc du tueur de soleil (Absorption d'énergie, Absorption d'énergie supérieure)", "param__stuff__unidentified": true } );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _st = _character.getStuffs().getContentByUUID( "weapon__Arc du tueur de soleil (Absorption d'énergie, Absorption d'énergie supérieure)" );
+        TEST.ASSERT.notNull( _st, "L'entrée existe" );
+        if ( !_st ) { return; }
+        TEST.ASSERT.equal( _st.getCardName(), "Arc", "Non identifié : nom tronqué, obtenu : " + _st.getCardName() );
+        // Le MJ coche la case « Objet » (data-part = nom réel de l'objet)
+        _st.setData( "revealed_parts", [ "Arc du tueur de soleil" ] );
+        TEST.ASSERT.equal( _st.getCardName(), "Arc du tueur de soleil", "Objet révélé : le vrai nom de base s'affiche, obtenu : " + _st.getCardName() );
+        TEST.ASSERT.equal( _st.getDisplayName(), "Arc du tueur de soleil (…)", "Objet révélé sans les runes : nom réel + « (…) », obtenu : " + _st.getDisplayName() );
+        TEST.ASSERT.ok( _st.isUnidentified(), "Toujours « À identifier » tant que les runes ne sont pas révélées" );
+        _character.doActionAfter( "click_on__window_navigation__done", { "window_name": CHARACTER.StuffsWindow.NAME } );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_identifyCard( "Arc du tueur de soleil (Absorption d'énergie, Absorption d'énergie supérieure)" );
+        TEST.ASSERT.notNull( _card, "La carte existe" );
+        if ( !_card ) { return; }
+        TEST.ASSERT.equal( _card.querySelector( ".stuffs-entry-value" ).textContent, "Arc du tueur de soleil", "La carte affiche le vrai nom de l'objet révélé, obtenu : " + _card.querySelector( ".stuffs-entry-value" ).textContent );
+        TEST.ASSERT.ok( _card.querySelector( ".stuffs-entry-trait--unidentified" ), "La puce « À identifier » reste (runes non révélées)" );
+        let _rchips = _card.querySelectorAll( ".stuffs-entry-rune" );
+        let _runes  = [];
+        for ( let i = 0; i < _rchips.length; i++ ) { _runes.push( _rchips[ i ].textContent ); }
+        TEST.ASSERT.equal( _runes.join( "," ), "…", "Seule la chip « … » : aucune rune révélée, obtenues : " + _runes.join( "," ) );
+    } );
+} );

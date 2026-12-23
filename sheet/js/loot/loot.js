@@ -48,6 +48,11 @@ CHARACTER.Loot.prototype = {
             this.coins[ coin_key ]       = remaining;
         }
         this.note         = data.note || "";
+        // Traits de loot (« onirique »…) posés AU TIRAGE (« Générer un lot ») :
+        // disent dans quel espace part le loot à la prise. Compat vieux saves :
+        // un champ destination seul devient un trait unique
+        this.traits       = Array.isArray( data.traits ) ? data.traits.slice()
+                          : ( data.destination ? [ data.destination ] : [] );
         // Provenance posée à l'envoi (champ commentaire du drop admin),
         // sinon le nom de l'entrée sert de provenance à la prise
         this.comment      = data.comment || "";
@@ -67,6 +72,18 @@ CHARACTER.Loot.prototype = {
     },
     getComment: function () {
         return this.comment;
+    },
+    // Traits of the entry (« onirique »…) : [] = normal inventory
+    getTraits: function () {
+        return this.traits.slice();
+    },
+    // Compat : premier trait mappé sur une location, "" = normal inventory
+    getDestination: function () {
+        return LOOT.firstMappedTrait( this.traits );
+    },
+    // The stuff location the traits map to, null = sac à dos / bourse
+    getDestinationLocation: function () {
+        return LOOT.traitsLocation( this.traits );
     },
     getLines: function () {
         return this.lines;
@@ -208,7 +225,9 @@ CHARACTER.Loot.prototype = {
             "note"        : this.note,
             "comment"     : this.comment,
             "rolls"       : this.rolls,
-            "found"       : this.found
+            "found"       : this.found,
+            "traits"      : this.traits.slice(),
+            "destination" : this.getDestination()   // compat anciens lecteurs
         };
     },
     //********************************************  UPDATE DATA   **************************************************//

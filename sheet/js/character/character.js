@@ -563,7 +563,10 @@ CHARACTER.Current.prototype = {
                 REMOTE.Save.transferStuffTo( params[ "param__stuff__to_uuid" ], stuff.getDataToSave(), this.getNameObject().getValue() ).then( function ( result ) {
                     let _name = result && result.name ? result.name : ( params[ "param__stuff__to_name" ] || params[ "param__stuff__to_uuid" ] );
                     if ( result && result.ok ) {
-                        self.stuffs.doActionAfter( "event__stuff__remove", params );
+                        // Le nom résolu du destinataire ride the remove : the
+                        // journal records the gift (« Donné à … »), not a plain
+                        // removal
+                        self.stuffs.doActionAfter( "event__stuff__remove", Object.assign( {}, params, { "param__stuff__to_name": _name } ) );
                         self.stuffs.pushBulkCounters( self );
                         if ( REMOTE.Save.isConfigured() ) {
                             REMOTE.Save.push( self.uuid, self.getDataToSave(), self.getNameObject().getValue() );
@@ -612,6 +615,14 @@ CHARACTER.Current.prototype = {
                 this.stuffs.doActionAfter( event_name, params );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
+            // « Fin du rêve » (Vestibule des songes) : les objets NON
+            // magiques du Vestibule sont convertis en argent (prix × quantité)
+            // versé dans sa bourse, puis retirés ; les magiques restent
+            case "event__stuff__end_dream": {
+                let result = this.endDream();
+                this.windows.doActionAfterContentChildren( "event__stuff__end_dream", result );
+                break;
+            }
             // The wallet (coins) lands on its domain, then the windows
             // refresh with the fresh state
             case "event__coins__operation":
@@ -620,6 +631,10 @@ CHARACTER.Current.prototype = {
                 break;
             case "event__coins_journal__remove_entry":
                 this.coins.doActionAfter( event_name, params );
+                this.windows.doActionAfterContentChildren( event_name, params );
+                break;
+            case "event__stuffs_journal__remove_entry":
+                this.stuffs.doActionAfter( event_name, params );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
             case "event__spell__edit_comment":
@@ -1057,6 +1072,9 @@ CHARACTER.Current.prototype = {
             case "stuffs":
                 this.stuffs.updateData( value );
                 this.stuffs.pushBulkCounters( this );
+                break;
+            case "stuffs_journal":
+                this.stuffs.setData( "journal", value );
                 break;
             case "coins":
                 this.coins.updateData( value );
@@ -1501,9 +1519,12 @@ CHARACTER.Current.prototype = {
     // Applique une prise de loot localement : la ligne diminue (restant),
     // la quantité part au sac à dos, l'argent à la bourse (journal « Fouille »)
     _applyLootTake: function ( entry, line_key, qty, coins_amount ) {
+        // Destination trait (« onirique »…) : le loot part dans l'espace
+        // visé — les objets à la location mapped, l'argent dans sa bourse
+        let dest_loc = entry.getDestinationLocation();
         if ( line_key === "coins" ) {
             entry.takeCoins( coins_amount );
-            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, STUFF.EQUIPPED_LOCATION, coins_amount, "Fouille : " + entry.getName() );
+            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, dest_loc || STUFF.EQUIPPED_LOCATION, coins_amount, "Fouille : " + entry.getName() + ( dest_loc ? " → " + STUFF.getLocationData( dest_loc ).label + " (onirique)" : "" ) );
         }
         else {
             let index = parseInt( line_key, 10 );
@@ -1513,18 +1534,46 @@ CHARACTER.Current.prototype = {
                 // Provenance : le commentaire posé à l'envoi (champ du
                 // drop admin), sinon le nom de l'entrée (PNJ / coffre)
                 let provenance = entry.getComment() || entry.getName() || "";
+                let target_loc = dest_loc || STUFF.DEFAULT_LOCATION;
                 let line_stuff = entry.getLineStuff( index );
                 if ( line_stuff ) {
                     // Transfert « Donner à… » : l'objet est posé tel quel
-                    // (données complètes sur la ligne), au sac à dos
-                    this.stuffs.addStuffFromData( line_stuff, provenance );
+                    // (données complètes sur la ligne), à la destination visée
+                    this.stuffs.addStuffFromData( line_stuff, provenance, target_loc );
                 }
                 else {
-                    this.stuffs.addStuffQuantity( line.kind, line.item, qty, STUFF.DEFAULT_LOCATION, line.unidentified, provenance );
+                    this.stuffs.addStuffQuantity( line.kind, line.item, qty, target_loc, line.unidentified, provenance );
                 }
             }
         }
         this.stuffs.pushBulkCounters( this );
+    },
+    // « Fin du rêve » (Vestibule des songes) : chaque objet NON magique du
+    // Vestibule est converti en argent à son prix (STUFFS.priceToPc × quantité),
+    // versé dans la bourse du Vestibule (journal argent via applyOperation),
+    // puis retiré (journal équipement « Fin du rêve »). Les objets magiques
+    // restent (droit de passage)
+    endDream: function () {
+        let dream_entries = this.stuffs.getDreamEntries();
+        let gained_pc     = 0;
+        let converted     = 0;
+        for ( let i = 0, _size_i = dream_entries.length; i < _size_i; i++ ) {
+            let entry = dream_entries[ i ];
+            if ( STUFF.canLeaveDreamWorld( entry.value ) ) {
+                continue;
+            }
+            let unit_pc = STUFFS.priceToPc( STUFFS.getByName( entry.value ) );
+            let pc      = ( unit_pc || 0 ) * entry.quantity;
+            gained_pc  += pc;
+            converted++;
+            this.stuffs._addJournalEntry( "dream", entry.kind, entry.value, "Fin du rêve : " + entry.value + ( entry.quantity > 1 ? " ×" + entry.quantity : "" ) + " converti en " + pc + " pc" );
+            this.stuffs.removeContent( entry.getUUID(), null, true );
+        }
+        if ( gained_pc > 0 ) {
+            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, STUFF.DREAM_LOCATION, STUFF.pcToCoins( gained_pc ), "Fin du rêve : conversion des objets non magiques du Vestibule" );
+        }
+        this.stuffs.pushBulkCounters( this );
+        return { "param__dream__count": converted, "param__dream__gained_pc": gained_pc };
     },
     /**
      * @returns {CHARACTER.Stuffs}

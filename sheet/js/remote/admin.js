@@ -25,9 +25,12 @@ ADMIN.Main = (function () {
     let drafts        = [];
     let editing_index = null;
     let loot_templates   = [];
-    let checked_loot     = {};
-    let loot_counts      = {};
     let editing_loot     = null;
+    // état de la liste des templates (filtre texte + tri), sur la vue seule
+    let loot_tpl_filter  = "";
+    let loot_tpl_sort    = "name-asc";
+    // traits cochés pour le prochain lot (« Générer un lot »), ex. ["onirique"]
+    let draft_traits     = [];
     let last_loot_rolls  = [];
     // Groupes de personnages posés automatiquement au premier chargement du
     // compte (doc admin_groups/{uid} inexistant) — les character_ids sont les
@@ -113,16 +116,49 @@ ADMIN.Main = (function () {
         dom.loot_syntax         = document.getElementById( "loot-tpl-syntax" );
         dom.loot_coins          = document.getElementById( "loot-tpl-coins" );
         dom.loot_note           = document.getElementById( "loot-tpl-note" );
+        dom.loot_import_text    = document.getElementById( "loot-import-text" );
+        dom.draft_traits        = document.getElementById( "draft-traits" );
+        dom.draft_trait_popup   = document.getElementById( "draft-trait-popup" );
+        dom.draft_trait_input   = document.getElementById( "draft-trait-input" );
+        // suggestions de traits connus dans la popup d'ajout (saisie libre)
+        let _dl = document.getElementById( "draft-traits-datalist" );
+        if ( _dl ) {
+            _dl.innerHTML = LOOT.TRAITS.map( function ( t ) { return "<option value=\"" + _esc( t.key ) + "\">"; } ).join( "" );
+        }
+        if ( dom.draft_trait_popup ) {
+            dom.draft_trait_popup.addEventListener( "click", function ( ev ) {
+                if ( ev.target === dom.draft_trait_popup ) {
+                    closeDraftTraitPopup();
+                }
+            } );
+            document.addEventListener( "keydown", function ( ev ) {
+                if ( ev.key === "Escape" && dom.draft_trait_popup.style.display !== "none" ) {
+                    closeDraftTraitPopup();
+                }
+            } );
+        }
         dom.loot_save_btn       = document.getElementById( "loot-tpl-save-btn" );
         dom.loot_cancel_btn     = document.getElementById( "loot-tpl-cancel-btn" );
         dom.loot_feedback       = document.getElementById( "loot-tpl-feedback" );
         dom.loot_count          = document.getElementById( "loot-tpl-count" );
         dom.loot_list           = document.getElementById( "loot-tpl-list" );
+        dom.loot_tpl_popup      = document.getElementById( "loot-tpl-popup" );
+        dom.loot_tpl_filter     = document.getElementById( "loot-tpl-filter" );
+        dom.loot_tpl_sort       = document.getElementById( "loot-tpl-sort" );
+        // tri de la liste des templates : par nom croissant / décroissant
+        if ( dom.loot_tpl_sort ) {
+            dom.loot_tpl_sort.innerHTML = [
+                "<option value=\"name-asc\">Nom A → Z</option>",
+                "<option value=\"name-desc\">Nom Z → A</option>"
+            ].join( "" );
+            dom.loot_tpl_sort.value = loot_tpl_sort;
+        }
+        // la liste de traits du lot (« Générer un lot » — jamais sur le
+        // template ni sur l'envoi direct) est rendue depuis draft_traits
+        _renderDraftTraits();
+        // la popup du formulaire de template ne se ferme QUE par « Enregistrer »
+        // (après save réussie) ou « Annuler » — pas de clic sur le fond ni Échap
         dom.loot_empty          = document.getElementById( "loot-tpl-empty" );
-        dom.loot_sel_count      = document.getElementById( "loot-sel-count" );
-        dom.loot_send_btn       = document.getElementById( "loot-send-btn" );
-        dom.loot_send_feedback  = document.getElementById( "loot-feedback" );
-        dom.loot_send_comment  = document.getElementById( "loot-send-comment" );
         dom.draft_comment       = document.getElementById( "draft-comment" );
         dom.loot_journal        = document.getElementById( "loot-journal-body" );
         dom.identify_list       = document.getElementById( "identify-list" );
@@ -142,7 +178,6 @@ ADMIN.Main = (function () {
         _resetLootForm();
         _renderLootTemplates();
         _renderLootInherits();
-        renderLootJournal();
         // Initialise l'app Firebase dès le chargement (les CDN compat sont
         // chargés avant ce script) : sinon le premier firebase.auth() de
         // login() plante en « No Firebase App '[DEFAULT]' » (no-app), car
@@ -384,13 +419,6 @@ ADMIN.Main = (function () {
         _renderDrafts();
         dom.send_btn.disabled = nb === 0;
         dom.send_btn.textContent = "Envoyer la note à " + nb + " personnage" + ( nb > 1 ? "s" : "" ) + " sélectionné" + ( nb > 1 ? "s" : "" );
-        // L'onglet Loot réutilise la sélection de personnages de l'onglet Administration
-        if ( dom.loot_sel_count ) {
-            dom.loot_sel_count.textContent = nb + " / " + total + " cochés";
-        }
-        if ( dom.loot_send_btn ) {
-            dom.loot_send_btn.disabled = nb === 0;
-        }
         _renderPrepsSendBtn();
         _renderGroupChips();
     }
@@ -878,8 +906,6 @@ ADMIN.Main = (function () {
     function loadLootTemplates() {
         if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
             loot_templates = [];
-            checked_loot   = {};
-            loot_counts    = {};
             _renderLootTemplates();
             _renderLootInherits();
             return;
@@ -887,8 +913,6 @@ ADMIN.Main = (function () {
         _lootTplRef().get().then( function ( snap ) {
             let data      = snap.exists ? snap.data() : null;
             loot_templates = data && data.items ? data.items : [];
-            checked_loot   = {};
-            loot_counts    = {};
             if ( dom.loot_rule_hint ) {
                 dom.loot_rule_hint.hidden = true;
             }
@@ -1226,8 +1250,26 @@ ADMIN.Main = (function () {
                 return;
             }
             // ligne principale : % | Objet | Qté | Magique | × (mêmes colonnes que l'en-tête)
-            // % à 100 = toujours présent → masque la liste des OU
-            _lootPctInput( row, line, function () { _renderLootLines(); } );
+            // % à 100 = toujours présent → masque la liste des OU. La saisie ne
+            // re-rend PAS les lignes à chaque frappe (perte de focus) : seulement
+            // quand le seuil 100 est franchi (la section OU apparaît/disparaît),
+            // avec restauration du focus sur le champ % de la même ligne
+            _lootPctInput( row, line, function () {
+                let had_alts = !!row.querySelector( ".loot-alts" );
+                let has_alts = line.pct < 100;
+                if ( had_alts !== has_alts ) {
+                    _renderLootLines();
+                    let fresh = dom.loot_lines.children[ i ];
+                    let inp   = fresh ? fresh.querySelector( ".loot-line-pct" ) : null;
+                    if ( inp ) {
+                        inp.focus();
+                        inp.setSelectionRange( inp.value.length, inp.value.length );
+                    }
+                }
+                else {
+                    _renderLootSyntax();
+                }
+            } );
             _lootItemInput( row, line, "Objet…" ).title = "Nom de l'objet (suggestions : base commune + trésors), saisie libre possible";
             _lootQtyInput( row, line );
             _lootMagicCheck( row, line );
@@ -1386,6 +1428,7 @@ ADMIN.Main = (function () {
         _pushLootTemplates().then( function () {
             _lootFeedback( editing_loot !== null ? LOOT.FEEDBACK_EDITED : LOOT.FEEDBACK_SAVED, "ok" );
             _resetLootForm();
+            _showLootPopup( false );
             _renderLootTemplates();
             _renderLootInherits();
         } ).catch( function ( err ) {
@@ -1405,12 +1448,9 @@ ADMIN.Main = (function () {
         _renderLootCoins();
     }
 
-    function editLootTemplate( index ) {
-        let tpl = loot_templates[ index ];
-        if ( !tpl ) {
-            return;
-        }
-        editing_loot              = index;
+    // Remplit le formulaire (popup) depuis un template — commun à l'édition
+    // et au clonage
+    function _fillLootFormFromTemplate( tpl ) {
         dom.loot_name.value       = tpl.name;
         dom.loot_note.value       = tpl.note || "";
         loot_form                 = { "lines": [], "coins": [], "inherits": ( tpl.inherits || [] ).slice() };
@@ -1423,47 +1463,197 @@ ADMIN.Main = (function () {
         } );
         // chaque ligne existante est re-parsée pour pré-remplir le tableau
         ( tpl.lines || [] ).forEach( function ( line ) {
-            let text   = line !== null && typeof line === "object" ? line.text : line;
-            let parsed = LOOT.parseLineForForm( text, item_lists.runes );
-            if ( parsed.coin_line ) {
-                loot_form.coins.push( parsed.coin_line );
-                return;
-            }
-            if ( !parsed.line ) {
-                return;
-            }
-            let pl = parsed.line;
-            if ( pl.mode === "dice" ) {
-                // ligne en dés d'un vieux template : lecture seule, telle quelle
-                loot_form.lines.push( { "legacy_text": text } );
-                return;
-            }
-            let row      = _newLootLine();
-            row.pct      = ( pl.mode === "pct" || pl.mode === "pct_fallback" ) ? pl.pct : 100;
-            row.qty      = pl.qty || 1;
-            row.item     = pl.item;
-            row.bonuses  = pl.bonuses && pl.bonuses.length ? pl.bonuses : ( pl.bonus ? [ pl.bonus ] : [] );
-            row.unidentified = !!pl.unidentified;
-            row.alternatives = ( pl.alternatives || [] ).map( function ( a ) {
-                return {
-                    "pct": a.pct || 100, "qty": a.qty || 1, "item": a.item, "bonus": a.bonus || "",
-                    "bonuses": a.bonuses && a.bonuses.length ? a.bonuses : ( a.bonus ? [ a.bonus ] : [] ),
-                    "unidentified": !!a.unidentified
-                };
-            } );
-            loot_form.lines.push( row );
+            let text = line !== null && typeof line === "object" ? line.text : line;
+            _pushParsedLine( text );
         } );
-        dom.loot_save_btn.textContent = LOOT.EDIT_TEMPLATE_LABEL;
-        dom.loot_cancel_btn.hidden    = false;
-        dom.loot_feedback.textContent = "";
         _renderLootInherits();
         _renderLootLines();
         _renderLootCoins();
     }
 
-    function cancelLootTemplateEdit() {
+    // Convertit une ligne parsée (LOOT.parseLineForForm) en ligne de formulaire
+    // (ou ligne monnaie / ligne legacy en dés) et la pousse dans loot_form.
+    // Commun au pré-remplissage (édition/clone) et à l'ajout rapide.
+    function _pushParsedLine( text ) {
+        let parsed = LOOT.parseLineForForm( text, item_lists.runes );
+        if ( parsed.coin_line ) {
+            loot_form.coins.push( parsed.coin_line );
+            return "coin";
+        }
+        if ( !parsed.line || !parsed.line.item ) {
+            return null;
+        }
+        let pl = parsed.line;
+        if ( pl.mode === "dice" ) {
+            // ligne en dés : conservée telle quelle, lecture seule
+            loot_form.lines.push( { "legacy_text": text } );
+            return "legacy";
+        }
+        let row      = _newLootLine();
+        row.pct      = ( pl.mode === "pct" || pl.mode === "pct_fallback" ) ? pl.pct : 100;
+        row.qty      = pl.qty || 1;
+        row.item     = pl.item;
+        row.bonuses  = pl.bonuses && pl.bonuses.length ? pl.bonuses : ( pl.bonus ? [ pl.bonus ] : [] );
+        row.unidentified = !!pl.unidentified;
+        row.alternatives = ( pl.alternatives || [] ).map( function ( a ) {
+            return {
+                "pct": a.pct || 100, "qty": a.qty || 1, "item": a.item, "bonus": a.bonus || "",
+                "bonuses": a.bonuses && a.bonuses.length ? a.bonuses : ( a.bonus ? [ a.bonus ] : [] ),
+                "unidentified": !!a.unidentified
+            };
+        } );
+        loot_form.lines.push( row );
+        return "line";
+    }
+
+    //********************************************  IMPORT TEXTE EN BLOC  **************************************************//
+    // Format collé dans la popup :
+    //   nom: Voleur de niv 2        (ou « name: »)
+    //   hérite de: Voleur, Garde    (liste de templates, séparés par des virgules)
+    //   note: clé rouillée
+    //   # commentaire
+    //   25% 3 Dague                 <- une ligne de loot par ligne, même syntaxe
+    //   2d6 Potions de soins           que l'ajout rapide (les monnaies partent
+    //   !Épée longue                   automatiquement dans la section Argent)
+    //   10 po
+    function _parseLootImport( text ) {
+        let res = { "name": null, "note": null, "inherits": [], "raw_lines": [] };
+        String( text || "" ).split( /\r?\n/ ).forEach( function ( raw ) {
+            let line = raw.trim();
+            if ( !line || line.charAt( 0 ) === "#" ) {
+                return;
+            }
+            let m = line.match( /^(?:nom|name)\s*:\s*(.+)$/i );
+            if ( m ) {
+                res.name = m[ 1 ].trim();
+                return;
+            }
+            m = line.match( /^(?:hérite(?:\s+de)?|herite(?:\s+de)?)\s*:\s*(.+)$/i );
+            if ( m ) {
+                res.inherits = m[ 1 ].split( "," ).map( function ( s ) { return s.trim(); } ).filter( function ( s ) { return !!s; } );
+                return;
+            }
+            m = line.match( /^note\s*:\s*(.*)$/i );
+            if ( m ) {
+                res.note = m[ 1 ].trim();
+                return;
+            }
+            res.raw_lines.push( line );
+        } );
+        return res;
+    }
+
+    // « Importer dans le formulaire » : remplace le contenu courant (lignes,
+    // monnaies, héritages) par la configuration collée ; nom/note posés si donnés
+    function importLootText() {
+        let ta   = dom.loot_import_text;
+        let text = ta ? ta.value : "";
+        let res  = _parseLootImport( text );
+        if ( !res.raw_lines.length && res.name === null && res.note === null && !res.inherits.length ) {
+            _lootFeedback( "Rien à importer (collez une configuration texte).", "error" );
+            return;
+        }
+        if ( res.name !== null ) {
+            dom.loot_name.value = res.name;
+        }
+        if ( res.note !== null ) {
+            dom.loot_note.value = res.note;
+        }
+        loot_form.lines     = [];
+        loot_form.coins     = [];
+        loot_form.inherits  = res.inherits.slice();
+        let errors = [];
+        res.raw_lines.forEach( function ( line ) {
+            if ( !_pushParsedLine( line ) ) {
+                errors.push( line );
+            }
+        } );
+        _renderLootInherits();
+        _renderLootLines();
+        _renderLootCoins();
+        if ( ta ) {
+            ta.value = "";
+        }
+        let unknown = res.inherits.filter( function ( n ) {
+            return !loot_templates.some( function ( t ) { return t.name === n; } );
+        } );
+        let msg = "Importé : " + loot_form.lines.length + " ligne(s), " + loot_form.coins.length + " monnaie(s)"
+            + ( res.inherits.length ? ", hérite de " + res.inherits.join( ", " ) : "" )
+            + ( errors.length ? " — " + errors.length + " ligne(s) ignorée(s) : " + errors.join( " | " ) : "" )
+            + ( unknown.length ? " — template(s) inconnu(s) : " + unknown.join( ", " ) : "" );
+        _lootFeedback( msg, errors.length || unknown.length ? "error" : "ok" );
+    }
+
+    // Champ « Ajout rapide » (Entrée) : une seule saisie pour objet + % + qté,
+    // ex. « 25% 3 Dague », « 2d6 Potions de soins », « 10 po », « !Épée longue »
+    function addLootQuickLine( input ) {
+        let text = ( input.value || "" ).trim();
+        if ( !text ) {
+            return;
+        }
+        let kind = _pushParsedLine( text );
+        if ( !kind ) {
+            _lootFeedback( "Ligne non reconnue : « " + text + " »", "error" );
+            return;
+        }
+        input.value = "";
+        _lootFeedback( "", "" );
+        _renderLootLines();
+        _renderLootCoins();
+    }
+
+    function _showLootPopup( show ) {
+        if ( dom.loot_tpl_popup ) {
+            dom.loot_tpl_popup.style.display = show ? "flex" : "none";
+        }
+    }
+
+    // « + Nouveau template » : formulaire vierge dans la popup
+    function openLootTemplatePopup() {
         _resetLootForm();
         _lootFeedback( "", "" );
+        _showLootPopup( true );
+    }
+    // fermeture de la popup (croix / clic sur le fond / Échap / Annuler) =
+    // abandon de l'édition en cours
+    function closeLootTemplatePopup() {
+        _resetLootForm();
+        _lootFeedback( "", "" );
+        _showLootPopup( false );
+    }
+
+    function editLootTemplate( index ) {
+        let tpl = loot_templates[ index ];
+        if ( !tpl ) {
+            return;
+        }
+        editing_loot = index;
+        _fillLootFormFromTemplate( tpl );
+        dom.loot_save_btn.textContent = LOOT.EDIT_TEMPLATE_LABEL;
+        dom.loot_cancel_btn.hidden    = false;
+        dom.loot_feedback.textContent = "";
+        _showLootPopup( true );
+    }
+
+    // « Cloner » : copie profonde du template, ouverte dans la popup en mode
+    // CRÉATION (rien n'est persisté tant que l'utilisateur n'enregistre pas)
+    function cloneLootTemplate( index ) {
+        let tpl = loot_templates[ index ];
+        if ( !tpl ) {
+            return;
+        }
+        let copy = JSON.parse( JSON.stringify( tpl ) );
+        copy.name = ( tpl.name || "template" ) + " (copie)";
+        editing_loot = null;
+        _fillLootFormFromTemplate( copy );
+        dom.loot_save_btn.textContent = LOOT.SAVE_TEMPLATE_LABEL;
+        dom.loot_cancel_btn.hidden    = true;
+        _lootFeedback( "Clone de « " + tpl.name + " » — modifiez et enregistrez pour créer la copie.", "" );
+        _showLootPopup( true );
+    }
+
+    function cancelLootTemplateEdit() {
+        closeLootTemplatePopup();
     }
 
     function removeLootTemplate( index ) {
@@ -1471,19 +1661,6 @@ ADMIN.Main = (function () {
             return;
         }
         loot_templates.splice( index, 1 );
-        // Les cases cochées et les compteurs ×N suivent le décalage des index
-        let shifted  = {};
-        let shiftedC = {};
-        for ( let k in checked_loot ) {
-            let i = parseInt( k, 10 );
-            shifted[ i > index ? i - 1 : i ] = checked_loot[ k ];
-        }
-        for ( let k2 in loot_counts ) {
-            let n = parseInt( k2, 10 );
-            shiftedC[ n > index ? n - 1 : n ] = loot_counts[ k2 ];
-        }
-        checked_loot = shifted;
-        loot_counts  = shiftedC;
         if ( editing_loot === index ) {
             _resetLootForm();
         }
@@ -1497,41 +1674,55 @@ ADMIN.Main = (function () {
             _lootError( err, "Écriture refusée" );
         } );
     }
-    function onLootTplCheck( el ) {
-        let index = parseInt( el.getAttribute( "data-loot-index" ), 10 );
-        if ( el.checked ) {
-            checked_loot[ index ] = true;
-        }
-        else {
-            delete checked_loot[ index ];
-            delete loot_counts[ index ];
-        }
+    // La liste affichée = templates filtrés (nom / contenu / note, insensible
+    // à la casse) puis triés (par nom). Les actions gardent l'index ORIGINAL
+    // dans loot_templates (édition, clone, suppression…)
+    function _visibleLootIndexes() {
+        let q = loot_tpl_filter.trim().toLowerCase();
+        let idxs = [];
+        loot_templates.forEach( function ( tpl, i ) {
+            if ( q ) {
+                let syntax = ( tpl.lines || [] ).map( function ( l ) { return ( l !== null && typeof l === "object" ? l.text : l ) || ""; } ).join( " " );
+                let hay    = ( tpl.name + " " + syntax + " " + ( tpl.note || "" ) + " " + ( tpl.inherits || [] ).join( " " ) ).toLowerCase();
+                if ( hay.indexOf( q ) === -1 ) {
+                    return;
+                }
+            }
+            idxs.push( i );
+        } );
+        idxs.sort( function ( a, b ) {
+            let na = ( loot_templates[ a ].name || "" ).toLowerCase();
+            let nb = ( loot_templates[ b ].name || "" ).toLowerCase();
+            let cmp = na < nb ? -1 : ( na > nb ? 1 : 0 );
+            return loot_tpl_sort === "name-desc" ? -cmp : cmp;
+        } );
+        return idxs;
     }
 
-    function onLootTplCount( el ) {
-        let index = parseInt( el.getAttribute( "data-loot-index" ), 10 );
-        let n     = parseInt( el.value, 10 );
-        if ( isNaN( n ) || n < 1 ) {
-            n = 1;
-            el.value = 1;
-        }
-        loot_counts[ index ] = n;
+    function onLootTplFilter( input ) {
+        loot_tpl_filter = input.value || "";
+        _renderLootTemplates();
+    }
+    function onLootTplSort( sel ) {
+        loot_tpl_sort = sel.value || "name-asc";
+        _renderLootTemplates();
     }
 
     function _renderLootTemplates() {
         dom.loot_count.textContent = loot_templates.length;
-        dom.loot_empty.hidden      = loot_templates.length > 0;
+        let idxs = _visibleLootIndexes();
+        dom.loot_empty.hidden      = idxs.length > 0;
         let rows = "";
-        loot_templates.forEach( function ( tpl, i ) {
+        idxs.forEach( function ( i ) {
+            let tpl = loot_templates[ i ];
             let syntax = ( tpl.lines || [] ).map( function ( l ) { return l !== null && typeof l === "object" ? l.text : l; } ).join( "  ·  " );
             let badges = ( tpl.lines || [] ).map( function ( l ) { return _esc( LOOT.lineBadge( l !== null && typeof l === "object" ? l.text : l ) ); } ).join( " · " ) || "rien";
             let coins  = LOOT.formatCoinsMap( tpl.coins );
             let inherits_badge = ( tpl.inherits && tpl.inherits.length ) ? " + hérite de " + _esc( tpl.inherits.join( ", " ) ) : "";
             rows += "<div class=\"loot-tpl-row\">"
-                + "<input type=\"checkbox\" class=\"loot-tpl-check\" data-loot-index=\"" + i + "\" title=\"Envoyer ce template\"" + ( checked_loot[ i ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onLootTplCheck(this)\">"
-                + "<input type=\"number\" class=\"loot-tpl-count\" data-loot-index=\"" + i + "\" min=\"1\" max=\"20\" value=\"" + ( loot_counts[ i ] || 1 ) + "\" title=\"" + _esc( LOOT.COUNT_TITLE ) + "\" onchange=\"ADMIN.Main.onLootTplCount(this)\">"
                 + "<b>" + _esc( tpl.name ) + "</b>"
                 + "<span class=\"loot-tpl-preview\" title=\"" + _esc( syntax ) + "\">" + badges + " — " + _esc( coins ) + inherits_badge + ( tpl.note ? " — " + _esc( tpl.note ) : "" ) + "</span>"
+                + "<button class=\"btn btn-ghost loot-tpl-clone\" title=\"Dupliquer ce template (ouvre le formulaire pré-rempli avec une copie)\" onclick=\"ADMIN.Main.cloneLootTemplate(" + i + ")\">Cloner</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-edit\" onclick=\"ADMIN.Main.editLootTemplate(" + i + ")\">Éditer</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-remove\" title=\"Supprimer le template\" onclick=\"ADMIN.Main.removeLootTemplate(" + i + ")\">×</button>"
                 + "</div>";
@@ -1631,7 +1822,14 @@ ADMIN.Main = (function () {
                                 let m = String( st.value || "" ).match( /^(.+) \(([^()]+)\)$/ );
                                 if ( m ) {
 
-                                    row.parts = m[ 2 ].split( ", " );
+                                    // la 1re case est l'objet lui-même (son nom),
+                                    // puis une case par rune du vrai nom
+                                    row.parts = [ m[ 1 ] ].concat( m[ 2 ].split( ", " ) );
+                                }
+                                else if ( st.value ) {
+
+                                    // nom sans runes : l'objet lui-même est la seule case
+                                    row.parts = [ String( st.value ) ];
                                 }
                                 // fallback : vieux documents sans identify_reveals
                                 if ( !row.revealed.length && Array.isArray( st.revealed_parts ) ) {
@@ -1699,10 +1897,10 @@ ADMIN.Main = (function () {
 
             let parts = document.createElement( "div" );
             parts.className = "identify-parts";
-            row.parts.forEach( function ( p ) {
+            row.parts.forEach( function ( p, part_index ) {
 
                 let lab = document.createElement( "label" );
-                lab.className = "identify-part";
+                lab.className = "identify-part" + ( part_index === 0 ? " identify-part--object" : "" );
                 let cb = document.createElement( "input" );
                 cb.type      = "checkbox";
                 cb.className = "identify-part-check";
@@ -1717,7 +1915,8 @@ ADMIN.Main = (function () {
                     lab.title = "Déjà révélé côté joueur";
                 }
                 lab.appendChild( cb );
-                lab.appendChild( document.createTextNode( " " + p ) );
+                // la 1re case = l'objet lui-même, les suivantes = les runes
+                lab.appendChild( document.createTextNode( part_index === 0 ? " Objet : " + p : " " + p ) );
                 parts.appendChild( lab );
             } );
             line.appendChild( parts );
@@ -1752,6 +1951,24 @@ ADMIN.Main = (function () {
         renderIdentifyRequests( true );
     }
 
+    // Pousse une note from_server dans save.notes du personnage (dédup par
+    // category__title, comme l'event commun) : c'est le canal des
+    // communications MJ → joueur, affiché dans l'onglet Notifications
+    function _pushServerNoteToSave( save, note ) {
+
+        save.notes = save.notes || [];
+        let key      = note.category + "__" + note.title;
+        for ( let k = 0, _size_k = save.notes.length; k < _size_k; k++ ) {
+
+            if ( ( save.notes[ k ].category + "__" + save.notes[ k ].title ) === key ) {
+
+                save.notes[ k ] = note;
+                return;
+            }
+        }
+        save.notes.push( note );
+    }
+
     function revealIdentify( req_id, mode ) {
 
         REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).get().then( function ( req_snap ) {
@@ -1775,6 +1992,7 @@ ADMIN.Main = (function () {
                 // hors « save » (un 💾 du joueur sans 🔄 ne l'écrase pas)
                 let reveals = data.identify_reveals || {};
                 let found = false;
+                let answer_parts = null;
                 ( save.stuffs || [] ).forEach( function ( st ) {
 
                     if ( stuffUUIDOfSave( st ) === req.stuff_uuid ) {
@@ -1783,7 +2001,8 @@ ADMIN.Main = (function () {
                         // la demande est répondue : plus d'attente côté joueur
                         st.identify_pending = false;
                         let m   = String( st.value || "" ).match( /^(.+) \(([^()]+)\)$/ );
-                        let all = m ? m[ 2 ].split( ", " ) : [];
+                        // « tout » = l'objet lui-même + toutes ses runes
+                        let all = m ? [ m[ 1 ] ].concat( m[ 2 ].split( ", " ) ) : [ String( st.value || "" ) ];
                         if ( mode === "parts" ) {
 
                             let row   = dom.identify_list.querySelector( ".identify-row[data-req-id='" + req_id + "']" );
@@ -1807,6 +2026,7 @@ ADMIN.Main = (function () {
                             } );
                             st.revealed_parts = merged;
                             reveals[ req.stuff_uuid ] = merged;
+                            answer_parts = merged;
                             // Sélection complète = révélation totale
                             st.unidentified = st.revealed_parts.length < all.length;
                         }
@@ -1815,6 +2035,7 @@ ADMIN.Main = (function () {
                             st.unidentified    = false;
                             st.revealed_parts = [];
                             reveals[ req.stuff_uuid ] = all;
+                            answer_parts = all;
                         }
                     }
                 } );
@@ -1822,6 +2043,23 @@ ADMIN.Main = (function () {
 
                     throw { "code": "stuff-not-found" };
                 }
+                // Toute réponse du MJ passe par les notifications du joueur :
+                // une note from_server dans save.notes (même canal que l'Échec),
+                // visible dans son onglet Notifications au prochain 🔄
+                let note = mode === "parts"
+                    ? {
+                        "category"   : "Identification",
+                        "title"      : "Révélation partielle — « " + ( req.item || "objet" ) + " »",
+                        "text"       : "Révélé : " + ( answer_parts || [] ).join( ", " ) + ". Le reste reste « À identifier » (une nouvelle demande est possible).",
+                        "from_server": true
+                    }
+                    : {
+                        "category"   : "Identification",
+                        "title"      : "Révélé — « " + ( req.item || "objet" ) + " »",
+                        "text"       : "Identification complète de « " + ( req.item || "objet" ) + " » : nom et propriétés révélés, la puce « À identifier » disparaît.",
+                        "from_server": true
+                    };
+                _pushServerNoteToSave( save, note );
                 return ref.update( { "save": save, "identify_reveals": reveals, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } ).then( function () {
 
                     return REMOTE.Save.db.collection( REMOTE.Save.IDENTIFY_COLLECTION || "identify_requests" ).doc( req_id ).delete();
@@ -1863,27 +2101,12 @@ ADMIN.Main = (function () {
                             st.identify_pending = false;
                         }
                     } );
-                    save.notes = save.notes || [];
-                    let note = {
-                        "category"    : "Identification",
-                        "title"       : "Échec — « " + ( req.item || "objet" ) + " »",
-                        "text"        : "Test d'identification raté : rien n'a été révélé, l'objet reste « À identifier » (une nouvelle demande est possible).",
-                        "from_server" : true
-                    };
-                    let key      = note.category + "__" + note.title;
-                    let existing = -1;
-                    for ( let k = 0, _size_k = save.notes.length; k < _size_k; k++ ) {
-                        if ( ( save.notes[ k ].category + "__" + save.notes[ k ].title ) === key ) {
-                            existing = k;
-                            break;
-                        }
-                    }
-                    if ( existing === -1 ) {
-                        save.notes.push( note );
-                    }
-                    else {
-                        save.notes[ existing ] = note;
-                    }
+                    _pushServerNoteToSave( save, {
+                        "category"   : "Identification",
+                        "title"      : "Échec — « " + ( req.item || "objet" ) + " »",
+                        "text"       : "Test d'identification raté : rien n'a été révélé, l'objet reste « À identifier » (une nouvelle demande est possible).",
+                        "from_server": true
+                    } );
                     return ref.update( { "save": save, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } );
                 } );
             } );
@@ -1896,92 +2119,6 @@ ADMIN.Main = (function () {
             dom.identify_feedback.textContent = "Suppression impossible (" + ( err && err.code ? err.code : "erreur" ) + ").";
         } );
     }
-    function renderLootJournal( rolls ) {
-        if ( rolls ) {
-            last_loot_rolls = rolls;
-        }
-        if ( !last_loot_rolls.length ) {
-            dom.loot_journal.innerHTML = '<div class="journal-empty">' + _esc( LOOT.JOURNAL_EMPTY ) + "</div>";
-            return;
-        }
-        let html = "";
-        last_loot_rolls.forEach( function ( r ) {
-            html += "<div class=\"loot-journal-card\"><div class=\"journal-note\">🎒 " + _esc( r.name ) + "</div>";
-            r.rolls.forEach( function ( s ) {
-                html += "<div class=\"loot-journal-roll\">" + _esc( s ) + "</div>";
-            } );
-            if ( !r.rolls.length ) {
-                html += "<div class=\"loot-journal-roll\">rien à tirer</div>";
-            }
-            html += "</div>";
-        } );
-        dom.loot_journal.innerHTML = html;
-    }
-
-    function sendLoot() {
-        let jobs = [];
-        for ( let k in checked_loot ) {
-            let i = parseInt( k, 10 );
-            if ( checked_loot[ k ] && loot_templates[ i ] ) {
-                jobs.push( { "tpl": loot_templates[ i ], "n": Math.max( 1, parseInt( loot_counts[ k ], 10 ) || 1 ) } );
-            }
-        }
-        if ( !jobs.length ) {
-            dom.loot_send_feedback.className   = "feedback error";
-            dom.loot_send_feedback.textContent = LOOT.ERROR_NO_TEMPLATE;
-            return;
-        }
-        let ids = [];
-        for ( let id in selected ) {
-            if ( selected[ id ] ) {
-                ids.push( id );
-            }
-        }
-        if ( !ids.length ) {
-            dom.loot_send_feedback.className   = "feedback error";
-            dom.loot_send_feedback.textContent = LOOT.ERROR_NO_CHAR;
-            return;
-        }
-        if ( !REMOTE.Save.ready ) {
-            dom.loot_send_feedback.className   = "feedback error";
-            dom.loot_send_feedback.textContent = LOOT.ERROR_NO_FIREBASE;
-            return;
-        }
-        // Commentaire de provenance posé sur chaque entrée envoyée (champ du
-        // panneau d'envoi) : il suivra l'objet en commentaire à la prise côté joueur
-        let comment = dom.loot_send_comment ? dom.loot_send_comment.value.trim() : "";
-        dom.loot_send_btn.disabled = true;
-        // L'aléa est fait ICI, à l'envoi : chaque UTILISATION d'un template
-        // est tirée indépendamment, UNE entrée de loot par tirage
-        let rolls = [];
-        jobs.forEach( function ( j ) {
-            for ( let u = 0; u < j.n; u++ ) {
-                // templates cumulatifs : les hérités sont fusionnés AVANT le tirage
-                rolls.push( LOOT.rollTemplate( LOOT.resolveTemplate( j.tpl, loot_templates ) ) );
-            }
-        } );
-        // Chaque tirage est poussé tel quel dans save.loot de CHAQUE perso coché
-        let chain = Promise.resolve();
-        rolls.forEach( function ( result ) {
-            chain = chain.then( function () {
-                return _pushEntryToChars( LOOT.buildLootEntry( result, comment ), ids );
-            } );
-        } );
-
-        chain.then( function () {
-            let n                          = rolls.length * ids.length;
-            dom.loot_send_feedback.className   = "feedback ok";
-            dom.loot_send_feedback.textContent = n + LOOT.SEND_FEEDBACK + ( n > 1 ? "s" : "" ) + " (" + rolls.length + LOOT.SEND_FEEDBACK_SUFFIX + ids.length + LOOT.PERSON_SUFFIX + ( ids.length > 1 ? "s" : "" ) + ").";
-            checked_loot = {};
-            loot_counts  = {};
-            _renderLootTemplates();
-            _renderLootInherits();
-            renderLootJournal( rolls );
-            _renderTable();
-            dom.loot_send_btn.disabled = false;
-        } );
-    }
-
     //********************************************  TIRAGES ANTICIPÉS (LOTS DE LOOT)  **************************************************//
     // Lots de loot tirés AVANT le combat (le MJ voit le résultat et applique les
     // bonus), puis envoyés tels quels après la mort des PNJ. Stockés dans
@@ -2036,6 +2173,53 @@ ADMIN.Main = (function () {
         } );
     }
 
+    // Liste des traits du lot : un chip par trait ajouté (texte libre),
+    // retirable par sa croix. Le « + Ajouter un trait » ouvre la popup.
+    function _renderDraftTraits() {
+        if ( !dom.draft_traits ) {
+            return;
+        }
+        dom.draft_traits.innerHTML = draft_traits.map( function ( t ) {
+            return "<span class=\"loot-trait-chip\" data-trait=\"" + _esc( t ) + "\">" + _esc( t )
+                + "<button type=\"button\" class=\"loot-trait-remove\" title=\"Retirer ce trait\""
+                + " onclick=\"ADMIN.Main.removeDraftTrait(this)\">×</button></span>";
+        } ).join( "" );
+    }
+    function openDraftTraitPopup() {
+        if ( dom.draft_trait_popup ) {
+            dom.draft_trait_popup.style.display = "flex";
+        }
+        if ( dom.draft_trait_input ) {
+            dom.draft_trait_input.value = "";
+            dom.draft_trait_input.focus();
+        }
+    }
+    function closeDraftTraitPopup() {
+        if ( dom.draft_trait_popup ) {
+            dom.draft_trait_popup.style.display = "none";
+        }
+    }
+    // « Ajouter » de la popup : le texte saisi devient un trait du lot
+    function commitDraftTrait() {
+        let v = dom.draft_trait_input ? dom.draft_trait_input.value.trim() : "";
+        if ( v && draft_traits.indexOf( v ) === -1 ) {
+            draft_traits.push( v );
+            _renderDraftTraits();
+        }
+        closeDraftTraitPopup();
+    }
+    // croix d'un chip : la valeur est lue du data-trait (jamais inline —
+    // les traits sont du texte libre, apostrophes comprises)
+    function removeDraftTrait( btn ) {
+        let chip = btn.closest( ".loot-trait-chip" );
+        let v    = chip ? chip.getAttribute( "data-trait" ) : null;
+        let i    = draft_traits.indexOf( v );
+        if ( i !== -1 ) {
+            draft_traits.splice( i, 1 );
+            _renderDraftTraits();
+        }
+    }
+
     function _fillDraftTplSelect() {
         let options = "<option value=\"\">— choisir un template —</option>";
         loot_templates.forEach( function ( tpl, i ) {
@@ -2061,17 +2245,22 @@ ADMIN.Main = (function () {
         n = Math.min( 20, n );
         let name = dom.draft_name.value.trim() || ( tpl.name + " ×" + n );
         let comment = dom.draft_comment ? dom.draft_comment.value.trim() : "";
+        // Traits cochés posés AU TIRAGE sur tout le lot (ex. ["onirique"])
+        let traits = draft_traits.slice();
         // Le tirage est fait ICI, à la génération : chaque tirage est figé (buildLootEntry)
         let entries = [];
         for ( let u = 0; u < n; u++ ) {
             let result = LOOT.rollTemplate( LOOT.resolveTemplate( tpl, loot_templates ) );
-            entries.push( { "entry": LOOT.buildLootEntry( result, comment ), "sent_to": [], "sent_at": null } );
+            entries.push( { "entry": LOOT.buildLootEntry( result, comment, traits ), "sent_to": [], "sent_at": null } );
         }
         drafts.push( { "name": name, "template_name": tpl.name, "createdAt": Date.now(), "entries": entries } );
+        let empty_nb = entries.filter( function ( e ) { return LOOT.isEmptyEntry( e.entry ); } ).length;
         _pushDrafts().then( function () {
-            _draftsFeedback( "Lot « " + name + " » généré : " + n + " tirage" + ( n > 1 ? "s" : "" ) + " figé" + ( n > 1 ? "s" : "" ) + " (rien d'envoyé).", "ok" );
+            _draftsFeedback( "Lot « " + name + " » généré : " + n + " tirage" + ( n > 1 ? "s" : "" ) + " figé" + ( n > 1 ? "s" : "" ) + ( traits.length ? " (" + traits.join( ", " ) + ")" : "" ) + ( empty_nb ? " — " + empty_nb + " vide" + ( empty_nb > 1 ? "s" : "" ) + " (rien à envoyer)" : "" ) + " (rien d'envoyé).", "ok" );
             dom.draft_name.value = "";
             if ( dom.draft_comment ) { dom.draft_comment.value = ""; }
+            draft_traits = [];
+            _renderDraftTraits();
             _renderDrafts();
         } ).catch( function ( err ) {
             _draftsError( err, "Écriture refusée" );
@@ -2089,11 +2278,16 @@ ADMIN.Main = (function () {
         }
         let html = "";
         drafts.forEach( function ( lot, li ) {
-            let all_sent = lot.entries.length > 0 && lot.entries.every( function ( e ) { return e.sent_to && e.sent_to.length; } );
+            // le badge « envoyé » ne compte que les tirages envoyables (un
+            // tirage vide ne donne rien et ne part jamais)
+            let sendable = lot.entries.filter( function ( e ) { return !LOOT.isEmptyEntry( e.entry ); } );
+            let all_sent = sendable.length > 0 && sendable.every( function ( e ) { return e.sent_to && e.sent_to.length; } );
+            let entry_traits = lot.entries.length ? ( lot.entries[ 0 ].entry.traits || ( lot.entries[ 0 ].entry.destination ? [ lot.entries[ 0 ].entry.destination ] : [] ) ) : [];
+            let dest     = entry_traits.length ? " · <span class=\"loot-tpl-dest\">" + _esc( entry_traits.join( ", " ) ) + "</span>" : "";
             html += "<div class=\"draft-lot\">"
                 + "<div class=\"draft-lot-head\">"
                 + "<b>" + _esc( lot.name ) + "</b>"
-                + "<span class=\"draft-lot-meta\">" + _esc( lot.template_name ) + " ×" + lot.entries.length + " · " + _fmtDate( new Date( lot.createdAt ) ) + ( all_sent ? " · <span class=\"draft-sent-badge\">envoyé</span>" : "" ) + "</span>"
+                + "<span class=\"draft-lot-meta\">" + _esc( lot.template_name ) + " ×" + lot.entries.length + " · " + _fmtDate( new Date( lot.createdAt ) ) + dest + ( all_sent ? " · <span class=\"draft-sent-badge\">envoyé</span>" : "" ) + "</span>"
                 + "<button class=\"btn btn-ghost draft-lot-remove\" title=\"Supprimer le lot (les tirages non envoyés sont perdus)\" onclick=\"ADMIN.Main.removeDraft(" + li + ")\">×</button>"
                 + "</div>";
             lot.entries.forEach( function ( e, ei ) {
@@ -2112,6 +2306,9 @@ ADMIN.Main = (function () {
                     // le bouton « drop N » s'est transformé en badge « loot <id> »
                     let names = e.sent_to.map( function ( id ) { let cc = characters.filter( function ( x ) { return x.id === id; } )[ 0 ]; return cc ? cc.name : id; } ).join( ", " );
                     html += "<span class=\"draft-loot-num sent\" title=\"envoyé à " + _esc( names ) + " · " + _fmtDate( new Date( e.sent_at ) ) + " · " + _esc( entry.uuid ) + "\">loot " + ( ei + 1 ) + "</span>";
+                } else if ( LOOT.isEmptyEntry( entry ) ) {
+                    // tirage vide : rien à envoyer, bouton grisé
+                    html += "<button class=\"btn draft-send\" disabled title=\"Ce tirage ne donne rien — rien à envoyer au joueur\">rien</button>";
                 } else {
                     html += "<button class=\"btn draft-send\"" + ( nb_sel === 0 ? " disabled" : "" )
                         + " title=\"" + ( nb_sel === 0 ? "Cochez des personnages dans le panneau de gauche" : "Envoyer ce tirage tel quel aux " + nb_sel + " personnages cochés (panneau de gauche)" ) + "\""
@@ -2125,7 +2322,7 @@ ADMIN.Main = (function () {
     }
 
     // Pousse UNE entrée de loot telle quelle dans save.loot de chaque id +    // Pousse UNE entrée de loot telle quelle dans save.loot de chaque id +
-    // doc loot_claims + journal (utilisé par sendLoot ET par l'envoi des lots)
+    // doc loot_claims + journal (utilisé par l'envoi des lots, bouton « drop »)
     function _pushEntryToChars( entry, ids ) {
         // Doc de claims partagé du groupe (un par entrée) : créé à l'envoi avec
         // les totaux + recipients (nb de destinataires, pour le « 1/N » côté joueur)
@@ -2166,6 +2363,11 @@ ADMIN.Main = (function () {
         let lot = drafts[ li ];
         let e   = lot && lot.entries[ ei ];
         if ( !e || ( e.sent_to && e.sent_to.length ) ) {
+            return;
+        }
+        // Un tirage qui ne donne rien n'envoie RIEN au joueur
+        if ( LOOT.isEmptyEntry( e.entry ) ) {
+            _draftsFeedback( "Ce tirage ne donne rien — rien à envoyer au joueur.", "error" );
             return;
         }
         if ( !REMOTE.Save.ready ) {
@@ -2574,16 +2776,24 @@ ADMIN.Main = (function () {
         "onPrepCheck": onPrepCheck,
         "loadLootTemplates": loadLootTemplates,
         "addLootLine": addLootLine,
+        "addLootQuickLine": addLootQuickLine,
+        "importLootText": importLootText,
         "addLootCoin": addLootCoin,
         "addLootInherit": addLootInherit,
         "removeLootInherit": removeLootInherit,
         "saveLootTemplate": saveLootTemplate,
         "editLootTemplate": editLootTemplate,
+        "cloneLootTemplate": cloneLootTemplate,
+        "openLootTemplatePopup": openLootTemplatePopup,
+        "closeLootTemplatePopup": closeLootTemplatePopup,
+        "onLootTplFilter": onLootTplFilter,
+        "onLootTplSort": onLootTplSort,
+        "openDraftTraitPopup": openDraftTraitPopup,
+        "closeDraftTraitPopup": closeDraftTraitPopup,
+        "commitDraftTrait": commitDraftTrait,
+        "removeDraftTrait": removeDraftTrait,
         "cancelLootTemplateEdit": cancelLootTemplateEdit,
-        "removeLootTemplate": removeLootTemplate,
-        "onLootTplCheck": onLootTplCheck,
-        "onLootTplCount": onLootTplCount,
-        "sendLoot": sendLoot
+        "removeLootTemplate": removeLootTemplate
     };
 })();
 

@@ -162,7 +162,7 @@ TEST.RUNNER.register( "[ADMIN] onglets : activateTabByEl bascule les panneaux ac
     ADMIN.Main.activateTabByEl( document.querySelector( ".tab[data-tab='admin']" ) );
 } );
 
-TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dessous, runes multiples, héritage, envoi", function () {
+TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dessous, runes multiples, héritage, lot + drop", function () {
     let _store = {
         "characters": {
             "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [], "loot": [] } }
@@ -278,24 +278,27 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
         TEST.ASSERT.deepEqual( _tpls[ 2 ].inherits, [ "Assassin" ], "Template C hérite de Assassin" );
         let _resC = LOOT.resolveTemplate( _tpls[ 2 ], _tpls );
         TEST.ASSERT.ok( _resC.lines.length >= 2, "Résolution en chaîne : lignes héritées cumulées, obtenu : " + _resC.lines.length );
-        // coche le template B (index 1) et envoie
-        let _check_tpl = document.querySelector( ".loot-tpl-check[data-loot-index='1']" );
-        TEST.ASSERT.notNull( _check_tpl, "La case du template B est rendue" );
-        TEST_setChecked( _check_tpl, true );
-        ADMIN.Main.sendLoot();
+        // génère un lot depuis le template B (index 1), puis drop sur le perso coché
+        document.querySelector( "#draft-tpl" ).value = "1";
+        ADMIN.Main.generateDraft();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _drafts = _store[ "admin_loot_drafts" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _drafts.length, 1, "Un lot généré depuis le template B" );
+        let _entry = _drafts[ 0 ].entries[ 0 ].entry;
+        TEST.ASSERT.equal( _entry.name, "Assassin", "Nom de l'entrée = nom du template" );
+        // le template Voleur (hérité, 100 %) est toujours là ; la ligne 25 % est tirée au hasard
+        TEST.ASSERT.ok( _entry.lines.some( function ( l ) { return l.item === "Dague" && !l.unidentified; } ), "La ligne héritée « Dague » (toujours) est présente, obtenu : " + JSON.stringify( _entry.lines ) );
+        _entry.lines.forEach( function ( l ) {
+            TEST.ASSERT.ok( !!l.kind, "Chaque ligne tirée porte son kind corrélé, obtenu : " + JSON.stringify( l ) );
+        } );
+        ADMIN.Main.sendDraftEntry( 0, 0 );
         return TEST.wait( 400 );
     } ).then( function () {
         let _loot = _store.characters[ "perso-1" ].save.loot;
-        TEST.ASSERT.equal( _loot.length, 1, "Une entrée de loot poussée dans le save du perso coché" );
-        TEST.ASSERT.equal( _loot[ 0 ].name, "Assassin", "Nom de l'entrée = nom du template" );
-        // le template Voleur (hérité, 100 %) est toujours là ; la ligne 25 % est tirée au hasard
-        TEST.ASSERT.ok( _loot[ 0 ].lines.some( function ( l ) { return l.item === "Dague" && !l.unidentified; } ), "La ligne héritée « Dague » (toujours) est présente, obtenu : " + JSON.stringify( _loot[ 0 ].lines ) );
-        _loot[ 0 ].lines.forEach( function ( l ) {
-            TEST.ASSERT.ok( !!l.kind, "Chaque ligne tirée porte son kind corrélé, obtenu : " + JSON.stringify( l ) );
-        } );
+        TEST.ASSERT.equal( _loot.length, 1, "Une entrée de loot poussée dans le save du perso coché (drop du lot)" );
         TEST.ASSERT.ok( !!_store[ "loot_claims" ] && !!_store[ "loot_claims" ][ _loot[ 0 ].uuid ], "Le doc loot_claims du tirage est créé" );
-        TEST.ASSERT.equal( document.querySelectorAll( "#loot-journal-body .loot-journal-card" ).length, 1, "Le journal affiche le tirage" );
-        TEST.ASSERT.ok( document.getElementById( "loot-feedback" ).textContent.length > 0, "Le feedback d'envoi est affiché" );
+        TEST.ASSERT.ok( document.querySelectorAll( "#loot-journal-body .loot-journal-entry" ).length >= 1, "Le journal affiche l'envoi" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
@@ -326,6 +329,341 @@ TEST.RUNNER.register( "[ADMIN] loot : édition d'un vieux template avec ligne en
         let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
         TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "2d6 Potion de soins", "La ligne en dés est réenregistrée telle quelle" );
         TEST.ASSERT.equal( _tpl.coins.pa, 10, "La monnaie fixe est réenregistrée dans coins" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : trait de destination « onirique » posé dans « Générer le tirage » uniquement, jamais sur le template ni l'envoi direct", function () {
+    let _store = {
+        "characters": {
+            "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [], "loot": [] } }
+        },
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_groups": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Team", "character_ids": [ "perso-1" ] } ] } },
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } },
+        "admin_loot_drafts": { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadBase();
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.loadGroups();
+        ADMIN.Main.loadDrafts();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // PAS de select destination dans le formulaire de template NI dans le panneau d'envoi direct
+        TEST.ASSERT.isNull( document.getElementById( "loot-tpl-destination" ), "Le formulaire de template n'a PAS de champ destination" );
+        TEST.ASSERT.isNull( document.getElementById( "loot-send-destination" ), "Le panneau d'envoi direct n'a PAS de champ destination" );
+        TEST.ASSERT.isNull( document.getElementById( "draft-destination" ), "Plus de select destination dans « Générer un lot »" );
+        // un bouton « + Ajouter un trait » + sa popup de saisie libre
+        TEST.ASSERT.notNull( document.getElementById( "draft-trait-add-btn" ), "Le bouton « + Ajouter un trait » existe" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#draft-traits .loot-trait-chip" ).length, 0, "Aucun trait au départ" );
+        document.getElementById( "draft-trait-add-btn" ).click();
+        let _pop = document.getElementById( "draft-trait-popup" );
+        TEST.ASSERT.equal( _pop.style.display, "flex", "La popup d'ajout de trait s'ouvre" );
+        TEST_setInputValue( document.getElementById( "draft-trait-input" ), "onirique" );
+        ADMIN.Main.commitDraftTrait();
+        TEST.ASSERT.equal( _pop.style.display, "none", "La popup se referme après l'ajout" );
+        TEST.ASSERT.notNull( document.querySelector( "#draft-traits .loot-trait-chip[data-trait='onirique']" ), "Le trait « onirique » est listé" );
+        // un second trait libre, puis retrait par la croix
+        ADMIN.Main.openDraftTraitPopup();
+        TEST_setInputValue( document.getElementById( "draft-trait-input" ), "feu" );
+        ADMIN.Main.commitDraftTrait();
+        TEST.ASSERT.equal( document.querySelectorAll( "#draft-traits .loot-trait-chip" ).length, 2, "2 traits listés" );
+        document.querySelector( "#draft-traits .loot-trait-chip[data-trait='feu'] .loot-trait-remove" ).click();
+        TEST.ASSERT.equal( document.querySelectorAll( "#draft-traits .loot-trait-chip" ).length, 1, "La croix retire le trait" );
+        TEST.ASSERT.isNull( document.querySelector( "#draft-traits .loot-trait-chip[data-trait='feu']" ), "« feu » a bien disparu" );
+        // template « Voleur » (réutilisable en réel ET en rêve : pas de trait dessus)
+        document.getElementById( "loot-tpl-name" ).value = "Voleur";
+        TEST_setInputValue( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" ), "Dague" );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
+        TEST.ASSERT.ok( !_tpl.destination, "Le template enregistré ne porte AUCUNE destination, obtenu : " + JSON.stringify( _tpl.destination ) );
+        TEST.ASSERT.isNull( document.querySelector( "#loot-tpl-list .loot-tpl-row .loot-tpl-dest" ), "Pas de badge destination dans la liste des templates" );
+        TEST_clickGroupChip( document.querySelector( "#groups-chips .group-chip" ) );
+        TEST_setChecked( document.querySelector( ".row-check[data-char-id='perso-1']" ), true );
+        // lot anticipé AVEC le trait onirique ajouté dans « Générer le tirage »
+        document.querySelector( "#draft-tpl" ).value = "0";
+        ADMIN.Main.generateDraft();
+        return TEST.wait( 400 );
+    } ).then( function () {
+        let _drafts = _store[ "admin_loot_drafts" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _drafts.length, 1, "Un lot généré" );
+        TEST.ASSERT.equal( JSON.stringify( _drafts[ 0 ].entries[ 0 ].entry.traits ), JSON.stringify( [ "onirique" ] ), "Le tirage figé porte le trait dans traits[], obtenu : " + JSON.stringify( _drafts[ 0 ].entries[ 0 ].entry.traits ) );
+        TEST.ASSERT.equal( _drafts[ 0 ].entries[ 0 ].entry.destination, "onirique", "La destination dérivée est conservée (compat), obtenu : " + JSON.stringify( _drafts[ 0 ].entries[ 0 ].entry.destination ) );
+        TEST.ASSERT.equal( document.querySelectorAll( "#draft-traits .loot-trait-chip" ).length, 0, "La liste de traits est vidée après génération" );
+        let _badge = document.querySelector( "#drafts-list .draft-lot .loot-tpl-dest, #pane-drafts .draft-lot .loot-tpl-dest" );
+        TEST.ASSERT.notNull( _badge, "Le lot affiché porte le badge de destination" );
+        // le tirage du lot part tel quel (avec son trait) au « drop »
+        ADMIN.Main.sendDraftEntry( 0, 0 );
+        return TEST.wait( 400 );
+    } ).then( function () {
+        let _loot = _store.characters[ "perso-1" ].save.loot;
+        TEST.ASSERT.equal( _loot.length, 1, "Le tirage du lot est poussé tel quel dans le save" );
+        TEST.ASSERT.equal( _loot[ 0 ].destination, "onirique", "L'entrée droppée depuis le lot garde le trait onirique, obtenu : " + JSON.stringify( _loot[ 0 ].destination ) );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : un tirage qui ne donne rien n'envoie rien (bouton grisé + garde au drop)", function () {
+    let _empty = LOOT.buildLootEntry( LOOT.rollTemplate( { "name": "Vide", "lines": [], "coins": {}, "note": "" } ), "" );
+    let _full  = LOOT.buildLootEntry( LOOT.rollTemplate( { "name": "Plein", "lines": [ { "text": "Dague" } ], "coins": {}, "note": "" } ), "" );
+    TEST.ASSERT.ok( LOOT.isEmptyEntry( _empty ), "L'entrée sans ligne ni monnaie est détectée vide" );
+    TEST.ASSERT.ok( !LOOT.isEmptyEntry( _full ), "L'entrée avec une Dague n'est pas vide" );
+    let _store = {
+        "characters": {
+            "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [], "loot": [] } }
+        },
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_groups": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Team", "character_ids": [ "perso-1" ] } ] } },
+        "admin_loot_drafts": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Lot mixte", "template_name": "X", "createdAt": 1, "entries": [
+                { "entry": _empty, "sent_to": [], "sent_at": null },
+                { "entry": _full,  "sent_to": [], "sent_at": null }
+            ] }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadBase();
+        ADMIN.Main.loadGroups();
+        ADMIN.Main.loadDrafts();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        TEST_clickGroupChip( document.querySelector( "#groups-chips .group-chip" ) );
+        TEST_setChecked( document.querySelector( ".row-check[data-char-id='perso-1']" ), true );
+        let _btns = document.querySelectorAll( "#drafts-list .draft-entry .draft-send" );
+        TEST.ASSERT.equal( _btns.length, 2, "2 boutons drop rendus, obtenu : " + _btns.length );
+        TEST.ASSERT.equal( _btns[ 0 ].disabled, true, "Le bouton du tirage vide est GRISÉ" );
+        TEST.ASSERT.equal( _btns[ 0 ].textContent, "rien", "Le bouton du tirage vide affiche « rien », obtenu : " + _btns[ 0 ].textContent );
+        TEST.ASSERT.equal( _btns[ 1 ].disabled, false, "Le bouton du tirage plein reste actif" );
+        // garde : un drop forcé sur le tirage vide n'envoie rien
+        ADMIN.Main.sendDraftEntry( 0, 0 );
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 0, "Rien n'a été poussé dans le save du joueur" );
+        TEST.ASSERT.ok( !_store[ "loot_claims" ], "Aucun doc loot_claims créé pour le tirage vide" );
+        TEST.ASSERT.ok( document.getElementById( "draft-feedback" ).textContent.indexOf( "ne donne rien" ) !== -1, "Feedback d'erreur affiché, obtenu : " + document.getElementById( "draft-feedback" ).textContent );
+        // le tirage plein part normalement
+        ADMIN.Main.sendDraftEntry( 0, 1 );
+        return TEST.wait( 400 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 1, "Le tirage plein est bien envoyé" );
+        TEST.ASSERT.notNull( document.querySelector( ".draft-lot .draft-sent-badge" ), "Le lot porte le badge « envoyé » (le tirage vide n'en compte pas)" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : saisie du % sans perte de focus (la ligne n'est recréée que quand le seuil 100 est franchi)", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _pct = document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-pct" );
+        // 100 -> 25 : franchit le seuil, la section OU apparaît (re-render unique)
+        TEST_setInputValue( _pct, "25" );
+        let _row2 = document.querySelector( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.notNull( _row2.querySelector( ".loot-alts" ), "La section OU apparaît quand % < 100" );
+        // 25 -> 50 : même côté du seuil, PAS de re-render, le nœud DOM est conservé
+        TEST_setInputValue( _row2.querySelector( ".loot-line-pct" ), "50" );
+        TEST.ASSERT.equal( document.querySelector( "#loot-tpl-lines .loot-form-line" ), _row2, "La ligne n'est PAS recréée tant que le seuil 100 n'est pas franchi" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-lines .loot-form-line" ).length, 1, "Toujours 1 seule ligne" );
+        // retour à 100 : la section OU disparaît
+        TEST_setInputValue( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-pct" ), "100" );
+        TEST.ASSERT.isNull( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-alts" ), "La section OU disparaît à 100 %" );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-syntax" ).textContent, "(vide)", "Ligne vide à 100 % = syntaxe « (vide) », obtenu : " + document.getElementById( "loot-tpl-syntax" ).textContent );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : liste filtrable/triable + formulaire en popup + clonage d'un template", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Zombie", "lines": [ { "text": "Dague" } ], "coins": { "po": 3 }, "note": "coffre ouest" },
+            { "name": "Ange", "lines": [ { "text": "Épée longue" } ], "coins": {}, "note": "" }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // la popup est fermée au départ, la liste affiche les 2 templates triés A→Z
+        let _popup = document.getElementById( "loot-tpl-popup" );
+        TEST.ASSERT.equal( _popup.style.display, "none", "La popup du formulaire est fermée au départ" );
+        let _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
+        TEST.ASSERT.equal( _rows.length, 2, "2 templates listés, obtenu : " + _rows.length );
+        TEST.ASSERT.ok( _rows[ 0 ].querySelector( "b" ).textContent === "Ange" && _rows[ 1 ].querySelector( "b" ).textContent === "Zombie", "Tri A→Z par défaut, obtenu : " + _rows[ 0 ].querySelector( "b" ).textContent + " / " + _rows[ 1 ].querySelector( "b" ).textContent );
+        // tri Z→A
+        let _sort = document.getElementById( "loot-tpl-sort" );
+        _sort.value = "name-desc";
+        _sort.dispatchEvent( new Event( "change", { "bubbles": true } ) );
+        _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( "b" ).textContent, "Zombie", "Tri Z→A, obtenu : " + _rows[ 0 ].querySelector( "b" ).textContent );
+        _sort.value = "name-asc";
+        _sort.dispatchEvent( new Event( "change", { "bubbles": true } ) );
+        // filtre texte (matche aussi la note)
+        TEST_setInputValue( document.getElementById( "loot-tpl-filter" ), "coffre" );
+        _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
+        TEST.ASSERT.equal( _rows.length, 1, "Filtre « coffre » (note) = 1 template, obtenu : " + _rows.length );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( "b" ).textContent, "Zombie", "Le template filtré est Zombie" );
+        TEST_setInputValue( document.getElementById( "loot-tpl-filter" ), "" );
+        // « + Nouveau template » ouvre la popup avec un formulaire vierge
+        document.getElementById( "loot-tpl-new-btn" ).click();
+        TEST.ASSERT.equal( _popup.style.display, "flex", "La popup s'ouvre sur « + Nouveau template »" );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-name" ).value, "", "Le formulaire est vierge" );
+        // ni Échap ni clic sur le fond ne ferment la popup : seulement Enregistrer / Annuler
+        document.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Escape", "bubbles": true } ) );
+        TEST.ASSERT.equal( _popup.style.display, "flex", "Échap ne ferme PAS la popup" );
+        _popup.dispatchEvent( new MouseEvent( "click", { "bubbles": true } ) );
+        TEST.ASSERT.equal( _popup.style.display, "flex", "Le clic sur le fond ne ferme PAS la popup" );
+        ADMIN.Main.cancelLootTemplateEdit();
+        TEST.ASSERT.equal( _popup.style.display, "none", "« Annuler » ferme la popup" );
+        // clonage de Zombie (index 0 dans loot_templates)
+        ADMIN.Main.cloneLootTemplate( 0 );
+        TEST.ASSERT.equal( _popup.style.display, "flex", "Cloner ouvre la popup" );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-name" ).value, "Zombie (copie)", "Le clone est pré-rempli (nom « (copie) »), obtenu : " + document.getElementById( "loot-tpl-name" ).value );
+        TEST.ASSERT.equal( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" ).value, "Dague", "La ligne du clone est pré-remplie, obtenue : " + document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" ).value );
+        // enregistrer la copie
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 3, "Le clone est enregistré comme 3e template, obtenu : " + _items.length );
+        TEST.ASSERT.equal( _items[ 2 ].name, "Zombie (copie)", "Nom de la copie" );
+        TEST.ASSERT.equal( _items[ 2 ].lines[ 0 ].text, "Dague", "Contenu copié" );
+        TEST.ASSERT.equal( _items[ 2 ].coins.po, 3, "Monnaies copiées, obtenu : " + JSON.stringify( _items[ 2 ].coins ) );
+        TEST.ASSERT.equal( _items[ 0 ].name, "Zombie", "L'original est intact" );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-popup" ).style.display, "none", "La popup se ferme après l'enregistrement" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" ).length, 3, "3 templates listés après clone" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-list .loot-tpl-row .loot-tpl-clone" ).length, 3, "Chaque ligne a son bouton Cloner" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); LOOTPICKER.resetState(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : ajout rapide (une saisie = objet + % + qté) + picker qui conserve ses filtres à la réouverture", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.cancelLootTemplateEdit();   // formulaire vierge (reset entre tests)
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // ajout rapide « 25% 3 Dague » : un seul champ pour objet + % + qté
+        let _q = document.getElementById( "loot-quick-line" );
+        TEST.ASSERT.notNull( _q, "Le champ d'ajout rapide existe dans la popup" );
+        TEST_setInputValue( _q, "25% 3 Dague" );
+        ADMIN.Main.addLootQuickLine( _q );
+        let _rows = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.equal( _rows.length, 2, "La ligne rapide est ajoutée (ligne vide du reset + la nouvelle), obtenu : " + _rows.length );
+        let _row = _rows[ _rows.length - 1 ];   // la ligne ajoutée est la dernière
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-item" ).value, "Dague", "Objet parsé, obtenu : " + _row.querySelector( ".loot-line-item" ).value );
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-pct" ).value, "25", "% parsé, obtenu : " + _row.querySelector( ".loot-line-pct" ).value );
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-qty" ).value, "3", "Qté parsée, obtenu : " + _row.querySelector( ".loot-line-qty" ).value );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-alts" ), "25% < 100 → la section OU est affichée" );
+        TEST.ASSERT.equal( _q.value, "", "Le champ est vidé après l'ajout" );
+        TEST.ASSERT.ok( document.getElementById( "loot-tpl-syntax" ).textContent.indexOf( "Dague" ) !== -1, "La syntaxe reflète la ligne, obtenu : " + document.getElementById( "loot-tpl-syntax" ).textContent );
+        // ajout rapide d'une monnaie « 10 po » → section Argent, pas une ligne objet
+        TEST_setInputValue( _q, "10 po" );
+        ADMIN.Main.addLootQuickLine( _q );
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" ).length, 1, "« 10 po » ajoute une ligne monnaie, obtenu : " + document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" ).length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-lines .loot-form-line" ).length, 2, "Pas de ligne objet en plus pour une monnaie" );
+    } ).then( function () {
+        // picker : les filtres posés survivent à la fermeture / réouverture
+        document.querySelector( "#loot-tpl-lines .loot-form-line .loot-item-pick" ).click();
+        let _ov = document.querySelector( ".loot-picker-overlay" );
+        TEST.ASSERT.equal( _ov.style.display, "flex", "Le picker s'ouvre" );
+        _ov.querySelector( ".lp-chip[data-kind='weapon']" ).click();
+        let _pq = _ov.querySelector( ".lp-q" );
+        TEST_setInputValue( _pq, "dague" );
+        _pq.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Enter", "bubbles": true } ) );
+        TEST_setChecked( _ov.querySelector( "#lp-f-magic" ), true );
+        let _nb = _ov.querySelector( ".lp-count" ).textContent;
+        // fermer SANS choisir (Échap) puis rouvrir
+        document.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Escape", "bubbles": true } ) );
+        TEST.ASSERT.equal( _ov.style.display, "none", "Échap ferme le picker" );
+        document.querySelector( "#loot-tpl-lines .loot-form-line .loot-item-pick" ).click();
+        TEST.ASSERT.equal( _ov.style.display, "flex", "Le picker se rouvre" );
+        TEST.ASSERT.ok( _ov.querySelector( ".lp-chip[data-kind='weapon']" ).classList.contains( "active" ), "La puce Armes est toujours active après réouverture" );
+        TEST.ASSERT.equal( _ov.querySelectorAll( ".lp-af-tag" ).length, 1, "Le tag « dague » est conservé, obtenu : " + _ov.querySelectorAll( ".lp-af-tag" ).length );
+        TEST.ASSERT.equal( _ov.querySelector( "#lp-f-magic" ).checked, true, "La case Magique est toujours cochée" );
+        TEST.ASSERT.equal( _ov.querySelector( ".lp-count" ).textContent, _nb, "Même compte de résultats qu'avant fermeture, obtenu : " + _ov.querySelector( ".lp-count" ).textContent + " vs " + _nb );
+        document.dispatchEvent( new KeyboardEvent( "keydown", { "key": "Escape", "bubbles": true } ) );
+        ADMIN.Main.cancelLootTemplateEdit();   // reset du formulaire pour la suite
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); LOOTPICKER.resetState(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : import d'une configuration texte en bloc (nom/hérite/note/lignes/monnaies)", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Voleur", "lines": [ { "text": "Dague" } ], "coins": {}, "note": "" }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.cancelLootTemplateEdit();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _block = [
+            "nom: Coffre du boss",
+            "# un commentaire ignoré",
+            "hérite de: Voleur, Inconnu",
+            "note: clé rouillée",
+            "25% 3 Dague",
+            "2d6 Potions de soins",
+            "!Épée longue",
+            "10 po",
+            "50% 2d6 pa"
+        ].join( "\n" );
+        let _ta = document.getElementById( "loot-import-text" );
+        TEST.ASSERT.notNull( _ta, "Le textarea d'import existe dans la popup" );
+        _ta.value = _block;
+        ADMIN.Main.importLootText();
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-name" ).value, "Coffre du boss", "nom: posé sur le champ nom" );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-note" ).value, "clé rouillée", "note: posée sur le champ note" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-inherits .loot-inherit-chip" ).length, 2, "2 chips d'héritage, obtenu : " + document.querySelectorAll( "#loot-tpl-inherits .loot-inherit-chip" ).length );
+        let _rows = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.equal( _rows.length, 3, "3 lignes importées (le contenu courant est remplacé), obtenu : " + _rows.length );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-item" ).value, "Dague", "Ligne 1 = Dague" );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-pct" ).value, "25", "Ligne 1 à 25 %" );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-qty" ).value, "3", "Ligne 1 ×3" );
+        TEST.ASSERT.notNull( _rows[ 1 ].querySelector( ".loot-line-syntax" ), "Ligne 2 en dés = lecture seule (legacy)" );
+        TEST.ASSERT.equal( _rows[ 2 ].querySelector( ".loot-line-magic input" ).checked, true, "Ligne 3 « ! » = case Magique cochée" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" ).length, 2, "2 lignes monnaie (10 po + 50% 2d6 pa), obtenu : " + document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" ).length );
+        TEST.ASSERT.equal( _ta.value, "", "Le textarea est vidé après import" );
+        let _fb = document.getElementById( "loot-tpl-feedback" ).textContent;
+        TEST.ASSERT.ok( _fb.indexOf( "3 ligne(s)" ) !== -1 && _fb.indexOf( "2 monnaie(s)" ) !== -1, "Feedback d'import, obtenu : " + _fb );
+        TEST.ASSERT.ok( _fb.indexOf( "Inconnu" ) !== -1, "Le template hérité inconnu est signalé, obtenu : " + _fb );
+        // enregistrer : le template persisté reflète l'import
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 2, "Template importé enregistré, obtenu : " + _items.length );
+        let _tpl = _items[ 1 ];
+        TEST.ASSERT.equal( _tpl.name, "Coffre du boss", "Nom enregistré" );
+        TEST.ASSERT.equal( _tpl.note, "clé rouillée", "Note enregistrée" );
+        TEST.ASSERT.equal( _tpl.inherits.length, 2, "Héritages enregistrés" );
+        // 3 lignes objet + la monnaie en dés (50% 2d6 pa) réenregistrée en ligne texte
+        TEST.ASSERT.equal( _tpl.lines.length, 4, "4 lignes enregistrées (3 objets + la monnaie en dés), obtenu : " + _tpl.lines.length + " " + JSON.stringify( _tpl.lines.map( function ( l ) { return l.text; } ) ) );
+        TEST.ASSERT.ok( _tpl.lines[ 0 ].text.indexOf( "Dague" ) !== -1 && _tpl.lines[ 0 ].text.indexOf( "25" ) !== -1, "Ligne 1 = 25% Dague, obtenu : " + _tpl.lines[ 0 ].text );
+        TEST.ASSERT.ok( _tpl.lines.some( function ( l ) { return l.text.indexOf( "pa" ) !== -1 && l.text.indexOf( "2d6" ) !== -1; } ), "La monnaie en dés est dans les lignes, obtenu : " + JSON.stringify( _tpl.lines.map( function ( l ) { return l.text; } ) ) );
+        TEST.ASSERT.equal( _tpl.coins.po, 10, "10 po (fixe) enregistrés dans coins, obtenu : " + JSON.stringify( _tpl.coins ) );
+        ADMIN.Main.cancelLootTemplateEdit();
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
@@ -363,22 +701,27 @@ TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affic
         TEST.ASSERT.ok( _label.indexOf( "jet de compétence envoyé : 22 (d20 15 + bonus 7)" ) !== -1, "La ligne affiche le jet envoyé par le joueur (avec d20 si transmis), obtenu : " + _label );
         let _label2 = _rows[ 1 ].querySelector( ".identify-row-label" ).textContent;
         TEST.ASSERT.ok( _label2.indexOf( "jet de compétence envoyé : 13 (bonus +9)" ) !== -1, "Sans d20 transmis, la ligne affiche le total + bonus seul, obtenu : " + _label2 );
-        // req-1 : une case par rune du vrai nom (lue dans le save du perso)
+        // req-1 : une case pour l OBJET lui-même + une case par rune du vrai
+        // nom (lue dans le save du perso)
         let _checks = _rows[ 0 ].querySelectorAll( ".identify-part-check" );
-        TEST.ASSERT.equal( _checks.length, 2, "Une case par rune (Dague (Puissance d'arme +1, Enflammée) → 2 runes), obtenu : " + _checks.length );
-        TEST.ASSERT.equal( _checks[ 0 ].getAttribute( "data-part" ), "Puissance d'arme +1", "La case porte la rune en data-part" );
+        TEST.ASSERT.equal( _checks.length, 3, "Case « Objet » + 2 runes (Dague (Puissance d'arme +1, Enflammée)), obtenu : " + _checks.length );
+        TEST.ASSERT.equal( _checks[ 0 ].getAttribute( "data-part" ), "Dague", "La 1re case porte le nom de l'objet lui-même en data-part, obtenu : " + _checks[ 0 ].getAttribute( "data-part" ) );
+        TEST.ASSERT.ok( _checks[ 0 ].closest( ".identify-part" ).classList.contains( "identify-part--object" ), "La 1re case porte la classe identify-part--object" );
+        TEST.ASSERT.equal( _checks[ 1 ].getAttribute( "data-part" ), "Puissance d'arme +1", "La case suivante porte la rune en data-part" );
         let _btns = _rows[ 0 ].querySelectorAll( "button" );
         TEST.ASSERT.equal( _btns.length, 3, "Trois boutons quand l'objet a des runes : sélection + tout + échec, obtenu : " + _btns.length );
         TEST.ASSERT.equal( _btns[ 0 ].textContent, "Révéler la sélection", "Bouton 1 = Révéler la sélection" );
         TEST.ASSERT.equal( _btns[ 1 ].textContent, "Révéler tout", "Bouton 2 = Révéler tout" );
         TEST.ASSERT.equal( _btns[ 2 ].textContent, "Échec", "Bouton 3 = Échec" );
-        // req-2 : nom sans parenthèses → pas de case, 2 boutons
+        // req-2 : nom sans parenthèses → une seule case, celle de l'objet lui-même
         let _btns2 = _rows[ 1 ].querySelectorAll( "button" );
-        TEST.ASSERT.equal( _rows[ 1 ].querySelectorAll( ".identify-part-check" ).length, 0, "Pas de case pour un nom sans runes" );
-        TEST.ASSERT.equal( _btns2.length, 2, "Deux boutons : tout + échec, obtenu : " + _btns2.length );
-        TEST.ASSERT.equal( _btns2[ 0 ].textContent, "Révéler tout", "Bouton 1 = Révéler tout" );
+        let _checks2 = _rows[ 1 ].querySelectorAll( ".identify-part-check" );
+        TEST.ASSERT.equal( _checks2.length, 1, "Une case pour un nom sans runes : l'objet lui-même, obtenu : " + _checks2.length );
+        TEST.ASSERT.equal( _checks2[ 0 ].getAttribute( "data-part" ), "Dague empoisonnée", "La case porte le nom de l'objet" );
+        TEST.ASSERT.equal( _btns2.length, 3, "Trois boutons : sélection + tout + échec, obtenu : " + _btns2.length );
+        TEST.ASSERT.equal( _btns2[ 0 ].textContent, "Révéler la sélection", "Bouton 1 = Révéler la sélection" );
         // Révélation PARTIELLE sur req-1 : la case cochée passe dans revealed_parts
-        TEST_setChecked( _checks[ 0 ], true );
+        TEST_setChecked( _checks[ 1 ], true );
         _btns[ 0 ].click();
         return TEST.wait( 300 );
     } ).then( function () {
@@ -387,9 +730,15 @@ TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affic
         TEST.ASSERT.equal( _st.unidentified, true, "Révélation partielle : unidentified reste true (redemande possible)" );
         TEST.ASSERT.ok( !_store.identify_requests[ "req-1" ], "La demande req-1 est supprimée" );
         TEST.ASSERT.ok( document.getElementById( "identify-feedback" ).textContent.indexOf( "en partie" ) !== -1, "Feedback 'Révélé en partie', obtenu : " + document.getElementById( "identify-feedback" ).textContent );
+        // la réponse MJ passe par les notifications du joueur (note from_server)
+        let _notes1 = _store.characters[ "perso-1" ].save.notes || [];
+        let _note1  = null;
+        _notes1.forEach( function ( n ) { if ( n.from_server && n.category === "Identification" ) { _note1 = n; } } );
+        TEST.ASSERT.notNull( _note1, "Révélation partielle : une note from_server « Identification » est poussée dans save.notes du joueur" );
+        TEST.ASSERT.ok( _note1 && _note1.title.indexOf( "Révélation partielle" ) !== -1, "La note s'appelle « Révélation partielle — … », obtenu : " + ( _note1 && _note1.title ) );
         TEST.ASSERT.equal( document.querySelectorAll( "#identify-list .identify-row" ).length, 1, "La liste est re-rendue (1 demande restante)" );
         // « Révéler tout » sur la demande restante : unidentified=false, revealed_parts vidé
-        document.querySelector( "#identify-list .identify-row" ).querySelectorAll( "button" )[ 0 ].click();
+        document.querySelector( "#identify-list .identify-row" ).querySelectorAll( "button" )[ 1 ].click();
         return TEST.wait( 300 );
     } ).then( function () {
         let _st = _store.characters[ "perso-2" ].save.stuffs[ 0 ];
@@ -397,6 +746,10 @@ TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affic
         TEST.ASSERT.equal( JSON.stringify( _st.revealed_parts ), JSON.stringify( [] ), "Révéler tout : revealed_parts est vidé" );
         TEST.ASSERT.ok( !_store.identify_requests[ "req-2" ], "La demande req-2 est supprimée" );
         TEST.ASSERT.ok( document.getElementById( "identify-feedback" ).textContent.indexOf( "Révélé" ) !== -1, "Feedback 'Révélé', obtenu : " + document.getElementById( "identify-feedback" ).textContent );
+        let _notes2 = _store.characters[ "perso-2" ].save.notes || [];
+        let _note2  = null;
+        _notes2.forEach( function ( n ) { if ( n.from_server && n.category === "Identification" && n.title.indexOf( "Révélé —" ) !== -1 ) { _note2 = n; } } );
+        TEST.ASSERT.notNull( _note2, "Révéler tout : une note from_server « Révélé — … » est poussée dans les notifications du joueur" );
         // « Échec » : une nouvelle demande est supprimée sans rien révéler
         _store.identify_requests[ "req-3" ] = { "character": "perso-2", "character_name": "Perso 2", "stuff_uuid": "weapon__Dague empoisonnée", "item": "Dague empoisonnée", "status": "pending", "createdAt": { "toMillis": function () { return 3; } } };
         ADMIN.Main.renderIdentifyRequests();
@@ -599,6 +952,9 @@ TEST.RUNNER.register( "[ADMIN] loot : picker d'objets (puces type, filtres tags,
         TEST.ASSERT.equal( document.getElementById( "loot-tpl-syntax" ).textContent, "Dague", "La syntaxe suit, obtenu : " + document.getElementById( "loot-tpl-syntax" ).textContent );
         // filtre tag contenu + case Magique : compte calcule depuis STUFFS
         document.querySelector( "#loot-tpl-lines .loot-form-line .loot-item-pick" ).click();
+        // la réouverture conserve les filtres du dernier usage : la puce Armes est toujours active
+        TEST.ASSERT.ok( _overlay().querySelector( ".lp-chip[data-kind='weapon']" ).classList.contains( "active" ), "Réouverture = filtres conservés (puce Armes active)" );
+        _overlay().querySelector( ".lp-chip[data-kind='all']" ).click();   // reset volontaire du type
         _setFilter( "venin" );
         TEST.ASSERT.equal( _overlay().querySelectorAll( ".lp-af-tag" ).length, 1, "Le tag de filtre est pose" );
         TEST_setChecked( _overlay().querySelector( "#lp-f-magic" ), true );
@@ -935,10 +1291,10 @@ TEST.RUNNER.register( "[ADMIN] identification : révélations partielles cumulé
         TEST.ASSERT.notNull( _row, "La demande est listée" );
         if ( !_row ) { return; }
         let _checks = _row.querySelectorAll( ".identify-part-check" );
-        TEST.ASSERT.equal( _checks.length, 2, "2 runes proposées, obtenues : " + _checks.length );
-        TEST.ASSERT.ok( _checks[ 0 ].checked && _checks[ 0 ].disabled, "La rune déjà révélée est cochée + grisée (pas tout à ré-identifier), obtenu : checked=" + _checks[ 0 ].checked + " disabled=" + _checks[ 0 ].disabled );
+        TEST.ASSERT.equal( _checks.length, 3, "Case « Objet » + 2 runes proposées, obtenues : " + _checks.length );
+        TEST.ASSERT.ok( _checks[ 1 ].checked && _checks[ 1 ].disabled, "La rune déjà révélée est cochée + grisée (pas tout à ré-identifier), obtenu : checked=" + _checks[ 1 ].checked + " disabled=" + _checks[ 1 ].disabled );
         TEST.ASSERT.ok( _row.querySelector( ".identify-part.already-revealed" ) !== null, "La rune déjà révélée porte la classe already-revealed" );
-        TEST.ASSERT.ok( !_checks[ 1 ].checked && !_checks[ 1 ].disabled, "La rune restante reste à cocher" );
+        TEST.ASSERT.ok( !_checks[ 0 ].checked && !_checks[ 2 ].checked, "L'objet et la rune restante restent à cocher" );
         // Révélation partielle : seule la rune déjà révélée est cochée (la 2e
         // reste à identifier) — « Révéler la sélection »
         _row.querySelectorAll( "button" )[ 0 ].click();
@@ -961,14 +1317,14 @@ TEST.RUNNER.register( "[ADMIN] identification : révélations partielles cumulé
         TEST.ASSERT.notNull( _row, "La nouvelle demande est listée" );
         if ( !_row ) { return; }
         let _checks = _row.querySelectorAll( ".identify-part-check" );
-        TEST.ASSERT.equal( _checks.length, 2, "2 runes proposées, obtenues : " + _checks.length );
-        TEST.ASSERT.ok( _checks[ 0 ].checked && _checks[ 0 ].disabled, "Même après un save joueur sans 🔄, la rune révélée reste cochée + grisée (identify_reveals), obtenu : checked=" + _checks[ 0 ].checked + " disabled=" + _checks[ 0 ].disabled );
-        TEST.ASSERT.ok( !_checks[ 1 ].checked && !_checks[ 1 ].disabled, "La rune restante reste à cocher" );
+        TEST.ASSERT.equal( _checks.length, 3, "Case « Objet » + 2 runes proposées, obtenues : " + _checks.length );
+        TEST.ASSERT.ok( _checks[ 1 ].checked && _checks[ 1 ].disabled, "Même après un save joueur sans 🔄, la rune révélée reste cochée + grisée (identify_reveals), obtenu : checked=" + _checks[ 1 ].checked + " disabled=" + _checks[ 1 ].disabled );
+        TEST.ASSERT.ok( !_checks[ 0 ].checked && !_checks[ 2 ].checked, "L'objet et la rune restante restent à cocher" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
 
-TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à l'envoi (sendLoot) et à la génération de lot (draft)", function () {
+TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à la génération de lot (draft) puis au drop", function () {
     let _store = {
         "characters": {
             "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [], "loot": [] } }
@@ -992,20 +1348,10 @@ TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à l
         ADMIN.Main.saveLootTemplate();
         return TEST.wait( 150 );
     } ).then( function () {
-        // champ commentaire de provenance + envoi du template coché
-        TEST.ASSERT.notNull( document.getElementById( "loot-send-comment" ), "Le champ commentaire existe dans le panneau d'envoi" );
-        let _comment_row = document.getElementById( "loot-send-comment" ).closest( ".event-row" );
-        TEST.ASSERT.equal( getComputedStyle( _comment_row ).gridTemplateColumns.split( " " ).length, 1, "Le champ commentaire prend toute la largeur (1 seule colonne), obtenu : " + getComputedStyle( _comment_row ).gridTemplateColumns );
-        TEST_setInputValue( document.getElementById( "loot-send-comment" ), "voleur - niv1" );
-        TEST_setChecked( document.querySelector( ".loot-tpl-check[data-loot-index='0']" ), true );
-        ADMIN.Main.sendLoot();
-        return TEST.wait( 400 );
-    } ).then( function () {
-        let _loot = _store.characters[ "perso-1" ].save.loot;
-        TEST.ASSERT.equal( _loot.length, 1, "Une entrée de loot poussée dans le save du perso coché" );
-        TEST.ASSERT.equal( _loot[ 0 ].name, "Voleur", "Le nom de l'entrée = nom du template" );
-        TEST.ASSERT.equal( _loot[ 0 ].comment, "voleur - niv1", "L'entrée envoyée porte le commentaire de provenance, obtenu : " + JSON.stringify( _loot[ 0 ].comment ) );
-        // lot généré avec son propre commentaire de provenance
+        // lot généré avec son commentaire de provenance
+        TEST.ASSERT.isNull( document.getElementById( "loot-send-comment" ), "Plus de panneau d'envoi direct (commentaire uniquement sur le lot)" );
+        let _comment_row = document.getElementById( "draft-comment" ).closest( ".event-row" );
+        TEST.ASSERT.notNull( _comment_row, "Le champ commentaire existe dans « Générer un lot »" );
         document.querySelector( "#draft-tpl" ).value = "0";
         TEST_setInputValue( document.getElementById( "draft-comment" ), "coffre - niv2" );
         ADMIN.Main.generateDraft();
@@ -1020,8 +1366,9 @@ TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à l
         return TEST.wait( 400 );
     } ).then( function () {
         let _loot = _store.characters[ "perso-1" ].save.loot;
-        TEST.ASSERT.equal( _loot.length, 2, "Le tirage du lot est poussé tel quel dans le save" );
-        TEST.ASSERT.equal( _loot[ 1 ].comment, "coffre - niv2", "L'entrée envoyée depuis le lot garde son commentaire de provenance, obtenu : " + JSON.stringify( _loot[ 1 ].comment ) );
+        TEST.ASSERT.equal( _loot.length, 1, "Le tirage du lot est poussé tel quel dans le save" );
+        TEST.ASSERT.equal( _loot[ 0 ].name, "Voleur", "Le nom de l'entrée = nom du template" );
+        TEST.ASSERT.equal( _loot[ 0 ].comment, "coffre - niv2", "L'entrée envoyée depuis le lot garde son commentaire de provenance, obtenu : " + JSON.stringify( _loot[ 0 ].comment ) );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );

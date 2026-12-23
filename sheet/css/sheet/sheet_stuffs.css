@@ -282,10 +282,45 @@
 /* Le titre de section reste simple : ni gras ni majuscules (règles
    d'affichage) */
 .stuffs-section-title {
+    align-items   : center;
     border-bottom : 1px solid var(--c-border-dark);
     color         : var(--c-text);
+    display       : flex;
     font-size     : 14px;
+    justify-content: space-between;
     padding       : 4px 2px 6px;
+}
+
+/* Bouton « 🌙 Fin du rêve » dans le titre de la section Vestibule : convertit
+   les objets non magiques en argent (bourse du Vestibule) */
+.stuffs-dream-end {
+    background   : transparent;
+    border       : var(--b-thin) solid var(--c-gold);
+    border-radius: var(--r-sm);
+    color        : var(--c-gold-light);
+    cursor       : pointer;
+    font-size    : 11px;
+    padding      : 2px 10px;
+}
+
+.stuffs-dream-end:hover {
+    border-color: var(--c-gold-light);
+}
+
+.stuffs-dream-end:disabled {
+    cursor : default;
+    opacity: 0.4;
+}
+
+/* Refus de déplacement (objet non magique du Vestibule) et retour Fin du rêve */
+.stuffs-add-error {
+    color    : var(--c-bulk-error);
+    font-size: 12px;
+}
+
+.stuffs-dream-feedback {
+    color    : var(--c-text-gold);
+    font-size: 12px;
 }
 
 /* Les catégories filtrent les sections affichées : une puce par
@@ -299,6 +334,12 @@
     flex-wrap  : wrap;
     gap        : var(--s-sm);
     align-items: center;
+}
+
+/* Le 🔄 de la barre (relire les notifications / réponses du MJ) partage
+   le style des boutons d'icône des notifications */
+.stuffs-refresh {
+    align-self: center;
 }
 
 .stuffs-location-filter {
@@ -851,6 +892,106 @@
 }
 
 .stuffs-coins-entry-remove:hover {
+    color: var(--c-gold-light);
+}
+
+/* =============================== EQUIPMENT JOURNAL =============================== */
+
+/* Le journal de l'équipement en pied de l'onglet : même anatomie que le
+   journal de l'argent (un <details> replié, lignes du plus récent au plus
+   ancien, croix de retrait à droite) */
+.stuffs-journal {
+    background   : var(--g-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-lg);
+    display      : flex;
+    flex-direction: column;
+    gap          : var(--s-sm);
+    padding      : var(--s-sm) var(--s-md);
+}
+
+.stuffs-journal-details {
+    display       : flex;
+    flex-direction: column;
+    gap           : var(--s-sm);
+}
+
+.stuffs-journal-details > .stuffs-journal-title {
+    color     : var(--c-text-muted);
+    cursor    : pointer;
+    font-size : 12px;
+    list-style: none;
+}
+
+.stuffs-journal-details > .stuffs-journal-title::before {
+    content     : "▸";
+    display     : inline-block;
+    margin-right: var(--s-sm);
+}
+
+.stuffs-journal-details[open] > .stuffs-journal-title::before {
+    content: "▾";
+}
+
+.stuffs-journal-list {
+    display       : flex;
+    flex-direction: column;
+    gap           : 2px;
+}
+
+.stuffs-journal-entry {
+    align-items: center;
+    display    : flex;
+    gap        : var(--s-md);
+}
+
+.stuffs-journal-entry-date {
+    color: var(--c-text-muted);
+}
+
+/* La puce d'action colore le geste : ajout vert, retrait rouge, le reste neutre */
+.stuffs-journal-entry-action {
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text-muted);
+    flex-shrink  : 0;
+    font-size    : 11px;
+    padding      : 0 var(--s-xs);
+}
+
+.stuffs-journal-entry-action[data-action="add"] {
+    color: var(--c-ok);
+}
+
+.stuffs-journal-entry-action[data-action="remove"] {
+    color: var(--c-bulk-error);
+}
+
+.stuffs-journal-entry-action[data-action="transfer"],
+.stuffs-journal-entry-action[data-action="loot"] {
+    color: var(--c-text-gold);
+}
+
+.stuffs-journal-entry-icon {
+    font-size: 13px;
+    min-width: 18px;
+    text-align: center;
+}
+
+.stuffs-journal-entry-label {
+    color: var(--c-text);
+    flex : 1 1 auto;
+}
+
+/* Croix de suppression d'une entrée du journal (à droite de la ligne) */
+.stuffs-journal-entry-remove {
+    color       : var(--c-text-muted);
+    cursor      : pointer;
+    flex-shrink : 0;
+    margin-left : auto;
+}
+
+.stuffs-journal-entry-remove:hover {
     color: var(--c-gold-light);
 }
 

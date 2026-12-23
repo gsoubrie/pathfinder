@@ -307,6 +307,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__stuff__equip":
 
+            case "event__stuff__end_dream":
+
             case "event__stuff__identify_commit":
 
             case "event__stuff__transfer":
@@ -315,6 +317,8 @@ CONTROLLER.Character = (function ( self ) {
             case "event__coins__operation":
 
             case "event__coins_journal__remove_entry":
+
+            case "event__stuffs_journal__remove_entry":
 
             case "event__spell__add":
 

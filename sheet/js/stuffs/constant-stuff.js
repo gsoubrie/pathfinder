@@ -121,8 +121,25 @@ STUFF.LOCATIONS = [
     {
         "key"  : "stored",
         "label": "Entreposé"
+    },
+    {
+        "key"  : "dream_vestibule",
+        "label": "Vestibule des songes"
     }
 ];
+
+// The dream world storage : a parallel place where the equipment stays
+// (POC C:\dev\poc\vestibule-songes validé). Magic items have a right of
+// passage (they can leave the vestibule and be equipped) ; the others are
+// locked there and converted to coins at the « Fin du rêve » ; its purse
+// can only be spent in that world (towards the outside), never moved to a
+// real location. Not carried : it never weighs on the bulk bar
+STUFF.DREAM_LOCATION = "dream_vestibule";
+
+// A stuff locked in the dream world leaves it only when it is magic
+STUFF.canLeaveDreamWorld = function ( value ) {
+    return STUFFS.isMagicName( value );
+};
 
 // PF2 : the character carries the equipped stuff and the backpack, the
 // stored bulk does not weight on them (the carried bulk of the bar,
@@ -137,6 +154,30 @@ STUFF.EQUIPPED_LOCATION = "equipped";
 // enters the backpack ; the categories bar shows them ALL at once
 STUFF.DEFAULT_LOCATION = "backpack";
 STUFF.FILTER_ALL       = "all";
+
+//********************************************  JOURNAL  **************************************************//
+// The equipment journal (CHARACTER.Stuffs, save key « stuffs_journal ») :
+// append-only lines recording every gesture on the inventory — addition,
+// removal, edition (location, place, comment, quantity, characteristics,
+// slot, HP), gift (« Donner à… ») and loot pickup (« Fouille ») — same
+// contract as the coins journal : the entries are saved data, never replayed
+STUFF.JOURNAL_ACTIONS = [
+    { "key": "add",      "label": "Ajout" },
+    { "key": "remove",   "label": "Retrait" },
+    { "key": "edit",     "label": "Modification" },
+    { "key": "transfer", "label": "Don" },
+    { "key": "loot",     "label": "Fouille" },
+    { "key": "dream",    "label": "Fin du rêve" }
+];
+
+STUFF.getJournalActionLabel = function ( action_key ) {
+    for ( let i = 0, _size_i = STUFF.JOURNAL_ACTIONS.length; i < _size_i; i++ ) {
+        if ( STUFF.JOURNAL_ACTIONS[ i ].key === action_key ) {
+            return STUFF.JOURNAL_ACTIONS[ i ].label;
+        }
+    }
+    return action_key;
+};
 
 //********************************************  COINS  **************************************************//
 // The four PF2 coins (1 pp = 10 po = 100 pa = 1000 pc) : the wallet of the
@@ -160,7 +201,7 @@ STUFF.COIN_OPERATION_OUTSIDE = { "key": "outside", "label": "Extérieur", "icon"
 // Icons of the locations on the Argent side (validated POC) : the wallet
 // 💰, the backpack 👜, the storage 🛢️, the outside 🧭 — the label stays in
 // the infobulle (title), the icon carries the row
-STUFF.COINS_LOCATION_ICONS = { "equipped": "💰", "backpack": "👜", "stored": "🛢️" };
+STUFF.COINS_LOCATION_ICONS = { "equipped": "💰", "backpack": "👜", "stored": "🛢️", "dream_vestibule": "🌙" };
 
 STUFF.getCoinsLocationIcon = function ( location_key ) {
     if ( location_key === STUFF.COIN_OPERATION_OUTSIDE.key ) {

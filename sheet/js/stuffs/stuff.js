@@ -65,20 +65,33 @@ CHARACTER.Stuff.prototype = {
         }
         let parts    = STUFFS.splitNameParts( this.value );
         let revealed = this.revealed_parts || [];
+        // « L'objet lui-même » révélé (1re case du MJ) : le vrai nom de base
+        // s'affiche à la place du nom tronqué
+        let object_revealed = revealed.indexOf( parts.item ) !== -1;
+        let shown           = revealed.filter( function ( b ) { return parts.bonuses.indexOf( b ) !== -1; } );
+        let hidden          = parts.bonuses.filter( function ( b ) { return revealed.indexOf( b ) === -1; } );
+        let base            = object_revealed ? parts.item : STUFFS.baseNameOf( this.value );
         if ( !revealed.length ) {
-            return STUFFS.baseNameOf( this.value );
+            return base;
         }
-        let hidden = parts.bonuses.filter( function ( b ) { return revealed.indexOf( b ) === -1; } );
         if ( !hidden.length ) {
             return this.value;
         }
-        return parts.item + " (" + revealed.join( ", " ) + ", …)";
+        if ( !shown.length ) {
+            return base + " (…)";
+        }
+        return base + " (" + shown.join( ", " ) + ", …)";
     },
     // The name as shown on the card : while unidentified, the mundane base
     // ("Arc du tueur de soleil (...)" -> "Arc") ; identified, the base model
     // (the runes are chips apart)
     getCardName: function () {
         if ( this.isUnidentified() ) {
+            let parts = STUFFS.splitNameParts( this.value );
+            // l'objet lui-même révélé : le vrai nom de base, pas le nom tronqué
+            if ( ( this.revealed_parts || [] ).indexOf( parts.item ) !== -1 ) {
+                return STUFFS.splitRunesOf( this.value ).item;
+            }
             return STUFFS.mundaneNameOf( this.value );
         }
         return STUFFS.splitRunesOf( this.value ).item;

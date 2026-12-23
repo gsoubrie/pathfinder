@@ -73,6 +73,16 @@
     font-size: 13px;
 }
 
+/* Trait du loot sur la carte (même style qu'une puce de trait standard) */
+.notes-loot-card-dest {
+    background   : var(--c-trait-bg);
+    border       : var(--b-thin) solid var(--c-trait-border);
+    border-radius: var(--r-sm);
+    color        : var(--c-trait-text);
+    font-size    : 11px;
+    padding      : 0 6px;
+}
+
 .notes-loot-card-note {
     color     : var(--c-text-muted);
     font-size : 12px;
