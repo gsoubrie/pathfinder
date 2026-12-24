@@ -76,6 +76,9 @@ CHARACTER.Current.prototype = {
         if ( data ) {
             this.updateData( data );
         }
+        // House rule : every character owns a potion belt (granted at
+        // creation, added on load when absent)
+        this.stuffs.ensureBeltPouch();
         this.stuffs.pushBulkCounters( this );
         this.doActionAfter( "event__data_loaded__done", { "param__current_character__object": this } );
     },

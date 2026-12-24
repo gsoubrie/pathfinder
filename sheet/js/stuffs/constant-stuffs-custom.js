@@ -34,6 +34,14 @@ var STUFFS_CUSTOM = [
         "bulk"       : "L",
         "Emplacement": "main",
         "description": "Munitions pour un arc ou une arbalète. Vendues par paquets de 10 flèches."
+    },
+    {
+        "name"       : "Ceinture à consommable",
+        "level"      : 0,
+        "traits"     : [ "home_made" ],
+        "bulk"       : "L",
+        "Emplacement": "belt",
+        "description": "Ceinture de cuir à dix passants. Chaque personnage en possède une (posée automatiquement) : elle porte jusqu'à 10 unités de consommables (potions, huiles, poisons…), qui comptent dans l'encombrement porté. Se retire par la roue crantée — son contenu retourne alors au sac à dos."
     }
 ];
 

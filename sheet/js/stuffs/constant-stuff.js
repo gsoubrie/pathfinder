@@ -115,6 +115,11 @@ STUFF.LOCATIONS = [
         "label": "Équipé"
     },
     {
+        "key"  : "belt_pouch",
+        "label": "Ceinture à consommable",
+        "hidden": true
+    },
+    {
         "key"  : "backpack",
         "label": "Sac à dos"
     },
@@ -127,6 +132,23 @@ STUFF.LOCATIONS = [
         "label": "Vestibule des songes"
     }
 ];
+
+// The consumable belt (house rule) : an ITEM every character owns, worn on
+// the belt, holding up to BELT_CAPACITY units of consumables. Its contents
+// live on the hidden location belt_pouch (no section, no filter chip : they
+// render inside the belt card of the equipped schema)
+STUFF.BELT_LOCATION   = "belt_pouch";
+STUFF.BELT_ITEM_NAME  = "Ceinture à consommable";
+// Former name (2026-12-17) : saves holding the belt under it are migrated
+// by Stuffs.ensureBeltPouch instead of getting a second belt
+STUFF.BELT_FORMER_ITEM_NAME = "Ceinture à potions";
+STUFF.BELT_CAPACITY   = 10;
+
+// The wallet keeps its own location list : hidden locations (the consumable
+// belt) are for items only, money keeps its existing system
+STUFF.COINS_LOCATIONS = STUFF.LOCATIONS.filter( function ( location_data ) {
+    return !location_data.hidden;
+} );
 
 // The dream world storage : a parallel place where the equipment stays
 // (POC C:\dev\poc\vestibule-songes validé). Magic items have a right of
@@ -141,10 +163,10 @@ STUFF.canLeaveDreamWorld = function ( value ) {
     return STUFFS.isMagicName( value );
 };
 
-// PF2 : the character carries the equipped stuff and the backpack, the
-// stored bulk does not weight on them (the carried bulk of the bar,
-// the stored section carries its own)
-STUFF.CARRIED_LOCATIONS = [ "equipped", "backpack" ];
+// PF2 : the character carries the equipped stuff, the consumable belt and the
+// backpack, the stored bulk does not weight on them (the carried bulk of
+// the bar, the stored section carries its own)
+STUFF.CARRIED_LOCATIONS = [ "equipped", "belt_pouch", "backpack" ];
 
 // The location worn on the character : the ONLY one lightened in the
 // carried bulk (rule maison : equipped counts half, backpack full)

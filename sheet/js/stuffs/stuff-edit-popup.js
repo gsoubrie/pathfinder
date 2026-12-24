@@ -139,7 +139,13 @@ CHARACTER.StuffEditPopup.prototype = {
         let location_component = new COMPONENT.SingleSelectFromData();
         location_component.setToggleEventName( "event__stuff__toggle_edit_location_selector" );
         location_component.setClickEventName( "event__stuff__pick_edit_location" );
-        location_component.setOptions( STUFF.LOCATIONS.map( function ( location_data ) { return { "name": location_data.key, "label": location_data.label }; } ) );
+        // The consumable belt is only offered to consumables (the domain
+        // refuses the others too, this filter is the UI courtesy)
+        let item_value = this.value;
+        let location_options = STUFF.LOCATIONS.filter( function ( location_data ) {
+            return location_data.key !== STUFF.BELT_LOCATION || STUFFS.isConsumable( item_value );
+        } ).map( function ( location_data ) { return { "name": location_data.key, "label": location_data.label }; } );
+        location_component.setOptions( location_options );
         location_component.setSelectedName( this.pending_location );
         location_component.computeHtml();
         SERVICE.DOM.addElementTo( location_component.getDomElement(), location_row );

@@ -12,6 +12,7 @@ CHARACTER.LibraryWindow = function ( parent_name ) {
     this.spell_tradition_filter = LIBRARY.FILTER_ALL_KEY;
     this.spell_rank_filter      = LIBRARY.FILTER_ALL_KEY;
     this.stuff_price_filter     = LIBRARY.FILTER_ALL_KEY;
+    this.stuff_sort             = LIBRARY.STUFF_SORT_DEFAULT;
     this.initSpecific( CHARACTER.LibraryWindow.NAME, parent_name, "Bibliothèque" );
 };
 CHARACTER.LibraryWindow.prototype = {
@@ -55,6 +56,7 @@ CHARACTER.LibraryWindow.prototype = {
             this.spell_tradition_filter = LIBRARY.FILTER_ALL_KEY;
             this.spell_rank_filter      = LIBRARY.FILTER_ALL_KEY;
             this.stuff_price_filter     = LIBRARY.FILTER_ALL_KEY;
+            this.stuff_sort             = LIBRARY.STUFF_SORT_DEFAULT;
             CHARACTER.LibraryWindow.pending_subject_key = null;
             CHARACTER.LibraryWindow.pending_filters      = null;
         }
@@ -63,7 +65,7 @@ CHARACTER.LibraryWindow.prototype = {
         let filters_container = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-filters" } ), this.content_dom_element_target );
         this._buildFilterChips( filters_container );
         this._buildSpellFilterRows( filters_container );
-        this._buildStuffPriceRow( filters_container );
+        this._buildStuffFilterRows( filters_container );
         this._buildSearchZone( filters_container );
         // The row of the posed filters : the container only lives in the
         // flow while it carries tags (the CSS hides it once empty)
@@ -216,6 +218,7 @@ CHARACTER.LibraryWindow.prototype = {
                 self.filter_type            = LIBRARY.FILTER_ALL_KEY;
                 self.search_filters         = [];
                 self.stuff_price_filter     = LIBRARY.FILTER_ALL_KEY;
+                self.stuff_sort             = LIBRARY.STUFF_SORT_DEFAULT;
                 self.search_title_only      = false;
                 self.owned_only             = false;
                 self.spell_tradition_filter = LIBRARY.FILTER_ALL_KEY;
@@ -274,9 +277,10 @@ CHARACTER.LibraryWindow.prototype = {
         }
     },
 
-    // The Price chip row of the Équipement subject (same tranches as the
-    // admin loot picker) : crosses (AND) with the type chip and the tags
-    _buildStuffPriceRow: function ( parent ) {
+    // The Prix and Tri chip rows of the Équipement subject : the price
+    // crosses (AND) with the type chip and the tags, the sort only orders
+    // the cards (same tranches as the admin loot picker for the price)
+    _buildStuffFilterRows: function ( parent ) {
         if ( this.current_subject !== "stuffs" ) {
             return;
         }
@@ -284,6 +288,10 @@ CHARACTER.LibraryWindow.prototype = {
         let rows = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "library-stuff-filters" } ), parent );
         this._buildFilterChipRow( rows, "Prix :", LIBRARY.PRICE_FILTERS, this.stuff_price_filter, function ( chip_key ) {
             self.stuff_price_filter = chip_key;
+            self._renderList( self.list_dom_element, CONTROLLER.Character.current_character );
+        } );
+        this._buildFilterChipRow( rows, "Tri :", LIBRARY.STUFF_SORTS, this.stuff_sort, function ( chip_key ) {
+            self.stuff_sort = chip_key;
             self._renderList( self.list_dom_element, CONTROLLER.Character.current_character );
         } );
     },
@@ -1032,6 +1040,9 @@ CHARACTER.LibraryWindow.prototype = {
             }
             filtered.push( entry );
         }
+        filtered.sort( function ( entry_a, entry_b ) {
+            return LIBRARY.compareStuffsBySort( entry_a, entry_b, self.stuff_sort );
+        } );
         this._renderInBatches( list_dom, filtered, function ( parent, entry ) {
             self._buildStuffCard( parent, entry );
         } );

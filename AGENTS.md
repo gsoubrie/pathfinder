@@ -192,6 +192,11 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   est coché (+ ajouter un OU, qui démarre à 50 %) ; aucun OU quand % = 100
   (toujours présent). Même règle un cran plus bas : une ligne OU à 100 %
   n'est pas affichée et est exclue de la syntaxe générée.
+  Le champ % est VIDABLE (2026-12-17) : vide = 100 (toujours présent), le
+  modèle porte `pct: null` et `_pctOf()` dérivé la valeur effective ; pendant
+  la saisie vide AUCUN re-render structurel (sinon le champ serait repeuplé),
+  la section OU se réévalue à la sortie du champ (blur, sans reprise de focus) ;
+  plus de placeholder « 100 » qui faisait croire à un repeuplement.
   Un « ! » en tête de segment OU marque CE repli « à identifier » ; un « ! »
   en tête de ligne couvre toute la ligne (main + replis, compat). Tirage en
   chaîne (`LOOT.rollTemplate`) : jet du % de la ligne ; si raté, les OU
@@ -207,6 +212,10 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   modes dice → pct → pct_fallback → qty → always) ; `LOOT.splitBonusSuffix`
   renvoie `{ item, bonus, bonuses }`. Un template purement hérité reste
   valide (`LOOT.ERROR_EMPTY_TEMPLATE`).
+  La ligne « Syntaxe générée » de la popup est SUPPRIMÉE (2026-12-17, redondante
+  avec le bloc Configuration) : plus de `_renderLootSyntax` ni de `#loot-tpl-syntax` ;
+  le textarea d'import (bouton « ↻ MAJ depuis le formulaire ») est l'unique vue du
+  texte généré — les tests lisent les lignes via `TEST_lootLineTexts()`.
   **Sélecteur d'objets (2026-12-15, POC `C:\dev\poc\loot-selection` validé)** :
   chaque ligne du tableau garde son champ texte (saisie libre + datalist),
   plus un bouton « Choisir… » qui ouvre la popup `LOOTPICKER`
@@ -227,6 +236,105 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   pousse le nom complet de la rune dans `bonuses[]` (`addLootBonusValue`).
   CSS dans `sheet/css/admin.css` (bloc `.loot-picker-*` / `.lp-*`).
   Test : groupe « [ADMIN] loot : picker d'objets… » dans `scenario_admin.js`.
+  **Lignes de template refondues (2026-12-17)** : l'ordre des cellules de la
+  table Contenu devient **Objet (+) | % | Nombre | Magique | ×** (le nom
+d'abord). Le bouton d'ouverture du picker est un « + » (il REMPLACE « Choisir… »,
+classe `.loot-item-pick` conservée) ; ouvert depuis une ligne principale, le
+picker RESTE ouvert (`stayOpen`) et chaque « + » d'une carte remplit la ligne
+si elle est vide sinon insère une NOUVELLE ligne juste après la dernière posée
+(`_lootPickItem`, session `{ last_line }`) — les replis OU gardent le
+comportement simple (remplit le repli, referme). Le champ **Nombre** est un
+TEXTE LIBRE unique : « 3 » (fixe), « 2d6 » (dés, « xN » optionnel), « 2-4 »
+(fourchette tirée uniformément bornes incluses) — validé à la frappe
+(classe `.loot-line-qty--invalid`) et bloquant à l'enregistrement
+(`_readLootForm`). Domaine : `LOOT.parseQtyPrefix` (validation plein champ),
+`LOOT.qtyPrefixText` (re-remplissage), `parseLootLine` / `_parseAltSegment`
+parsent la fourchette (garde-fou monnaie : « 2-4 pa » / « 2d6 pa » en segment
+OU restent des noms d'objet, comportement d'avant) et `rollTemplate` tire la
+fourchette ; `buildLineText` / `_altText` portent le `qty_text` brut (compat
+ancien format sans `qty_text`) ; `parseLineForForm` expose `qty_text` +
+`has_pct` et le % PRIME sur les dés dans le mode (round-trip « 25% 2d6 X »).
+Les lignes en dés ne sont PLUS legacy en lecture seule : elles re-remplissent
+le champ Nombre (« 2d6 ») et sont éditables (plus de `legacy_text`).
+Tests : groupe « [ADMIN] loot : lignes refondues… » dans `scenario_admin.js`,
+groupe « [LOOT] quantité en fourchette… » dans `scenario_loot.js`.
+  **Lignes d'argent refondues (2026-12-17)** : même anatomie que les lignes
+d'objets — **Monnaie | % | Montant libre | ×**, le sélecteur de mode
+(fixe/dés/%) est SUPPRIMÉ. Le Montant est un texte libre (« 10 », « 2d6 »,
+« 2-4 ») validé à la frappe et bloquant à l'enregistrement ; le % est un champ
+à part (100 = toujours). Modèle de ligne monnaie : `{ key, amount_text, pct }`.
+À l'enregistrement, une ligne à 100 % avec montant entier part dans la carte
+`coins` du template, sinon en ligne de texte tirée à l'envoi ; une ligne
+monnaie vide est ignorée (comme une ligne d'objet vide). Domaine : le
+garde-fou monnaie du parseur est RETIRÉ — « 2-4 pa » = fourchette de pièces
+(objets comme monnaies, aussi dans les segments OU) ; `buildCoinText` porte le
+nouveau format `amount_text` (ancien format à mode conservé pour compat) ;
+`parseLineForForm` expose `amount_text` et `pct` (défaut 100). Les constantes
+`LOOT.FACES` / `LINE_MODES` / `VALUE_MODES` / `COIN_MODES` (reliquats de
+l'ancien formulaire guidé, sans consommateur) sont SUPPRIMÉES, ainsi que le
+CSS mort (`.loot-line-mode`/`.loot-line-num`/`.loot-line-faces`/`.loot-line-sep`).
+Test : groupe « [ADMIN] loot : lignes d'argent refondues… » dans
+`scenario_admin.js`.
+  **Aide IA — prompt à copier (2026-12-17)** : bloc dépliable « 🤖 Aide IA »
+  dans la popup de template (admin.html + admin-tests.html, entre le champ note
+  et les boutons d'action). Contenu : les règles de syntaxe en lecture seule
+  (`AI_PROMPT_RULES` dans admin.js, tableau de lignes joint par « \n » — pas de
+  template literal), des cases à cocher par catégorie de noms d'objets avec
+  compteurs, et un bouton « 📋 Copier le prompt ». Les noms sont GÉNÉRÉS depuis
+  STUFFS au clic (`_aiPromptNamesByKind` : 6 kinds du classifieur + trésors
+  ADMIN_ITEMS.treasure — un nom trésor n'apparaît que dans Trésors — + runes
+  listées sans leur suffixe « (rune) »), tri français, un nom par ligne sous un
+  en-tête « --- Catégorie --- ». Catégories cochées par défaut : Armes, Potions,
+  Trésors, Runes (Armures, Parchemins, Baguettes, Autres objets décochées pour
+  limiter la taille). `ADMIN.Main.buildAiPrompt()` retourne { text, count } ;
+  `copyAiPrompt()` copie via navigator.clipboard (try/catch + feedback ok/error).
+  Usage : l'utilisateur colle le prompt dans son IA externe, celle-ci traduit sa
+  description de trésor en config texte, qu'il colle dans « Coller une
+  configuration texte » → Importer. Test : groupe « [ADMIN] loot : aide IA… »
+  dans `scenario_admin.js`.
+  **Textarea d'import pré-rempli en édition (2026-12-17)** : à l'ouverture de la
+  popup en ÉDITION ou CLONAGE, le textarea « Coller une configuration texte "
+  contient la définition du template (`_lootTemplateToText` : « nom: » /
+  « hérite de: » / « note: » puis les lignes, monnaies fixes en fin) — l'utilisateur
+  modifie le texte et clique « Importer dans le formulaire » pour reporter dans
+  le tableau. Le textarea est vidé par `_resetLootForm` (nouveau template,
+  fermeture, après enregistrement). C'est un instantané à l'ouverture : le
+  tableau reste l'éditeur primaire, le bouton Importer pousse texte → tableau.
+  Le textarea suit le pattern `.field` à label flottant : `placeholder=" "`
+  (jamais un vrai placeholder — double affichage sinon) et l'exemple de config
+  vit dans `.loot-import-hint` sous le champ. Le bloc import est HORS de
+  `.event-actions` (pleine largeur — dans la rangée flex il était comprimé).
+  Test : groupe « [ADMIN] loot : textarea d'import pré-rempli en édition… »
+  dans `scenario_admin.js`.
+  **Textarea d'import = éditeur persistant + double sens (2026-12-17)** :
+  « Importer dans le formulaire » (texte → tableau) ne VIDE PLUS le textarea
+  (avant, `importLootText` le clearing après import) — on modifie le texte et on
+  ré-importe. Nouveau bouton « ↻ MAJ depuis le formulaire "
+  (`refreshLootImportText`, id `loot-import-refresh`) qui fait le sens inverse :
+  resynchronise le textarea depuis l'état COURANT du formulaire (lignes via
+  `_lineText`, monnaies via `LOOT.buildCoinText`, nom/note/héritages lus dans le
+  DOM/modèle). Sérialisation factorisée : `_lootConfigText( name, note,
+  inherits, line_texts )` assemble les en-têtes + lignes ; `_lootTemplateToText`
+  (template sauvegardé → texte, monnaies fixes en fin) et le refresh (formulaire
+  → texte) l'utilisent tous deux. `_resetLootForm` vide toujours le textarea
+  (nouveau/fermeture/save-quit).
+  **Boutons d'action du formulaire de template (2026-12-17)** : trois boutons
+  dans `.event-actions.loot-tpl-actions` — « Enregistrer » (`saveLootTemplate()`,
+  sauvegardes SANS quitter la popup : le formulaire garde son contenu, le
+  template sauvegardé devient celui en édition via `editing_loot =
+  loot_templates.indexOf( tpl )` — les saves suivants le mettent à jour, jamais
+  de doublon —, le bouton passe au label EDIT et le textarea est resynchronisé
+  par `_lootTemplateToText`), « Enregistrer et quitter "
+  (`saveLootTemplate( true )` : sauvegarde puis `_resetLootForm` + fermeture) et
+  « Annuler ». Layout : feedback à gauche (`margin-right: auto`), boutons
+  alignés à droite (`justify-content: flex-end`), tous de même largeur
+  (`min-width: 210px`, `text-align: center`), `flex-wrap: wrap` pour les
+  écrans étroits. Pour créer un template suivant dans la même popup ouverte :
+  `openLootTemplatePopup()` (reset du formulaire, popup conservée). Tests :
+  asserts de même largeur / alignement droit dans le groupe « liste
+  filtrable/triable… », asserts stay-open + anti-doublon dans le groupe
+  « textarea d'import pré-rempli… » ; les groupes qui sauvegardent en fin de
+  test utilisent `saveLootTemplate( true )` pour laisser la popup fermée.
   **Objets maison (2026-12-15)** : `sheet/js/stuffs/constant-stuffs-custom.js`,
   chargé juste APRÈS `constant_stuffs.js` dans index.html, tests.html,
   admin.html et admin-tests.html, déclare `STUFFS_CUSTOM` et pousse les entrées
@@ -329,6 +437,19 @@ responsive : `sheet/tools/check_responsive.ps1 [-Sizes ...] [-Character uuid]`.
   le lot porte un badge « envoyé » quand tous ses tirages le sont, × supprime
   le lot. « à identifier » n'est affiché sur une ligne que si l'objet est
   magique (`STUFFS.isMagicName` : rune composée ou trait « Magique »).
+  Tirage vide (2026-12-17, maquette validée) : UNE seule ligne atténuée
+  « ✗ Rien (jets ratés) » (`.draft-line-empty`), plus de « rien » répété —
+  les lignes objets/argent sont omises, le summary devient « détail des jets
+  (N) » et la colonne action porte un texte atténué « rien à envoyer »
+  (`.draft-send-none`) à la place du bouton grisé ; la garde de
+  `sendDraftEntry` reste. « rien » ne s'affiche QUE quand l'entrée est vide
+  partout : une entrée non vide sans argent n'a PAS de ligne monnaie (testée
+  via `LOOT.COIN_KEYS.some`), une entrée sans objets mais avec de l'argent
+  n'affiche pas de ligne « • (rien) » (fallback supprimé).
+  Croix × par tirage (2026-12-17, maquette validée) : chaque entrée porte un
+  bouton `.draft-entry-remove` → `removeDraftEntry(li, ei)` (splice + `_pushDrafts`
+  + re-render) ; sur un tirage DÉJÀ envoyé, un `confirm()` précise que les
+  joueurs gardent leur loot ; le dernier tirage retiré supprime le lot vide.
   Persistance : collection Firestore
   `admin_loot_drafts`, UN doc par compte admin (id = uid, champs `owner`,
   `items` = lots `{ name, template_name, createdAt, entries: [{ entry, sent_to, sent_at }] }`),
@@ -3990,3 +4111,10 @@ Round 125 = PLUS DE « — à identifier » DANS LES NOTIFICATIONS LOOT (demande
 Round 126 = BOUTON 🔄 DANS LE PANNEAU IDENTIFICATION ADMIN (demande utilisateur 2026-12-17 : obligé de changer d'onglet pour voir les nouvelles demandes). Bouton `#identify-refresh` (« 🔄 Relire ») dans la rangée d'actions de `pane-identify` (admin.html + admin-tests.html), appelle `ADMIN.Main.refreshIdentify()` (exposé dans l'API admin.js) -> `renderIdentifyRequests(true)` : relecture Firestore de `identify_requests` SANS changer d'onglet, et au relu manuel le feedback affiche le compte (« 2 demandes en attente. » / « Aucune demande en attente (relecture faite). »). Le rendu à l'activation d'onglet reste inchangé (appel sans argument). Tests : scenario_admin.js (bouton présent au boot ; clic 🔄 = liste relue + feedback du compte).
 
 Round 127 = RÉVÉLATIONS PARTIELLES CUMULÉES (bug utilisateur 2026-12-17 : « si j'ai identifié qu'une partie, quand je redemande j'ai encore tout à identifier — les parties identifiées ne sont pas sauvegardées ? »). Cause : `revealIdentify` mode « parts » (admin.js) ÉCRASAIT `st.revealed_parts` par les seules cases cochées de la nouvelle demande. Correctif : UNION — `merged = revealed_parts existants + cochées nouvelles`, `st.unidentified = merged.length < all.length` (sélection complète = révélation totale). Et `renderIdentifyRequests` lit aussi `st.revealed_parts` du save (`row.revealed`) : `_renderIdentifyRow` pré-coche + désactive (classe `already-revealed`, CSS admin.css) les runes déjà révélées, pour ne plus tout proposer à ré-identifier. Côté joueur inchangé (`_applyRemoteIdentifyFlags` reprend unidentified/revealed_parts du save distant au 🔄). Test : scenario_admin.js nouveau cas « révélations partielles cumulées » (case déjà révélée cochée+grisée, seconde révélation = union des 2 runes, unidentified=false quand tout est révélé).
+Round 128 = CEINTURE À CONSOMMABLE (OBJET) + FIN DU « INVESTI » FANTÔME (demande utilisateur 2026-12-17, maquette + arbitrages validés, révisé après retour « ce doit être un objet, pas une location »). (a) Bug « Investi » : le SCRAPEUR `slotOf()` (rescrap_pf2e.js) mappait tout usage inconnu vers `"invested"` par défaut (3035 entrées dont toutes les potions, usage brut « held-in-one-hand ») ; « invested » n'existe pas dans les données source. Correctif : `"worn"` générique → `"invested"`, tout le reste non reconnu → `"none"` ; re-scrap offline + clean + check_custom_items (invested 3035 → 385, none 2650, diff limité aux lignes « Emplacement »). Pas de migration de saves : le slot n'est sauvegardé que s'il a été choisi explicitement. (b) La ceinture est un OBJET de base : entrée `STUFFS_CUSTOM` « Ceinture à consommable » (kind other, bulk L, Emplacement belt, trait home_made — PAS Consommable), posée automatiquement par `Stuffs.ensureBeltPouch()` appelé dans `Current.initWithData` (création ET chargement si absent — idempotent, une seule ceinture, refus d'ajout d'une seconde). Portée à la Taille (slot belt) dans le schéma Équipé ; sa carte porte `_buildBeltCases` : compteur « N / 10 unités » + 10 cases (une par entrée de contenu, ×N sur une pile, clic = popup d'édition de l'entrée). Le contenu vit sur la location INTERNE `belt_pouch` (flag `hidden` dans `STUFF.LOCATIONS` : ni section ni puce — les boucles chips/sections skippent les hidden ; la validation de location continue de la connaître). Règles : consommables seulement (`STUFFS.isConsumable`) et 10 UNITÉS max (une pile compte sa quantité) — gardes `_canEnterLocation` (set_location) et `_canAddStuff` (ajouts, y compris empilement sur une entrée déjà dans la ceinture), refus via `last_move_refusal` (affiché `.stuffs-add-error` par la fenêtre) ; le sélecteur de location de la popup d'édition ne propose la ceinture qu'aux consommables. Bulk : `CARRIED_LOCATIONS = ["equipped","belt_pouch","backpack"]` → le contenu compte à poids PLEIN. Retrait ou déplacement de la ceinture hors Équipé → `_returnBeltContent()` rend le contenu au sac à dos (+ ligne de journal). (c) L'ARGENT garde son système : `STUFF.COINS_LOCATIONS` = LOCATIONS sans les hidden, consommé par coins.js, coins-operation-popup.js et `_buildCoinsZone`. Tests : scenario_stuffs.js groupe « ceinture à consommable : objet de base » (auto-pose, case Taille + 10 cases, déplacement par popup, capacité en unités y compris empilement, refus non-consommable, retrait → sac, re-pose au chargement) + asserts des suites existantes adaptés (puces/sections sur locations visibles via `TEST_visibleLocations()`, counts inventaire +1 ceinture, DOM rafraîchi après re-pose). Run headless : 435 OK / 0 ECHEC ×2 (tests.html) + 25 OK (admin-tests.html). Renommée « Ceinture à consommable » (demande utilisateur, même round) : `STUFF.BELT_FORMER_ITEM_NAME` conserve l'ancien nom « Ceinture à potions » et `ensureBeltPouch` MIGRE un save qui le porte (entrée recréée sous le nouveau nom avec emplacement/lieu/commentaire/contenu conservés — le contenu vit sur la location belt_pouch, inchangée — pas de seconde ceinture) ; assert de migration dans le groupe du scénario.
+
+Round 129 = TRI PAR NIVEAU DU SUJET ÉQUIPEMENT DE LA BIBLIOTHÈQUE (demande utilisateur 2026-12-17, maquette ASCII validée : puces comme la rangée Prix, portée Équipement seul). Nouvelle rangée de puces « Tri : » dans le conteneur `.library-stuff-filters` à côté de « Prix : » (`_buildStuffPriceRow` renommé `_buildStuffFilterRows`, les DEUX rangées y vivent — un test qui compte les `.library-filter-btn` du conteneur doit scoper par le label de SA rangée). Options `LIBRARY.STUFF_SORTS` : « Nom A→Z » (défaut `LIBRARY.STUFF_SORT_DEFAULT = "name"`, comportement d'avant), « Niveau ↑ », « Niveau ↓ » — le tri ORDONNE les cartes, ne filtre rien. Comparateur partagé `LIBRARY.compareStuffsBySort( entry_a, entry_b, sort_key )` dans constant-library.js : niveau lu par `LIBRARY.getStuffSortLevel` (champ scrapé `level` via `STUFF.DATA_KEYS["Niveau"]`, parseInt, NaN → null), les entrées SANS niveau rangent TOUJOURS en fin dans les deux sens, égalités départagées par le nom (localeCompare "fr"). État `stuff_sort` sur la fenêtre, reset au changement de sujet comme `stuff_price_filter` (les 3 points : init, pending_subject, clic de puce sujet). `_renderStuffList` trie le tableau filtré AVANT `_renderInBatches`. À noter : le dataset scrapé porte un niveau sur TOUTES les entrées (0 = mundane, distribution 0→28) — le cas « sans niveau » est un défaut du comparateur, pas une réalité du dataset. Tests : scenario_bibliotheque.js nouveau groupe « tri par niveau » (rangée rendue scopée par label, 3 puces, défaut actif, ordres attendus CALCULÉS du dataset par le comparateur partagé comparés à l'ordre DOM complet des `.library-card-name`, retour au défaut) + test Prix réaligné (scope par label « Prix : »). Run headless : 436 OK / 0 ECHEC ×2.
+
+Round 130 = QUANTITÉ EN EXPRESSION COMPOSÉE dans le champ Nombre du formulaire de loot (demande utilisateur 2026-12-17 : « 3+2d6 », « -4+1D20 », « 25-2D8 » valides, tirage avec minimum à 0). Trois helpers dans constant-loot.js : `LOOT.parseQtyExpression( text )` (termes signés séparés par +/-, chaque terme = entier ou dé NdF casse indifférente avec xN optionnel, SANS espaces internes — tokenizer à curseur, signe OBLIGATOIRE hors premier terme, null si invalide), `LOOT.rollQtyExpression( terms )` (somme des termes, retourne le total BRUT), `LOOT.qtyExpressionText( terms )` (texte normalisé pour journal et round-trip). `LOOT.parseQtyPrefix` accepte l'expression EN DERNIER (les formes simples gardent la priorité : « 2-4 » reste une FOURCHETTE, jamais une soustraction — même ordre dans parseLootLine) et porte une clé `expr` (null sur les autres branches). `LOOT.parseLootLine` / `_parseAltSegment` : branche expression après dé/fourchette/fixe, préfixe `[0-9dDxX+-]+` validé par parseQtyExpression — si invalide, la ligne garde son texte entier comme nom (comportement d'avant). `LOOT.rollTemplate` : branche `active.expr` — `qty = Math.max( 0, raw )`, journal « expr « nom » → N (total X, borné à 0) » quand le brut est négatif ; le `expr` traverse le repli OU choisi (objet `active` reconstruit) ; une ligne à 0 n'est pas poussée, une monnaie à 0 n'ajoute rien. `LOOT.qtyPrefixText` et `LOOT.lineBadge` rendent l'expression (round-trip édition et badge de liste). Le formulaire admin ne change PAS structurellement : `qty_text`/`amount_text` sont du texte brut porté tel quel dans la syntaxe (`buildLineText`/`buildCoinText`) — seules les infobulles et le message « Quantité invalide » citent les expressions. Tests : scenario_loot.js nouveau groupe « quantité en expression » (parseQtyPrefix expressions acceptées + formes simples prioritaires + invalides, parseLootLine objet/monnaie/OU, round-trips buildLineText/buildCoinText, lineBadge, tirages déterministes Math.random stubbé via TEST.withCleanup : dés au max 3+2d6=15 / 25-2D8=9 pa / -4+1D20=16, bornage à 0 ligne non poussée + journal, monnaie bornée, repli OU en expression). Run headless : 437 OK / 0 ECHEC ×2 (tests.html) + 25 OK (admin-tests.html).
+
+Round 131 = BUG EMPILEMENT PERDAIT LE FLAG « À IDENTIFIER » (retour utilisateur 2026-12-17 : pierre d'éternité envoyée en loot admin case Magique cochée, arrivée identifiée — nom complet + tous les traits affichés). Cause : `Stuffs.addStuffQuantity` (chemin de la prise de loot) fusionne une arrivée dans toute entrée empilable du même kind+value via `_findStackable`, qui ignorait l'état d'identification — une arrivée « ! » absorbée par une pile IDENTIFIÉE existante perdait son flag (et inversement). Les objets sans encombrement scrapé (ex. pierres d'éternité, bulk undefined → léger) sont empilables au sac, donc concernés. Tous les autres maillons audités conservent le flag (parseLootLine « ! », rollTemplate, buildLootEntry/effectiveUnidentified, loot.js relecture, transfert buildTransferLootEntry/addStuffFromData, updateData/setData). Correctif : `_findStackable( kind, value, unidentified )` — 3e paramètre optionnel, ne matche que les entrées du MÊME état (`isUnidentified()`) ; passé par `addStuff`, `addStuffQuantity` (fusion + garde `_canAddStuff`, signature étendue) et le case `event__stuff__add`. Même état = empile toujours, état différent = entrée DISTINCTE (serial) qui garde son flag. Test : scenario_identification.js groupe « empilement » (copie identifiée au sac + arrivée « ! » via addStuffQuantity = entrée distincte serial 1 avec flag + nom « Pierre » + pile identifiée intacte ; mêmes états empilent toujours dans les deux sens ; nettoyage) — contrôle négatif : sans le filtre le groupe échoue. Run headless : 438 OK / 0 ECHEC ×2.

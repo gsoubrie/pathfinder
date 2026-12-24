@@ -99,10 +99,10 @@ CHARACTER.CoinsOperationPopup.prototype = {
 
         SERVICE.DOM.addElementTo( this.getDomElement(), document.querySelector( "body" ) );
     },
-    // Les options de/vers : les 3 emplacements + Extérieur, « icône + label »
+    // Les options de/vers : les emplacements monnaie + Extérieur, « icône + label »
     _fillLocationSelect: function ( select ) {
-        for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
-            let location_data = STUFF.LOCATIONS[ l ];
+        for ( let l = 0, _size_l = STUFF.COINS_LOCATIONS.length; l < _size_l; l++ ) {
+            let location_data = STUFF.COINS_LOCATIONS[ l ];
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "option", { "value": location_data.key }, STUFF.getCoinsLocationIcon( location_data.key ) + " " + STUFF.getCoinsLocationLabel( location_data.key ) ), select );
         }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "option", { "value": STUFF.COIN_OPERATION_OUTSIDE.key }, STUFF.getCoinsLocationIcon( "outside" ) + " " + STUFF.getCoinsLocationLabel( "outside" ) ), select );
@@ -145,7 +145,7 @@ CHARACTER.CoinsOperationPopup.prototype = {
 CHARACTER.CoinsOperationPopup.OPERATIONS = {
     "gain" : { "from": "outside",                     "to": "equipped" },
     "spend": { "from": "equipped",                    "to": "outside"  },
-    "move" : { "from": STUFF.LOCATIONS[ 0 ].key, "to": STUFF.LOCATIONS[ 1 ].key }
+    "move" : { "from": STUFF.COINS_LOCATIONS[ 0 ].key, "to": STUFF.COINS_LOCATIONS[ 1 ].key }
 };
 
 SERVICE.CLASS.addPrototype( CHARACTER.CoinsOperationPopup, OBJECT.InterfaceHtml );

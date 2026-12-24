@@ -82,6 +82,37 @@ LIBRARY.matchesPriceFilter = function ( entry, filter_key ) {
     return true;
 };
 
+// Sort chips of the Équipement subject (user decision 2026-12-17) : they
+// only ORDER the cards, no filter is added. The level reads the scraped
+// "level" field (STUFF.DATA_KEYS["Niveau"]) ; entries without a level
+// always sort last, whatever the direction, ties break on the name
+LIBRARY.STUFF_SORTS = [
+    { "key": "name",       "label": "Nom A→Z" },
+    { "key": "level_asc",  "label": "Niveau ↑" },
+    { "key": "level_desc", "label": "Niveau ↓" }
+];
+LIBRARY.STUFF_SORT_DEFAULT = "name";
+LIBRARY.getStuffSortLevel = function ( entry ) {
+    let parsed = parseInt( entry[ STUFF.DATA_KEYS[ "Niveau" ] ], 10 );
+    return isNaN( parsed ) ? null : parsed;
+};
+LIBRARY.compareStuffsBySort = function ( entry_a, entry_b, sort_key ) {
+    if ( sort_key === "level_asc" || sort_key === "level_desc" ) {
+        let level_a = LIBRARY.getStuffSortLevel( entry_a );
+        let level_b = LIBRARY.getStuffSortLevel( entry_b );
+        if ( level_a === null && level_b !== null ) {
+            return 1;
+        }
+        if ( level_a !== null && level_b === null ) {
+            return -1;
+        }
+        if ( level_a !== level_b ) {
+            return sort_key === "level_asc" ? level_a - level_b : level_b - level_a;
+        }
+    }
+    return ( entry_a.name || "" ).localeCompare( entry_b.name || "", "fr" );
+};
+
 // The cost sections of the Actions subject : the scraped cost key
 // ("1"/"2"/"3"/"r"/"f") with its French label, the array order drives the
 // sections of the list (the costless entries close it)

@@ -289,6 +289,9 @@ CHARACTER.StuffsWindow.prototype = {
         this._buildCoinsZone( this.content_dom_element_target );
         for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
             let location_data = STUFF.LOCATIONS[ l ];
+            if ( location_data.hidden ) {
+                continue;   // belt_pouch : location interne, rendue dans la carte ceinture
+            }
             if ( this.current_filter !== STUFF.FILTER_ALL && this.current_filter !== location_data.key ) {
                 continue;
             }
@@ -415,8 +418,8 @@ CHARACTER.StuffsWindow.prototype = {
         let title = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-coins-title" } ), zone );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-coins-title-total" }, "Argent — total : " + STUFF.formatCoinsTotal( coins.getTotalCoinsMap() ) ), title );
         this._buildCoinsOpButtons( title );
-        for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
-            let location_data = STUFF.LOCATIONS[ l ];
+        for ( let l = 0, _size_l = STUFF.COINS_LOCATIONS.length; l < _size_l; l++ ) {
+            let location_data = STUFF.COINS_LOCATIONS[ l ];
             if ( this.current_filter !== STUFF.FILTER_ALL && this.current_filter !== location_data.key ) {
                 continue;
             }
@@ -538,6 +541,9 @@ CHARACTER.StuffsWindow.prototype = {
         this._buildLocationFilter( location_filters, STUFF.FILTER_ALL, "Tous", stuffs.getSize() );
         for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
             let location_data = STUFF.LOCATIONS[ l ];
+            if ( location_data.hidden ) {
+                continue;   // belt_pouch : pas de puce, le contenu vit dans la carte ceinture
+            }
             this._buildLocationFilter( location_filters, location_data.key, location_data.label, stuffs.getStuffsByLocation( location_data.key ).length );
         }
         // Le 🔄 de l'onglet Équipement : relit les notifications (et donc les
@@ -672,6 +678,9 @@ CHARACTER.StuffsWindow.prototype = {
                 SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-slot-label" }, slot_data ? slot_data.label : ( slot_key === STUFF.NO_SLOT_KEY ? STUFF.NO_SLOT_LABEL : slot_key ) ), slot_box );
                 if ( content.main ) {
                     this._buildCard( slot_box, content.main, "equipped" );
+                    if ( content.main.value === STUFF.BELT_ITEM_NAME ) {
+                        this._buildBeltCases( slot_box, stuffs );
+                    }
                 }
                 if ( content.hosts.length ) {
                     let hosts_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-slot-hosts" } ), slot_box );
@@ -697,6 +706,34 @@ CHARACTER.StuffsWindow.prototype = {
         let entries_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-entries" } ), section );
         for ( let e = 0, _size_e = entries.length; e < _size_e; e++ ) {
             this._buildCard( entries_box, entries[ e ], "backpack" );
+        }
+    },
+
+    // The consumable belt card carries its BELT_CAPACITY cases under it : one
+    // case per content entry (a stack shows its ×N), the counter reads
+    // UNITS. A filled case opens the entry's edit popup (move it out of
+    // the belt or remove it)
+    _buildBeltCases: function ( parent, stuffs ) {
+        let content = stuffs.getStuffsByLocation( STUFF.BELT_LOCATION );
+        let head    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-belt-head" } ), parent );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-belt-count" }, stuffs.getBeltUnits() + " / " + STUFF.BELT_CAPACITY + " unités" ), head );
+        let grid = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-belt-cases" } ), parent );
+        for ( let c = 0; c < STUFF.BELT_CAPACITY; c++ ) {
+            let entry = content[ c ] || null;
+            let cell  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-belt-case" + ( entry ? " stuffs-belt-case--filled" : "" ) } ), grid );
+            if ( !entry ) {
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-belt-case-empty" }, "·" ), cell );
+                continue;
+            }
+            cell.setAttribute( "data-kind", entry.kind );
+            cell.setAttribute( "data-value", entry.value );
+            cell.setAttribute( "data-serial", entry.serial === null || entry.serial === undefined ? "" : String( entry.serial ) );
+            cell.setAttribute( "title", entry.getCardName() + ( entry.quantity > 1 ? " ×" + entry.quantity : "" ) + " — cliquer pour éditer (sortir de la ceinture, retirer)" );
+            cell.setAttribute( "onclick", "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__open_edit_popup',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__stuff__serial':this.getAttribute('data-serial')})" );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-belt-case-name" }, entry.getCardName() ), cell );
+            if ( entry.quantity > 1 ) {
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-belt-case-qty" }, "×" + entry.quantity ), cell );
+            }
         }
     },
 

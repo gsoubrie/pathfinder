@@ -113,7 +113,6 @@ ADMIN.Main = (function () {
         dom.loot_inherit_select = document.getElementById( "loot-tpl-inherit" );
         dom.loot_inherits       = document.getElementById( "loot-tpl-inherits" );
         dom.loot_lines          = document.getElementById( "loot-tpl-lines" );
-        dom.loot_syntax         = document.getElementById( "loot-tpl-syntax" );
         dom.loot_coins          = document.getElementById( "loot-tpl-coins" );
         dom.loot_note           = document.getElementById( "loot-tpl-note" );
         dom.loot_import_text    = document.getElementById( "loot-import-text" );
@@ -138,7 +137,6 @@ ADMIN.Main = (function () {
             } );
         }
         dom.loot_save_btn       = document.getElementById( "loot-tpl-save-btn" );
-        dom.loot_cancel_btn     = document.getElementById( "loot-tpl-cancel-btn" );
         dom.loot_feedback       = document.getElementById( "loot-tpl-feedback" );
         dom.loot_count          = document.getElementById( "loot-tpl-count" );
         dom.loot_list           = document.getElementById( "loot-tpl-list" );
@@ -156,6 +154,13 @@ ADMIN.Main = (function () {
         // la liste de traits du lot (« Générer un lot » — jamais sur le
         // template ni sur l'envoi direct) est rendue depuis draft_traits
         _renderDraftTraits();
+        // bloc « Aide IA » : règles de syntaxe + cases de catégories (comptes
+        // calculés depuis STUFFS, chargé avant admin.js)
+        let ai_rules = document.getElementById( "ai-prompt-rules" );
+        if ( ai_rules ) {
+            ai_rules.textContent = AI_PROMPT_RULES;
+        }
+        _renderAiPromptKinds();
         // la popup du formulaire de template ne se ferme QUE par « Enregistrer »
         // (après save réussie) ou « Annuler » — pas de clic sur le fond ni Échap
         dom.loot_empty          = document.getElementById( "loot-tpl-empty" );
@@ -938,10 +943,10 @@ ADMIN.Main = (function () {
     // l'ordre si le % échoue). La syntaxe est GÉNÉRÉE (LOOT.buildLineText) et
     // affichée en lecture seule — jamais tapée à la main.
     function _newLootLine() {
-        return { "pct": 100, "qty": 1, "item": "", "bonuses": [], "unidentified": false, "alternatives": [] };
+        return { "pct": 100, "qty_text": "", "item": "", "bonuses": [], "unidentified": false, "alternatives": [] };
     }
     function _newLootCoin() {
-        return { "key": "pa", "mode": "fixed", "amount": 0, "pct": 50, "diceN": 1, "diceF": 6 };
+        return { "key": "pa", "amount_text": "", "pct": 100 };
     }
 
     function _fillDatalist( id, names ) {
@@ -984,10 +989,10 @@ ADMIN.Main = (function () {
         input.type = "text";
         input.setAttribute( "inputmode", "numeric" );
         input.placeholder = placeholder;
-        input.value       = value;
+        input.value       = value === null || value === undefined ? "" : value;
         input.addEventListener( "input", function () {
             input.value = input.value.replace( /[^\d]/g, "" );
-            on_input( parseInt( input.value, 10 ) || 0 );
+            on_input( input.value );   // texte brut : "" quand le champ est vidé
         } );
         return input;
     }
@@ -1015,7 +1020,7 @@ ADMIN.Main = (function () {
     // magique+runes) — seules les largeurs de colonnes du tableau diffèrent
     function _newLootAlt() {
         // 50 % par défaut : un OU à 100 % n'est pas affiché (règle du % à 100)
-        return { "pct": 50, "qty": 1, "item": "", "bonuses": [], "unidentified": false };
+        return { "pct": 50, "qty_text": "", "item": "", "bonuses": [], "unidentified": false };
     }
     function addLootAlt( line ) {
         line.alternatives.push( _newLootAlt() );
@@ -1081,33 +1086,72 @@ ADMIN.Main = (function () {
         _renderLootInherits();
     }
 
+    // % effectif d'une ligne ou d'une monnaie : champ vide (null) = 100
+    function _pctOf( obj ) {
+        return obj.pct || 100;
+    }
+
     // Champs communs à la ligne principale ET à chaque repli « OU » :
     // % | Objet | Qté | Magique(!) | × — mêmes colonnes que l'en-tête du tableau
+    // on_change reçoit « input » (frappe), « empty » (champ vidé) ou « blur »
+    // (sortie du champ) : la structure ne se réévalue pas pendant la saisie vide.
     function _lootPctInput( row, obj, on_change ) {
-        let pct = _lootNumInput( row, "loot-line-pct", "100", obj.pct, function ( v ) {
-            obj.pct = v || 100;
-            on_change();
+        let pct = _lootNumInput( row, "loot-line-pct", "", obj.pct, function ( text ) {
+            obj.pct = text === "" ? null : parseInt( text, 10 );
+            on_change( text === "" ? "empty" : "input" );
         } );
-        pct.title = "% de chance d'obtenir l'objet à l'envoi (100 = toujours présent)";
+        pct.title = "% de chance d'obtenir l'objet à l'envoi (vide ou 100 = toujours présent)";
+        pct.addEventListener( "blur", function () {
+            setTimeout( function () {
+                if ( document.contains( pct ) ) {
+                    on_change( "blur" );
+                }
+            }, 0 );
+        } );
         return pct;
     }
-    function _lootItemInput( row, obj, placeholder ) {
+    // « + » d'une carte du picker d'objets ouvert depuis une ligne PRINCIPALE :
+    // remplit la ligne si elle est vide, sinon insère une NOUVELLE ligne juste
+    // après la dernière posée (le picker reste ouvert pour enchaîner les
+    // ajouts) — session = { last_line }, la dernière ligne remplie ou créée
+    function _lootPickItem( session, entry ) {
+        let target = session.last_line;
+        if ( target.item ) {
+            target = _newLootLine();
+            loot_form.lines.splice( loot_form.lines.indexOf( session.last_line ) + 1, 0, target );
+        }
+        target.item = entry.name;
+        // an object carrying the Magique trait ticks the line's Magique box
+        if ( STUFFS.hasTrait( entry.name, STUFF.MAGIC_TRAIT ) ) {
+            target.unidentified = true;
+        }
+        session.last_line = target;
+        _renderLootLines();
+    }
+    function _lootItemInput( row, obj, placeholder, multi_add ) {
         // the text input stays (free names outside the dataset), the "Choisir…"
         // button opens the object picker (type chips, filters, content search)
         let cell  = _lootEl( "span", "loot-item-cell", row );
         let input = _lootTextInput( cell, "loot-line-item", placeholder || "Objet…", "loot-datalist-all", obj.item, function ( v ) {
             obj.item = v;
-            _renderLootSyntax();
         } );
-        let pick  = _lootEl( "button", "btn btn-ghost loot-item-pick", cell, "Choisir…" );
-        pick.title = "Choisir l\"objet dans la liste (type, coût, magique, contenu…)";
+        let pick  = _lootEl( "button", "btn btn-ghost loot-item-pick", cell, "+" );
+        pick.title = "Choisir l\"objet dans la liste (type, coût, magique, contenu…) — le picker reste ouvert pour enchaîner les ajouts";
         pick.onclick = function () {
+            // ligne principale : le picker reste ouvert, chaque « + » remplit la
+            // ligne vide ou insère une nouvelle ligne à la suite ; repli OU :
+            // le « + » remplit le repli et referme le picker (comportement simple)
+            let session = { "last_line": obj };
             LOOTPICKER.open( {
                 "mode": "item",
+                "stayOpen": !!multi_add,
                 "onPick": function ( entry ) {
-                    obj.item    = entry.name;
-                    input.value = entry.name;
-                    // an object carrying the Magique trait ticks the line\"s Magique box
+                    if ( multi_add ) {
+                        _lootPickItem( session, entry );
+                        return;
+                    }
+                    obj.item = entry.name;
+                    // an object carrying the Magique trait ticks the line's Magique box
                     if ( STUFFS.hasTrait( entry.name, STUFF.MAGIC_TRAIT ) ) {
                         obj.unidentified = true;
                     }
@@ -1118,11 +1162,15 @@ ADMIN.Main = (function () {
         return input;
     }
     function _lootQtyInput( row, obj ) {
-        let qty = _lootNumInput( row, "loot-line-qty", "1", obj.qty, function ( v ) {
-            obj.qty = v || 1;
-            _renderLootSyntax();
+        // quantité en TEXTE LIBRE : « 3 » (fixe), « 2d6 » (dés), « 2-4 »
+        // (fourchette tirée entre les bornes), expression composée « 3+2d6 »,
+        // « -4+1D20 », « 25-2D8 » (tirée bornée à 0) — validée à la frappe,
+        // refusée à l'enregistrement si invalide
+        let qty = _lootTextInput( row, "loot-line-qty", "1", null, obj.qty_text, function ( v ) {
+            obj.qty_text = v;
+            qty.classList.toggle( "loot-line-qty--invalid", !!v.trim() && !LOOT.parseQtyPrefix( v ) );
         } );
-        qty.title = "Quantité";
+        qty.title = "Quantité : « 3 » fixe, « 2d6 » dés, « 2-4 » fourchette, expression « 3+2d6 » / « 25-2D8 » (somme des termes, bornée à 0)";
         return qty;
     }
     function _lootMagicCheck( row, obj ) {
@@ -1177,18 +1225,13 @@ ADMIN.Main = (function () {
         return brow;
     }
 
-    // Form row -> legacy line shape consumed by LOOT.buildLineText
+    // Form row -> line shape consumed by LOOT.buildLineText. La quantité est le
+    // texte brut du champ Nombre (« 3 », « 2d6 », « 2-4 »), porté tel quel.
     function _lineToLegacy( line ) {
-        if ( line.legacy_text ) {
-            return { "mode": "free", "free": line.legacy_text };
-        }
         let mode = "always";
-        if ( line.pct < 100 ) {
+        if ( _pctOf( line ) < 100 ) {
             // à 100 % les OU sont hors syntaxe (le drop réussit toujours)
             mode = line.alternatives.length ? "pct_fallback" : "pct";
-        }
-        else if ( line.qty > 1 ) {
-            mode = "qty";
         }
         // les OU à 100 % (ou sans objet) sont hors syntaxe — même règle que
         // la ligne principale à 100 %, dont les OU ne partent pas non plus
@@ -1196,81 +1239,53 @@ ADMIN.Main = (function () {
             return ( a.pct || 100 ) < 100 && a.item;
         } ).map( function ( a ) {
             return {
-                "pct": a.pct, "qty": a.qty || 1, "item": a.item,
-                "bonus": ( a.bonuses && a.bonuses[ 0 ] ) || a.bonus || "",
-                "bonuses": a.bonuses && a.bonuses.length ? a.bonuses : ( a.bonus ? [ a.bonus ] : [] ),
+                "pct": a.pct, "qty_text": a.qty_text || "", "item": a.item,
+                "bonuses": a.bonuses && a.bonuses.length ? a.bonuses : [],
                 "unidentified": !!a.unidentified
             };
         } );
         return {
-            "mode": mode, "item": line.item, "bonus": line.bonuses[ 0 ] || "", "bonuses": line.bonuses,
-            "unidentified": !!line.unidentified, "qty": line.qty || 1, "pct": line.pct || 100,
-            "diceN": 1, "diceF": 6, "free": "",
+            "mode": mode, "item": line.item, "bonuses": line.bonuses,
+            "unidentified": !!line.unidentified, "pct": line.pct || 100,
+            "qty_text": line.qty_text || "",
             "fallback": alts.length ? alts[ 0 ].item : "__none",
-            "fallback_bonus": alts.length ? alts[ 0 ].bonus : "",
+            "fallback_bonus": alts.length ? ( alts[ 0 ].bonuses[ 0 ] || "" ) : "",
             "alternatives": alts
         };
     }
     function _lineText( line ) {
         return LOOT.buildLineText( _lineToLegacy( line ) ).trim();
     }
-    function _renderLootSyntax() {
-        if ( !dom.loot_syntax ) {
-            return;
-        }
-        let parts = [];
-        loot_form.lines.forEach( function ( l ) {
-            let t = _lineText( l );
-            if ( t ) {
-                parts.push( t );
-            }
-        } );
-        loot_form.coins.forEach( function ( c ) {
-            let t = LOOT.buildCoinText( c ).trim();
-            if ( t ) {
-                parts.push( t );
-            }
-        } );
-        dom.loot_syntax.textContent = parts.length ? parts.join( "  ·  " ) : "(vide)";
-    }
 
     function _renderLootLines() {
         dom.loot_lines.innerHTML = "";
         loot_form.lines.forEach( function ( line, i ) {
-            let row = _lootEl( "div", "loot-form-line" + ( line.legacy_text ? " loot-form-line--legacy" : "" ), dom.loot_lines );
-            if ( line.legacy_text ) {
-                // ligne avancée (dés / texte libre) d'un vieux template : lecture seule
-                _lootEl( "span", "loot-line-syntax", row, line.legacy_text ).title = "Ligne avancée conservée telle quelle";
-                let rm0   = _lootEl( "button", "btn btn-ghost loot-line-remove", row, "×" );
-                rm0.title   = "Retirer la ligne";
-                rm0.onclick = function () {
-                    loot_form.lines.splice( i, 1 );
-                    _renderLootLines();
-                };
-                return;
-            }
-            // ligne principale : % | Objet | Qté | Magique | × (mêmes colonnes que l'en-tête)
+            let row = _lootEl( "div", "loot-form-line", dom.loot_lines );
+            // ligne principale : Objet (+) | % | Nombre | Magique | ×
             // % à 100 = toujours présent → masque la liste des OU. La saisie ne
             // re-rend PAS les lignes à chaque frappe (perte de focus) : seulement
             // quand le seuil 100 est franchi (la section OU apparaît/disparaît),
             // avec restauration du focus sur le champ % de la même ligne
-            _lootPctInput( row, line, function () {
+            _lootItemInput( row, line, "Objet…", true ).title = "Nom de l'objet (suggestions : base commune + trésors), saisie libre possible";
+            _lootPctInput( row, line, function ( mode ) {
+                if ( mode === "empty" ) {
+                    return;   // champ vidé : pas de re-render pendant la saisie
+                }
                 let had_alts = !!row.querySelector( ".loot-alts" );
-                let has_alts = line.pct < 100;
+                let has_alts = _pctOf( line ) < 100;
                 if ( had_alts !== has_alts ) {
                     _renderLootLines();
-                    let fresh = dom.loot_lines.children[ i ];
-                    let inp   = fresh ? fresh.querySelector( ".loot-line-pct" ) : null;
-                    if ( inp ) {
-                        inp.focus();
-                        inp.setSelectionRange( inp.value.length, inp.value.length );
+                    if ( mode === "input" ) {
+                        // rendu déclenché par la frappe : on rend le focus au champ %
+                        let fresh = dom.loot_lines.children[ i ];
+                        let inp   = fresh ? fresh.querySelector( ".loot-line-pct" ) : null;
+                        if ( inp ) {
+                            inp.focus();
+                            inp.setSelectionRange( inp.value.length, inp.value.length );
+                        }
                     }
                 }
-                else {
-                    _renderLootSyntax();
-                }
             } );
-            _lootItemInput( row, line, "Objet…" ).title = "Nom de l'objet (suggestions : base commune + trésors), saisie libre possible";
             _lootQtyInput( row, line );
             _lootMagicCheck( row, line );
             _lootRemoveBtn( row, "Retirer la ligne", function () {
@@ -1283,7 +1298,7 @@ ADMIN.Main = (function () {
             }
             // replis « OU » (sous la ligne, seulement si % < 100, plusieurs possibles)
             // chaque OU a les MÊMES colonnes que la ligne principale
-            if ( line.pct < 100 ) {
+            if ( _pctOf( line ) < 100 ) {
                 let arow = _lootEl( "div", "loot-subrow loot-alts", row );
                 _lootEl( "div", "loot-alts-title", arow, " OU " );
                 line.alternatives.forEach( function ( alt, j ) {
@@ -1292,16 +1307,16 @@ ADMIN.Main = (function () {
                         return;
                     }
                     let a = _lootEl( "div", "loot-alt-row", arow );
-                    _lootPctInput( a, alt, function () {
-                        if ( ( alt.pct || 100 ) >= 100 ) {
+                    _lootItemInput( a, alt, "Objet du repli…" );
+                    _lootPctInput( a, alt, function ( mode ) {
+                        if ( mode === "empty" ) {
+                            return;
+                        }
+                        if ( _pctOf( alt ) >= 100 ) {
                             _renderLootLines();   // le OU passe à 100 % -> il disparaît
                         }
-                        else {
-                            _renderLootSyntax();
-                        }
-                    } ).title = "% de chance de ce repli (100 = le OU n'est pas affiché)";
-                    _lootItemInput( a, alt, "Objet du repli…" );
-                    _lootQtyInput( a, alt ).title = "Quantité du repli";
+                    } ).title = "% de chance de ce repli (vide ou 100 = le OU n'est pas affiché)";
+                    _lootQtyInput( a, alt ).title = "Quantité du repli : « 3 », « 2d6 », « 2-4 », expression « 3+2d6 »";
                     _lootMagicCheck( a, alt );
                     _lootRemoveBtn( a, "Retirer ce OU", function () { removeLootAlt( line, j ); } );
                     if ( alt.unidentified ) {
@@ -1312,46 +1327,29 @@ ADMIN.Main = (function () {
                 addb.onclick = function () { addLootAlt( line ); };
             }
         } );
-        _renderLootSyntax();
     }
 
     function _renderLootCoins() {
         dom.loot_coins.innerHTML = "";
         loot_form.coins.forEach( function ( c, i ) {
             let row = _lootEl( "div", "loot-form-line loot-coin-line", dom.loot_coins );
+            // Monnaie | % | Montant libre | × — même anatomie que les lignes d'objets
             _lootEl( "span", "loot-coin-ic " + c.key, row, c.key ).title = c.key;
             _lootSelect( row, "loot-coin-key", LOOT.COIN_KEYS.map( function ( k ) { return { "key": k, "label": k }; } ), c.key, function ( x ) {
                 c.key = x;
                 _renderLootCoins();
             } );
-            _lootSelect( row, "loot-line-mode", LOOT.COIN_MODES, c.mode, function ( x ) {
-                c.mode = x;
-                _renderLootCoins();
+            let pct = _lootNumInput( row, "loot-line-pct", "", c.pct, function ( text ) {
+                c.pct = text === "" ? null : parseInt( text, 10 );   // vide = 100 (toujours présent)
             } );
-            if ( c.mode === "dice" ) {
-                _lootNumInput( row, "loot-line-num", "Nb dés", c.diceN, function ( x ) {
-                    c.diceN = x || 1;
-                    _renderLootSyntax();
-                } );
-                _lootEl( "span", "loot-line-sep", row, "d" );
-                _lootSelect( row, "loot-line-faces", LOOT.FACES.map( function ( f ) { return { "key": "d" + f, "label": "d" + f }; } ), "d" + c.diceF, function ( x ) {
-                    c.diceF = parseInt( x.slice( 1 ), 10 );
-                    _renderLootSyntax();
-                } );
-            }
-            else {
-                if ( c.mode === "pct" ) {
-                    _lootNumInput( row, "loot-line-num", "%", c.pct, function ( x ) {
-                        c.pct = x || 100;
-                        _renderLootSyntax();
-                    } );
-                    _lootEl( "span", "loot-line-sep", row, "%" );
-                }
-                _lootNumInput( row, "loot-coin-amt", "Montant", c.amount, function ( x ) {
-                    c.amount = x;
-                    _renderLootSyntax();
-                } );
-            }
+            pct.title = "% de chance d'obtenir ces pièces à l'envoi (vide ou 100 = toujours présent)";
+            // montant en TEXTE LIBRE : « 10 » (fixe), « 2d6 » (dés), « 2-4 »
+            // (fourchette), expression composée « 3+2d6 » (bornée à 0)
+            let amt = _lootTextInput( row, "loot-coin-amt", "10", null, c.amount_text, function ( v ) {
+                c.amount_text = v;
+                amt.classList.toggle( "loot-line-qty--invalid", !!v.trim() && !LOOT.parseQtyPrefix( v ) );
+            } );
+            amt.title = "Montant : « 10 » fixe, « 2d6 » dés, « 2-4 » fourchette, expression « 3+2d6 » / « 25-2D8 » (bornée à 0)";
             let rm   = _lootEl( "button", "btn btn-ghost loot-line-remove", row, "×" );
             rm.title   = "Retirer la ligne";
             rm.onclick = function () {
@@ -1359,7 +1357,189 @@ ADMIN.Main = (function () {
                 _renderLootCoins();
             };
         } );
-        _renderLootSyntax();
+    }
+
+    //********************************************  AIDE IA (PROMPT À COPIER)  **************************************************//
+    // Règles de syntaxe données à l'IA pour qu'elle traduise une description de
+    // trésor en configuration de template. Une ligne par élément du tableau,
+    // jointes par « \n » (pas de template literal).
+    let AI_PROMPT_RULES = [
+        "Tu es l'assistant d'un Maître de jeu Pathfinder 2. Ta mission : transformer une",
+        "description de trésor (en phrases libres) en configuration de template de loot,",
+        "en respectant EXACTEMENT la syntaxe ci-dessous. Réponds UNIQUEMENT avec le bloc",
+        "de configuration, sans commentaire autour.",
+        "",
+        "FORMAT DU BLOC",
+        "  nom: <nom du PNJ ou du coffre>",
+        "  hérite de: <nom d'un template existant>        (optionnel, séparés par des virgules)",
+        "  note: <note libre>                              (optionnel)",
+        "  # les lignes commençant par # sont des commentaires ignorés",
+        "  <ensuite, UNE ligne de loot par élément du trésor>",
+        "",
+        "SYNTAXE D'UNE LIGNE D'OBJET",
+        "  [!] [N%] [quantité] Nom de l'objet (rune1, rune2) [ / repli / repli ]",
+        "  - « ! » en tête : objet MAGIQUE envoyé non identifié (le joueur devra l'identifier).",
+        "    À mettre sur tout objet magique (arme +1, bague enchantée, pendentif magique…).",
+        "  - « N% » : chance d'obtenir la ligne (1 à 100). Sans % = toujours présent.",
+        "  - quantité (optionnelle), trois formes :",
+        "      fixe       : « 3 Dague »",
+        "      dés        : « 2d6 Potions de soins »   (« 3d6x10 » = jet multiplié par 10)",
+        "      fourchette : « 2-4 Dague »              (entier tiré entre 2 et 4 inclus)",
+        "  - Nom : le nom de l'objet. Utilise en priorité les noms listés plus bas (base",
+        "    du jeu) ; un nom libre descriptif est accepté (l'objet sera créé tel quel).",
+        "  - Runes : entre parenthèses après le nom, séparées par des virgules, ex.",
+        "    « Dague (Puissance d'arme +1, Enflammée) ». Une ligne avec runes est magique.",
+        "  - Replis « / » : si le jet de % échoue, les replis sont essayés DANS L'ORDRE.",
+        "    Chaque repli a son propre %, sa quantité et son propre « ! » éventuel.",
+        "    Ex. « 25% Épée longue / 50% Dague / Targe » (un repli sans % = toujours).",
+        "  - INTERDIT : le caractère « / » dans un nom d'objet.",
+        "",
+        "LIGNES DE MONNAIE",
+        "  Monnaies : pp (platine), po (or), pa (argent), pc (cuivre).",
+        "  - Montant fixe : « 10 po » → ajouté directement à la bourse.",
+        "  - Aléatoire : « 50% 2d6 po », « 2-4 pa » → tiré au moment de la distribution.",
+        "  - Une ligne dont le nom est exactement une monnaie est de l'argent, pas un objet.",
+        "",
+        "RÈGLES DE TRADUCTION DE LA DESCRIPTION",
+        "  - Une ligne par élément mentionné ; convertis les quantités en toutes lettres",
+        "    (« deux », « trois ») en chiffres.",
+        "  - Objets magiques ou enchantés → préfixe « ! » (+ runes si pertinent).",
+        "  - Ce qui est aléatoire ou secondaire → donne-lui un % (ex. bourse, babiole).",
+        "  - Propose un « nom: » évocateur et une « note: » courte si utile.",
+        "  - Reste dans l'univers Pathfinder 2.",
+        "",
+        "EXEMPLE",
+        "  Description : « Une bague en argent gravée d'une couronne. Deux petites pièces",
+        "  de monnaie anciennes. Un pendentif portant l'emblème du royaume oubliée. »",
+        "  Réponse attendue :",
+        "  nom: Trésor du royaume oubliée",
+        "  note: autel du royaume oubliée",
+        "  !Bague en argent gravée d'une couronne",
+        "  2 Pieces de monnaie anciennes",
+        "  Pendentif de l'emblème du royaume oubliée",
+        "  50% 2d6 po",
+        "",
+        "DESCRIPTION DU TRÉSOR À TRADUIRE :",
+        "<colle ici ta description en phrases libres>"
+    ].join( "\n" );
+
+    // Catégories de noms proposées dans le prompt : les 6 kinds du classifieur
+    // + les trésors + les runes (utiles pour la syntaxe à parenthèses). « checked »
+    // = coché par défaut (les grosses catégories restent décochées pour limiter
+    // la taille du prompt).
+    let AI_PROMPT_KINDS = [
+        { "key": "weapon",   "label": "Armes",             "checked": true },
+        { "key": "armor",    "label": "Armures/Boucliers", "checked": false },
+        { "key": "potion",   "label": "Potions",           "checked": true },
+        { "key": "scroll",   "label": "Parchemins",        "checked": false },
+        { "key": "wand",     "label": "Baguettes",         "checked": false },
+        { "key": "other",    "label": "Autres objets",     "checked": false },
+        { "key": "treasure", "label": "Trésors",           "checked": true },
+        { "key": "rune",     "label": "Runes",             "checked": true }
+    ];
+
+    // Noms d'objets par catégorie, calculés depuis la base STUFFS (toujours à
+    // jour après un re-scrap). Un nom trésor n'apparaît que dans « Trésors » ;
+    // les runes sont listées sans leur suffixe « (rune) » (c'est la forme de la
+    // syntaxe entre parenthèses).
+    function _aiPromptNamesByKind() {
+        let by_kind = {};
+        AI_PROMPT_KINDS.forEach( function ( k ) { by_kind[ k.key ] = []; } );
+        let treasure_set = {};
+        ( ADMIN_ITEMS.treasure || [] ).forEach( function ( n ) { treasure_set[ n ] = true; } );
+        STUFFS.forEach( function ( entry ) {
+            let name = entry && entry.name;
+            if ( !name ) {
+                return;
+            }
+            if ( / \(rune\)$/.test( name ) ) {
+                by_kind.rune.push( name.replace( / \(rune\)$/, "" ) );
+                return;
+            }
+            if ( treasure_set[ name ] ) {
+                by_kind.treasure.push( name );
+                return;
+            }
+            let kind_key = STUFFS.getKindKeyOfData( entry );
+            if ( by_kind[ kind_key ] ) {
+                by_kind[ kind_key ].push( name );
+            }
+        } );
+        Object.keys( by_kind ).forEach( function ( k ) {
+            by_kind[ k ].sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+        } );
+        return by_kind;
+    }
+
+    // Cases à cocher des catégories, avec le compte de noms calculé depuis STUFFS
+    function _renderAiPromptKinds() {
+        let host = document.getElementById( "ai-prompt-kinds" );
+        if ( !host ) {
+            return;
+        }
+        let names_by_kind = _aiPromptNamesByKind();
+        host.innerHTML = "";
+        AI_PROMPT_KINDS.forEach( function ( k ) {
+            let label = document.createElement( "label" );
+            label.className = "loot-ai-kind";
+            let box = document.createElement( "input" );
+            box.type = "checkbox";
+            box.checked = k.checked;
+            box.setAttribute( "data-kind", k.key );
+            label.appendChild( box );
+            label.appendChild( document.createTextNode( " " + k.label + " (" + names_by_kind[ k.key ].length + ")" ) );
+            host.appendChild( label );
+        } );
+    }
+
+    // Texte complet du prompt : les règles + les noms des catégories cochées,
+    // un nom par ligne sous un en-tête « --- Catégorie --- ». Retourne
+    // { text, count } (count = nombre de noms inclus).
+    function buildAiPrompt() {
+        let names_by_kind = _aiPromptNamesByKind();
+        let parts = [ AI_PROMPT_RULES, "", "NOMS D'OBJETS UTILISABLES (noms exacts de la base du jeu) :" ];
+        let total = 0;
+        AI_PROMPT_KINDS.forEach( function ( k ) {
+            let box = document.querySelector( "#ai-prompt-kinds input[data-kind='" + k.key + "']" );
+            if ( !box || !box.checked ) {
+                return;
+            }
+            let names = names_by_kind[ k.key ];
+            if ( !names.length ) {
+                return;
+            }
+            parts.push( "", "--- " + k.label + " ---" );
+            names.forEach( function ( n ) { parts.push( n ); } );
+            total += names.length;
+        } );
+        return { "text": parts.join( "\n" ), "count": total };
+    }
+
+    function copyAiPrompt() {
+        let prompt = buildAiPrompt();
+        let feedback = document.getElementById( "ai-prompt-feedback" );
+        if ( !feedback ) {
+            return;
+        }
+        let done = function () {
+            feedback.className = "feedback ok";
+            feedback.textContent = "Prompt copié (" + prompt.count + " noms). Colle-le dans ton IA, puis colle sa réponse dans « Coller une configuration texte ».";
+        };
+        let fail = function () {
+            feedback.className = "feedback error";
+            feedback.textContent = "Copie refusée par le navigateur — ouvre le bloc et sélectionne le texte à la main.";
+        };
+        if ( navigator.clipboard && navigator.clipboard.writeText ) {
+            try {
+                navigator.clipboard.writeText( prompt.text ).then( done, fail );
+            }
+            catch ( err ) {
+                fail();
+            }
+        }
+        else {
+            fail();
+        }
     }
 
     function _readLootForm() {
@@ -1368,12 +1548,30 @@ ADMIN.Main = (function () {
             _lootFeedback( LOOT.ERROR_NAME_REQUIRED, "error" );
             return null;
         }
+        // une quantité invalide (« abc ») bloque l'enregistrement : la ligne
+        // partirait sinon avec un nom d'objet décalé au tirage
+        let invalid_qty = null;
+        loot_form.lines.forEach( function ( l ) {
+            if ( invalid_qty === null && l.qty_text && l.qty_text.trim() && !LOOT.parseQtyPrefix( l.qty_text ) ) {
+                invalid_qty = l.qty_text;
+            }
+            l.alternatives.forEach( function ( a ) {
+                if ( invalid_qty === null && a.qty_text && a.qty_text.trim() && !LOOT.parseQtyPrefix( a.qty_text ) ) {
+                    invalid_qty = a.qty_text;
+                }
+            } );
+        } );
+        loot_form.coins.forEach( function ( c ) {
+            if ( invalid_qty === null && c.amount_text && c.amount_text.trim() && !LOOT.parseQtyPrefix( c.amount_text ) ) {
+                invalid_qty = c.amount_text;
+            }
+        } );
+        if ( invalid_qty !== null ) {
+            _lootFeedback( "Quantité invalide : « " + invalid_qty + " » — attendu : « 3 », « 2d6 », « 2-4 » ou une expression « 3+2d6 »", "error" );
+            return null;
+        }
         let lines = [];
         loot_form.lines.forEach( function ( l ) {
-            if ( l.legacy_text ) {
-                lines.push( { "text": l.legacy_text } );
-                return;
-            }
             let t = _lineText( l );
             if ( t ) {
                 lines.push( { "text": t } );
@@ -1381,8 +1579,14 @@ ADMIN.Main = (function () {
         } );
         let coins = {};
         loot_form.coins.forEach( function ( c ) {
-            if ( c.mode === "fixed" ) {
-                coins[ c.key ] = ( coins[ c.key ] || 0 ) + ( c.amount || 0 );
+            if ( !c.amount_text || !c.amount_text.trim() ) {
+                return;   // ligne monnaie vide : ignorée, comme une ligne d'objet vide
+            }
+            // monnaie fixe (100 %, montant entier) → carte coins du template ;
+            // sinon ligne de texte tirée à l'envoi (%, dés, fourchette)
+            let prefix = LOOT.parseQtyPrefix( c.amount_text );
+            if ( _pctOf( c ) >= 100 && prefix && !prefix.dice && !prefix.range && prefix.qty > 0 ) {
+                coins[ c.key ] = ( coins[ c.key ] || 0 ) + prefix.qty;
             }
             else {
                 let t = LOOT.buildCoinText( c ).trim();
@@ -1410,7 +1614,7 @@ ADMIN.Main = (function () {
         return tpl;
     }
 
-    function saveLootTemplate() {
+    function saveLootTemplate( and_quit ) {
         if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
             _lootFeedback( "Non connecté — connectez-vous d'abord (panneau clé).", "error" );
             return;
@@ -1419,16 +1623,28 @@ ADMIN.Main = (function () {
         if ( !tpl ) {
             return;
         }
-        if ( editing_loot !== null && loot_templates[ editing_loot ] ) {
-            loot_templates[ editing_loot ] = tpl;
-        }
-        else {
+        let is_new = editing_loot === null || !loot_templates[ editing_loot ];
+        if ( is_new ) {
             loot_templates.push( tpl );
         }
+        else {
+            loot_templates[ editing_loot ] = tpl;
+        }
         _pushLootTemplates().then( function () {
-            _lootFeedback( editing_loot !== null ? LOOT.FEEDBACK_EDITED : LOOT.FEEDBACK_SAVED, "ok" );
-            _resetLootForm();
-            _showLootPopup( false );
+            _lootFeedback( is_new ? LOOT.FEEDBACK_SAVED : LOOT.FEEDBACK_EDITED, "ok" );
+            if ( and_quit ) {
+                _resetLootForm();
+                _showLootPopup( false );
+            }
+            else {
+                // « Enregistrer » sans quitter : la popup reste ouverte, le
+                // formulaire garde son contenu et le template sauvegardé devient
+                // celui en édition (les saves suivants le mettent à jour, jamais
+                // de doublon) ; le textarea est resynchronisé depuis l'état sauvé
+                editing_loot = loot_templates.indexOf( tpl );
+                dom.loot_save_btn.textContent = LOOT.EDIT_TEMPLATE_LABEL;
+                dom.loot_import_text.value    = _lootTemplateToText( tpl );
+            }
             _renderLootTemplates();
             _renderLootInherits();
         } ).catch( function ( err ) {
@@ -1440,9 +1656,9 @@ ADMIN.Main = (function () {
         editing_loot                  = null;
         dom.loot_name.value           = "";
         dom.loot_note.value           = "";
+        dom.loot_import_text.value    = "";
         loot_form                     = { "lines": [ _newLootLine() ], "coins": [], "inherits": [] };
         dom.loot_save_btn.textContent   = LOOT.SAVE_TEMPLATE_LABEL;
-        dom.loot_cancel_btn.hidden    = true;
         _renderLootInherits();
         _renderLootLines();
         _renderLootCoins();
@@ -1458,7 +1674,7 @@ ADMIN.Main = (function () {
         LOOT.COIN_KEYS.forEach( function ( ck ) {
             let v = parseInt( tpl.coins && tpl.coins[ ck ], 10 ) || 0;
             if ( v > 0 ) {
-                loot_form.coins.push( { "key": ck, "mode": "fixed", "amount": v, "pct": 50, "diceN": 1, "diceF": 6 } );
+                loot_form.coins.push( { "key": ck, "amount_text": String( v ), "pct": 100 } );
             }
         } );
         // chaque ligne existante est re-parsée pour pré-remplir le tableau
@@ -1473,31 +1689,27 @@ ADMIN.Main = (function () {
 
     // Convertit une ligne parsée (LOOT.parseLineForForm) en ligne de formulaire
     // (ou ligne monnaie / ligne legacy en dés) et la pousse dans loot_form.
-    // Commun au pré-remplissage (édition/clone) et à l'ajout rapide.
+    // Commun au pré-remplissage (édition/clone) et à l'import texte en bloc.
     function _pushParsedLine( text ) {
         let parsed = LOOT.parseLineForForm( text, item_lists.runes );
         if ( parsed.coin_line ) {
-            loot_form.coins.push( parsed.coin_line );
+            let cl = parsed.coin_line;
+            loot_form.coins.push( { "key": cl.key, "amount_text": cl.amount_text || "", "pct": cl.pct } );
             return "coin";
         }
         if ( !parsed.line || !parsed.line.item ) {
             return null;
         }
         let pl = parsed.line;
-        if ( pl.mode === "dice" ) {
-            // ligne en dés : conservée telle quelle, lecture seule
-            loot_form.lines.push( { "legacy_text": text } );
-            return "legacy";
-        }
         let row      = _newLootLine();
-        row.pct      = ( pl.mode === "pct" || pl.mode === "pct_fallback" ) ? pl.pct : 100;
-        row.qty      = pl.qty || 1;
+        row.pct      = pl.has_pct ? pl.pct : 100;
+        row.qty_text = pl.qty_text || "";
         row.item     = pl.item;
         row.bonuses  = pl.bonuses && pl.bonuses.length ? pl.bonuses : ( pl.bonus ? [ pl.bonus ] : [] );
         row.unidentified = !!pl.unidentified;
         row.alternatives = ( pl.alternatives || [] ).map( function ( a ) {
             return {
-                "pct": a.pct || 100, "qty": a.qty || 1, "item": a.item, "bonus": a.bonus || "",
+                "pct": a.pct || 100, "qty_text": a.qty_text || "", "item": a.item,
                 "bonuses": a.bonuses && a.bonuses.length ? a.bonuses : ( a.bonus ? [ a.bonus ] : [] ),
                 "unidentified": !!a.unidentified
             };
@@ -1512,9 +1724,9 @@ ADMIN.Main = (function () {
     //   hérite de: Voleur, Garde    (liste de templates, séparés par des virgules)
     //   note: clé rouillée
     //   # commentaire
-    //   25% 3 Dague                 <- une ligne de loot par ligne, même syntaxe
-    //   2d6 Potions de soins           que l'ajout rapide (les monnaies partent
-    //   !Épée longue                   automatiquement dans la section Argent)
+    //   25% 3 Dague                 <- une ligne de loot par ligne
+    //   2d6 Potions de soins           (les monnaies partent automatiquement
+    //   !Épée longue                   dans la section Argent)
     //   10 po
     function _parseLootImport( text ) {
         let res = { "name": null, "note": null, "inherits": [], "raw_lines": [] };
@@ -1545,6 +1757,65 @@ ADMIN.Main = (function () {
 
     // « Importer dans le formulaire » : remplace le contenu courant (lignes,
     // monnaies, héritages) par la configuration collée ; nom/note posés si donnés
+    // Assemble le texte de configuration : en-têtes « nom: » / « hérite de: » /
+    // « note: » puis une ligne par élément (line_texts déjà sérialisés).
+    function _lootConfigText( name, note, inherits, line_texts ) {
+        let parts = [];
+        if ( name ) {
+            parts.push( "nom: " + name );
+        }
+        if ( inherits && inherits.length ) {
+            parts.push( "hérite de: " + inherits.join( ", " ) );
+        }
+        if ( note ) {
+            parts.push( "note: " + note );
+        }
+        line_texts.forEach( function ( t ) {
+            if ( t ) {
+                parts.push( t );
+            }
+        } );
+        return parts.join( "\n" );
+    }
+
+    // Sérialise un template sauvegardé en texte de configuration (format du bloc
+    // d'import) : les lignes puis les monnaies fixes en fin. Sert à pré-remplir
+    // le textarea d'import à l'ouverture en édition / clonage et à le
+    // resynchroniser après un « Enregistrer » sans quitter.
+    function _lootTemplateToText( tpl ) {
+        let line_texts = [];
+        ( tpl.lines || [] ).forEach( function ( l ) {
+            line_texts.push( l !== null && typeof l === "object" ? l.text : l );
+        } );
+        LOOT.COIN_KEYS.forEach( function ( ck ) {
+            let v = parseInt( tpl.coins && tpl.coins[ ck ], 10 ) || 0;
+            if ( v > 0 ) {
+                line_texts.push( v + " " + ck );
+            }
+        } );
+        return _lootConfigText( tpl.name, tpl.note, tpl.inherits, line_texts );
+    }
+
+    // « MAJ depuis le formulaire » : resynchronise le textarea d'import depuis
+    // l'état COURANT du formulaire (tableau + monnaies + nom/note/héritages).
+    function refreshLootImportText() {
+        let ta = dom.loot_import_text;
+        if ( !ta ) {
+            return;
+        }
+        let line_texts = [];
+        loot_form.lines.forEach( function ( l ) {
+            line_texts.push( _lineText( l ) );
+        } );
+        loot_form.coins.forEach( function ( c ) {
+            if ( c.amount_text && c.amount_text.trim() ) {
+                line_texts.push( LOOT.buildCoinText( c ).trim() );
+            }
+        } );
+        ta.value = _lootConfigText( dom.loot_name.value.trim(), dom.loot_note.value.trim(), loot_form.inherits, line_texts );
+        _lootFeedback( "Textarea mis à jour depuis le formulaire.", "ok" );
+    }
+
     function importLootText() {
         let ta   = dom.loot_import_text;
         let text = ta ? ta.value : "";
@@ -1571,9 +1842,9 @@ ADMIN.Main = (function () {
         _renderLootInherits();
         _renderLootLines();
         _renderLootCoins();
-        if ( ta ) {
-            ta.value = "";
-        }
+        // le textarea CONSERVE son texte : c'est un éditeur persistant (on
+        // modifie le texte puis on ré-importe, ou on clique « MAJ depuis le
+        // formulaire » pour le resynchroniser depuis le tableau)
         let unknown = res.inherits.filter( function ( n ) {
             return !loot_templates.some( function ( t ) { return t.name === n; } );
         } );
@@ -1582,24 +1853,6 @@ ADMIN.Main = (function () {
             + ( errors.length ? " — " + errors.length + " ligne(s) ignorée(s) : " + errors.join( " | " ) : "" )
             + ( unknown.length ? " — template(s) inconnu(s) : " + unknown.join( ", " ) : "" );
         _lootFeedback( msg, errors.length || unknown.length ? "error" : "ok" );
-    }
-
-    // Champ « Ajout rapide » (Entrée) : une seule saisie pour objet + % + qté,
-    // ex. « 25% 3 Dague », « 2d6 Potions de soins », « 10 po », « !Épée longue »
-    function addLootQuickLine( input ) {
-        let text = ( input.value || "" ).trim();
-        if ( !text ) {
-            return;
-        }
-        let kind = _pushParsedLine( text );
-        if ( !kind ) {
-            _lootFeedback( "Ligne non reconnue : « " + text + " »", "error" );
-            return;
-        }
-        input.value = "";
-        _lootFeedback( "", "" );
-        _renderLootLines();
-        _renderLootCoins();
     }
 
     function _showLootPopup( show ) {
@@ -1614,8 +1867,9 @@ ADMIN.Main = (function () {
         _lootFeedback( "", "" );
         _showLootPopup( true );
     }
-    // fermeture de la popup (croix / clic sur le fond / Échap / Annuler) =
-    // abandon de l'édition en cours
+    // fermeture de la popup par « Annuler » = abandon de l'édition en cours
+    // (la popup ne se ferme QUE par Enregistrer ou Annuler — pas de clic sur
+    // le fond ni Échap)
     function closeLootTemplatePopup() {
         _resetLootForm();
         _lootFeedback( "", "" );
@@ -1629,8 +1883,8 @@ ADMIN.Main = (function () {
         }
         editing_loot = index;
         _fillLootFormFromTemplate( tpl );
+        dom.loot_import_text.value    = _lootTemplateToText( tpl );
         dom.loot_save_btn.textContent = LOOT.EDIT_TEMPLATE_LABEL;
-        dom.loot_cancel_btn.hidden    = false;
         dom.loot_feedback.textContent = "";
         _showLootPopup( true );
     }
@@ -1646,8 +1900,8 @@ ADMIN.Main = (function () {
         copy.name = ( tpl.name || "template" ) + " (copie)";
         editing_loot = null;
         _fillLootFormFromTemplate( copy );
+        dom.loot_import_text.value    = _lootTemplateToText( copy );
         dom.loot_save_btn.textContent = LOOT.SAVE_TEMPLATE_LABEL;
-        dom.loot_cancel_btn.hidden    = true;
         _lootFeedback( "Clone de « " + tpl.name + " » — modifiez et enregistrez pour créer la copie.", "" );
         _showLootPopup( true );
     }
@@ -2291,29 +2545,47 @@ ADMIN.Main = (function () {
                 + "<button class=\"btn btn-ghost draft-lot-remove\" title=\"Supprimer le lot (les tirages non envoyés sont perdus)\" onclick=\"ADMIN.Main.removeDraft(" + li + ")\">×</button>"
                 + "</div>";
             lot.entries.forEach( function ( e, ei ) {
-                let entry = e.entry;
-                let lines = entry.lines.map( function ( l ) {
-                    // « à identifier » seulement si l'objet est magique (rune composée ou trait « Magique »)
-                    let unid = l.unidentified && STUFFS.isMagicName( l.item ) ? " · <span class=\"draft-unidentified\">à identifier</span>" : "";
-                    return "<div class=\"draft-line-item\">• " + _esc( l.item ) + " ×" + l.qty + unid + "</div>";
-                } ).join( "" ) || "<div class=\"draft-line-item\">• (rien)</div>";
-                let coins = LOOT.formatCoinsMap( entry.coins );
-                let rolls = ( entry.rolls || [] ).map( function ( r ) { return "<div class=\"draft-roll\">" + _esc( r ) + "</div>"; } ).join( "" );
+                let entry    = e.entry;
+                let is_empty = LOOT.isEmptyEntry( entry );
+                let rolls    = entry.rolls || [];
+                let lines, coins, jets_label;
+                if ( is_empty ) {
+                    // tirage vide : UNE ligne explicite — plus de « rien » répété
+                    // (ligne objets, ligne argent, bouton grisé)
+                    lines      = "<div class=\"draft-line-empty\">✗ Rien (jets ratés)</div>";
+                    coins      = "";
+                    jets_label = "détail des jets (" + rolls.length + ")";
+                } else {
+                    lines = entry.lines.map( function ( l ) {
+                        // « à identifier » seulement si l'objet est magique (rune composée ou trait « Magique »)
+                        let unid = l.unidentified && STUFFS.isMagicName( l.item ) ? " · <span class=\"draft-unidentified\">à identifier</span>" : "";
+                        return "<div class=\"draft-line-item\">• " + _esc( l.item ) + " ×" + l.qty + unid + "</div>";
+                    } ).join( "" );
+                    // ligne argent SEULEMENT s'il y a de l'argent : « rien » ne
+                    // s'affiche que quand l'entrée est vide partout (branche is_empty)
+                    let has_coins = LOOT.COIN_KEYS.some( function ( k ) { return ( parseInt( entry.coins && entry.coins[ k ], 10 ) || 0 ) > 0; } );
+                    coins      = has_coins ? "<div class=\"draft-line-coins\">" + _esc( LOOT.formatCoinsMap( entry.coins ) ) + "</div>" : "";
+                    jets_label = "jets";
+                }
+                let rolls_html = rolls.map( function ( r ) { return "<div class=\"draft-roll\">" + _esc( r ) + "</div>"; } ).join( "" );
                 html += "<div class=\"draft-entry\" data-lot=\"" + li + "\" data-entry=\"" + ei + "\">"
-                    + "<div class=\"draft-entry-body\"><div class=\"draft-entry-lines\">" + lines + "<div class=\"draft-line-coins\">" + _esc( coins ) + "</div><details class=\"draft-rolls\"><summary>jets</summary>" + rolls + "</details></div></div>"
+                    + "<div class=\"draft-entry-body\"><div class=\"draft-entry-lines\">" + lines + coins + "<details class=\"draft-rolls\"><summary>" + jets_label + "</summary>" + rolls_html + "</details></div></div>"
                     + "<div class=\"draft-entry-actions\">";
                 if ( e.sent_to && e.sent_to.length ) {
                     // le bouton « drop N » s'est transformé en badge « loot <id> »
                     let names = e.sent_to.map( function ( id ) { let cc = characters.filter( function ( x ) { return x.id === id; } )[ 0 ]; return cc ? cc.name : id; } ).join( ", " );
                     html += "<span class=\"draft-loot-num sent\" title=\"envoyé à " + _esc( names ) + " · " + _fmtDate( new Date( e.sent_at ) ) + " · " + _esc( entry.uuid ) + "\">loot " + ( ei + 1 ) + "</span>";
-                } else if ( LOOT.isEmptyEntry( entry ) ) {
-                    // tirage vide : rien à envoyer, bouton grisé
-                    html += "<button class=\"btn draft-send\" disabled title=\"Ce tirage ne donne rien — rien à envoyer au joueur\">rien</button>";
+                } else if ( is_empty ) {
+                    // tirage vide : rien à envoyer — texte atténué, plus de bouton grisé « rien »
+                    html += "<span class=\"draft-send-none\" title=\"Ce tirage ne donne rien — rien à envoyer au joueur\">rien à envoyer</span>";
                 } else {
                     html += "<button class=\"btn draft-send\"" + ( nb_sel === 0 ? " disabled" : "" )
                         + " title=\"" + ( nb_sel === 0 ? "Cochez des personnages dans le panneau de gauche" : "Envoyer ce tirage tel quel aux " + nb_sel + " personnages cochés (panneau de gauche)" ) + "\""
                         + " onclick=\"ADMIN.Main.sendDraftEntry(" + li + "," + ei + ")\">drop " + nb_sel + "</button>";
                 }
+                // croix de retrait du tirage (un tirage déjà envoyé demande un confirm :
+                // les joueurs gardent leur loot)
+                html += "<button class=\"btn btn-ghost draft-entry-remove\" title=\"Retirer ce tirage du lot\" onclick=\"ADMIN.Main.removeDraftEntry(" + li + "," + ei + ")\">×</button>";
                 html += "</div></div>";
             } );
             html += "</div>";
@@ -2402,6 +2674,26 @@ ADMIN.Main = (function () {
             return;
         }
         drafts.splice( li, 1 );
+        _pushDrafts().then( function () {
+            _renderDrafts();
+        } ).catch( function ( err ) {
+            _draftsError( err, "Écriture refusée" );
+        } );
+    }
+
+    function removeDraftEntry( li, ei ) {
+        let lot = drafts[ li ];
+        if ( !lot || !lot.entries[ ei ] ) {
+            return;
+        }
+        let already_sent = lot.entries[ ei ].sent_to && lot.entries[ ei ].sent_to.length;
+        if ( already_sent && !window.confirm( "Ce tirage a déjà été envoyé aux joueurs — le retirer du lot ne le retire pas de leur feuille. Continuer ?" ) ) {
+            return;
+        }
+        lot.entries.splice( ei, 1 );
+        if ( !lot.entries.length ) {
+            drafts.splice( li, 1 );   // plus aucun tirage : le lot vide part avec
+        }
         _pushDrafts().then( function () {
             _renderDrafts();
         } ).catch( function ( err ) {
@@ -2769,6 +3061,7 @@ ADMIN.Main = (function () {
         "generateDraft": generateDraft,
         "sendDraftEntry": sendDraftEntry,
         "removeDraft": removeDraft,
+        "removeDraftEntry": removeDraftEntry,
         "savePreparation": savePreparation,
         "editPreparation": editPreparation,
         "cancelEditPreparation": cancelEditPreparation,
@@ -2776,7 +3069,6 @@ ADMIN.Main = (function () {
         "onPrepCheck": onPrepCheck,
         "loadLootTemplates": loadLootTemplates,
         "addLootLine": addLootLine,
-        "addLootQuickLine": addLootQuickLine,
         "importLootText": importLootText,
         "addLootCoin": addLootCoin,
         "addLootInherit": addLootInherit,
@@ -2793,7 +3085,10 @@ ADMIN.Main = (function () {
         "commitDraftTrait": commitDraftTrait,
         "removeDraftTrait": removeDraftTrait,
         "cancelLootTemplateEdit": cancelLootTemplateEdit,
-        "removeLootTemplate": removeLootTemplate
+        "removeLootTemplate": removeLootTemplate,
+        "buildAiPrompt": buildAiPrompt,
+        "copyAiPrompt": copyAiPrompt,
+        "refreshLootImportText": refreshLootImportText
     };
 })();
 

@@ -1436,3 +1436,59 @@
 .stuffs-identify-total {
     color : var(--c-text-gold);
 }
+
+/* Ceinture à consommable : les BELT_CAPACITY cases sous la carte de la ceinture
+   (schéma Équipé, case Taille) — une case par entrée, le compteur lit les unités */
+.stuffs-belt-head {
+    display         : flex;
+    justify-content : flex-end;
+    margin-top      : var(--s-xs);
+}
+
+.stuffs-belt-count {
+    color      : var(--c-text-gold);
+    font-size  : 11px;
+}
+
+.stuffs-belt-cases {
+    display               : grid;
+    gap                   : var(--s-xs);
+    grid-template-columns : repeat(5, 1fr);
+    margin-top            : var(--s-xs);
+}
+
+.stuffs-belt-case {
+    align-items     : center;
+    border          : var(--b-thin) dashed var(--c-border-dark);
+    border-radius   : var(--r-sm);
+    color           : var(--c-text-muted);
+    display         : flex;
+    flex-direction  : column;
+    font-size       : 10px;
+    justify-content : center;
+    min-height      : 34px;
+    overflow        : hidden;
+    padding         : 2px 4px;
+    text-align      : center;
+}
+
+.stuffs-belt-case--filled {
+    border-style : solid;
+    color        : var(--c-text);
+    cursor       : pointer;
+}
+
+.stuffs-belt-case--filled:hover {
+    border-color : var(--c-gold-light);
+}
+
+.stuffs-belt-case-name {
+    overflow      : hidden;
+    text-overflow : ellipsis;
+    white-space   : nowrap;
+    width         : 100%;
+}
+
+.stuffs-belt-case-qty {
+    color : var(--c-text-gold);
+}

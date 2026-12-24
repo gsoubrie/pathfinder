@@ -13,6 +13,7 @@ var LOOTPICKER = (function () {
     let overlay        = null;
     let on_pick        = null;
     let picker_mode    = "item";    // "item" | "rune"
+    let stay_open      = false;     // true = le « + » d'une carte ne ferme pas le picker
     let state          = null;
     // dernier état connu PAR MODE : rouvrir le picker ne perd plus les filtres
     // (puce de type, tags posés, cases Magique/Consommable, niveau/prix/tri)
@@ -416,10 +417,10 @@ var LOOTPICKER = (function () {
             return;
         }
         on_pick( entry );
-        if ( picker_mode === "item" ) {
+        if ( picker_mode === "item" && !stay_open ) {
             close();
         }
-        // rune mode : stay open to socket several runes on the same line
+        // rune mode et stayOpen : reste ouvert pour enchaîner les ajouts
     }
 
     //********************************************  PUBLIC  **************************************************//
@@ -430,6 +431,7 @@ var LOOTPICKER = (function () {
         _initTreasureSet();
         options     = options || {};
         picker_mode = options.mode === "rune" ? "rune" : "item";
+        stay_open   = !!options.stayOpen;
         on_pick     = options.onPick || null;
         if ( !overlay ) {
             _buildOverlay();

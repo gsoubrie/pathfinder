@@ -339,6 +339,8 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 .draft-entry-body { flex: 1; min-width: 0; }
 .draft-entry-lines { margin-bottom: var(--s-xs); }
 .draft-line-coins { color: var(--c-text-muted); }
+.draft-line-empty { color: var(--c-text-muted); font-style: italic; }
+.draft-send-none  { color: var(--c-text-muted); font-size: 12px; }
 .draft-rolls { color: var(--c-text-muted); font-size: 12px; }
 .draft-rolls summary { cursor: pointer; }
 .draft-entry-actions { display: flex; align-items: center; gap: var(--s-sm); flex-shrink: 0; }
@@ -503,24 +505,10 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 
 .loot-form-line input:focus, .loot-form-line select:focus { border-color: var(--c-gold); }
 
-.loot-line-mode  { min-width: 150px; }
 .loot-line-item  { flex: 1 1 200px; min-width: 160px; }
 .loot-line-bonus { flex: 0 1 150px; min-width: 110px; }
-.loot-line-num   { width: 56px; }
-.loot-coin-amt   { width: 80px; }
-.loot-line-faces { width: 64px; }
+.loot-coin-amt   { width: 90px; }
 .loot-coin-key   { width: 56px; }
-.loot-line-sep   { color: var(--c-text-muted); }
-
-.loot-line-syntax {
-    color        : var(--c-text-muted);
-    flex         : 1 1 140px;
-    font-size    : 11px;
-    font-style   : italic;
-    overflow     : hidden;
-    text-overflow: ellipsis;
-    white-space  : nowrap;
-}
 
 .loot-line-remove { flex-shrink: 0; padding: 2px 8px; }
 
@@ -733,7 +721,8 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     overflow      : hidden;
 }
 .loot-line-pct { width: 56px; }
-.loot-line-qty { width: 56px; }
+.loot-line-qty { width: 90px; }
+.loot-form-line input.loot-line-qty--invalid { border-color: var(--c-error, #EC5757); }
 .loot-line-magic {
     align-items : center;
     cursor      : pointer;
@@ -785,12 +774,6 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     width       : 100%;   /* même longueur que la ligne principale (mêmes cellules, colonnes alignées) */
 }
 .loot-alt-add { align-self: flex-start; }
-.loot-syntax-row {
-    color      : var(--c-text-muted);
-    font-size  : 11px;
-    margin-top : var(--s-sm);
-}
-.loot-form-line--legacy .loot-line-syntax { font-style: italic; }
 
 /* bloc « coller une configuration texte » du formulaire de template */
 .loot-import { margin-top: var(--s-md); }
@@ -801,6 +784,54 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     margin-bottom : var(--s-sm);
 }
 .loot-import summary:hover { color: var(--c-gold); }
+.loot-import-hint {
+    font-size  : 11px;
+    color      : var(--c-text-muted);
+    margin-top : var(--s-sm);
+}
+
+/* rangée d'actions du formulaire de template : feedback à gauche, boutons
+   alignés à droite, tous de même taille */
+.loot-tpl-actions { justify-content: flex-end; flex-wrap: wrap; }
+.loot-tpl-actions .feedback { margin-left: 0; margin-right: auto; }
+.loot-tpl-actions .btn { min-width: 210px; text-align: center; }
+
+/* bloc « Aide IA » : prompt à copier (règles + noms d'objets par catégorie) */
+.loot-ai-help { margin-top: var(--s-md); }
+.loot-ai-help summary {
+    cursor        : pointer;
+    color         : var(--c-text-muted);
+    font-size     : 12px;
+    margin-bottom : var(--s-sm);
+}
+.loot-ai-help summary:hover { color: var(--c-gold); }
+.loot-ai-rules {
+    max-height       : 260px;
+    overflow-y       : auto;
+    white-space      : pre-wrap;
+    font-size        : 11px;
+    line-height      : 1.5;
+    background       : var(--c-bg-inset);
+    border           : 1px solid var(--c-border-dark);
+    border-radius    : var(--r-md);
+    padding          : var(--s-sm);
+    margin           : 0 0 var(--s-sm) 0;
+    color            : var(--c-text);
+}
+.loot-ai-kinds-label { font-size: 12px; color: var(--c-text-muted); margin-bottom: var(--s-sm); }
+.loot-ai-kinds {
+    display   : flex;
+    flex-wrap : wrap;
+    gap       : var(--s-sm) var(--s-md);
+    margin-bottom : var(--s-sm);
+}
+.loot-ai-kind {
+    display     : flex;
+    align-items : center;
+    gap         : 4px;
+    font-size   : 12px;
+    cursor      : pointer;
+}
 .loot-import textarea {
     width      : 100%;
     font-size  : 12px;

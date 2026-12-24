@@ -103,7 +103,7 @@ LOOT.normalizeTraits = function ( traits ) {
 };
 
 LOOT.parseLootLine = function ( text ) {
-    let to_return = { "pct": 0, "dice": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "alternatives": [] };
+    let to_return = { "pct": 0, "dice": null, "range": null, "expr": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "alternatives": [] };
     let rest      = String( text || "" ).trim();
     // "!" prefix: the item is sent UNIDENTIFIED (« À identifier » on the player
     // side — the magic stays hidden until the MJ reveals the real object)
@@ -123,10 +123,40 @@ LOOT.parseLootLine = function ( text ) {
         rest           = m[ 4 ];
     }
     else {
-        m = rest.match( /^(\d+)\s+(.+)$/ );
+        // fourchette « 2-4 » : tirée uniformément entre les bornes au tirage
+        // (objets comme monnaies — « 2-4 pa » = 2 à 4 pièces d'argent)
+        m = rest.match( /^(\d+)-(\d+)\s+(.+)$/ );
         if ( m ) {
-            to_return.qty = parseInt( m[ 1 ], 10 );
-            rest          = m[ 2 ];
+            let range_min = parseInt( m[ 1 ], 10 );
+            let range_max = parseInt( m[ 2 ], 10 );
+            if ( range_min > range_max ) {
+                let swap  = range_min;
+                range_min = range_max;
+                range_max = swap;
+            }
+            to_return.range = { "min": range_min, "max": range_max };
+            rest            = m[ 3 ];
+        }
+        else {
+            m = rest.match( /^(\d+)\s+(.+)$/ );
+            if ( m ) {
+                to_return.qty = parseInt( m[ 1 ], 10 );
+                rest          = m[ 2 ];
+            }
+            else {
+                // expression composée « 3+2d6 Dague » : essais APRÈS les
+                // formes simples (« 2-4 » reste une fourchette) ; si le
+                // préfixe n'est pas une expression valide, la ligne garde
+                // son texte entier comme nom (comportement d'avant)
+                m = rest.match( /^([0-9dDxX+-]+)\s+(.+)$/ );
+                if ( m ) {
+                    let terms = LOOT.parseQtyExpression( m[ 1 ] );
+                    if ( terms ) {
+                        to_return.expr = terms;
+                        rest           = m[ 2 ];
+                    }
+                }
+            }
         }
     }
     // « / » sépare les replis « OU » (plusieurs possibles) : chaque segment
@@ -149,10 +179,12 @@ LOOT.parseLootLine = function ( text ) {
     return to_return;
 };
 
-// Parse un segment de repli « OU » : [!] [pct%] [qty] nom  (pct 0 = toujours)
+// Parse un segment de repli « OU » : [!] [pct%] [quantité] nom  (pct 0 = toujours)
+// La quantité accepte les mêmes formes que la ligne principale : « 3 » (fixe),
+// « 2d6 » (dés), « 2-4 » (fourchette), expression composée « 3+2d6 ».
 // Un « ! » en tête de segment marque CE repli comme « à identifier »
 LOOT._parseAltSegment = function ( segment ) {
-    let to_return = { "pct": 0, "qty": 0, "dice": null, "name": "", "coin": null, "unidentified": false };
+    let to_return = { "pct": 0, "qty": 0, "dice": null, "range": null, "expr": null, "name": "", "coin": null, "unidentified": false };
     let rest      = String( segment || "" ).trim();
     let m         = rest.match( /^!\s*(.+)$/ );
     if ( m ) {
@@ -164,10 +196,42 @@ LOOT._parseAltSegment = function ( segment ) {
         to_return.pct = parseInt( m[ 1 ], 10 );
         rest          = m[ 2 ];
     }
-    m = rest.match( /^(\d+)\s+(.+)$/ );
+    // dés puis fourchette (objets comme monnaies)
+    m = rest.match( /^(\d+)d(\d+)(?:x(\d+))?\s+(.+)$/ );
     if ( m ) {
-        to_return.qty = parseInt( m[ 1 ], 10 );
-        rest          = m[ 2 ];
+        to_return.dice = { "n": parseInt( m[ 1 ], 10 ), "faces": parseInt( m[ 2 ], 10 ), "mult": parseInt( m[ 3 ] || "1", 10 ) };
+        rest           = m[ 4 ];
+    }
+    else {
+        m = rest.match( /^(\d+)-(\d+)\s+(.+)$/ );
+        if ( m ) {
+            let range_min = parseInt( m[ 1 ], 10 );
+            let range_max = parseInt( m[ 2 ], 10 );
+            if ( range_min > range_max ) {
+                let swap  = range_min;
+                range_min = range_max;
+                range_max = swap;
+            }
+            to_return.range = { "min": range_min, "max": range_max };
+            rest            = m[ 3 ];
+        }
+        else {
+            m = rest.match( /^(\d+)\s+(.+)$/ );
+            if ( m ) {
+                to_return.qty = parseInt( m[ 1 ], 10 );
+                rest          = m[ 2 ];
+            }
+            else {
+                m = rest.match( /^([0-9dDxX+-]+)\s+(.+)$/ );
+                if ( m ) {
+                    let terms = LOOT.parseQtyExpression( m[ 1 ] );
+                    if ( terms ) {
+                        to_return.expr = terms;
+                        rest           = m[ 2 ];
+                    }
+                }
+            }
+        }
     }
     to_return.name = rest.trim();
     if ( LOOT.COIN_KEYS.indexOf( to_return.name ) !== -1 ) {
@@ -184,30 +248,125 @@ LOOT.rollDice = function ( n, faces, mult ) {
     return total * mult;
 };
 
-//********************************************  GUIDED FORM (admin.html)  **************************************************//
-// The admin form never types the line syntax : it picks modes and items, and the
-// text is GENERATED from the form state (same logic as the loot-edition POC).
-LOOT.FACES = [ 4, 6, 8, 10, 12, 20 ];
-LOOT.LINE_MODES = [
-    { "key": "always",       "label": "Toujours présent" },
-    { "key": "qty",          "label": "Quantité fixe" },
-    { "key": "dice",         "label": "Quantité en dés" },
-    { "key": "pct",          "label": "Chance %" },
-    { "key": "pct_fallback", "label": "Chance % + repli (sinon)" },
-    { "key": "free",         "label": "Texte libre (avancé)" }
-];
-LOOT.VALUE_MODES = [
-    { "key": "always", "label": "Toujours présent" },
-    { "key": "qty",    "label": "Quantité fixe" },
-    { "key": "pct",    "label": "Chance %" },
-    { "key": "dice",   "label": "Nb dé (dés)" }
-];
-LOOT.COIN_MODES = [
-    { "key": "fixed", "label": "Montant fixe (toujours)" },
-    { "key": "pct",   "label": "Chance %" },
-    { "key": "dice",  "label": "Nb dé (dés)" }
-];
+// Expression de quantité COMPOSÉE (champ Nombre du formulaire admin) :
+// des termes signés séparés par « + » / « - », chaque terme = entier ou dé
+// « NdF » (casse indifférente, multiplicateur « xN » optionnel) —
+// « 3+2d6 », « -4+1D20 », « 25-2D8 ». SANS espaces internes. Retourne la
+// liste des termes, ou null si le texte n'est pas une expression valide.
+// Les formes simples (« 3 », « 2d6 », « 2-4 ») sont essayées AVANT par les
+// appelants : « 2-4 » reste une fourchette, jamais une soustraction
+LOOT.parseQtyExpression = function ( text ) {
+    let rest = String( text || "" ).replace( /\s+/g, "" );
+    if ( !rest ) {
+        return null;
+    }
+    let terms  = [];
+    let cursor = 0;
+    let re     = /([+-]?)(\d+)(?:[dD](\d+)(?:[xX](\d+))?)?/g;
+    while ( cursor < rest.length ) {
+        re.lastIndex = cursor;
+        let m = re.exec( rest );
+        if ( !m || m.index !== cursor ) {
+            return null;
+        }
+        // hors premier terme, le signe « + » / « - » est OBLIGATOIRE
+        if ( cursor > 0 && !m[ 1 ] ) {
+            return null;
+        }
+        terms.push( {
+            "sign":  m[ 1 ] === "-" ? -1 : 1,
+            "value": m[ 3 ] === undefined ? parseInt( m[ 2 ], 10 ) : null,
+            "dice":  m[ 3 ] === undefined ? null : { "n": parseInt( m[ 2 ], 10 ), "faces": parseInt( m[ 3 ], 10 ), "mult": parseInt( m[ 4 ] || "1", 10 ) }
+        } );
+        cursor = re.lastIndex;
+    }
+    return terms.length ? terms : null;
+};
 
+// Tirage d'une expression : somme des termes (dés roués), retourne le total
+// BRUT — le bornage à 0 se fait au point de tirage (rollTemplate), qui
+// journalise le dépassement
+LOOT.rollQtyExpression = function ( terms ) {
+    let total = 0;
+    for ( let i = 0, _size_i = terms.length; i < _size_i; i++ ) {
+        let term  = terms[ i ];
+        let value = term.dice ? LOOT.rollDice( term.dice.n, term.dice.faces, term.dice.mult ) : term.value;
+        total    += term.sign * value;
+    }
+    return total;
+};
+
+// Texte normalisé d'une expression, pour le journal de tirage et le
+// round-trip du formulaire (« 3+2d6 », « -4+1d20 »)
+LOOT.qtyExpressionText = function ( terms ) {
+    let parts = [];
+    for ( let i = 0, _size_i = terms.length; i < _size_i; i++ ) {
+        let term = terms[ i ];
+        let text = term.dice
+            ? term.dice.n + "d" + term.dice.faces + ( term.dice.mult > 1 ? "x" + term.dice.mult : "" )
+            : String( term.value );
+        parts.push( ( i === 0 ? ( term.sign < 0 ? "-" : "" ) : ( term.sign < 0 ? "-" : "+" ) ) + text );
+    }
+    return parts.join( "" );
+};
+
+// Préfixe de quantité saisi dans le champ Nombre du formulaire admin :
+// « 3 » (fixe), « 2d6 » (dés, multiplicateur « xN » optionnel), « 2-4 »
+// (fourchette, bornes réordonnées), ou une expression composée « 3+2d6 »,
+// « -4+1D20 », « 25-2D8 » (termes signés, tirée bornée à 0). Retourne null
+// si le texte est invalide, { qty: 0, dice: null, range: null, expr: null }
+// si vide (quantité 1)
+LOOT.parseQtyPrefix = function ( text ) {
+    let rest = String( text || "" ).trim();
+    if ( !rest ) {
+        return { "qty": 0, "dice": null, "range": null, "expr": null };
+    }
+    let m = rest.match( /^(\d+)d(\d+)(?:x(\d+))?$/ );
+    if ( m ) {
+        return { "qty": 0, "dice": { "n": parseInt( m[ 1 ], 10 ), "faces": parseInt( m[ 2 ], 10 ), "mult": parseInt( m[ 3 ] || "1", 10 ) }, "range": null, "expr": null };
+    }
+    m = rest.match( /^(\d+)-(\d+)$/ );
+    if ( m ) {
+        let range_min = parseInt( m[ 1 ], 10 );
+        let range_max = parseInt( m[ 2 ], 10 );
+        if ( range_min > range_max ) {
+            let swap  = range_min;
+            range_min = range_max;
+            range_max = swap;
+        }
+        return { "qty": 0, "dice": null, "range": { "min": range_min, "max": range_max }, "expr": null };
+    }
+    m = rest.match( /^(\d+)$/ );
+    if ( m ) {
+        return { "qty": parseInt( m[ 1 ], 10 ), "dice": null, "range": null, "expr": null };
+    }
+    let terms = LOOT.parseQtyExpression( rest );
+    if ( terms ) {
+        return { "qty": 0, "dice": null, "range": null, "expr": terms };
+    }
+    return null;
+};
+
+// Texte brut du préfixe de quantité d'une ligne parsée, pour re-remplir le
+// champ Nombre du formulaire (« 2d6 », « 2-4 », « 3 », expression
+// composée, « » si quantité 1)
+LOOT.qtyPrefixText = function ( parsed ) {
+    if ( parsed.expr ) {
+        return LOOT.qtyExpressionText( parsed.expr );
+    }
+    if ( parsed.dice ) {
+        return parsed.dice.n + "d" + parsed.dice.faces + ( parsed.dice.mult > 1 ? "x" + parsed.dice.mult : "" );
+    }
+    if ( parsed.range ) {
+        return parsed.range.min + "-" + parsed.range.max;
+    }
+    if ( parsed.qty > 0 ) {
+        return String( parsed.qty );
+    }
+    return "";
+};
+
+//********************************************  GUIDED FORM (admin.html)  **************************************************//
 // A rune picked in the list ("Puissance d'arme +1 (rune)") becomes the
 // "(Puissance d'arme +1)" suffix of the generated item name ; anything else
 // typed in the free field is used verbatim ("+1", "de feu"...)
@@ -264,11 +423,26 @@ LOOT.buildLineText = function ( line ) {
     let bonuses = ( line.bonuses && line.bonuses.length ) ? line.bonuses : ( line.bonus ? [ line.bonus ] : [] );
     let suffix  = LOOT.bonusesSuffix( bonuses );
     let name    = line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" );
-    let qty_txt = ( line.qty || 1 ) > 1 ? line.qty + " " : "";
+    // préfixe de quantité : le texte brut « qty_text » du formulaire admin s'il
+    // est posé (« 3 », « 2d6 », « 2-4 »), sinon dérivé du mode (ancien format)
+    let qty_txt = "";
+    if ( line.qty_text !== undefined ) {
+        qty_txt = line.qty_text ? line.qty_text + " " : "";
+    }
+    else if ( line.mode === "dice" ) {
+        qty_txt = ( line.diceN || 1 ) + "d" + ( line.diceF || 6 ) + " ";
+    }
+    else if ( line.mode === "range" ) {
+        qty_txt = ( line.rangeMin || 1 ) + "-" + ( line.rangeMax || 1 ) + " ";
+    }
+    else if ( ( line.qty || 1 ) > 1 ) {
+        qty_txt = line.qty + " ";
+    }
     let text;
     switch ( line.mode ) {
-        case "qty":  text = ( line.qty || 1 ) + " " + name; break;
-        case "dice": text = ( line.diceN || 1 ) + "d" + ( line.diceF || 6 ) + " " + name; break;
+        case "qty":
+        case "dice":
+        case "range": text = qty_txt + name; break;
         case "pct":  text = ( line.pct || 100 ) + "% " + qty_txt + name; break;
         case "pct_fallback": {
             let alts = ( line.alternatives && line.alternatives.length ) ? line.alternatives
@@ -278,19 +452,22 @@ LOOT.buildLineText = function ( line ) {
             break;
         }
         case "free": text = line.free || ""; break;
-        default:     text = name;
+        default:     text = qty_txt + name;
     }
     // "!" = objet envoyé non identifié (« À identifier » côté joueur)
     return ( line.unidentified ? "! " : "" ) + text;
 };
 
-// Un repli « OU » en texte : [!] [pct%] [qty] objet (+runes, une parenthèse)
+// Un repli « OU » en texte : [!] [pct%] [quantité] objet (+runes, une parenthèse)
 LOOT._altText = function ( alt ) {
     let bonuses = ( alt.bonuses && alt.bonuses.length ) ? alt.bonuses : ( alt.bonus ? [ alt.bonus ] : [] );
     let suffix  = LOOT.bonusesSuffix( bonuses );
+    let qty_txt = alt.qty_text !== undefined
+        ? ( alt.qty_text ? alt.qty_text + " " : "" )
+        : ( ( alt.qty || 1 ) > 1 ? alt.qty + " " : "" );
     return ( alt.unidentified ? "! " : "" )
         + ( alt.pct && alt.pct < 100 ? alt.pct + "% " : "" )
-        + ( ( alt.qty || 1 ) > 1 ? alt.qty + " " : "" )
+        + qty_txt
         + alt.item + ( suffix ? " " + suffix : "" );
 };
 
@@ -304,6 +481,13 @@ LOOT.buildValueText = function ( value_item ) {
 };
 
 LOOT.buildCoinText = function ( coin_line ) {
+    // nouveau format formulaire : montant brut « amount_text » (« 10 », « 2d6 »,
+    // « 2-4 ») + % explicite (100 = toujours) — sinon ancien format à mode
+    if ( coin_line.amount_text !== undefined ) {
+        return ( ( coin_line.pct || 100 ) < 100 ? coin_line.pct + "% " : "" )
+            + ( coin_line.amount_text ? coin_line.amount_text + " " : "" )
+            + coin_line.key;
+    }
     switch ( coin_line.mode ) {
         case "pct":  return ( coin_line.pct || 100 ) + "% " + ( coin_line.amount || 0 ) + " " + coin_line.key;
         case "dice": return ( coin_line.diceN || 1 ) + "d" + ( coin_line.diceF || 6 ) + " " + coin_line.key;
@@ -318,7 +502,8 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
     if ( p.coin ) {
         let coin_line = {
             "key": p.coin, "mode": "fixed", "amount": p.qty || 1,
-            "pct": p.pct || 50, "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6
+            "pct": p.pct || 100, "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6,
+            "amount_text": LOOT.qtyPrefixText( p )
         };
         if ( p.dice ) {
             coin_line.mode   = "dice";
@@ -331,16 +516,21 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
     }
     let line = {
         "mode": "always", "item": p.name, "bonus": "", "bonuses": [], "free": "", "unidentified": !!p.unidentified,
-        "qty": p.qty || 1, "pct": p.pct || 50,
+        "qty": p.qty || 1, "pct": p.pct || 50, "has_pct": !!p.pct, "qty_text": LOOT.qtyPrefixText( p ),
         "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6,
+        "rangeMin": p.range ? p.range.min : 1, "rangeMax": p.range ? p.range.max : 1,
         "fallback": "__none", "fallback_bonus": "", "alternatives": []
     };
-    if ( p.dice ) {
-        line.mode = "dice";
-    }
-    else if ( p.pct ) {
+    if ( p.pct ) {
+        // le % prime sur la quantité : « 25% 2d6 X » doit survivre au round-trip
         line.mode = ( p.alternatives && p.alternatives.length ) ? "pct_fallback" : "pct";
         line.pct  = p.pct;
+    }
+    else if ( p.dice ) {
+        line.mode = "dice";
+    }
+    else if ( p.range ) {
+        line.mode = "range";
     }
     else if ( p.qty ) {
         line.mode = "qty";
@@ -351,7 +541,7 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
     line.bonuses = split.bonuses;
     ( p.alternatives || [] ).forEach( function ( a ) {
         let asplit = LOOT.splitBonusSuffix( a.name, known_runes );
-        line.alternatives.push( { "pct": a.pct || 0, "qty": a.qty || 1, "item": asplit.item, "bonus": asplit.bonus, "bonuses": asplit.bonuses, "unidentified": !!a.unidentified } );
+        line.alternatives.push( { "pct": a.pct || 0, "qty": a.qty || 1, "qty_text": LOOT.qtyPrefixText( a ), "item": asplit.item, "bonus": asplit.bonus, "bonuses": asplit.bonuses, "unidentified": !!a.unidentified } );
     } );
     if ( line.alternatives.length ) {
         line.fallback       = line.alternatives[ 0 ].item;
@@ -399,7 +589,10 @@ LOOT.adminItemLists = function ( dataset, treasure_names ) {
 LOOT.lineBadge = function ( text ) {
     let p    = LOOT.parseLootLine( text );
     let core = "";
-    if ( p.dice ) {
+    if ( p.expr ) {
+        core = LOOT.qtyExpressionText( p.expr ) + " " + p.name;
+    }
+    else if ( p.dice ) {
         core = p.dice.n + "d" + p.dice.faces + ( p.dice.mult > 1 ? "x" + p.dice.mult : "" ) + " " + p.name;
     }
     else if ( p.qty ) {
@@ -411,12 +604,12 @@ LOOT.lineBadge = function ( text ) {
     if ( p.pct ) {
         core = p.pct + "% de chance · " + core;
     }
-    else if ( !p.dice && !p.qty ) {
+    else if ( !p.dice && !p.qty && !p.expr ) {
         core = "toujours · " + core;
     }
     if ( p.alternatives && p.alternatives.length ) {
         core += "  sinon  " + p.alternatives.map( function ( a ) {
-            return ( a.unidentified ? "à identifier · " : "" ) + ( a.pct ? a.pct + "% " : "" ) + ( a.qty > 1 ? "\\u00d7" + a.qty + " " : "" ) + a.name;
+            return ( a.unidentified ? "à identifier · " : "" ) + ( a.pct ? a.pct + "% " : "" ) + ( a.expr ? LOOT.qtyExpressionText( a.expr ) + " " : ( a.qty > 1 ? "\\u00d7" + a.qty + " " : "" ) ) + a.name;
         } ).join( " / " );
     }
     else if ( p.fallback ) {
@@ -538,7 +731,7 @@ LOOT.rollTemplate = function ( template ) {
                 if ( chosen ) {
                     // le « ! » du repli choisi s'applique au résultat ; un « ! » en
                     // tête de ligne couvre toute la ligne (main + replis, compat)
-                    active = { "pct": 0, "dice": chosen.dice || null, "qty": chosen.qty || 1, "name": chosen.name, "coin": chosen.coin || null, "fallback": null, "unidentified": !!chosen.unidentified };
+                    active = { "pct": 0, "dice": chosen.dice || null, "range": chosen.range || null, "expr": chosen.expr || null, "qty": chosen.qty || 1, "name": chosen.name, "coin": chosen.coin || null, "fallback": null, "unidentified": !!chosen.unidentified };
                 }
                 else {
                     result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté, aucun repli" );
@@ -550,6 +743,20 @@ LOOT.rollTemplate = function ( template ) {
         if ( active.dice ) {
             qty = LOOT.rollDice( active.dice.n, active.dice.faces, active.dice.mult );
             result.rolls.push( active.dice.n + "d" + active.dice.faces + ( active.dice.mult > 1 ? "x" + active.dice.mult : "" ) + " « " + active.name + " » → " + qty );
+        }
+        else if ( active.range ) {
+            // fourchette « 2-4 » : entier uniforme entre les bornes incluses
+            let span = active.range.max - active.range.min + 1;
+            qty = active.range.min + Math.floor( Math.random() * span );
+            result.rolls.push( active.range.min + "-" + active.range.max + " « " + active.name + " » → " + qty );
+        }
+        else if ( active.expr ) {
+            // expression composée « 3+2d6 » : somme des termes, bornée à 0
+            // (un total négatif ne donne rien — ligne objet non poussée,
+            // monnaie à 0)
+            let raw = LOOT.rollQtyExpression( active.expr );
+            qty     = Math.max( 0, raw );
+            result.rolls.push( LOOT.qtyExpressionText( active.expr ) + " « " + active.name + " » → " + qty + ( raw < 0 ? " (total " + raw + ", borné à 0)" : "" ) );
         }
         else if ( active.qty ) {
             qty = active.qty;

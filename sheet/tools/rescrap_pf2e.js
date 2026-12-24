@@ -513,6 +513,7 @@ var USAGE_SLOT = {
     "wornbelt": "belt",
     "wornshoes": "boots", "wornanklets": "boots", "wornhorseshoes": "boots",
     "wornbackpack": "backpack",
+    "worn": "invested",
     "tattooed-on-the-body": "tattoo",
     "implanted": "implant"
 };
@@ -552,7 +553,9 @@ function slotOf( e ) {
     if ( /basket|bag|container|backpack/.test( u ) ) {
         return "host_bag";
     }
-    return "invested";
+    // Anything held/carried/other has NO body slot : « invested » is not a
+    // body slot in PF2, it was only ever this fallback (potions, scrolls…)
+    return "none";
 }
 
 function mapRange( range, fr ) {

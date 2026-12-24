@@ -12,8 +12,8 @@ CHARACTER.Coins.prototype = {
         // The wallet rides the SAME locations as the inventory : each
         // location owns its { pp, po, pa, pc } amounts (zeroed at start)
         this.amounts = {};
-        for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
-            this.amounts[ STUFF.LOCATIONS[ l ].key ] = this._zeroCoins();
+        for ( let l = 0, _size_l = STUFF.COINS_LOCATIONS.length; l < _size_l; l++ ) {
+            this.amounts[ STUFF.COINS_LOCATIONS[ l ].key ] = this._zeroCoins();
         }
         // The journal : append-only operation lines { timestamp, location,
         // coins: { pp, po, pa, pc } signed, label } — a line applies its
@@ -80,8 +80,8 @@ CHARACTER.Coins.prototype = {
     // The summed coin map of every location (the title total of the zone)
     getTotalCoinsMap: function () {
         let to_return = this._zeroCoins();
-        for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
-            let location_key = STUFF.LOCATIONS[ l ].key;
+        for ( let l = 0, _size_l = STUFF.COINS_LOCATIONS.length; l < _size_l; l++ ) {
+            let location_key = STUFF.COINS_LOCATIONS[ l ].key;
             for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
                 let coin_key = STUFF.COINS[ c ].key;
                 to_return[ coin_key ] += this.amounts[ location_key ][ coin_key ];
@@ -233,8 +233,8 @@ CHARACTER.Coins.prototype = {
             return;
         }
         if ( data.amounts ) {
-            for ( let l = 0, _size_l = STUFF.LOCATIONS.length; l < _size_l; l++ ) {
-                let location_key = STUFF.LOCATIONS[ l ].key;
+            for ( let l = 0, _size_l = STUFF.COINS_LOCATIONS.length; l < _size_l; l++ ) {
+                let location_key = STUFF.COINS_LOCATIONS[ l ].key;
                 let saved        = data.amounts[ location_key ] || {};
                 for ( let c = 0, _size_c = STUFF.COINS.length; c < _size_c; c++ ) {
                     let coin_key = STUFF.COINS[ c ].key;

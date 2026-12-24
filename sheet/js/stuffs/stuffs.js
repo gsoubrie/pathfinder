@@ -27,8 +27,11 @@ CHARACTER.Stuffs.prototype = {
     doActionAfter: function ( event_name, params ) {
         switch ( event_name ) {
             case "event__stuff__add": {
-                this.addStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__location" ], params[ "param__stuff__comment" ], params[ "param__stuff__place" ], params[ "param__stuff__unidentified" ] );
                 let add_location = STUFF.getLocationData( params[ "param__stuff__location" ] ) ? params[ "param__stuff__location" ] : STUFF.DEFAULT_LOCATION;
+                if ( !this._canAddStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], add_location, 1, !!params[ "param__stuff__unidentified" ] ) ) {
+                    return;
+                }
+                this.addStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__location" ], params[ "param__stuff__comment" ], params[ "param__stuff__place" ], params[ "param__stuff__unidentified" ] );
                 this._addJournalEntry( "add", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Ajout : " + params[ "param__stuff__value" ] + " → " + STUFF.getLocationData( add_location ).label );
                 return;
             }
@@ -44,6 +47,9 @@ CHARACTER.Stuffs.prototype = {
                 }
                 let removed_stuff = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( removed_stuff ) {
+                    if ( removed_stuff.value === STUFF.BELT_ITEM_NAME ) {
+                        this._returnBeltContent();
+                    }
                     this.removeContent( removed_stuff.getUUID(), null, true );
                 }
                 return;
@@ -87,6 +93,14 @@ CHARACTER.Stuffs.prototype = {
                         // dream) — only magic items have a right of passage
                         if ( params[ "param__stuff__location" ] !== STUFF.DREAM_LOCATION && !this._canLeaveDreamWorld( entry ) ) {
                             return;
+                        }
+                        if ( !this._canEnterLocation( entry.value, entry.quantity, params[ "param__stuff__location" ], entry.location === STUFF.BELT_LOCATION ) ) {
+                            return;
+                        }
+                        // The belt is worn on the waist : any move out of
+                        // « equipped » sends its content back to the backpack
+                        if ( entry.value === STUFF.BELT_ITEM_NAME && params[ "param__stuff__location" ] !== STUFF.EQUIPPED_LOCATION ) {
+                            this._returnBeltContent();
                         }
                         entry.setData( "location", params[ "param__stuff__location" ] );
                         if ( params[ "param__stuff__location" ] === "equipped" ) {
@@ -201,6 +215,75 @@ CHARACTER.Stuffs.prototype = {
         this.last_move_refusal = "Refusé : « " + entry.value + " » n'est pas magique — il reste dans le Vestibule des songes (converti en argent à la fin du rêve). Seuls les objets magiques ont un droit de passage.";
         return false;
     },
+    // Potion belt : consumables only, BELT_CAPACITY units max (a stack
+    // counts its quantity) ; the refusal rides the same transient as the
+    // dream world one. already_in_belt : the entry already sits in the
+    // belt (re-selecting the belt changes nothing, no capacity re-check)
+    _canEnterLocation: function ( value, quantity, location_key, already_in_belt ) {
+        if ( location_key !== STUFF.BELT_LOCATION || already_in_belt ) {
+            return true;
+        }
+        if ( !STUFFS.isConsumable( value ) ) {
+            this.last_move_refusal = "Refusé : « " + value + " » n'est pas un consommable — la ceinture à consommable ne reçoit que les consommables (potions, huiles, poisons…).";
+            return false;
+        }
+        if ( quantity + this.getBeltUnits() > STUFF.BELT_CAPACITY ) {
+            this.last_move_refusal = "Refusé : la ceinture à consommable est pleine (" + STUFF.BELT_CAPACITY + " unités max, " + this.getBeltUnits() + " déjà chargées).";
+            return false;
+        }
+        return true;
+    },
+    // Central guard of the add paths (library « + », loot pickup) : one
+    // belt per character, and the belt rules when the target is the belt —
+    // including a stack landing on an entry already in the belt
+    _canAddStuff: function ( kind, value, location, quantity, unidentified ) {
+        if ( value === STUFF.BELT_ITEM_NAME ) {
+            if ( this.getContentByUUID( "other__" + STUFF.BELT_ITEM_NAME ) ) {
+                this.last_move_refusal = "Refusé : chaque personnage n'a qu'une ceinture à consommable.";
+                return false;
+            }
+            return true;
+        }
+        let stackable = this._findStackable( kind, value, unidentified );
+        let target    = stackable ? stackable.location : location;
+        return this._canEnterLocation( value, quantity || 1, target, false );
+    },
+    // The units loaded in the belt (a stack counts its quantity)
+    getBeltUnits: function () {
+        let units   = 0;
+        let content = this.getStuffsByLocation( STUFF.BELT_LOCATION );
+        for ( let i = 0, _size_i = content.length; i < _size_i; i++ ) {
+            units += content[ i ].quantity;
+        }
+        return units;
+    },
+    // Every character owns a consumable belt (house rule) : granted at boot
+    // and added on load when absent (existing saves) — idempotent
+    ensureBeltPouch: function () {
+        if ( this.getContentByUUID( "other__" + STUFF.BELT_ITEM_NAME ) ) {
+            return;
+        }
+        // A save holding the belt under its former name keeps it (same slot,
+        // same content) instead of getting a second belt
+        let former = this.getContentByUUID( "other__" + STUFF.BELT_FORMER_ITEM_NAME );
+        if ( former ) {
+            this.removeContent( former.getUUID(), null, true );
+            this.add( new CHARACTER.Stuff( "other", STUFF.BELT_ITEM_NAME, 1, former.location, former.comment, former.place, former.characteristics, former.slot, former.current_hp, former.unidentified, former.serial ) );
+            return;
+        }
+        this.add( new CHARACTER.Stuff( "other", STUFF.BELT_ITEM_NAME, 1, STUFF.EQUIPPED_LOCATION, null, null, null, "belt", null, false, null ) );
+    },
+    // The belt is removed or stowed : its content returns to the backpack
+    _returnBeltContent: function () {
+        let content = this.getStuffsByLocation( STUFF.BELT_LOCATION );
+        let units   = this.getBeltUnits();
+        for ( let i = 0, _size_i = content.length; i < _size_i; i++ ) {
+            content[ i ].setData( "location", STUFF.DEFAULT_LOCATION );
+        }
+        if ( content.length ) {
+            this._addJournalEntry( "edit", "other", STUFF.BELT_ITEM_NAME, "Contenu de la ceinture rendu au sac à dos (" + units + " unité" + ( units > 1 ? "s" : "" ) + ")" );
+        }
+    },
     // The vestibule entries, and the count of the non-magic ones (converted
     // to coins at the « Fin du rêve »)
     getDreamEntries: function () {
@@ -247,12 +330,19 @@ CHARACTER.Stuffs.prototype = {
     },
     // The first entry of a kind+value that can still hold a quantity
     // (light, not equipped) : the stacking target of an add
-    _findStackable: function ( kind, value ) {
+    // The stackable entry of a kind+value (light item holding a quantity).
+    // When « unidentified » is given, only an entry in the SAME identification
+    // state matches : an unidentified arrival never merges into an identified
+    // pile (the « À identifier » flag would be lost) and vice versa
+    _findStackable: function ( kind, value, unidentified ) {
         let base = kind + "__" + value;
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
             let entry = this.getContent( i );
             let uuid  = entry.getUUID();
             if ( ( uuid === base || uuid.indexOf( base + "__" ) === 0 ) && entry.hasQuantity() ) {
+                if ( unidentified !== undefined && entry.isUnidentified() !== !!unidentified ) {
+                    continue;
+                }
                 return entry;
             }
         }
@@ -349,8 +439,9 @@ CHARACTER.Stuffs.prototype = {
             return;
         }
         // A stackable consumable counts one more unit on its entry — the
-        // entry keeps its location, stacking does not move it
-        let stackable = this._findStackable( kind, value );
+        // entry keeps its location, stacking does not move it. Only a pile
+        // in the SAME identification state absorbs the arrival
+        let stackable = this._findStackable( kind, value, !!unidentified );
         if ( stackable && stackable.isConsumable() ) {
             stackable.setData( "quantity", stackable.quantity + 1 );
             return;
@@ -374,12 +465,15 @@ CHARACTER.Stuffs.prototype = {
             return;
         }
         let target_location = STUFF.getLocationData( location ) ? location : STUFF.DEFAULT_LOCATION;
+        if ( !this._canAddStuff( kind, value, target_location, parsed, !!unidentified ) ) {
+            return;
+        }
         this._addJournalEntry( "loot", kind, value, "Fouille : " + parsed + "× " + value + ( comment ? " (" + comment + ")" : "" ) + ( target_location !== STUFF.DEFAULT_LOCATION ? " → " + STUFF.getLocationData( target_location ).label : "" ) );
         // A light (bulk < 1), non-equipped item stacks its whole quantity
         // on a single entry ; anything else lands as N DISTINCT entries,
         // one per unit, each quantity 1 (retour utilisateur 2026-12-16)
         if ( STUFFS.hasQuantity( value, target_location ) ) {
-            let existing = this._findStackable( kind, value );
+            let existing = this._findStackable( kind, value, !!unidentified );
             if ( existing ) {
                 existing.setData( "quantity", existing.quantity + parsed );
                 // la provenance suit la pile si elle n'a pas encore de commentaire
