@@ -102,7 +102,7 @@ TEST.RUNNER.register( "[ARGENT] zone rendue sur page vide : titre 0 pc, 3 blocs 
         // Les soldes sont en LECTURE SEULE : aucune input, des puces à icône
         TEST.ASSERT.equal( _zone.querySelectorAll( ".stuffs-coins-input" ).length, 0, "Aucun input de solde ne devrait exister (l'argent ne se modifie que par opération), obtenu : " + _zone.querySelectorAll( ".stuffs-coins-input" ).length );
         let _rows = _zone.querySelectorAll( ".stuffs-coins-location" );
-        TEST.ASSERT.equal( _rows.length, STUFF.LOCATIONS.length, "Un bloc de solde par emplacement devrait être rendu (" + STUFF.LOCATIONS.length + "), obtenu : " + _rows.length );
+        TEST.ASSERT.equal( _rows.length, STUFF.COINS_LOCATIONS.length, "Un bloc de solde par emplacement monnaie devrait être rendu (" + STUFF.COINS_LOCATIONS.length + "), obtenu : " + _rows.length );
         for ( let i = 0, _size_i = _rows.length; i < _size_i; i++ ) {
             let _icon = _rows[ i ].querySelector( ".stuffs-coins-location-icon" );
             TEST.ASSERT.notNull( _icon, "Chaque bloc devrait porter son icône d'emplacement" );
@@ -145,7 +145,7 @@ TEST.RUNNER.register( "[ARGENT] zone rendue sur page vide : titre 0 pc, 3 blocs 
         if ( _popup ) {
             TEST.ASSERT.equal( _popup.querySelector( ".coins-operation-popup-from" ).value, "outside", "La popup gain devrait pré-régler « de » sur Extérieur, obtenu : [" + _popup.querySelector( ".coins-operation-popup-from" ).value + "]" );
             TEST.ASSERT.equal( _popup.querySelector( ".coins-operation-popup-to" ).value, "equipped", "La popup gain devrait pré-régler « vers » sur la Bourse, obtenu : [" + _popup.querySelector( ".coins-operation-popup-to" ).value + "]" );
-            TEST.ASSERT.equal( _popup.querySelectorAll( ".coins-operation-popup-from option" ).length, STUFF.LOCATIONS.length + 1, "Le sélecteur « de » devrait porter les 3 emplacements + Extérieur, obtenu : " + _popup.querySelectorAll( ".coins-operation-popup-from option" ).length );
+            TEST.ASSERT.equal( _popup.querySelectorAll( ".coins-operation-popup-from option" ).length, STUFF.COINS_LOCATIONS.length + 1, "Le sélecteur « de » devrait porter les emplacements monnaie + Extérieur, obtenu : " + _popup.querySelectorAll( ".coins-operation-popup-from option" ).length );
             TEST.ASSERT.equal( _popup.querySelectorAll( ".coins-operation-popup-amount" ).length, STUFF.COINS.length, "La popup devrait porter 4 montants, obtenu : " + _popup.querySelectorAll( ".coins-operation-popup-amount" ).length );
             TEST.ASSERT.notNull( _popup.querySelector( ".coins-operation-popup-label" ), "La popup devrait porter le champ libellé" );
             // Quitter referme sans rien créer
@@ -275,7 +275,7 @@ TEST.RUNNER.register( "[ARGENT] le filtre par puce s'applique aux blocs d'argent
         }
         return TEST.wait();
     } ).then( function () {
-        TEST.ASSERT.equal( TEST_coinsPane().querySelectorAll( ".stuffs-coins-location" ).length, STUFF.LOCATIONS.length, "Retour sur Tous : les 3 blocs devraient réapparaître" );
+        TEST.ASSERT.equal( TEST_coinsPane().querySelectorAll( ".stuffs-coins-location" ).length, STUFF.COINS_LOCATIONS.length, "Retour sur Tous : les blocs monnaie devraient réapparaître" );
         TEST.ASSERT.equal( TEST_coinsPane().querySelectorAll( ".stuffs-coins-entry" ).length, 4, "Retour sur Tous : les 4 entrées journal devraient réapparaître, obtenu : " + TEST_coinsPane().querySelectorAll( ".stuffs-coins-entry" ).length );
     } );
 } );

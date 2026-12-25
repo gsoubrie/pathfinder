@@ -161,6 +161,12 @@ function TEST_stuffsBulkText( bulk_total ) {
     return String( bulk_total ).replace( ".", "," ) + " / " + _max;
 }
 
+// Les locations AFFICHÉES : belt_pouch est une location interne (hidden),
+// son contenu se rend dans la carte ceinture du schéma Équipé
+function TEST_visibleLocations() {
+    return STUFF.LOCATIONS.filter( function ( l ) { return !l.hidden; } );
+}
+
 TEST.RUNNER.register( "[STUFFS] onglet = + en tête + filtres catégories + Bibliothèque d'ajout", function () {
     TEST.RESET.sheet();
     let _tab = document.querySelector( ".character-sheet-windows .gs-window-element-V2[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
@@ -223,30 +229,41 @@ TEST.RUNNER.register( "[STUFFS] onglet = + en tête + filtres catégories + Bibl
         // Les catégories : Tous + une puce par emplacement, comptes à 0,
         // la puce Tous active par défaut (la data porte l'état)
         let _filters = _pane.querySelectorAll( ".stuffs-add-bar .stuffs-location-filter" );
-        TEST.ASSERT.equal( _filters.length, STUFF.LOCATIONS.length + 1, "La barre devrait porter Tous + une puce par emplacement (" + ( STUFF.LOCATIONS.length + 1 ) + "), obtenu : " + _filters.length );
+        let _visible = TEST_visibleLocations();
+        TEST.ASSERT.equal( _filters.length, _visible.length + 1, "La barre devrait porter Tous + une puce par emplacement visible (" + ( _visible.length + 1 ) + "), obtenu : " + _filters.length );
         TEST.ASSERT.equal( _filters.length ? _filters[ 0 ].getAttribute( "data-location" ) : null, STUFF.FILTER_ALL, "La premiere puce devrait etre Tous, obtenu : [" + ( _filters.length ? _filters[ 0 ].getAttribute( "data-location" ) : "null" ) + "]" );
         TEST.ASSERT.equal( _filters.length ? _filters[ 0 ].getAttribute( "data-selected" ) : null, "true", "La puce Tous devrait etre active par défaut, obtenu : [" + ( _filters.length ? _filters[ 0 ].getAttribute( "data-selected" ) : "null" ) + "]" );
+        let _stuffs_domain = CONTROLLER.Character.current_character.getStuffs();
         for ( let _l = 0; _l < _filters.length; _l++ ) {
             if ( _filters[ _l ].getAttribute( "data-location" ) !== STUFF.FILTER_ALL ) {
                 TEST.ASSERT.equal( _filters[ _l ].getAttribute( "data-selected" ), "false", "Seule Tous devrait etre active sur page vide" );
-                TEST.ASSERT.ok( _filters[ _l ].textContent.indexOf( "(0)" ) !== -1, "La puce " + _filters[ _l ].getAttribute( "data-location" ) + " devrait compter 0 entrée, obtenu : [" + _filters[ _l ].textContent + "]" );
+                let _loc_key = _filters[ _l ].getAttribute( "data-location" );
+                let _count   = _stuffs_domain.getStuffsByLocation( _loc_key ).length;
+                TEST.ASSERT.ok( _filters[ _l ].textContent.indexOf( "(" + _count + ")" ) !== -1, "La puce " + _loc_key + " devrait compter " + _count + " entrée(s), obtenu : [" + _filters[ _l ].textContent + "]" );
             }
         }
-        // Une section par emplacement (STUFF.LOCATIONS = l'ordre affiché),
-        // chacune titrée ; en refonte cartes il n'y a PLUS d'entête de
-        // colonnes, et une section vide n'affiche qu'une ligne pointillée
-        // compacte « Rien ici » + « + Ajouter »
+        // Une section par emplacement VISIBLE (STUFF.LOCATIONS moins les
+        // hidden), chacune titrée ; en refonte cartes il n'y a PLUS d'entête
+        // de colonnes, et une section vide n'affiche qu'une ligne pointillée
+        // compacte « Rien ici » + « + Ajouter » (la section Équipé porte la
+        // ceinture de base : elle n'est pas vide)
         let _sections = _pane.querySelectorAll( ".stuffs-section" );
-        TEST.ASSERT.equal( _sections.length, STUFF.LOCATIONS.length, "L'onglet devrait rendre une section par emplacement (" + STUFF.LOCATIONS.length + "), obtenu : " + _sections.length );
-        for ( let _s = 0; _s < _sections.length && _s < STUFF.LOCATIONS.length; _s++ ) {
-            TEST.ASSERT.equal( _sections[ _s ].getAttribute( "data-location" ), STUFF.LOCATIONS[ _s ].key, "La section " + _s + " devrait porter l'emplacement " + STUFF.LOCATIONS[ _s ].key + ", obtenu : [" + _sections[ _s ].getAttribute( "data-location" ) + "]" );
-            TEST.ASSERT.equal( _sections[ _s ].querySelectorAll( ".stuffs-entries-header" ).length, 0, "Plus d'entête de colonnes en refonte cartes, obtenu : " + _sections[ _s ].querySelectorAll( ".stuffs-entries-header" ).length + " dans " + STUFF.LOCATIONS[ _s ].key );
-            TEST.ASSERT.equal( _sections[ _s ].querySelectorAll( ".stuffs-entry" ).length, 0, "Page vide : aucune carte dans la section " + STUFF.LOCATIONS[ _s ].key );
+        TEST.ASSERT.equal( _sections.length, _visible.length, "L'onglet devrait rendre une section par emplacement visible (" + _visible.length + "), obtenu : " + _sections.length );
+        for ( let _s = 0; _s < _sections.length && _s < _visible.length; _s++ ) {
+            TEST.ASSERT.equal( _sections[ _s ].getAttribute( "data-location" ), _visible[ _s ].key, "La section " + _s + " devrait porter l'emplacement " + _visible[ _s ].key + ", obtenu : [" + _sections[ _s ].getAttribute( "data-location" ) + "]" );
+            TEST.ASSERT.equal( _sections[ _s ].querySelectorAll( ".stuffs-entries-header" ).length, 0, "Plus d'entête de colonnes en refonte cartes, obtenu : " + _sections[ _s ].querySelectorAll( ".stuffs-entries-header" ).length + " dans " + _visible[ _s ].key );
+            let _expected_cards = _stuffs_domain.getStuffsByLocation( _visible[ _s ].key ).length;
+            TEST.ASSERT.equal( _sections[ _s ].querySelectorAll( ".stuffs-entry" ).length, _expected_cards, "Cartes de la section " + _visible[ _s ].key + " = les entrées du domaine (" + _expected_cards + "), obtenu : " + _sections[ _s ].querySelectorAll( ".stuffs-entry" ).length );
             let _empty = _sections[ _s ].querySelector( ".stuffs-empty" );
-            TEST.ASSERT.notNull( _empty, "La section vide " + STUFF.LOCATIONS[ _s ].key + " devrait porter son état vide compact" );
-            if ( _empty ) {
-                TEST.ASSERT.equal( _empty.getAttribute( "data-location" ), STUFF.LOCATIONS[ _s ].key, "L'état vide devrait porter son emplacement" );
-                TEST.ASSERT.notNull( _empty.querySelector( ".stuffs-empty-add" ), "L'état vide devrait porter son « + Ajouter »" );
+            if ( _expected_cards === 0 ) {
+                TEST.ASSERT.notNull( _empty, "La section vide " + _visible[ _s ].key + " devrait porter son état vide compact" );
+                if ( _empty ) {
+                    TEST.ASSERT.equal( _empty.getAttribute( "data-location" ), _visible[ _s ].key, "L'état vide devrait porter son emplacement" );
+                    TEST.ASSERT.notNull( _empty.querySelector( ".stuffs-empty-add" ), "L'état vide devrait porter son « + Ajouter »" );
+                }
+            }
+            else {
+                TEST.ASSERT.isNull( _empty, "La section pleine " + _visible[ _s ].key + " ne devrait pas porter d'état vide" );
             }
         }
         // Le filtre n'affiche que sa section, Tous les rend toutes
@@ -260,7 +277,7 @@ TEST.RUNNER.register( "[STUFFS] onglet = + en tête + filtres catégories + Bibl
             TEST_stuffsClickLocationFilter( STUFF.FILTER_ALL );
             return TEST.wait();
         } ).then( function () {
-            TEST.ASSERT.equal( _pane.querySelectorAll( ".stuffs-section" ).length, STUFF.LOCATIONS.length, "Le filtre Tous devrait rendre toutes les sections, obtenu : " + _pane.querySelectorAll( ".stuffs-section" ).length );
+            TEST.ASSERT.equal( _pane.querySelectorAll( ".stuffs-section" ).length, TEST_visibleLocations().length, "Le filtre Tous devrait rendre toutes les sections visibles, obtenu : " + _pane.querySelectorAll( ".stuffs-section" ).length );
             // Le + ouvre la BIBLIOTHÈQUE sur le sujet Équipement : une
             // carte par entrée du dataset, chacune avec son « + », les
             // chips de type = Tous + une par catégorie — rien n'est créé
@@ -287,7 +304,7 @@ TEST.RUNNER.register( "[STUFFS] onglet = + en tête + filtres catégories + Bibl
                 let _cards          = TEST_libraryCards();
                 TEST.ASSERT.equal( _cards.length, _expected, "Une carte par entrée du dataset (" + _expected + "), obtenu : " + _cards.length );
                 TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-card-add" ).length, _expected, "Chaque carte devrait porter son « + »" );
-                TEST.ASSERT.equal( _character.getStuffs().getSize(), 0, "Ouvrir la Bibliothèque ne devrait rien créer, obtenu : " + _character.getStuffs().getSize() );
+                TEST.ASSERT.equal( _character.getStuffs().getSize(), 1, "Ouvrir la Bibliothèque ne devrait rien créer (seule la ceinture de base existe), obtenu : " + _character.getStuffs().getSize() );
                 // Retour sur l'onglet Équipement par le clic d'onglet
                 return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
                     return TEST.wait();
@@ -486,8 +503,9 @@ TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== 
                     // empilable (encombrement 1 >= 1) pose une entrée DISTINCTE
                     // au sac à dos (pas de quantité sur une arme, 2026-12-16)
                     return TEST_stuffsAddViaLibrary( "Épée longue" ).then( function () {
-                        TEST.ASSERT.equal( _character.getStuffs().getStuffsByLocation( "equipped" ).length, 1, "L'épée équipée ne devrait pas bouger, obtenu : " + _character.getStuffs().getStuffsByLocation( "equipped" ).length );
-                        TEST.ASSERT.equal( _character.getStuffs().getSize(), 2, "Une seconde épée longue devrait etre posée comme entrée DISTINCTE (serial), obtenu : " + _character.getStuffs().getSize() );
+                        let _equipped_hors_ceinture = _character.getStuffs().getStuffsByLocation( "equipped" ).filter( function ( s ) { return s.value !== STUFF.BELT_ITEM_NAME; } );
+                        TEST.ASSERT.equal( _equipped_hors_ceinture.length, 1, "L'épée équipée ne devrait pas bouger (hors ceinture de base), obtenu : " + _equipped_hors_ceinture.length );
+                        TEST.ASSERT.equal( _character.getStuffs().getSize(), 3, "Une seconde épée longue devrait etre posée comme entrée DISTINCTE (serial), obtenu : " + _character.getStuffs().getSize() + " (ceinture + 2 épées)" );
                         let _sword_dup = _character.getStuffs().getContentByUUID( "weapon__Épée longue__1" );
                         TEST.ASSERT.notNull( _sword_dup, "Le doublon devrait porter le serial 1 dans son uuid (weapon__Épée longue__1)" );
                         if ( _sword_dup ) {
@@ -497,7 +515,7 @@ TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== 
                         // Retrait du doublon par son serial : la feuille revient
                         // à son état (les suites suivantes héritent de la feuille)
                         CONTROLLER.Character.current_character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "weapon", "param__stuff__value": "Épée longue", "param__stuff__serial": "1" } );
-                        TEST.ASSERT.equal( _character.getStuffs().getSize(), 1, "Le retrait par serial devrait ramener UNE seule entrée, obtenu : " + _character.getStuffs().getSize() );
+                        TEST.ASSERT.equal( _character.getStuffs().getSize(), 2, "Le retrait par serial devrait ramener UNE seule entrée hors ceinture, obtenu : " + _character.getStuffs().getSize() + " (ceinture + épée)" );
                         TEST.ASSERT.isNull( _character.getStuffs().getContentByUUID( "weapon__Épée longue__1" ), "Le doublon retiré ne devrait plus exister" );
                         // Un nom HORS dataset ne rend AUCUNE carte : rien à
                         // poser (la création au nom libre vivait dans la
@@ -511,7 +529,7 @@ TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== 
                             let _cards      = _window_dom ? TEST_libraryCards() : [];
                             TEST.ASSERT.equal( _cards.length, 0, "Un nom inconnu du dataset ne devrait rendre aucune carte, obtenu : " + _cards.length );
                             TEST.ASSERT.equal( _window_dom ? _window_dom.querySelectorAll( ".library-card-add" ).length : -1, 0, "Aucun « + » à cliquer pour un nom inconnu" );
-                            TEST.ASSERT.equal( _character.getStuffs().getSize(), 1, "Rien ne devrait etre créé, obtenu : " + _character.getStuffs().getSize() );
+                            TEST.ASSERT.equal( _character.getStuffs().getSize(), 2, "Rien ne devrait etre créé (ceinture + épée), obtenu : " + _character.getStuffs().getSize() );
                             return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
                                 return TEST.wait();
                             } );
@@ -1223,5 +1241,124 @@ TEST.RUNNER.register( "[STUFFS] objet encombrant ×N = N entrées distinctes (se
         } );
         CONTROLLER.Character.current_character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "other", "param__stuff__value": "Flèches (x10)", "param__stuff__serial": "" } );
         TEST.ASSERT.equal( _stuffs.getSize(), _start_size, "Nettoyage : la feuille revient à son état initial, obtenu : " + ( _stuffs.getSize() - _start_size ) );
+    } );
+} );
+
+TEST.RUNNER.register( "[STUFFS] ceinture à consommable : objet de base, 10 unités de consommables, retrait → sac", function () {
+    let _potion    = "Potion de guérison mineure";
+    let _casserole = "Vieille casserole";   // nom libre hors dataset : non consommable garanti
+    let _character = null;
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        TEST_stuffsClickLocationFilter( STUFF.FILTER_ALL );
+        return TEST.wait();
+    } ).then( function () {
+        _character = CONTROLLER.Character.current_character;
+        // L'objet ceinture est posé automatiquement, porté à la Taille
+        let _belt = _character.getStuffs().getContentByUUID( "other__" + STUFF.BELT_ITEM_NAME );
+        TEST.ASSERT.notNull( _belt, "La ceinture est posée automatiquement" );
+        if ( !_belt ) {
+            return;
+        }
+        TEST.ASSERT.equal( _belt.location, "equipped", "La ceinture est portée (équipée), obtenu : " + _belt.location );
+        TEST.ASSERT.equal( _belt.getSlot(), "belt", "Son emplacement de corps est la Taille, obtenu : " + _belt.getSlot() );
+        // Pas de section ni de puce pour la location interne belt_pouch
+        TEST.ASSERT.isNull( document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-section[data-location='" + STUFF.BELT_LOCATION + "']" ), "Pas de section pour la location interne de la ceinture" );
+        TEST.ASSERT.isNull( document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-location-filter[data-location='" + STUFF.BELT_LOCATION + "']" ), "Pas de puce de filtre pour la ceinture" );
+        // La case Taille porte la carte ceinture + ses 10 cases
+        let _case = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-slot[data-slot='belt']" );
+        TEST.ASSERT.notNull( _case, "La case Taille du schéma existe" );
+        if ( !_case ) {
+            return;
+        }
+        TEST.ASSERT.equal( _case.querySelectorAll( ".stuffs-belt-case" ).length, STUFF.BELT_CAPACITY, "10 cases sous la carte ceinture, obtenu : " + _case.querySelectorAll( ".stuffs-belt-case" ).length );
+        TEST.ASSERT.equal( _case.querySelector( ".stuffs-belt-count" ).textContent, "0 / " + STUFF.BELT_CAPACITY + " unités", "Compteur à vide, obtenu : " + _case.querySelector( ".stuffs-belt-count" ).textContent );
+        // Une potion au sac à dos, déplacée sur la ceinture par la popup
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "potion", "param__stuff__value": _potion } );
+        return TEST.wait();
+    } ).then( function () {
+        let _entry = _character.getStuffs().getContentByUUID( "potion__" + _potion );
+        TEST.ASSERT.notNull( _entry, "La potion est posée" );
+        if ( !_entry ) {
+            return;
+        }
+        TEST.ASSERT.equal( _entry.location, "backpack", "L'ajout arrive au sac à dos par défaut, obtenu : " + _entry.location );
+        TEST_stuffsOpenEditPopup( "potion", _potion );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.notNull( document.querySelector( "body > .popup .stuffs-edit-popup .stuffs-form-popup-location .single-select-option[data-value='" + STUFF.BELT_LOCATION + "']" ), "Le sélecteur propose la ceinture à une potion" );
+        TEST_stuffsEditPickLocation( STUFF.BELT_LOCATION );
+        TEST_stuffsValidateEditPopup();
+        return TEST.wait();
+    } ).then( function () {
+        let _entry = _character.getStuffs().getContentByUUID( "potion__" + _potion );
+        TEST.ASSERT.equal( _entry.location, STUFF.BELT_LOCATION, "La potion est dans la ceinture, obtenu : " + _entry.location );
+        let _case = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-slot[data-slot='belt']" );
+        TEST.ASSERT.equal( _case.querySelector( ".stuffs-belt-count" ).textContent, "1 / " + STUFF.BELT_CAPACITY + " unités", "Compteur à 1 unité, obtenu : " + _case.querySelector( ".stuffs-belt-count" ).textContent );
+        TEST.ASSERT.equal( _case.querySelectorAll( ".stuffs-belt-case--filled" ).length, 1, "Une case remplie, obtenu : " + _case.querySelectorAll( ".stuffs-belt-case--filled" ).length );
+        let _filled = _case.querySelector( ".stuffs-belt-case--filled" );
+        TEST.ASSERT.ok( _filled.querySelector( ".stuffs-belt-case-name" ).textContent.indexOf( "Potion" ) === 0, "La case porte le nom de la potion, obtenu : " + _filled.querySelector( ".stuffs-belt-case-name" ).textContent );
+        // Capacité en UNITÉS : la pile passe à 10, un ajout supplémentaire est refusé
+        _entry.setData( "quantity", STUFF.BELT_CAPACITY );
+        _character.getStuffs().pushBulkCounters( _character );
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "potion", "param__stuff__value": _potion } );
+        return TEST.wait();
+    } ).then( function () {
+        let _entry = _character.getStuffs().getContentByUUID( "potion__" + _potion );
+        TEST.ASSERT.equal( _entry.quantity, STUFF.BELT_CAPACITY, "Ceinture pleine : la pile n'empile plus, obtenu : " + _entry.quantity );
+        // Le refus est consommé par la fenêtre qui l'affiche : lire le DOM
+        let _error = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-add-error" );
+        TEST.ASSERT.ok( _error && _error.textContent.indexOf( "pleine" ) !== -1, "Le refus de capacité s'affiche, obtenu : " + ( _error ? _error.textContent : "null" ) );
+        // Un non-consommable : pas d'option ceinture + garde du domaine
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "other", "param__stuff__value": _casserole } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST_stuffsOpenEditPopup( "other", _casserole );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( document.querySelector( "body > .popup .stuffs-edit-popup .stuffs-form-popup-location .single-select-option[data-value='" + STUFF.BELT_LOCATION + "']" ), "Le sélecteur ne propose PAS la ceinture à un non-consommable" );
+        let _cancel = document.querySelector( "body > .popup .stuffs-edit-popup .popup-up-cancel" );
+        if ( _cancel ) {
+            _cancel.click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        _character.doActionAfter( "event__stuff__set_location", { "param__stuff__kind": "other", "param__stuff__value": _casserole, "param__stuff__location": STUFF.BELT_LOCATION } );
+        let _entry = _character.getStuffs().getContentByUUID( "other__" + _casserole );
+        TEST.ASSERT.equal( _entry.location, "backpack", "Le non-consommable reste au sac à dos, obtenu : " + _entry.location );
+        let _refusal = _character.getStuffs().getLastMoveRefusal();
+        TEST.ASSERT.ok( _refusal && _refusal.indexOf( "consommable" ) !== -1, "Le refus explique la règle consommable, obtenu : " + _refusal );
+        // Retrait de la ceinture par sa popup : son contenu retourne au sac
+        TEST_stuffsOpenEditPopup( "other", STUFF.BELT_ITEM_NAME );
+        return TEST.wait();
+    } ).then( function () {
+        TEST_stuffsRemoveEditPopup();
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( _character.getStuffs().getContentByUUID( "other__" + STUFF.BELT_ITEM_NAME ), "La ceinture est retirée" );
+        let _entry = _character.getStuffs().getContentByUUID( "potion__" + _potion );
+        TEST.ASSERT.equal( _entry.location, "backpack", "Le contenu de la ceinture retourne au sac à dos, obtenu : " + _entry.location );
+        // Ré-attribution au chargement : un save SANS ceinture la regagne au boot
+        let _saved = _character.getDataToSave();
+        _saved.stuffs = _saved.stuffs.filter( function ( s ) { return s.value !== STUFF.BELT_ITEM_NAME; } );
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.initWithData( "uuid-sans-ceinture", _saved );
+        TEST.ASSERT.notNull( _reloaded.getStuffs().getContentByUUID( "other__" + STUFF.BELT_ITEM_NAME ), "Le chargement re-pose la ceinture absente" );
+        // Migration : un save avec l'ANCIEN nom garde SA ceinture (renommée),
+        // pas une seconde ceinture
+        let _saved_former = _character.getDataToSave();
+        _saved_former.stuffs.push( { "kind": "other", "value": STUFF.BELT_FORMER_ITEM_NAME, "quantity": 1, "serial": null, "location": "equipped", "place": null, "comment": null, "characteristics": {}, "slot": "belt", "current_hp": null, "unidentified": false, "revealed_parts": [], "identify_pending": false } );
+        let _reloaded_former = new CHARACTER.Current();
+        _reloaded_former.initWithData( "uuid-ancienne-ceinture", _saved_former );
+        TEST.ASSERT.isNull( _reloaded_former.getStuffs().getContentByUUID( "other__" + STUFF.BELT_FORMER_ITEM_NAME ), "L'ancienne ceinture ne survit pas sous l'ancien nom" );
+        TEST.ASSERT.notNull( _reloaded_former.getStuffs().getContentByUUID( "other__" + STUFF.BELT_ITEM_NAME ), "La ceinture migrée porte le nouveau nom" );
+        // Nettoyage : retirer la casserole et la potion, re-poser la ceinture
+        CONTROLLER.Character.current_character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "other", "param__stuff__value": _casserole, "param__stuff__serial": "" } );
+        CONTROLLER.Character.current_character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "potion", "param__stuff__value": _potion, "param__stuff__serial": "" } );
+        _character.getStuffs().ensureBeltPouch();
+        TEST.ASSERT.notNull( _character.getStuffs().getContentByUUID( "other__" + STUFF.BELT_ITEM_NAME ), "Nettoyage : la ceinture est re-placée pour la suite" );
+        // Rafraîchir l'affichage (le re-pose est un appel domaine direct) :
+        // les suites suivantes héritent de la feuille ET de son DOM
+        TEST_stuffsClickLocationFilter( STUFF.FILTER_ALL );
+        return TEST.wait();
     } );
 } );

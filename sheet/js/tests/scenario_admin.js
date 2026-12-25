@@ -119,6 +119,17 @@ function TEST_setInputValue( el, value ) {
     el.dispatchEvent( new Event( "input", { "bubbles": true } ) );
 }
 
+// Lignes générées depuis le formulaire, lues dans le textarea de configuration
+// après « ↻ MAJ depuis le formulaire » (en-têtes nom:/hérite de:/note: écartés) —
+// remplace l'ancienne ligne « Syntaxe générée » retirée de la popup.
+function TEST_lootLineTexts() {
+    ADMIN.Main.refreshLootImportText();
+    let _lines = document.getElementById( "loot-import-text" ).value.split( "\n" );
+    return _lines.filter( function ( t ) {
+        return t.indexOf( "nom: " ) !== 0 && t.indexOf( "hérite de: " ) !== 0 && t.indexOf( "note: " ) !== 0;
+    } ).join( "\n" );
+}
+
 function TEST_setChecked( el, value ) {
     el.checked = value;
     el.dispatchEvent( new Event( "change", { "bubbles": true } ) );
@@ -197,7 +208,7 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
         TEST.ASSERT.notNull( _row, "Le tableau démarre avec une ligne" );
         TEST.ASSERT.isNull( _row.querySelector( ".loot-alts" ), "Pas de OU à 100 %" );
         TEST_setInputValue( _row.querySelector( ".loot-line-item" ), "Dague" );
-        TEST.ASSERT.equal( document.getElementById( "loot-tpl-syntax" ).textContent, "Dague", "La syntaxe générée suit, obtenu : " + document.getElementById( "loot-tpl-syntax" ).textContent );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "Dague", "La configuration générée suit, obtenu : " + TEST_lootLineTexts() );
         ADMIN.Main.saveLootTemplate();
         return TEST.wait( 150 );
     } ).then( function () {
@@ -205,6 +216,9 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
         TEST.ASSERT.notNull( _items, "Le doc admin_loot_templates/mj-uid devrait etre ecrit" );
         TEST.ASSERT.equal( _items.length, 1, "1 template enregistré" );
         TEST.ASSERT.equal( _items[ 0 ].lines[ 0 ].text, "Dague", "Ligne générée depuis le tableau, obtenu : " + _items[ 0 ].lines[ 0 ].text );
+        // « Enregistrer » ne quitte pas la popup : reset explicite du formulaire
+        // (reste ouverte) pour créer le template suivant
+        ADMIN.Main.openLootTemplatePopup();
         // template B « Assassin » : hérite de Voleur + ligne à 25 % avec OU et 2 runes
         document.getElementById( "loot-tpl-name" ).value = "Assassin";
         let _sel = document.getElementById( "loot-tpl-inherit" );
@@ -252,9 +266,9 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
         TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-lines .loot-form-line .loot-alt-row" ).length, 1, "Le OU passé à 100 % n'est plus affiché, obtenu : " + document.querySelectorAll( "#loot-tpl-lines .loot-form-line .loot-alt-row" ).length );
         // syntaxe générée : ! 25% Épée longue (rune1, rune2) / ! 50% Dague (rune1)
         let _expected = "! 25% Épée longue (" + _rune1.replace( / \(rune\)$/, "" ) + ", " + _rune2.replace( / \(rune\)$/, "" ) + ") / ! 50% Dague (" + _rune1.replace( / \(rune\)$/, "" ) + ")";
-        let _syntax = document.getElementById( "loot-tpl-syntax" ).textContent;
-        TEST.ASSERT.equal( _syntax, _expected, "Syntaxe générée avec OU et runes, obtenu : " + _syntax );
-        TEST.ASSERT.ok( _syntax.indexOf( "Bâton" ) === -1, "Le OU à 100 % est exclu de la syntaxe générée, obtenu : " + _syntax );
+        let _syntax = TEST_lootLineTexts();
+        TEST.ASSERT.equal( _syntax, _expected, "Configuration générée avec OU et runes, obtenu : " + _syntax );
+        TEST.ASSERT.ok( _syntax.indexOf( "Bâton" ) === -1, "Le OU à 100 % est exclu de la configuration générée, obtenu : " + _syntax );
         ADMIN.Main.saveLootTemplate();
         return TEST.wait( 150 );
     } ).then( function () {
@@ -264,6 +278,8 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
         TEST.ASSERT.ok( _tpls[ 1 ].lines[ 0 ].text.indexOf( "! 25% Épée longue (" ) === 0, "Ligne magique : « ! » + % + runes, obtenu : " + _tpls[ 1 ].lines[ 0 ].text );
         TEST.ASSERT.ok( _tpls[ 1 ].lines[ 0 ].text.indexOf( " / ! 50% Dague (" ) !== -1, "Le OU magique est dans la syntaxe, obtenu : " + _tpls[ 1 ].lines[ 0 ].text );
         TEST.ASSERT.ok( _tpls[ 1 ].lines[ 0 ].text.indexOf( "Bâton" ) === -1, "Le OU à 100 % n'est pas sauvegardé, obtenu : " + _tpls[ 1 ].lines[ 0 ].text );
+        // nouvelle création : reset du formulaire (la popup reste ouverte)
+        ADMIN.Main.openLootTemplatePopup();
         // template C purement hérité : sauvegarde acceptée
         document.getElementById( "loot-tpl-name" ).value = "Assassin pur";
         let _sel2 = document.getElementById( "loot-tpl-inherit" );
@@ -299,11 +315,12 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
         TEST.ASSERT.equal( _loot.length, 1, "Une entrée de loot poussée dans le save du perso coché (drop du lot)" );
         TEST.ASSERT.ok( !!_store[ "loot_claims" ] && !!_store[ "loot_claims" ][ _loot[ 0 ].uuid ], "Le doc loot_claims du tirage est créé" );
         TEST.ASSERT.ok( document.querySelectorAll( "#loot-journal-body .loot-journal-entry" ).length >= 1, "Le journal affiche l'envoi" );
+        ADMIN.Main.cancelLootTemplateEdit();   // laisse la popup fermée pour la suite
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
 
-TEST.RUNNER.register( "[ADMIN] loot : édition d'un vieux template avec ligne en dés = lecture seule", function () {
+TEST.RUNNER.register( "[ADMIN] loot : édition d'un vieux template avec ligne en dés = ligne éditable (champ Nombre « 2d6 »)", function () {
     let _store = {
         "characters": {},
         "admin_loot_templates": {
@@ -319,15 +336,16 @@ TEST.RUNNER.register( "[ADMIN] loot : édition d'un vieux template avec ligne en
         ADMIN.Main.editLootTemplate( 0 );
         return TEST.wait( 100 );
     } ).then( function () {
-        let _legacy = document.querySelector( "#loot-tpl-lines .loot-form-line--legacy .loot-line-syntax" );
-        TEST.ASSERT.notNull( _legacy, "La ligne en dés est rendue en lecture seule" );
-        TEST.ASSERT.equal( _legacy.textContent, "2d6 Potion de soins", "Le texte brut est conservé, obtenu : " + ( _legacy && _legacy.textContent ) );
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-lines .loot-form-line--legacy" ).length, 0, "Plus de ligne legacy en lecture seule" );
+        let _row = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 0 ];
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-qty" ).value, "2d6", "La ligne en dés remplit le champ Nombre, obtenu : " + _row.querySelector( ".loot-line-qty" ).value );
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-item" ).value, "Potion de soins", "L'objet est éditable, obtenu : " + _row.querySelector( ".loot-line-item" ).value );
         TEST.ASSERT.ok( document.querySelector( "#loot-tpl-coins .loot-coin-line" ), "La ligne monnaie est rechargée dans la section argent" );
-        ADMIN.Main.saveLootTemplate();
+        ADMIN.Main.saveLootTemplate( true );
         return TEST.wait( 150 );
     } ).then( function () {
         let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
-        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "2d6 Potion de soins", "La ligne en dés est réenregistrée telle quelle" );
+        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "2d6 Potion de soins", "La ligne en dés est réenregistrée telle quelle, obtenu : " + _tpl.lines[ 0 ].text );
         TEST.ASSERT.equal( _tpl.coins.pa, 10, "La monnaie fixe est réenregistrée dans coins" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
@@ -376,7 +394,7 @@ TEST.RUNNER.register( "[ADMIN] loot : trait de destination « onirique » posé 
         // template « Voleur » (réutilisable en réel ET en rêve : pas de trait dessus)
         document.getElementById( "loot-tpl-name" ).value = "Voleur";
         TEST_setInputValue( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" ), "Dague" );
-        ADMIN.Main.saveLootTemplate();
+        ADMIN.Main.saveLootTemplate( true );
         return TEST.wait( 150 );
     } ).then( function () {
         let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
@@ -407,11 +425,13 @@ TEST.RUNNER.register( "[ADMIN] loot : trait de destination « onirique » posé 
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
 
-TEST.RUNNER.register( "[ADMIN] loot : un tirage qui ne donne rien n'envoie rien (bouton grisé + garde au drop)", function () {
+TEST.RUNNER.register( "[ADMIN] loot : un tirage qui ne donne rien n'envoie rien (ligne condensée + garde au drop)", function () {
     let _empty = LOOT.buildLootEntry( LOOT.rollTemplate( { "name": "Vide", "lines": [], "coins": {}, "note": "" } ), "" );
     let _full  = LOOT.buildLootEntry( LOOT.rollTemplate( { "name": "Plein", "lines": [ { "text": "Dague" } ], "coins": {}, "note": "" } ), "" );
+    let _coins = LOOT.buildLootEntry( LOOT.rollTemplate( { "name": "Argent", "lines": [], "coins": { "po": 10 }, "note": "" } ), "" );
     TEST.ASSERT.ok( LOOT.isEmptyEntry( _empty ), "L'entrée sans ligne ni monnaie est détectée vide" );
     TEST.ASSERT.ok( !LOOT.isEmptyEntry( _full ), "L'entrée avec une Dague n'est pas vide" );
+    TEST.ASSERT.ok( !LOOT.isEmptyEntry( _coins ), "L'entrée argent seul n'est pas vide" );
     let _store = {
         "characters": {
             "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [], "loot": [] } }
@@ -421,7 +441,8 @@ TEST.RUNNER.register( "[ADMIN] loot : un tirage qui ne donne rien n'envoie rien 
         "admin_loot_drafts": { "mj-uid": { "owner": "mj-uid", "items": [
             { "name": "Lot mixte", "template_name": "X", "createdAt": 1, "entries": [
                 { "entry": _empty, "sent_to": [], "sent_at": null },
-                { "entry": _full,  "sent_to": [], "sent_at": null }
+                { "entry": _full,  "sent_to": [], "sent_at": null },
+                { "entry": _coins, "sent_to": [], "sent_at": null }
             ] }
         ] } }
     };
@@ -434,11 +455,36 @@ TEST.RUNNER.register( "[ADMIN] loot : un tirage qui ne donne rien n'envoie rien 
     } ).then( function () {
         TEST_clickGroupChip( document.querySelector( "#groups-chips .group-chip" ) );
         TEST_setChecked( document.querySelector( ".row-check[data-char-id='perso-1']" ), true );
+        let _entries  = document.querySelectorAll( "#drafts-list .draft-entry" );
+        let _empty_row = _entries[ 0 ];
+        let _full_row  = _entries[ 1 ];
+        // tirage vide : UNE ligne condensée, plus de « rien » répété
+        let _empty_line = _empty_row.querySelector( ".draft-line-empty" );
+        TEST.ASSERT.notNull( _empty_line, "La ligne condensée du tirage vide est rendue" );
+        TEST.ASSERT.equal( _empty_line.textContent, "✗ Rien (jets ratés)", "Libellé court de la ligne vide, obtenu : " + _empty_line.textContent );
+        TEST.ASSERT.isNull( _empty_row.querySelector( ".draft-line-item" ), "Plus de ligne objets « (rien) » sur le tirage vide" );
+        TEST.ASSERT.isNull( _empty_row.querySelector( ".draft-line-coins" ), "Plus de ligne argent « rien » sur le tirage vide" );
+        let _empty_summary = _empty_row.querySelector( ".draft-rolls summary" );
+        TEST.ASSERT.equal( _empty_summary.textContent, "détail des jets (" + _empty.rolls.length + ")", "Le summary détaille les jets du tirage vide, obtenu : " + _empty_summary.textContent );
+        TEST.ASSERT.isNull( _empty_row.querySelector( ".draft-send" ), "Plus de bouton drop sur le tirage vide" );
+        let _none = _empty_row.querySelector( ".draft-send-none" );
+        TEST.ASSERT.notNull( _none, "Un texte atténué remplace le bouton grisé" );
+        TEST.ASSERT.equal( _none.textContent, "rien à envoyer", "Libellé du texte atténué, obtenu : " + _none.textContent );
+        // tirage plein (objet, sans argent) : pas de ligne monnaie « rien »
+        TEST.ASSERT.notNull( _full_row.querySelector( ".draft-line-item" ), "La ligne objet est rendue sur le tirage plein" );
+        TEST.ASSERT.isNull( _full_row.querySelector( ".draft-line-coins" ), "Pas de ligne monnaie « rien » sans argent" );
+        TEST.ASSERT.equal( _full_row.querySelector( ".draft-rolls summary" ).textContent, "jets", "Le summary « jets » est inchangé sur un tirage plein" );
+        // tirage argent seul : la ligne monnaie est rendue, sans ligne objet ni « rien »
+        let _coins_row  = _entries[ 2 ];
+        let _coins_line = _coins_row.querySelector( ".draft-line-coins" );
+        TEST.ASSERT.isNull( _coins_row.querySelector( ".draft-line-item" ), "Pas de ligne objet sur un tirage argent seul" );
+        TEST.ASSERT.notNull( _coins_line, "La ligne monnaie est rendue sur le tirage argent seul" );
+        TEST.ASSERT.equal( _coins_line.textContent, "10 po", "Montant de la ligne monnaie, obtenu : " + _coins_line.textContent );
+        TEST.ASSERT.equal( _coins_row.textContent.indexOf( "rien" ), -1, "Aucun « rien » sur un tirage non vide, obtenu : " + _coins_row.textContent );
         let _btns = document.querySelectorAll( "#drafts-list .draft-entry .draft-send" );
-        TEST.ASSERT.equal( _btns.length, 2, "2 boutons drop rendus, obtenu : " + _btns.length );
-        TEST.ASSERT.equal( _btns[ 0 ].disabled, true, "Le bouton du tirage vide est GRISÉ" );
-        TEST.ASSERT.equal( _btns[ 0 ].textContent, "rien", "Le bouton du tirage vide affiche « rien », obtenu : " + _btns[ 0 ].textContent );
-        TEST.ASSERT.equal( _btns[ 1 ].disabled, false, "Le bouton du tirage plein reste actif" );
+        TEST.ASSERT.equal( _btns.length, 2, "2 boutons drop (tirages non vides), obtenu : " + _btns.length );
+        TEST.ASSERT.equal( _btns[ 0 ].disabled, false, "Le bouton du tirage plein reste actif" );
+        TEST.ASSERT.equal( _btns[ 1 ].disabled, false, "Le bouton du tirage argent seul reste actif" );
         // garde : un drop forcé sur le tirage vide n'envoie rien
         ADMIN.Main.sendDraftEntry( 0, 0 );
         return TEST.wait( 300 );
@@ -451,9 +497,68 @@ TEST.RUNNER.register( "[ADMIN] loot : un tirage qui ne donne rien n'envoie rien 
         return TEST.wait( 400 );
     } ).then( function () {
         TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 1, "Le tirage plein est bien envoyé" );
+        // le tirage argent seul part aussi : tous les tirages envoyables sont partis
+        ADMIN.Main.sendDraftEntry( 0, 2 );
+        return TEST.wait( 400 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store.characters[ "perso-1" ].save.loot.length, 2, "Le tirage argent seul est bien envoyé aussi, obtenu : " + _store.characters[ "perso-1" ].save.loot.length );
         TEST.ASSERT.notNull( document.querySelector( ".draft-lot .draft-sent-badge" ), "Le lot porte le badge « envoyé » (le tirage vide n'en compte pas)" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] tirages : croix × par tirage (retrait simple, confirm sur envoyé, lot vide supprimé)", function () {
+    let _full = LOOT.buildLootEntry( LOOT.rollTemplate( { "name": "Plein", "lines": [ { "text": "Dague" } ], "coins": {}, "note": "" } ), "" );
+    let _sent = LOOT.buildLootEntry( LOOT.rollTemplate( { "name": "Deja", "lines": [ { "text": "Épée longue" } ], "coins": {}, "note": "" } ), "" );
+    let _store = {
+        "characters": {
+            "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [], "loot": [] } }
+        },
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_loot_drafts": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Lot X", "template_name": "X", "createdAt": 1, "entries": [
+                { "entry": _full, "sent_to": [], "sent_at": null },
+                { "entry": _sent, "sent_to": [ "perso-1" ], "sent_at": 1 }
+            ] }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _confirm_calls  = [];
+    let _confirm_answer = true;
+    let _old_confirm    = window.confirm;
+    window.confirm = function ( msg ) { _confirm_calls.push( msg ); return _confirm_answer; };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadBase();
+        ADMIN.Main.loadDrafts();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-entry" ).length, 2, "2 tirages rendus" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-entry-remove" ).length, 2, "Une croix × par tirage, obtenu : " + document.querySelectorAll( "#drafts-list .draft-entry-remove" ).length );
+        // retrait d'un tirage NON envoyé : pas de confirm
+        document.querySelectorAll( "#drafts-list .draft-entry-remove" )[ 0 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _confirm_calls.length, 0, "Pas de confirm sur un tirage non envoyé" );
+        TEST.ASSERT.equal( _store[ "admin_loot_drafts" ][ "mj-uid" ].items[ 0 ].entries.length, 1, "Le tirage est retiré du store, obtenu : " + _store[ "admin_loot_drafts" ][ "mj-uid" ].items[ 0 ].entries.length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-entry" ).length, 1, "Le DOM suit (1 tirage restant)" );
+        // retrait d'un tirage DÉJÀ envoyé, confirm refusé : rien ne bouge
+        _confirm_answer = false;
+        document.querySelectorAll( "#drafts-list .draft-entry-remove" )[ 0 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _confirm_calls.length, 1, "Le confirm est demandé sur un tirage envoyé" );
+        TEST.ASSERT.ok( _confirm_calls[ 0 ].indexOf( "déjà été envoyé" ) !== -1, "Le confirm précise que les joueurs gardent leur loot, obtenu : " + _confirm_calls[ 0 ] );
+        TEST.ASSERT.equal( _store[ "admin_loot_drafts" ][ "mj-uid" ].items[ 0 ].entries.length, 1, "Confirm refusé : le tirage reste" );
+        // confirm accepté : le dernier tirage part, le lot vide est supprimé
+        _confirm_answer = true;
+        document.querySelectorAll( "#drafts-list .draft-entry-remove" )[ 0 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _confirm_calls.length, 2, "Second confirm demandé" );
+        TEST.ASSERT.equal( _store[ "admin_loot_drafts" ][ "mj-uid" ].items.length, 0, "Lot vide supprimé du store, obtenu : " + _store[ "admin_loot_drafts" ][ "mj-uid" ].items.length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#drafts-list .draft-lot" ).length, 0, "Plus aucun lot affiché" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); window.confirm = _old_confirm; } );
 } );
 
 TEST.RUNNER.register( "[ADMIN] loot : saisie du % sans perte de focus (la ligne n'est recréée que quand le seuil 100 est franchi)", function () {
@@ -478,7 +583,51 @@ TEST.RUNNER.register( "[ADMIN] loot : saisie du % sans perte de focus (la ligne 
         // retour à 100 : la section OU disparaît
         TEST_setInputValue( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-pct" ), "100" );
         TEST.ASSERT.isNull( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-alts" ), "La section OU disparaît à 100 %" );
-        TEST.ASSERT.equal( document.getElementById( "loot-tpl-syntax" ).textContent, "(vide)", "Ligne vide à 100 % = syntaxe « (vide) », obtenu : " + document.getElementById( "loot-tpl-syntax" ).textContent );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "", "Ligne vide à 100 % = configuration vide, obtenu : « " + TEST_lootLineTexts() + " »" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : champ % vidable (vide = 100, jamais repeuplé)", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.cancelLootTemplateEdit();   // formulaire vierge
+        return TEST.wait( 150 );
+    } ).then( function () {
+        // ligne à 100 % : vider le champ le laisse VIDE (plus de repeuplement)
+        let _pct = document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-pct" );
+        TEST_setInputValue( _pct, "" );
+        TEST.ASSERT.equal( _pct.value, "", "Le champ vidé reste vide, obtenu : « " + _pct.value + " »" );
+        TEST.ASSERT.isNull( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-alts" ), "Pas de OU à champ vide (= 100)" );
+        // frapper une nouvelle valeur après vidage fonctionne
+        TEST_setInputValue( _pct, "25" );
+        TEST.ASSERT.notNull( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-alts" ), "25 % après vidage : la section OU apparaît" );
+        // re-vider sur une ligne à OU : pas de re-render structurel pendant la saisie
+        let _pct2 = document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-pct" );
+        TEST_setInputValue( _pct2, "" );
+        TEST.ASSERT.equal( _pct2.value, "", "Le champ re-vidé reste vide, obtenu : « " + _pct2.value + " »" );
+        TEST.ASSERT.notNull( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-alts" ), "La section OU n'est pas retirée pendant la saisie vide" );
+        // sortie du champ : la structure se réévalue (vide = 100 → OU masqué)
+        _pct2.dispatchEvent( new Event( "blur" ) );
+        return TEST.wait( 50 );
+    } ).then( function () {
+        let _pct3 = document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-pct" );
+        TEST.ASSERT.isNull( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-alts" ), "À la sortie du champ vide, la section OU est masquée" );
+        TEST.ASSERT.equal( _pct3.value, "", "Le champ reste vide après le re-render, obtenu : « " + _pct3.value + " »" );
+        // monnaie : % vidé = 100, la syntaxe ne porte pas de préfixe %
+        ADMIN.Main.addLootCoin();
+        let _coin = document.querySelector( "#loot-tpl-coins .loot-coin-line" );
+        TEST_setInputValue( _coin.querySelector( ".loot-coin-amt" ), "10" );
+        let _cpct = _coin.querySelector( ".loot-line-pct" );
+        TEST_setInputValue( _cpct, "" );
+        TEST.ASSERT.equal( _cpct.value, "", "Le % de la monnaie vidé reste vide, obtenu : « " + _cpct.value + " »" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "10 pa", "Monnaie à % vide = configuration sans %, obtenu : " + TEST_lootLineTexts() );
+        ADMIN.Main.cancelLootTemplateEdit();   // reset du formulaire pour la suite
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
@@ -525,15 +674,29 @@ TEST.RUNNER.register( "[ADMIN] loot : liste filtrable/triable + formulaire en po
         TEST.ASSERT.equal( _popup.style.display, "flex", "Échap ne ferme PAS la popup" );
         _popup.dispatchEvent( new MouseEvent( "click", { "bubbles": true } ) );
         TEST.ASSERT.equal( _popup.style.display, "flex", "Le clic sur le fond ne ferme PAS la popup" );
-        ADMIN.Main.cancelLootTemplateEdit();
-        TEST.ASSERT.equal( _popup.style.display, "none", "« Annuler » ferme la popup" );
+        let _cancel_btn = document.getElementById( "loot-tpl-cancel-btn" );
+        TEST.ASSERT.equal( _cancel_btn.hidden, false, "Le bouton « Annuler » est visible en mode Nouveau" );
+        _cancel_btn.click();
+        TEST.ASSERT.equal( _popup.style.display, "none", "Le clic « Annuler » ferme la popup sans enregistrer" );
         // clonage de Zombie (index 0 dans loot_templates)
         ADMIN.Main.cloneLootTemplate( 0 );
         TEST.ASSERT.equal( _popup.style.display, "flex", "Cloner ouvre la popup" );
+        TEST.ASSERT.equal( _cancel_btn.hidden, false, "Le bouton « Annuler » est visible en mode Cloner" );
+        // boutons d'action : « Enregistrer et quitter » existe, boutons alignés à
+        // droite et tous de même largeur
+        let _quit_btn = document.getElementById( "loot-tpl-save-quit-btn" );
+        TEST.ASSERT.notNull( _quit_btn, "Le bouton « Enregistrer et quitter » existe" );
+        TEST.ASSERT.equal( _quit_btn.textContent, "Enregistrer et quitter", "Libellé du bouton quitter, obtenu : " + _quit_btn.textContent );
+        let _actions = document.querySelector( ".loot-tpl-actions" );
+        let _save_r   = document.getElementById( "loot-tpl-save-btn" ).getBoundingClientRect();
+        let _quit_r   = _quit_btn.getBoundingClientRect();
+        let _cancel_r = _cancel_btn.getBoundingClientRect();
+        TEST.ASSERT.ok( Math.abs( _save_r.width - _quit_r.width ) < 2 && Math.abs( _quit_r.width - _cancel_r.width ) < 2, "Les 3 boutons ont la même largeur, obtenu : " + _save_r.width + " / " + _quit_r.width + " / " + _cancel_r.width );
+        TEST.ASSERT.ok( Math.abs( _cancel_r.right - _actions.getBoundingClientRect().right ) < 2, "Les boutons sont alignés à droite de la rangée, obtenu : " + _cancel_r.right + " vs " + _actions.getBoundingClientRect().right );
         TEST.ASSERT.equal( document.getElementById( "loot-tpl-name" ).value, "Zombie (copie)", "Le clone est pré-rempli (nom « (copie) »), obtenu : " + document.getElementById( "loot-tpl-name" ).value );
         TEST.ASSERT.equal( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" ).value, "Dague", "La ligne du clone est pré-remplie, obtenue : " + document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" ).value );
-        // enregistrer la copie
-        ADMIN.Main.saveLootTemplate();
+        // enregistrer la copie (puis quitter : la popup se referme)
+        ADMIN.Main.saveLootTemplate( true );
         return TEST.wait( 200 );
     } ).then( function () {
         let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
@@ -549,7 +712,7 @@ TEST.RUNNER.register( "[ADMIN] loot : liste filtrable/triable + formulaire en po
     return TEST.withCleanup( _promise, function () { _restore(); LOOTPICKER.resetState(); } );
 } );
 
-TEST.RUNNER.register( "[ADMIN] loot : ajout rapide (une saisie = objet + % + qté) + picker qui conserve ses filtres à la réouverture", function () {
+TEST.RUNNER.register( "[ADMIN] loot : picker qui conserve ses filtres à la réouverture", function () {
     let _store = {
         "characters": {},
         "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } }
@@ -559,26 +722,6 @@ TEST.RUNNER.register( "[ADMIN] loot : ajout rapide (une saisie = objet + % + qt�
         ADMIN.Main.loadLootTemplates();
         ADMIN.Main.cancelLootTemplateEdit();   // formulaire vierge (reset entre tests)
         return TEST.wait( 200 );
-    } ).then( function () {
-        // ajout rapide « 25% 3 Dague » : un seul champ pour objet + % + qté
-        let _q = document.getElementById( "loot-quick-line" );
-        TEST.ASSERT.notNull( _q, "Le champ d'ajout rapide existe dans la popup" );
-        TEST_setInputValue( _q, "25% 3 Dague" );
-        ADMIN.Main.addLootQuickLine( _q );
-        let _rows = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
-        TEST.ASSERT.equal( _rows.length, 2, "La ligne rapide est ajoutée (ligne vide du reset + la nouvelle), obtenu : " + _rows.length );
-        let _row = _rows[ _rows.length - 1 ];   // la ligne ajoutée est la dernière
-        TEST.ASSERT.equal( _row.querySelector( ".loot-line-item" ).value, "Dague", "Objet parsé, obtenu : " + _row.querySelector( ".loot-line-item" ).value );
-        TEST.ASSERT.equal( _row.querySelector( ".loot-line-pct" ).value, "25", "% parsé, obtenu : " + _row.querySelector( ".loot-line-pct" ).value );
-        TEST.ASSERT.equal( _row.querySelector( ".loot-line-qty" ).value, "3", "Qté parsée, obtenu : " + _row.querySelector( ".loot-line-qty" ).value );
-        TEST.ASSERT.notNull( _row.querySelector( ".loot-alts" ), "25% < 100 → la section OU est affichée" );
-        TEST.ASSERT.equal( _q.value, "", "Le champ est vidé après l'ajout" );
-        TEST.ASSERT.ok( document.getElementById( "loot-tpl-syntax" ).textContent.indexOf( "Dague" ) !== -1, "La syntaxe reflète la ligne, obtenu : " + document.getElementById( "loot-tpl-syntax" ).textContent );
-        // ajout rapide d'une monnaie « 10 po » → section Argent, pas une ligne objet
-        TEST_setInputValue( _q, "10 po" );
-        ADMIN.Main.addLootQuickLine( _q );
-        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" ).length, 1, "« 10 po » ajoute une ligne monnaie, obtenu : " + document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" ).length );
-        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-lines .loot-form-line" ).length, 2, "Pas de ligne objet en plus pour une monnaie" );
     } ).then( function () {
         // picker : les filtres posés survivent à la fermeture / réouverture
         document.querySelector( "#loot-tpl-lines .loot-form-line .loot-item-pick" ).click();
@@ -631,6 +774,8 @@ TEST.RUNNER.register( "[ADMIN] loot : import d'une configuration texte en bloc (
         ].join( "\n" );
         let _ta = document.getElementById( "loot-import-text" );
         TEST.ASSERT.notNull( _ta, "Le textarea d'import existe dans la popup" );
+        TEST.ASSERT.equal( _ta.getAttribute( "placeholder" ), " ", "Le textarea d'import suit le pattern label flottant (placeholder espace, pas de double placeholder)" );
+        TEST.ASSERT.notNull( document.querySelector( ".loot-import-hint" ), "L'exemple de configuration est dans une ligne d'aide sous le champ" );
         _ta.value = _block;
         ADMIN.Main.importLootText();
         TEST.ASSERT.equal( document.getElementById( "loot-tpl-name" ).value, "Coffre du boss", "nom: posé sur le champ nom" );
@@ -641,10 +786,11 @@ TEST.RUNNER.register( "[ADMIN] loot : import d'une configuration texte en bloc (
         TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-item" ).value, "Dague", "Ligne 1 = Dague" );
         TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-pct" ).value, "25", "Ligne 1 à 25 %" );
         TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-qty" ).value, "3", "Ligne 1 ×3" );
-        TEST.ASSERT.notNull( _rows[ 1 ].querySelector( ".loot-line-syntax" ), "Ligne 2 en dés = lecture seule (legacy)" );
+        TEST.ASSERT.equal( _rows[ 1 ].querySelector( ".loot-line-qty" ).value, "2d6", "Ligne 2 en dés = champ Nombre « 2d6 » éditable, obtenu : " + _rows[ 1 ].querySelector( ".loot-line-qty" ).value );
+        TEST.ASSERT.equal( _rows[ 1 ].querySelector( ".loot-line-item" ).value, "Potions de soins", "Ligne 2 = Potions de soins" );
         TEST.ASSERT.equal( _rows[ 2 ].querySelector( ".loot-line-magic input" ).checked, true, "Ligne 3 « ! » = case Magique cochée" );
         TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" ).length, 2, "2 lignes monnaie (10 po + 50% 2d6 pa), obtenu : " + document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" ).length );
-        TEST.ASSERT.equal( _ta.value, "", "Le textarea est vidé après import" );
+        TEST.ASSERT.equal( _ta.value, _block, "Le textarea CONSERVE son texte après import (éditeur persistant)" );
         let _fb = document.getElementById( "loot-tpl-feedback" ).textContent;
         TEST.ASSERT.ok( _fb.indexOf( "3 ligne(s)" ) !== -1 && _fb.indexOf( "2 monnaie(s)" ) !== -1, "Feedback d'import, obtenu : " + _fb );
         TEST.ASSERT.ok( _fb.indexOf( "Inconnu" ) !== -1, "Le template hérité inconnu est signalé, obtenu : " + _fb );
@@ -661,9 +807,304 @@ TEST.RUNNER.register( "[ADMIN] loot : import d'une configuration texte en bloc (
         // 3 lignes objet + la monnaie en dés (50% 2d6 pa) réenregistrée en ligne texte
         TEST.ASSERT.equal( _tpl.lines.length, 4, "4 lignes enregistrées (3 objets + la monnaie en dés), obtenu : " + _tpl.lines.length + " " + JSON.stringify( _tpl.lines.map( function ( l ) { return l.text; } ) ) );
         TEST.ASSERT.ok( _tpl.lines[ 0 ].text.indexOf( "Dague" ) !== -1 && _tpl.lines[ 0 ].text.indexOf( "25" ) !== -1, "Ligne 1 = 25% Dague, obtenu : " + _tpl.lines[ 0 ].text );
+        TEST.ASSERT.equal( _tpl.lines[ 1 ].text, "2d6 Potions de soins", "Ligne 2 en dés réenregistrée telle quelle, obtenu : " + _tpl.lines[ 1 ].text );
         TEST.ASSERT.ok( _tpl.lines.some( function ( l ) { return l.text.indexOf( "pa" ) !== -1 && l.text.indexOf( "2d6" ) !== -1; } ), "La monnaie en dés est dans les lignes, obtenu : " + JSON.stringify( _tpl.lines.map( function ( l ) { return l.text; } ) ) );
         TEST.ASSERT.equal( _tpl.coins.po, 10, "10 po (fixe) enregistrés dans coins, obtenu : " + JSON.stringify( _tpl.coins ) );
         ADMIN.Main.cancelLootTemplateEdit();
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : lignes refondues (Objet + | % | Nombre libre | Magique | ×), quantités « 3 » / « 2d6 » / « 2-4 », validation et round-trip", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.cancelLootTemplateEdit();   // formulaire vierge
+        return TEST.wait( 200 );
+    } ).then( function () {
+        document.getElementById( "loot-tpl-name" ).value = "Refonte";
+        let _row = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 0 ];
+        // ordre des cellules : Objet (+) d'abord, puis %, Nombre, Magique, ×
+        let _classes = [];
+        for ( let i = 0; i < _row.children.length; i++ ) {
+            _classes.push( _row.children[ i ].className );
+        }
+        TEST.ASSERT.ok( _classes[ 0 ].indexOf( "loot-item-cell" ) !== -1, "1re cellule = Objet, obtenu : " + _classes.join( " | " ) );
+        TEST.ASSERT.ok( _classes[ 1 ].indexOf( "loot-line-pct" ) !== -1, "2e cellule = %, obtenu : " + _classes.join( " | " ) );
+        TEST.ASSERT.ok( _classes[ 2 ].indexOf( "loot-line-qty" ) !== -1, "3e cellule = Nombre, obtenu : " + _classes.join( " | " ) );
+        TEST.ASSERT.ok( _classes[ 3 ].indexOf( "loot-line-magic" ) !== -1, "4e cellule = Magique, obtenu : " + _classes.join( " | " ) );
+        // le bouton d'ouverture du picker est un « + » (plus « Choisir… »)
+        let _pick = _row.querySelector( ".loot-item-pick" );
+        TEST.ASSERT.equal( _pick.textContent, "+", "Le bouton du picker est un « + », obtenu : " + _pick.textContent );
+        // champ Nombre libre : « 2d6 » puis « 2-4 »
+        TEST_setInputValue( _row.querySelector( ".loot-line-item" ), "Dague" );
+        TEST_setInputValue( _row.querySelector( ".loot-line-qty" ), "2d6" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "2d6 Dague", "Configuration « 2d6 Dague », obtenu : " + TEST_lootLineTexts() );
+        TEST_setInputValue( _row.querySelector( ".loot-line-qty" ), "2-4" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "2-4 Dague", "Configuration « 2-4 Dague », obtenu : " + TEST_lootLineTexts() );
+        // quantité invalide : champ marqué + enregistrement refusé
+        TEST_setInputValue( _row.querySelector( ".loot-line-qty" ), "abc" );
+        TEST.ASSERT.ok( _row.querySelector( ".loot-line-qty" ).classList.contains( "loot-line-qty--invalid" ), "Le champ invalide est marqué" );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store[ "admin_loot_templates" ][ "mj-uid" ].items.length, 0, "Rien enregistré avec une quantité invalide" );
+        let _fb = document.getElementById( "loot-tpl-feedback" ).textContent;
+        TEST.ASSERT.ok( _fb.indexOf( "Quantité invalide" ) !== -1, "Feedback d'erreur de quantité, obtenu : " + _fb );
+        // correction puis enregistrement : « 25% 2d6 Dague » + ligne fourchette
+        let _row = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 0 ];
+        TEST_setInputValue( _row.querySelector( ".loot-line-qty" ), "2d6" );
+        TEST_setInputValue( _row.querySelector( ".loot-line-pct" ), "25" );
+        ADMIN.Main.addLootLine();
+        let _row2 = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 1 ];
+        TEST_setInputValue( _row2.querySelector( ".loot-line-item" ), "Potion de soins" );
+        TEST_setInputValue( _row2.querySelector( ".loot-line-qty" ), "2-4" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "25% 2d6 Dague\n2-4 Potion de soins", "Configuration des deux lignes, obtenu : " + TEST_lootLineTexts() );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
+        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "25% 2d6 Dague", "Ligne 1 enregistrée, obtenu : " + _tpl.lines[ 0 ].text );
+        TEST.ASSERT.equal( _tpl.lines[ 1 ].text, "2-4 Potion de soins", "Ligne 2 enregistrée, obtenu : " + _tpl.lines[ 1 ].text );
+        // réédition : les champs sont re-remplis, le round-trip est stable
+        ADMIN.Main.editLootTemplate( 0 );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        let _rows = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-qty" ).value, "2d6", "Réédition : Nombre ligne 1, obtenu : " + _rows[ 0 ].querySelector( ".loot-line-qty" ).value );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-pct" ).value, "25", "Réédition : % ligne 1" );
+        TEST.ASSERT.equal( _rows[ 1 ].querySelector( ".loot-line-qty" ).value, "2-4", "Réédition : Nombre ligne 2, obtenu : " + _rows[ 1 ].querySelector( ".loot-line-qty" ).value );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
+        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "25% 2d6 Dague", "Round-trip ligne 1 stable, obtenu : " + _tpl.lines[ 0 ].text );
+        TEST.ASSERT.equal( _tpl.lines[ 1 ].text, "2-4 Potion de soins", "Round-trip ligne 2 stable, obtenu : " + _tpl.lines[ 1 ].text );
+        ADMIN.Main.cancelLootTemplateEdit();
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : lignes d'argent refondues (monnaie | % | Montant libre | ×), fourchette de pièces, validation et round-trip", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.cancelLootTemplateEdit();   // formulaire vierge
+        return TEST.wait( 200 );
+    } ).then( function () {
+        document.getElementById( "loot-tpl-name" ).value = "Argent";
+        ADMIN.Main.addLootCoin();
+        let _row = document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" )[ 0 ];
+        // anatomie : monnaie (seul sélecteur), %, Montant libre, × — plus de sélecteur de mode
+        TEST.ASSERT.equal( _row.querySelectorAll( "select" ).length, 1, "Un seul sélecteur (la monnaie), obtenu : " + _row.querySelectorAll( "select" ).length );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-line-pct" ), "Le champ % est présent" );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-coin-amt" ), "Le champ Montant libre est présent" );
+        // montant fixe → syntaxe « 10 pa »
+        TEST_setInputValue( _row.querySelector( ".loot-coin-amt" ), "10" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "10 pa", "Configuration « 10 pa », obtenu : " + TEST_lootLineTexts() );
+        // fourchette + % → syntaxe « 50% 2-4 pa »
+        TEST_setInputValue( _row.querySelector( ".loot-coin-amt" ), "2-4" );
+        TEST_setInputValue( _row.querySelector( ".loot-line-pct" ), "50" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "50% 2-4 pa", "Configuration « 50% 2-4 pa », obtenu : " + TEST_lootLineTexts() );
+        // montant invalide : champ marqué + enregistrement refusé
+        TEST_setInputValue( _row.querySelector( ".loot-coin-amt" ), "abc" );
+        TEST.ASSERT.ok( _row.querySelector( ".loot-coin-amt" ).classList.contains( "loot-line-qty--invalid" ), "Le montant invalide est marqué" );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store[ "admin_loot_templates" ][ "mj-uid" ].items.length, 0, "Rien enregistré avec un montant invalide" );
+        let _fb = document.getElementById( "loot-tpl-feedback" ).textContent;
+        TEST.ASSERT.ok( _fb.indexOf( "Quantité invalide" ) !== -1 || _fb.indexOf( "Montant" ) !== -1, "Feedback d'erreur de montant, obtenu : " + _fb );
+        // correction : ligne fixe 10 pa + ligne fourchette 50% 2-4 po
+        let _row = document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" )[ 0 ];
+        TEST_setInputValue( _row.querySelector( ".loot-coin-amt" ), "10" );
+        TEST_setInputValue( _row.querySelector( ".loot-line-pct" ), "100" );
+        ADMIN.Main.addLootCoin();
+        let _row2 = document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" )[ 1 ];
+        let _sel = _row2.querySelector( ".loot-coin-key" );
+        _sel.value = "po";
+        _sel.dispatchEvent( new Event( "change", { "bubbles": true } ) );
+        _row2 = document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" )[ 1 ];
+        TEST_setInputValue( _row2.querySelector( ".loot-coin-amt" ), "2-4" );
+        TEST_setInputValue( _row2.querySelector( ".loot-line-pct" ), "50" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "10 pa\n50% 2-4 po", "Configuration des deux lignes, obtenu : " + TEST_lootLineTexts() );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
+        TEST.ASSERT.equal( _tpl.coins.pa, 10, "10 pa fixe dans la carte coins, obtenu : " + JSON.stringify( _tpl.coins ) );
+        TEST.ASSERT.equal( _tpl.lines.length, 1, "1 ligne de texte (la fourchette à %), obtenu : " + JSON.stringify( _tpl.lines ) );
+        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "50% 2-4 po", "Ligne fourchette enregistrée, obtenu : " + _tpl.lines[ 0 ].text );
+        // réédition : les champs sont re-remplis, le round-trip est stable
+        ADMIN.Main.editLootTemplate( 0 );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        let _rows = document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" );
+        TEST.ASSERT.equal( _rows.length, 2, "2 lignes monnaie rechargées, obtenu : " + _rows.length );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-coin-amt" ).value, "10", "Réédition : montant ligne 1, obtenu : " + _rows[ 0 ].querySelector( ".loot-coin-amt" ).value );
+        TEST.ASSERT.equal( _rows[ 1 ].querySelector( ".loot-coin-amt" ).value, "2-4", "Réédition : montant ligne 2, obtenu : " + _rows[ 1 ].querySelector( ".loot-coin-amt" ).value );
+        TEST.ASSERT.equal( _rows[ 1 ].querySelector( ".loot-line-pct" ).value, "50", "Réédition : % ligne 2" );
+        TEST.ASSERT.equal( _rows[ 1 ].querySelector( ".loot-coin-key" ).value, "po", "Réédition : monnaie ligne 2" );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
+        TEST.ASSERT.equal( _tpl.coins.pa, 10, "Round-trip : 10 pa toujours dans coins" );
+        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "50% 2-4 po", "Round-trip ligne fourchette stable, obtenu : " + _tpl.lines[ 0 ].text );
+        ADMIN.Main.cancelLootTemplateEdit();
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : aide IA — prompt à copier (règles + noms d'objets par catégorie depuis STUFFS)", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    // presse-papiers stubbé : le vrai navigator.clipboard est asynchrone et
+    // dépendant des permissions du navigateur (assert flaky sinon)
+    let _copied_text = null;
+    let _own_clipboard = Object.getOwnPropertyDescriptor( navigator, "clipboard" );
+    Object.defineProperty( navigator, "clipboard", {
+        "configurable": true,
+        "value": { "writeText": function ( text ) { _copied_text = text; return Promise.resolve(); } }
+    } );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        // le bloc d'aide existe dans la popup, règles remplies
+        TEST.ASSERT.notNull( document.querySelector( "#loot-tpl-popup .loot-ai-help" ), "Le bloc « Aide IA » existe dans la popup" );
+        TEST.ASSERT.equal( document.querySelectorAll( ".event-actions .loot-import" ).length, 0, "Le bloc import n'est plus dans la rangée flex des boutons (pleine largeur)" );
+        TEST.ASSERT.notNull( document.querySelector( "#loot-tpl-popup .loot-import" ), "Le bloc import est toujours dans la popup" );
+        let _rules = document.getElementById( "ai-prompt-rules" ).textContent;
+        TEST.ASSERT.ok( _rules.indexOf( "SYNTAXE D'UNE LIGNE D'OBJET" ) !== -1, "Les règles de syntaxe sont dans le bloc" );
+        TEST.ASSERT.ok( _rules.indexOf( "2-4" ) !== -1 && _rules.indexOf( "hérite de" ) !== -1, "Les règles couvrent fourchette et héritage" );
+        // cases par catégorie avec compteurs calculés depuis STUFFS
+        let _boxes = document.querySelectorAll( "#ai-prompt-kinds input[data-kind]" );
+        TEST.ASSERT.equal( _boxes.length, 8, "8 catégories (6 kinds + trésors + runes), obtenu : " + _boxes.length );
+        let _treasure = ADMIN_ITEMS.treasure || [];
+        let _expected_weapons = STUFFS.filter( function ( e ) {
+            return e.name && !/ \(rune\)$/.test( e.name ) && STUFFS.getKindKeyOfData( e ) === "weapon" && _treasure.indexOf( e.name ) === -1;
+        } ).length;
+        let _weapon_label = document.querySelector( "#ai-prompt-kinds input[data-kind='weapon']" ).parentNode.textContent;
+        TEST.ASSERT.ok( _weapon_label.indexOf( "(" + _expected_weapons + ")" ) !== -1, "Compteur Armes calculé depuis STUFFS = " + _expected_weapons + ", obtenu : " + _weapon_label );
+        // prompt par défaut : règles + catégories cochées, pas les décochées
+        let _prompt = ADMIN.Main.buildAiPrompt();
+        TEST.ASSERT.ok( _prompt.text.indexOf( "SYNTAXE D'UNE LIGNE D'OBJET" ) !== -1, "Le prompt contient les règles" );
+        TEST.ASSERT.ok( _prompt.text.indexOf( "--- Armes ---" ) !== -1, "Le prompt contient les armes (cochées par défaut)" );
+        let _armes_at = _prompt.text.indexOf( "--- Armes ---" );
+        TEST.ASSERT.ok( _prompt.text.indexOf( "Dague", _armes_at ) !== -1, "Le prompt liste des noms réels de la base après l'en-tête Armes (Dague)" );
+        TEST.ASSERT.ok( _prompt.text.indexOf( "--- Autres objets ---" ) === -1, "Les catégories décochées sont exclues" );
+        TEST.ASSERT.ok( _prompt.text.indexOf( "--- Runes ---" ) !== -1, "Les runes sont incluses (cochées par défaut)" );
+        TEST.ASSERT.ok( _prompt.text.indexOf( "(rune)" ) === -1, "Les noms de runes sont listés sans le suffixe" );
+        TEST.ASSERT.ok( _prompt.count > 0, "Compteur de noms du prompt > 0, obtenu : " + _prompt.count );
+        // décocher Armes → exclues du prompt
+        let _weapon_box = document.querySelector( "#ai-prompt-kinds input[data-kind='weapon']" );
+        _weapon_box.checked = false;
+        let _prompt2 = ADMIN.Main.buildAiPrompt();
+        TEST.ASSERT.ok( _prompt2.text.indexOf( "--- Armes ---" ) === -1, "Armes décochées = exclues du prompt" );
+        TEST.ASSERT.ok( _prompt2.count < _prompt.count, "Le compteur diminue, obtenu : " + _prompt2.count + " vs " + _prompt.count );
+        _weapon_box.checked = true;
+        // le bouton copier : presse-papiers stubbé → feedback ok + texte capturé
+        document.getElementById( "ai-prompt-copy" ).click();
+        return TEST.wait( 50 );
+    } ).then( function () {
+        let _fb = document.getElementById( "ai-prompt-feedback" ).textContent;
+        TEST.ASSERT.ok( _fb.indexOf( "Prompt copié" ) !== -1, "Le clic « Copier » affiche le feedback ok, obtenu : " + _fb );
+        TEST.ASSERT.ok( _copied_text && _copied_text.indexOf( "SYNTAXE D'UNE LIGNE D'OBJET" ) !== -1, "Le texte copié contient les règles" );
+        TEST.ASSERT.ok( _copied_text && _copied_text.indexOf( "--- Armes ---" ) !== -1, "Le texte copié contient les noms des catégories cochées" );
+    } );
+    return TEST.withCleanup( _promise, function () {
+        if ( _own_clipboard ) {
+            Object.defineProperty( navigator, "clipboard", _own_clipboard );
+        }
+        else {
+            delete navigator.clipboard;
+        }
+        _restore();
+    } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : textarea d'import pré-rempli en édition (définition existante, modification puis application)", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [ { "name": "Voleur", "lines": [ { "text": "25% 3 Dague" }, { "text": "2d6 Potions de soins" } ], "coins": { "po": 10 }, "note": "clé rouillée", "inherits": [] } ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        // nouveau template : textarea vide
+        document.getElementById( "loot-tpl-new-btn" ).click();
+        TEST.ASSERT.equal( document.getElementById( "loot-import-text" ).value, "", "Textarea vide sur « Nouveau template »" );
+        ADMIN.Main.cancelLootTemplateEdit();
+        // édition d'un template existant : textarea pré-rempli avec sa définition
+        ADMIN.Main.editLootTemplate( 0 );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        let _ta = document.getElementById( "loot-import-text" );
+        TEST.ASSERT.ok( _ta.value.indexOf( "nom: Voleur" ) !== -1, "Textarea pré-rempli : nom, obtenu : " + _ta.value );
+        TEST.ASSERT.ok( _ta.value.indexOf( "note: clé rouillée" ) !== -1, "Textarea pré-rempli : note" );
+        TEST.ASSERT.ok( _ta.value.indexOf( "25% 3 Dague" ) !== -1, "Textarea pré-rempli : ligne 1" );
+        TEST.ASSERT.ok( _ta.value.indexOf( "2d6 Potions de soins" ) !== -1, "Textarea pré-rempli : ligne 2" );
+        TEST.ASSERT.ok( _ta.value.indexOf( "10 po" ) !== -1, "Textarea pré-rempli : monnaie fixe" );
+        // modification dans le textarea puis application au formulaire
+        _ta.value = "nom: Voleur\nnote: clé rouillée\n50% 2-4 Dague\n10 po";
+        document.querySelector( ".loot-import button" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-name" ).value, "Voleur", "Nom rechargeé depuis le texte" );
+        let _rows = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.equal( _rows.length, 1, "1 ligne objet après import, obtenu : " + _rows.length );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-item" ).value, "Dague", "Ligne importée = Dague" );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-pct" ).value, "50", "Ligne importée à 50 %" );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-qty" ).value, "2-4", "Ligne importée en fourchette, obtenu : " + _rows[ 0 ].querySelector( ".loot-line-qty" ).value );
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-coins .loot-coin-line" ).length, 1, "1 ligne monnaie après import" );
+        // « MAJ depuis le formulaire » : le textarea suit le tableau
+        TEST.ASSERT.notNull( document.getElementById( "loot-import-refresh" ), "Le bouton « MAJ depuis le formulaire » existe" );
+        document.getElementById( "loot-tpl-name" ).value = "Voleur bis";
+        document.getElementById( "loot-import-refresh" ).click();
+        TEST.ASSERT.ok( document.getElementById( "loot-import-text" ).value.indexOf( "nom: Voleur bis" ) !== -1, "Textarea mis à jour depuis le formulaire (nom modifié), obtenu : " + document.getElementById( "loot-import-text" ).value );
+        document.getElementById( "loot-tpl-name" ).value = "Voleur";
+        document.getElementById( "loot-import-refresh" ).click();
+        TEST.ASSERT.ok( document.getElementById( "loot-import-text" ).value.indexOf( "nom: Voleur\n" ) !== -1, "Textarea resynchronisé (retour au nom d'origine), obtenu : " + document.getElementById( "loot-import-text" ).value );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
+        TEST.ASSERT.equal( _tpl.lines.length, 1, "1 ligne enregistrée, obtenu : " + JSON.stringify( _tpl.lines ) );
+        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "50% 2-4 Dague", "Ligne modifiée enregistrée, obtenu : " + _tpl.lines[ 0 ].text );
+        TEST.ASSERT.equal( _tpl.coins.po, 10, "Monnaie conservée" );
+        // « Enregistrer » ne quitte PAS la popup : formulaire conservé, bouton en
+        // mode modification, textarea resynchronisé depuis l'état sauvegardé
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-popup" ).style.display, "flex", "« Enregistrer » ne quitte pas la popup" );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-name" ).value, "Voleur", "Le formulaire garde son contenu après enregistrement" );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-save-btn" ).textContent, "Enregistrer les modifications", "Le bouton passe en mode modification, obtenu : " + document.getElementById( "loot-tpl-save-btn" ).textContent );
+        TEST.ASSERT.ok( document.getElementById( "loot-import-text" ).value.indexOf( "nom: Voleur" ) !== -1, "Textarea resynchronisé depuis l'état sauvegardé" );
+        // un second « Enregistrer » met à jour le MÊME template (pas de doublon)
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store[ "admin_loot_templates" ][ "mj-uid" ].items.length, 1, "Second enregistrement = mise à jour, pas de doublon, obtenu : " + _store[ "admin_loot_templates" ][ "mj-uid" ].items.length );
+        // clonage : textarea pré-rempli avec la copie
+        ADMIN.Main.cloneLootTemplate( 0 );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        let _ta = document.getElementById( "loot-import-text" );
+        TEST.ASSERT.ok( _ta.value.indexOf( "nom: Voleur (copie)" ) !== -1, "Clone : textarea pré-rempli avec le nom de la copie, obtenu : " + _ta.value );
+        ADMIN.Main.cancelLootTemplateEdit();
+        TEST.ASSERT.equal( document.getElementById( "loot-import-text" ).value, "", "Textarea vidé à la fermeture" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
@@ -946,11 +1387,34 @@ TEST.RUNNER.register( "[ADMIN] loot : picker d'objets (puces type, filtres tags,
         _overlay().querySelector( ".lp-chip[data-kind='weapon']" ).click();
         TEST.ASSERT.ok( _overlay().querySelectorAll( ".lp-card" ).length > 0, "La puce Armes rend des cartes" );
         _pickCard( "Dague" );
-        TEST.ASSERT.equal( _overlay().style.display, "none", "Le picker se ferme apres le + (mode item)" );
+        TEST.ASSERT.equal( _overlay().style.display, "flex", "Le picker RESTE ouvert apres le + (mode item)" );
         let _input = document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" );
-        TEST.ASSERT.equal( _input.value, "Dague", "L'input de la ligne recoit le nom choisi, obtenu : " + _input.value );
-        TEST.ASSERT.equal( document.getElementById( "loot-tpl-syntax" ).textContent, "Dague", "La syntaxe suit, obtenu : " + document.getElementById( "loot-tpl-syntax" ).textContent );
+        TEST.ASSERT.equal( _input.value, "Dague", "Le 1er + remplit la ligne d'origine (vide), obtenu : " + _input.value );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "Dague", "La configuration suit, obtenu : " + TEST_lootLineTexts() );
+        // second « + » sur une arme NON magique : une NOUVELLE ligne est créée à la suite
+        let _second      = null;
+        let _second_card = null;
+        let _cards2      = _overlay().querySelectorAll( ".lp-card" );
+        for ( let i = 0; i < _cards2.length; i++ ) {
+            let n = _cards2[ i ].querySelector( ".lp-name" ).childNodes[ 0 ].textContent;
+            if ( n !== "Dague" && !_cards2[ i ].querySelector( ".lp-magic-tag" ) ) {
+                _second      = n;
+                _second_card = _cards2[ i ];
+                break;
+            }
+        }
+        TEST.ASSERT.notNull( _second_card, "Une seconde arme non magique est listee pour le 2e +" );
+        _second_card.querySelector( ".lp-add" ).click();
+        TEST.ASSERT.equal( _overlay().style.display, "flex", "Le picker reste ouvert apres le 2e +" );
+        let _lines = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.equal( _lines.length, 2, "Le 2e + cree une NOUVELLE ligne, obtenu : " + _lines.length );
+        TEST.ASSERT.equal( _lines[ 0 ].querySelector( ".loot-line-item" ).value, "Dague", "La 1re ligne garde la Dague" );
+        TEST.ASSERT.equal( _lines[ 1 ].querySelector( ".loot-line-item" ).value, _second, "La nouvelle ligne porte le 2e objet, obtenu : " + _lines[ 1 ].querySelector( ".loot-line-item" ).value );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "Dague\n" + _second, "La configuration liste les deux lignes, obtenu : " + TEST_lootLineTexts() );
         // filtre tag contenu + case Magique : compte calcule depuis STUFFS
+        // fermeture volontaire puis réouverture : les filtres du dernier usage sont conservés
+        _overlay().querySelector( ".lp-close" ).click();
+        TEST.ASSERT.equal( _overlay().style.display, "none", "« Fermer » referme le picker" );
         document.querySelector( "#loot-tpl-lines .loot-form-line .loot-item-pick" ).click();
         // la réouverture conserve les filtres du dernier usage : la puce Armes est toujours active
         TEST.ASSERT.ok( _overlay().querySelector( ".lp-chip[data-kind='weapon']" ).classList.contains( "active" ), "Réouverture = filtres conservés (puce Armes active)" );
@@ -998,12 +1462,13 @@ TEST.RUNNER.register( "[ADMIN] loot : picker d'objets (puces type, filtres tags,
         TEST.ASSERT.notNull( _sword, "Une arme magique 'épée longue' existe dans STUFFS" );
         _setFilter( _sword.name.toLowerCase() );
         _pickCard( _sword.name );
-        let _row = document.querySelector( "#loot-tpl-lines .loot-form-line" );
-        TEST.ASSERT.equal( _row.querySelector( ".loot-line-item" ).value, _sword.name, "L'objet magique remplit la ligne, obtenu : " + _row.querySelector( ".loot-line-item" ).value );
+        // la ligne 1 porte déjà la Dague : le + insère une NOUVELLE ligne (index 1)
+        let _row = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 1 ];
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-item" ).value, _sword.name, "L'objet magique pose une nouvelle ligne, obtenu : " + _row.querySelector( ".loot-line-item" ).value );
         TEST.ASSERT.ok( _row.querySelector( ".loot-line-magic input" ).checked, "La case Magique (!) est cochee automatiquement" );
         TEST.ASSERT.notNull( _row.querySelector( ".loot-bonus-row" ), "La sous-ligne des runes apparait" );
-        let _syn = document.getElementById( "loot-tpl-syntax" ).textContent;
-        TEST.ASSERT.equal( _syn, "! " + _sword.name, "La syntaxe porte le ! magique, obtenu : " + _syn );
+        let _syn = TEST_lootLineTexts();
+        TEST.ASSERT.equal( _syn, "Dague\n! " + _sword.name + "\n" + _second, "La configuration porte le ! magique sur la nouvelle ligne, obtenu : " + _syn );
         // picker de runes depuis la sous-ligne : pose "Puissance d'arme +1 (rune)"
         _row.querySelector( ".loot-bonus-pick" ).click();
         TEST.ASSERT.equal( _overlay().style.display, "flex", "Le picker de runes s'ouvre" );
@@ -1013,17 +1478,19 @@ TEST.RUNNER.register( "[ADMIN] loot : picker d'objets (puces type, filtres tags,
         _pickCard( "Puissance d'arme +1 (rune)" );
         TEST.ASSERT.equal( _overlay().style.display, "flex", "Le picker reste ouvert en mode rune (plusieurs runes possibles)" );
         _overlay().querySelector( ".lp-close" ).click();
-        let _chip = document.querySelector( "#loot-tpl-lines .loot-form-line .loot-bonus-chip" );
+        let _chip = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 1 ].querySelector( ".loot-bonus-chip" );
         TEST.ASSERT.notNull( _chip, "La chip de rune est posee" );
         TEST.ASSERT.equal( _chip.childNodes[ 0 ].textContent, "(Puissance d" + String.fromCharCode(39) + "arme +1)", "Le suffixe rune est strippe sur la chip, obtenu : " + ( _chip && _chip.childNodes[ 0 ].textContent ) );
-        _syn = document.getElementById( "loot-tpl-syntax" ).textContent;
-        TEST.ASSERT.equal( _syn, "! " + _sword.name + " (Puissance d'arme +1)", "Syntaxe finale objet magique + rune, obtenu : " + _syn );
-        ADMIN.Main.saveLootTemplate();
+        _syn = TEST_lootLineTexts();
+        TEST.ASSERT.equal( _syn, "Dague\n! " + _sword.name + " (Puissance d'arme +1)\n" + _second, "Configuration finale objet magique + rune, obtenu : " + _syn );
+        ADMIN.Main.saveLootTemplate( true );
         return TEST.wait( 200 );
     } ).then( function () {
         let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
         TEST.ASSERT.notNull( _tpl, "Le template est enregistre" );
-        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "! " + _sword.name + " (Puissance d'arme +1)", "La ligne sauvegardee porte ! + objet + rune, obtenu : " + _tpl.lines[ 0 ].text );
+        TEST.ASSERT.equal( _tpl.lines.length, 3, "3 lignes sauvegardees (Dague + objet magique + 2e arme), obtenu : " + _tpl.lines.length );
+        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "Dague", "La 1re ligne garde la Dague, obtenu : " + _tpl.lines[ 0 ].text );
+        TEST.ASSERT.equal( _tpl.lines[ 1 ].text, "! " + _sword.name + " (Puissance d'arme +1)", "La ligne sauvegardee porte ! + objet + rune, obtenu : " + _tpl.lines[ 1 ].text );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); LOOTPICKER.close(); } );
 } );
@@ -1345,7 +1812,7 @@ TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à l
         // template « Voleur » : 1 ligne Dague à 100 %
         document.getElementById( "loot-tpl-name" ).value = "Voleur";
         TEST_setInputValue( document.querySelector( "#loot-tpl-lines .loot-form-line .loot-line-item" ), "Dague" );
-        ADMIN.Main.saveLootTemplate();
+        ADMIN.Main.saveLootTemplate( true );
         return TEST.wait( 150 );
     } ).then( function () {
         // lot généré avec son commentaire de provenance

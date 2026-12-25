@@ -733,6 +733,140 @@ TEST.RUNNER.register( "[LOOT] formulaire guidé : génération de syntaxe, runes
     return Promise.resolve();
 } );
 
+// Quantité en fourchette « 2-4 » : parse, tirage borné, round-trip édition,
+// et mêmes formes sur les replis « OU »
+TEST.RUNNER.register( "[LOOT] quantité en fourchette « 2-4 » : parse, tirage borné, round-trip, replis OU", function () {
+    let _runes = [ "Puissance d'arme +1 (rune)" ];
+    // parse de la fourchette (bornes réordonnées si inversées)
+    let _p = LOOT.parseLootLine( "2-4 Dague" );
+    TEST.ASSERT.ok( _p.range && _p.range.min === 2 && _p.range.max === 4, "parse « 2-4 » = fourchette 2-4, obtenu : " + JSON.stringify( _p.range ) );
+    TEST.ASSERT.equal( _p.name, "Dague", "parse « 2-4 » : le nom, obtenu : " + _p.name );
+    _p = LOOT.parseLootLine( "4-2 Dague" );
+    TEST.ASSERT.ok( _p.range && _p.range.min === 2 && _p.range.max === 4, "bornes inversées réordonnées, obtenu : " + JSON.stringify( _p.range ) );
+    // monnaies : la fourchette s'applique aussi aux pièces (« 2-4 pa »)
+    _p = LOOT.parseLootLine( "2-4 pa" );
+    TEST.ASSERT.ok( _p.range && _p.range.min === 2 && _p.range.max === 4 && _p.coin === "pa", "« 2-4 pa » = fourchette de pièces, obtenu : " + JSON.stringify( { "range": _p.range, "coin": _p.coin } ) );
+    let _cmin = 99, _cmax = 0;
+    for ( let i = 0; i < 200; i++ ) {
+        let _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "2-4 pa" } ], "coins": {} } );
+        let _q = _res.coins.pa;
+        if ( _q < _cmin ) { _cmin = _q; }
+        if ( _q > _cmax ) { _cmax = _q; }
+    }
+    TEST.ASSERT.ok( _cmin >= 2 && _cmax <= 4, "tirage « 2-4 pa » borné [2,4], obtenu min " + _cmin + " max " + _cmax );
+    // buildCoinText nouveau format (montant brut + %) et round-trips édition
+    TEST.ASSERT.equal( LOOT.buildCoinText( { "key": "po", "amount_text": "2d6", "pct": 50 } ), "50% 2d6 po", "buildCoinText montant libre + %" );
+    TEST.ASSERT.equal( LOOT.buildCoinText( { "key": "pa", "amount_text": "2-4", "pct": 100 } ), "2-4 pa", "buildCoinText fourchette" );
+    TEST.ASSERT.equal( LOOT.buildCoinText( { "key": "pp", "amount_text": "10", "pct": 100 } ), "10 pp", "buildCoinText fixe" );
+    let _pc = LOOT.parseLineForForm( "50% 2d6 po", _runes );
+    TEST.ASSERT.ok( _pc.coin_line && _pc.coin_line.amount_text === "2d6" && _pc.coin_line.pct === 50, "parseLineForForm monnaie : amount_text + %, obtenu : " + JSON.stringify( _pc.coin_line ) );
+    TEST.ASSERT.equal( LOOT.buildCoinText( _pc.coin_line ), "50% 2d6 po", "round-trip monnaie % + dés stable, obtenu : " + LOOT.buildCoinText( _pc.coin_line ) );
+    _pc = LOOT.parseLineForForm( "2-4 pa", _runes );
+    TEST.ASSERT.equal( LOOT.buildCoinText( _pc.coin_line ), "2-4 pa", "round-trip monnaie fourchette stable, obtenu : " + LOOT.buildCoinText( _pc.coin_line ) );
+    // parseQtyPrefix : validation du champ Nombre du formulaire
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( "3" ) && LOOT.parseQtyPrefix( "3" ).qty === 3, "parseQtyPrefix « 3 » = fixe" );
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( "2d6" ) && LOOT.parseQtyPrefix( "2d6" ).dice.faces === 6, "parseQtyPrefix « 2d6 » = dés" );
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( "2-4" ) && LOOT.parseQtyPrefix( "2-4" ).range.max === 4, "parseQtyPrefix « 2-4 » = fourchette" );
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( "" ) && !LOOT.parseQtyPrefix( "" ).qty, "parseQtyPrefix vide = quantité 1" );
+    TEST.ASSERT.equal( LOOT.parseQtyPrefix( "abc" ), null, "parseQtyPrefix « abc » = invalide" );
+    TEST.ASSERT.equal( LOOT.parseQtyPrefix( "2d" ), null, "parseQtyPrefix « 2d » = invalide" );
+    // round-trip édition : parseLineForForm -> buildLineText redonne la syntaxe
+    let _rt = LOOT.parseLineForForm( "2-4 Dague", _runes );
+    TEST.ASSERT.equal( _rt.line.qty_text, "2-4", "qty_text relu, obtenu : " + _rt.line.qty_text );
+    TEST.ASSERT.equal( LOOT.buildLineText( _rt.line ), "2-4 Dague", "round-trip fourchette stable, obtenu : " + LOOT.buildLineText( _rt.line ) );
+    _rt = LOOT.parseLineForForm( "25% 2d6 Dague", _runes );
+    TEST.ASSERT.equal( LOOT.buildLineText( _rt.line ), "25% 2d6 Dague", "round-trip % + dés stable, obtenu : " + LOOT.buildLineText( _rt.line ) );
+    _rt = LOOT.parseLineForForm( "25% Épée longue / 50% 2-4 Dague", _runes );
+    TEST.ASSERT.equal( LOOT.buildLineText( _rt.line ), "25% Épée longue / 50% 2-4 Dague", "round-trip OU fourchette stable, obtenu : " + LOOT.buildLineText( _rt.line ) );
+    // tirage : la fourchette reste dans les bornes (200 tirages)
+    let _min = 99, _max = 0;
+    for ( let i = 0; i < 200; i++ ) {
+        let _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "2-4 Dague" } ], "coins": {} } );
+        let _q = _res.lines[ 0 ].qty;
+        if ( _q < _min ) { _min = _q; }
+        if ( _q > _max ) { _max = _q; }
+    }
+    TEST.ASSERT.ok( _min >= 2 && _max <= 4, "tirage « 2-4 » borné [2,4], obtenu min " + _min + " max " + _max );
+    TEST.ASSERT.ok( _min < _max, "la fourchette tire bien des valeurs variées, obtenu min " + _min + " max " + _max );
+    // tirage d'un repli OU en fourchette : quel que soit le gagnant (principal
+    // à 1 % ou repli sans % = toujours), la fourchette reste dans les bornes
+    let _alt_ok = true;
+    for ( let i = 0; i < 200; i++ ) {
+        let _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "1% Épée longue / 2-4 Dague" } ], "coins": {} } );
+        let _l = _res.lines[ 0 ];
+        if ( !_l ) { _alt_ok = false; break; }
+        if ( _l.item === "Dague" && ( _l.qty < 2 || _l.qty > 4 ) ) { _alt_ok = false; break; }
+        if ( _l.item !== "Dague" && _l.item !== "Épée longue" ) { _alt_ok = false; break; }
+    }
+    TEST.ASSERT.ok( _alt_ok, "repli OU en fourchette : tous les tirages bornés" );
+    return Promise.resolve();
+} );
+
+// Quantité en EXPRESSION COMPOSÉE « 3+2d6 », « -4+1D20 », « 25-2D8 »
+// (demande utilisateur) : termes signés entier/dé, tirée bornée à 0.
+// Les formes simples gardent la priorité (« 2-4 » reste une fourchette)
+TEST.RUNNER.register( "[LOOT] quantité en expression « 3+2d6 » : parse, tirage borné à 0, round-trip, monnaies et replis", function () {
+    let _runes = [ "Puissance d'arme +1 (rune)" ];
+    // parseQtyPrefix : les expressions sont acceptées, les formes simples d'abord
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( "3+2d6" ) && LOOT.parseQtyPrefix( "3+2d6" ).expr, "parseQtyPrefix « 3+2d6 » = expression" );
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( "-4+1D20" ) && LOOT.parseQtyPrefix( "-4+1D20" ).expr, "parseQtyPrefix « -4+1D20 » = expression (signe en tête, D majuscule)" );
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( "25-2D8" ) && LOOT.parseQtyPrefix( "25-2D8" ).expr, "parseQtyPrefix « 25-2D8 » = expression" );
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( "2-4" ) && LOOT.parseQtyPrefix( "2-4" ).range && !LOOT.parseQtyPrefix( "2-4" ).expr, "parseQtyPrefix « 2-4 » = TOUJOURS une fourchette, pas une soustraction" );
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( "2d6" ) && LOOT.parseQtyPrefix( "2d6" ).dice && !LOOT.parseQtyPrefix( "2d6" ).expr, "parseQtyPrefix « 2d6 » = TOUJOURS des dés simples" );
+    TEST.ASSERT.equal( LOOT.parseQtyPrefix( "3++2d6" ), null, "parseQtyPrefix « 3++2d6 » = invalide" );
+    TEST.ASSERT.ok( LOOT.parseQtyPrefix( " 3+2d6 " ) && LOOT.parseQtyPrefix( " 3+2d6 " ).expr, "parseQtyPrefix tolère les espaces parasites" );
+    // parseLootLine : expression sur objet, sur monnaie, sur repli OU
+    let _p = LOOT.parseLootLine( "3+2d6 Dague" );
+    TEST.ASSERT.ok( _p.expr && _p.name === "Dague" && !_p.qty, "parse « 3+2d6 Dague » = expression + nom, obtenu : " + JSON.stringify( { "expr": !!_p.expr, "name": _p.name } ) );
+    _p = LOOT.parseLootLine( "25-2D8 pa" );
+    TEST.ASSERT.ok( _p.expr && _p.coin === "pa", "parse « 25-2D8 pa » = expression de pièces, obtenu : " + JSON.stringify( { "expr": !!_p.expr, "coin": _p.coin } ) );
+    _p = LOOT.parseLootLine( "50% 3+2d6 Dague / 10% 25-2D8 Rapière" );
+    TEST.ASSERT.ok( _p.pct === 50 && _p.expr && _p.alternatives.length === 1 && _p.alternatives[ 0 ].expr, "parse % + expression + repli OU en expression" );
+    // round-trip édition : parseLineForForm -> buildLineText redonne la syntaxe
+    let _rt = LOOT.parseLineForForm( "3+2d6 Dague", _runes );
+    TEST.ASSERT.equal( _rt.line.qty_text, "3+2d6", "qty_text relu = l'expression, obtenu : " + _rt.line.qty_text );
+    TEST.ASSERT.equal( LOOT.buildLineText( _rt.line ), "3+2d6 Dague", "round-trip expression stable, obtenu : " + LOOT.buildLineText( _rt.line ) );
+    _rt = LOOT.parseLineForForm( "25-2d8 pa", _runes );
+    TEST.ASSERT.equal( LOOT.buildCoinText( _rt.coin_line ), "25-2d8 pa", "round-trip monnaie expression stable, obtenu : " + LOOT.buildCoinText( _rt.coin_line ) );
+    // badge de la liste des templates : l'expression y apparaît
+    TEST.ASSERT.ok( LOOT.lineBadge( "50% 3+2d6 Dague" ).indexOf( "3+2d6" ) !== -1, "lineBadge montre l'expression, obtenu : " + LOOT.lineBadge( "50% 3+2d6 Dague" ) );
+    // tirage déterministe (Math.random stubbé) : dés au max puis au min
+    let _real_random = Math.random;
+    let _values      = [];
+    let _cursor      = 0;
+    Math.random      = function () {
+        let v = _values[ _cursor % _values.length ];
+        _cursor++;
+        return v;
+    };
+    let _promise = Promise.resolve().then( function () {
+        // dés au max (0.99) : 3+2d6 = 15, 25-2d8 = 9 pa, -4+1d20 = 16
+        _values = [ 0.99 ];
+        _cursor = 0;
+        let _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "3+2d6 Dague" }, { "text": "25-2D8 pa" }, { "text": "-4+1D20 Potion de soins" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res.lines[ 0 ].qty, 15, "tirage « 3+2d6 » dés au max = 3+12 = 15, obtenu : " + _res.lines[ 0 ].qty );
+        TEST.ASSERT.equal( _res.coins.pa, 9, "tirage « 25-2D8 pa » dés au max = 25-16 = 9, obtenu : " + _res.coins.pa );
+        TEST.ASSERT.equal( _res.lines[ 1 ].qty, 16, "tirage « -4+1D20 » dé au max = -4+20 = 16, obtenu : " + _res.lines[ 1 ].qty );
+        // dés au min (0) : -4+1d20 = -3 → borné à 0, la ligne ne part pas
+        _values = [ 0 ];
+        _cursor = 0;
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "-4+1D20 Potion de soins" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res.lines.length, 0, "total négatif borné à 0 : aucune ligne poussée, obtenu : " + _res.lines.length );
+        TEST.ASSERT.ok( _res.rolls.join( " " ).indexOf( "borné à 0" ) !== -1, "le journal cite le bornage, obtenu : " + _res.rolls.join( " | " ) );
+        // monnaie bornée à 0 aussi : 1-2d6 dés au max = -11 → 0 pièce
+        _values = [ 0.99 ];
+        _cursor = 0;
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "1-2d6 pa" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res.coins.pa, 0, "monnaie bornée à 0, obtenu : " + _res.coins.pa );
+        // repli OU en expression : principal raté (jet 100 > 1 %), repli toujours
+        _values = [ 0.99 ];
+        _cursor = 0;
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "1% Épée longue / 3+2d6 Dague" } ], "coins": {} } );
+        TEST.ASSERT.ok( _res.lines.length === 1 && _res.lines[ 0 ].item === "Dague" && _res.lines[ 0 ].qty === 15, "repli OU en expression tiré (3+12 = 15), obtenu : " + JSON.stringify( _res.lines ) );
+    } );
+    return TEST.withCleanup( _promise, function () { Math.random = _real_random; } );
+} );
+
 // Chaîne de replis « OU » (chacun avec son %/objet/qté), multi-runes sur objet
 // magique, qté en mode %, et tirage en chaîne (premier OU gagnant)
 TEST.RUNNER.register( "[LOOT] syntaxe avancée : chaîne de OU, multi-runes, % + qté, tirage en chaîne", function () {

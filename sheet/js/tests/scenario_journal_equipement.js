@@ -201,7 +201,8 @@ TEST.RUNNER.register( "[JOURNAL ÉQUIPEMENT] save → load persiste le journal ;
             TEST.ASSERT.equal( _journal[ 0 ].label, "Ajout : Épée longue → Sac à dos", "La ligne restante est celle de l'épée" );
             TEST.ASSERT.notOk( _journal.some( function ( e ) { return String( e.timestamp ) === String( _first_uuid ); } ), "L'uuid retiré ne devrait plus figurer" );
             // L'inventaire n'est PAS touché par le retrait du journal
-            TEST.ASSERT.equal( CONTROLLER.Character.current_character.getStuffs().getSize(), 2, "Les 2 objets restent dans l'inventaire" );
+            // (les 2 objets + la ceinture de base)
+            TEST.ASSERT.equal( CONTROLLER.Character.current_character.getStuffs().getSize(), 3, "Les 2 objets + la ceinture restent dans l'inventaire, obtenu : " + CONTROLLER.Character.current_character.getStuffs().getSize() );
             let _rows_after = TEST_journalRows();
             TEST.ASSERT.equal( _rows_after.length, 1, "1 ligne au DOM après retrait, obtenu : " + _rows_after.length );
         } );

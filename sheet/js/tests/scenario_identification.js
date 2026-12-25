@@ -808,3 +808,48 @@ TEST.RUNNER.register( "[IDENTIFY] révélation de « l'objet lui-même » (case 
         TEST.ASSERT.equal( _runes.join( "," ), "…", "Seule la chip « … » : aucune rune révélée, obtenues : " + _runes.join( "," ) );
     } );
 } );
+
+// Régression (retour utilisateur : pierre d'éternité reçue en loot admin case
+// Magique cochée mais arrivée IDENTIFIÉE) : l'empilement fusionnait une arrivée
+// dans toute pile du même kind+value SANS regarder l'état d'identification —
+// une arrivée « ! » absorbée par une pile identifiée perdait son flag. Desormais
+// _findStackable filtre sur l'état : même état = empile, état différent =
+// entrée DISTINCTE qui garde son flag
+TEST.RUNNER.register( "[IDENTIFY] empilement : une arrivée « À identifier » ne fusionne pas dans une pile identifiée (entrée distincte, flag conservé)", function () {
+    let _character = CONTROLLER.Character.current_character;
+    TEST.ASSERT.notNull( _character, "Pre-condition : personnage chargé" );
+    if ( !_character ) {
+        return;
+    }
+    let _name   = "Pierre d'éternité (fuseau blanc perle)";
+    let _stuffs = _character.getStuffs();
+    // une copie IDENTIFIÉE déjà au sac (chemin Bibliothèque « + »)
+    CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "other", "param__stuff__value": _name, "param__stuff__location": "backpack" } );
+    let _identified = _stuffs.getContentByUUID( "other__" + _name );
+    TEST.ASSERT.notNull( _identified, "La copie identifiée est posée au sac" );
+    if ( !_identified ) {
+        return;
+    }
+    TEST.ASSERT.ok( !_identified.isUnidentified(), "La copie existante est identifiée" );
+    // l'arrivée « ! » par le chemin de la prise de loot (addStuffQuantity,
+    // appelé par _applyLootTake) : pierre légère, donc EMPILABLE au sac
+    _stuffs.addStuffQuantity( "other", _name, 1, "backpack", true, "loot test" );
+    let _arrival = _stuffs.getContentByUUID( "other__" + _name + "__1" );
+    TEST.ASSERT.notNull( _arrival, "L'arrivée « ! » est une entrée DISTINCTE (serial 1), pas une fusion dans la pile identifiée" );
+    if ( !_arrival ) {
+        return;
+    }
+    TEST.ASSERT.ok( _arrival.isUnidentified(), "L'arrivée garde son flag « À identifier »" );
+    TEST.ASSERT.equal( _arrival.getCardName(), "Pierre", "L'arrivée affiche le nom normal « Pierre », obtenu : " + _arrival.getCardName() );
+    TEST.ASSERT.equal( _identified.quantity, 1, "La pile identifiée n'a pas absorbé l'arrivée, quantité obtenue : " + _identified.quantity );
+    // même état = ça empile toujours : une 2e arrivée identifiée fusionne
+    _stuffs.addStuffQuantity( "other", _name, 1, "backpack", false, "" );
+    TEST.ASSERT.equal( _identified.quantity, 2, "Deux arrivées identifiées empilent toujours ensemble, obtenu : " + _identified.quantity );
+    // et deux arrivées « ! » empilent entre elles
+    _stuffs.addStuffQuantity( "other", _name, 1, "backpack", true, "" );
+    TEST.ASSERT.equal( _arrival.quantity, 2, "Deux arrivées « ! » empilent entre elles, obtenu : " + _arrival.quantity );
+    // nettoyage : retirer les deux entrées pour laisser la suite propre
+    CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "other", "param__stuff__value": _name, "param__stuff__serial": "1" } );
+    CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "other", "param__stuff__value": _name, "param__stuff__serial": "" } );
+    TEST.ASSERT.isNull( _stuffs.getContentByUUID( "other__" + _name ), "Nettoyage : plus aucune pierre sur la feuille" );
+} );

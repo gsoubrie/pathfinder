@@ -1870,8 +1870,16 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Équipement = filtre Prix en tranch
     if ( !_window_dom ) {
         return;
     }
-    // la rangée Prix n'existe que sur le sujet Équipement
-    let _price_row = _window_dom.querySelector( ".library-stuff-filters" );
+    // la rangée Prix n'existe que sur le sujet Équipement (la rangée Tri
+    // vit dans le même conteneur : on scope par son label)
+    let _price_row = null;
+    let _stuff_rows = _window_dom.querySelectorAll( ".library-stuff-filters .library-filter-row" );
+    for ( let i = 0, _size_i = _stuff_rows.length; i < _size_i; i++ ) {
+        let _label = _stuff_rows[ i ].querySelector( ".library-filter-row-label" );
+        if ( _label && _label.textContent === "Prix :" ) {
+            _price_row = _stuff_rows[ i ];
+        }
+    }
     TEST.ASSERT.notNull( _price_row, "La rangée de filtre Prix est rendue sur le sujet Équipement" );
     if ( !_price_row ) {
         return;
@@ -1926,4 +1934,115 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Équipement = filtre Prix en tranch
     // retour sur Équipement pour laisser la suite propre
     TEST_librarySubjectChip( "Équipement" ).click();
     TEST.ASSERT.notNull( TEST_libraryWindowDom().querySelector( ".library-stuff-filters" ), "La rangée Prix réapparaît sur le sujet Équipement (reset au changement de sujet)" );
+} );
+
+// Le tri du sujet Équipement (demande utilisateur) : une rangée de puces
+// « Tri : » à côté de la rangée Prix, qui ORDONNE les cartes sans rien
+// filtrer. Nom A→Z par défaut, Niveau ↑ / Niveau ↓, les objets sans niveau
+// en fin de liste dans les deux sens, égalités départagées par le nom.
+// Les ordres attendus se CALCULENT du dataset par le comparateur partagé
+TEST.RUNNER.register( "[BIBLIOTHÈQUE] sujet Équipement = tri par niveau (Nom A→Z / Niveau ↑ / Niveau ↓, sans niveau en fin)", function () {
+    let _stuffs_subject = TEST_librarySubjectChip( "Équipement" );
+    TEST.ASSERT.notNull( _stuffs_subject, "Pre-condition : puce sujet Équipement rendue" );
+    if ( !_stuffs_subject ) {
+        return;
+    }
+    _stuffs_subject.click();
+    let _window_dom = TEST_libraryWindowDom();
+    TEST.ASSERT.notNull( _window_dom, "Pre-condition : fenêtre Bibliothèque rendue" );
+    if ( !_window_dom ) {
+        return;
+    }
+    let _sort_row  = null;
+    let _filter_rows = _window_dom.querySelectorAll( ".library-stuff-filters .library-filter-row" );
+    for ( let i = 0, _size_i = _filter_rows.length; i < _size_i; i++ ) {
+        let _label = _filter_rows[ i ].querySelector( ".library-filter-row-label" );
+        if ( _label && _label.textContent === "Tri :" ) {
+            _sort_row = _filter_rows[ i ];
+        }
+    }
+    TEST.ASSERT.notNull( _sort_row, "La rangée « Tri : » est rendue sur le sujet Équipement, à côté de la rangée Prix" );
+    if ( !_sort_row ) {
+        return;
+    }
+    let _sort_btns = _sort_row.querySelectorAll( ".library-filter-btn" );
+    TEST.ASSERT.equal( _sort_btns.length, LIBRARY.STUFF_SORTS.length, "Toutes les options de tri sont posées, obtenu : " + _sort_btns.length );
+    function _sortBtn( label ) {
+        for ( let i = 0; i < _sort_btns.length; i++ ) {
+            if ( _sort_btns[ i ].textContent === label ) {
+                return _sort_btns[ i ];
+            }
+        }
+        return null;
+    }
+    function _cardNames() {
+        let _cards = TEST_libraryCards();
+        let _names = [];
+        for ( let i = 0, _size_i = _cards.length; i < _size_i; i++ ) {
+            _names.push( _cards[ i ].querySelector( ".library-card-name" ).textContent );
+        }
+        return _names;
+    }
+    function _expectedNames( sort_key ) {
+        let _entries = [];
+        for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
+            if ( STUFFS[ i ] && STUFFS[ i ].name ) {
+                _entries.push( STUFFS[ i ] );
+            }
+        }
+        _entries.sort( function ( entry_a, entry_b ) { return LIBRARY.compareStuffsBySort( entry_a, entry_b, sort_key ); } );
+        let _names = [];
+        for ( let i = 0, _size_i = _entries.length; i < _size_i; i++ ) {
+            _names.push( _entries[ i ].name );
+        }
+        return _names;
+    }
+    function _firstDiff( names_a, names_b ) {
+        for ( let i = 0, _size_i = Math.min( names_a.length, names_b.length ); i < _size_i; i++ ) {
+            if ( names_a[ i ] !== names_b[ i ] ) {
+                return i + " (« " + names_a[ i ] + " » contre « " + names_b[ i ] + " »)";
+            }
+        }
+        return "longueurs " + names_a.length + " / " + names_b.length;
+    }
+    // le dataset porte un niveau sur (quasiment) toutes les entrées : le
+    // tri a du sens. Les entrées SANS niveau (défaut du comparateur) se
+    // rangent en fin de liste — vérifié par l'ordre complet ci-dessous
+    let _with_level    = 0;
+    let _without_level = 0;
+    for ( let i = 0, _size_i = STUFFS.length; i < _size_i; i++ ) {
+        if ( !STUFFS[ i ] || !STUFFS[ i ].name ) {
+            continue;
+        }
+        if ( LIBRARY.getStuffSortLevel( STUFFS[ i ] ) === null ) {
+            _without_level++;
+        } else {
+            _with_level++;
+        }
+    }
+    TEST.ASSERT.ok( _with_level > 0, "Le dataset devrait porter des niveaux, obtenu : " + _with_level + " avec / " + _without_level + " sans" );
+    // défaut : « Nom A→Z » actif, ordre alphabétique
+    let _btn_name = _sortBtn( "Nom A→Z" );
+    TEST.ASSERT.notNull( _btn_name, "La puce « Nom A→Z » existe" );
+    TEST.ASSERT.ok( _btn_name.classList.contains( "active" ), "« Nom A→Z » est la puce active par défaut" );
+    let _names          = _cardNames();
+    let _expected_name  = _expectedNames( "name" );
+    TEST.ASSERT.equal( _names.length, _expected_name.length, "Tri Nom : toutes les entrées nommées sont listées (le tri ne filtre pas), obtenu : " + _names.length );
+    TEST.ASSERT.ok( _names.join( "|" ) === _expected_name.join( "|" ), "Tri Nom A→Z : ordre alphabétique, premier écart à " + _firstDiff( _names, _expected_name ) );
+    // Niveau ↑ : ordre croissant calculé du dataset, sans niveau en fin
+    _sortBtn( "Niveau ↑" ).click();
+    _names = _cardNames();
+    let _expected_asc = _expectedNames( "level_asc" );
+    TEST.ASSERT.equal( _names.length, _expected_asc.length, "Tri Niveau ↑ : même compte (le tri ne filtre pas), obtenu : " + _names.length );
+    TEST.ASSERT.ok( _names.join( "|" ) === _expected_asc.join( "|" ), "Tri Niveau ↑ : niveau croissant, sans niveau en fin, premier écart à " + _firstDiff( _names, _expected_asc ) );
+    TEST.ASSERT.ok( _sortBtn( "Niveau ↑" ).classList.contains( "active" ) && !_btn_name.classList.contains( "active" ), "La puce active suit le clic" );
+    // Niveau ↓ : ordre décroissant, sans niveau TOUJOURS en fin
+    _sortBtn( "Niveau ↓" ).click();
+    _names = _cardNames();
+    let _expected_desc = _expectedNames( "level_desc" );
+    TEST.ASSERT.ok( _names.join( "|" ) === _expected_desc.join( "|" ), "Tri Niveau ↓ : niveau décroissant, sans niveau en fin, premier écart à " + _firstDiff( _names, _expected_desc ) );
+    // retour au défaut pour laisser la suite propre
+    _btn_name.click();
+    _names = _cardNames();
+    TEST.ASSERT.ok( _names.join( "|" ) === _expected_name.join( "|" ), "Retour à « Nom A→Z » : ordre alphabétique restauré, premier écart à " + _firstDiff( _names, _expected_name ) );
 } );
