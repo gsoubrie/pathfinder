@@ -3,11 +3,12 @@
  * @class CHARACTER.ArchetypeHistory
  * @extends OBJECT.InterfaceContainerHtml
  */
-CHARACTER.ArchetypeHistory = function () {
-    this.init();
+CHARACTER.ArchetypeHistory = function ( is_free ) {
+    this.init( is_free );
 };
 CHARACTER.ArchetypeHistory.prototype = {
-    init: function () {
+    init: function ( is_free ) {
+        this.is_free = !!is_free;
         this.initContents();
     },
     //********************************************  EVENT LISTENER  **************************************************//
@@ -27,13 +28,19 @@ CHARACTER.ArchetypeHistory.prototype = {
     },
     //********************************************  GETTER SETTER  **************************************************//
     getUUID: function () {
-        return "archetype_history";
+        return this.is_free ? "free_archetype_history" : "archetype_history";
     },
     // The archetype carried by the whole character (user decision: one
     // field, visible from the start): its feats belong to the Progression
     // sections
     getArchetypeName: function ( character_object ) {
-        if ( !character_object || !character_object.getArchetype ) {
+        if ( !character_object ) {
+            return null;
+        }
+        if ( this.is_free ) {
+            return character_object.hasFreeArchetypeProgression() ? character_object.getFreeArchetypeName() : null;
+        }
+        if ( !character_object.getArchetype ) {
             return null;
         }
         let archetype_value = character_object.getArchetype().getValue();
@@ -58,12 +65,22 @@ CHARACTER.ArchetypeHistory.prototype = {
         }
         return to_return;
     },
+    clearLineCounters: function () {
+        for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            this.getContent( i ).clearLineCounter();
+        }
+    },
     //********************************************  DATA   **************************************************//
     // One entry per even level reached (LEVELUP.ARCHETYPE_FEAT_LEVELS),
-    // while the first class carries an archetype. The entries persist : the
+    // while the corresponding archetype is set. The entries persist : the
     // chosen feat is a save key, the options follow the archetype and the
     // character level
     sync: function ( character_object, is_final_load ) {
+        // A disabled rule or a level below 2 hides the free sections without
+        // destroying them : reactivation restores the choices
+        if ( this.is_free && ( !character_object.isFreeArchetypeRuleActive() || character_object.getLevel() < 2 ) ) {
+            return;
+        }
         let archetype_name  = this.getArchetypeName( character_object );
         let character_level = archetype_name ? character_object.getLevel() : 0;
         let target_levels   = [];
@@ -75,7 +92,7 @@ CHARACTER.ArchetypeHistory.prototype = {
         for ( let i = 0, _size_i = target_levels.length; i < _size_i; i++ ) {
             let entry = this.getContentByUUID( target_levels[ i ] );
             if ( !entry ) {
-                entry = this.add( new CHARACTER.ArchetypeLevelHistory( target_levels[ i ] ) );
+                entry = this.add( new CHARACTER.ArchetypeLevelHistory( target_levels[ i ], this.is_free ) );
             }
             entry.syncLine( archetype_name, is_final_load );
             entry.updateLineOptions( this.getTakenValuesForEntry( entry.getUUID() ) );
@@ -109,10 +126,11 @@ CHARACTER.ArchetypeHistory.prototype = {
     },
     //********************************************  SAVE   **************************************************//
     getDataToSave: function () {
-        let to_return                    = {};
-        to_return[ "archetype_history" ] = [];
+        let to_return = {};
+        let save_key  = this.getUUID();
+        to_return[ save_key ] = [];
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
-            to_return[ "archetype_history" ].push( this.getContent( i ).getDataToSave() );
+            to_return[ save_key ].push( this.getContent( i ).getDataToSave() );
         }
         return to_return;
     },
@@ -124,7 +142,7 @@ CHARACTER.ArchetypeHistory.prototype = {
         for ( let i = 0, _size_i = data.length; i < _size_i; i++ ) {
             let current = this.getContentByUUID( data[ i ][ "level_name" ] );
             if ( !current ) {
-                current = this.add( new CHARACTER.ArchetypeLevelHistory( data[ i ][ "level_name" ] ) );
+                current = this.add( new CHARACTER.ArchetypeLevelHistory( data[ i ][ "level_name" ], this.is_free ) );
             }
             current.updateData( data[ i ] );
         }

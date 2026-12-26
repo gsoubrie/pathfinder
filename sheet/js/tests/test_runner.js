@@ -366,6 +366,15 @@ TEST.RESET.sheet                            = function ( character_uuid ) {
     // ferait planter le init() du reset (loadDataByUUID eval un save
     // inexistant) : le reset repart d'une URL propre, sans paramètre
     history.replaceState( null, "", location.pathname );
+    // Auto-save loot : un timer en attente ne doit pas tirer pendant une
+    // suite suivante (push fantôme dans le stub courant, toast parasite)
+    if ( CONTROLLER.Character && CONTROLLER.Character._loot_auto_save_timer ) {
+        clearTimeout( CONTROLLER.Character._loot_auto_save_timer );
+        CONTROLLER.Character._loot_auto_save_timer = null;
+    }
+    if ( CONTROLLER.Character && CONTROLLER.Character._hideAutoSaveCountdown ) {
+        CONTROLLER.Character._hideAutoSaveCountdown();
+    }
     let _empty                             = function ( dom_element ) {
         while ( dom_element && dom_element.firstChild ) {
             dom_element.removeChild( dom_element.firstChild );

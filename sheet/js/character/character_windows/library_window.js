@@ -9,6 +9,7 @@ CHARACTER.LibraryWindow = function ( parent_name ) {
     this.search_filters         = [];
     this.search_title_only      = false;
     this.owned_only             = false;
+    this.archetype_free_target  = false;
     this.spell_tradition_filter = LIBRARY.FILTER_ALL_KEY;
     this.spell_rank_filter      = LIBRARY.FILTER_ALL_KEY;
     this.stuff_price_filter     = LIBRARY.FILTER_ALL_KEY;
@@ -57,8 +58,10 @@ CHARACTER.LibraryWindow.prototype = {
             this.spell_rank_filter      = LIBRARY.FILTER_ALL_KEY;
             this.stuff_price_filter     = LIBRARY.FILTER_ALL_KEY;
             this.stuff_sort             = LIBRARY.STUFF_SORT_DEFAULT;
-            CHARACTER.LibraryWindow.pending_subject_key = null;
-            CHARACTER.LibraryWindow.pending_filters      = null;
+            this.archetype_free_target  = !!CHARACTER.LibraryWindow.pending_archetype_free;
+            CHARACTER.LibraryWindow.pending_subject_key    = null;
+            CHARACTER.LibraryWindow.pending_filters        = null;
+            CHARACTER.LibraryWindow.pending_archetype_free = null;
         }
         SERVICE.DOM.empty( this.content_dom_element_target );
         this._buildSubjectChips( this.content_dom_element_target );
@@ -1061,6 +1064,9 @@ CHARACTER.LibraryWindow.prototype = {
             if ( !entry || !entry.name ) {
                 continue;
             }
+            if ( this.archetype_free_target && character_object && entry.name === character_object.getArchetype().getValue() ) {
+                continue;
+            }
             let search_text = this._cardDescription( entry.name, entry.description ) + " " + ARCHETYPES.getFeatsSearchText( entry.name );
             if ( !this._matchesSearchFilters( entry.name, entry.traits, search_text, "", "" ) ) {
                 continue;
@@ -1081,16 +1087,19 @@ CHARACTER.LibraryWindow.prototype = {
     // click empties it, the Aucun of the old popup), the sheet lands on
     // the Progression of its sections (user decision)
     _buildArchetypeCard: function ( parent, entry, character_object ) {
-        let owned       = character_object && character_object.getArchetypeHistory().getArchetypeName( character_object ) === entry.name;
+        let free_target = this.archetype_free_target;
+        let owned       = character_object && ( free_target ? character_object.getFreeArchetypeName() === entry.name : character_object.getArchetypeHistory().getArchetypeName( character_object ) === entry.name );
+        let event_name  = free_target ? "event__free_archetype__select" : "event__archetype__select";
+        let destination = free_target ? CHARACTER.AdjustmentsWindow.NAME : CHARACTER.LevelUpWindow.NAME;
         let card_data   = {
             "name"       : entry.name,
             "tags"       : [],
             "description": entry.description,
             "add"        : {
                 class       : "library-card-add",
-                title       : owned ? "Retirer l'archétype" : "Choisir l'archétype",
+                title       : owned ? ( free_target ? "Retirer l'archétype gratuit" : "Retirer l'archétype" ) : ( free_target ? "Choisir l'archétype gratuit" : "Choisir l'archétype" ),
                 "data-value": entry.name,
-                onclick     : "MANAGER.EventManagerV2.doActionAfter(event,'event__archetype__select',{'param__archetype__name':this.getAttribute('data-value')});CHARACTER.LibraryWindow.goToSheet('" + CHARACTER.LevelUpWindow.NAME + "')"
+                onclick     : "MANAGER.EventManagerV2.doActionAfter(event,'" + event_name + "',{'param__archetype__name':this.getAttribute('data-value')});CHARACTER.LibraryWindow.goToSheet('" + destination + "')"
             }
         };
         if ( entry.traits && entry.traits.length ) {
@@ -1099,7 +1108,7 @@ CHARACTER.LibraryWindow.prototype = {
             }
         }
         if ( owned ) {
-            card_data[ "tags" ].push( { "label": "Mon archétype", "css": "library-tag--archetype-name" } );
+            card_data[ "tags" ].push( { "label": free_target ? "Mon archétype gratuit" : "Mon archétype", "css": "library-tag--archetype-name" } );
         }
         let card = this._buildCard( parent, card_data );
         this._buildArchetypeFeatsLines( card, entry );
@@ -1515,21 +1524,23 @@ CHARACTER.LibraryWindow.goToSheet = function ( window_name ) {
     MANAGER.EventManagerV2.clickOnWindowNavigation( { target: tab_dom, button: 0, stopPropagation: function () {} }, params );
 };
 
-CHARACTER.LibraryWindow.pending_subject_key = null;
-CHARACTER.LibraryWindow.pending_filters     = null;
+CHARACTER.LibraryWindow.pending_subject_key    = null;
+CHARACTER.LibraryWindow.pending_filters        = null;
+CHARACTER.LibraryWindow.pending_archetype_free = null;
 
 // The Général Archétype field lands the sheet HERE : subject Archétypes,
 // the posed filter rides the current value — empty when unset, the name of
 // the archeype otherwise (user decision). The pending applies ONCE (the
 // computeContent of the navigation consumes it), the visits afterwards
 // keep the state the user left
-CHARACTER.LibraryWindow.goToArchetypesSubject = function ( character_object ) {
+CHARACTER.LibraryWindow.goToArchetypesSubject = function ( character_object, free_target ) {
     if ( !character_object ) {
         return;
     }
-    let archetype_name = character_object.getArchetypeHistory().getArchetypeName( character_object );
-    CHARACTER.LibraryWindow.pending_subject_key = "archetypes";
-    CHARACTER.LibraryWindow.pending_filters     = archetype_name ? [ archetype_name ] : [];
+    let archetype_name = free_target ? character_object.getFreeArchetypeName() : character_object.getArchetypeHistory().getArchetypeName( character_object );
+    CHARACTER.LibraryWindow.pending_subject_key    = "archetypes";
+    CHARACTER.LibraryWindow.pending_filters        = archetype_name ? [ archetype_name ] : [];
+    CHARACTER.LibraryWindow.pending_archetype_free = !!free_target;
     CHARACTER.LibraryWindow.goToSheet( CHARACTER.LibraryWindow.NAME );
 };
 

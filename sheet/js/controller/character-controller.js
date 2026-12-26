@@ -340,6 +340,12 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__archetype__select":
 
+            case "event__free_archetype__toggle_rule":
+
+            case "event__dream_mode__toggle":
+
+            case "event__free_archetype__select":
+
             case "event__historic__select":
 
             // The body slot and the current HP land on the character
@@ -500,7 +506,6 @@ CONTROLLER.Character = (function ( self ) {
             case "event__coins__commit_operation":
 
             case "event__stuff__identify_pick":
-            case "event__stuff__identify_roll":
 
                 this.edition_popup.doActionAfter( event_name, params );
 
@@ -518,6 +523,20 @@ CONTROLLER.Character = (function ( self ) {
                 }
                 this.edition_popup = new CHARACTER.SavePopup();
                 self._refreshShareData();
+
+                break;
+
+            // Clic sur le compte à rebours de la barre : sauvegarde
+            // immédiate, le timer en attente est annulé
+            case "event__loot_auto_save__now":
+
+                if ( !self._loot_auto_save_timer ) {
+                    break;
+                }
+                clearTimeout( self._loot_auto_save_timer );
+                self._loot_auto_save_timer = null;
+                self._hideAutoSaveCountdown();
+                self._pushLootAutoSave();
 
                 break;
 
@@ -768,6 +787,12 @@ CONTROLLER.Character = (function ( self ) {
 
                 break;
 
+            case "event__free_archetype__goto_library":
+
+                CHARACTER.LibraryWindow.goToArchetypesSubject( self.current_character, true );
+
+                break;
+
             // Same contract for the Historique field of the Général
 
             case "event__historic__goto_library":
@@ -828,12 +853,8 @@ CONTROLLER.Character = (function ( self ) {
                 _button.setAttribute( "title", pushed ? "Sauvegardé sur Firestore" : "Firestore injoignable — export fichier local" );
             }
             // Création Firestore (feuille ouverte sans ?id=, uuid généré au
-            // boot) : l'URL gagne ?id=<uuid> pour qu'un rechargement retombe
-            // sur ce personnage au lieu d'une feuille vide neuve
-            let _created = !!( pushed && pushed.created );
-            if ( _created && !new URLSearchParams( location.search ).get( "id" ) ) {
-                history.replaceState( null, "", location.pathname + "?id=" + uuid );
-            }
+            // boot) : l'URL gagne ?id=<uuid> (factorisé, réutilisé par l'auto-save)
+            let _created = self._poseUrlIdIfCreated( pushed, uuid );
             if ( save_mode === "json" ) {
                 let _json_name = file_name || CHARACTER.SavePopup.getDefaultJsonFileName( self.current_character );
                 if ( _json_name.slice( -5 ).toLowerCase() !== ".json" ) {
@@ -853,6 +874,101 @@ CONTROLLER.Character = (function ( self ) {
 
         return to_return;
 
+    };
+
+    // Création Firestore (feuille ouverte sans ?id=, uuid généré au boot) :
+    // l'URL gagne ?id=<uuid> pour qu'un rechargement retombe sur ce
+    // personnage au lieu d'une feuille vide neuve. Retourne created.
+    self._poseUrlIdIfCreated = function ( pushed, uuid ) {
+        let _created = !!( pushed && pushed.created );
+        if ( _created && !new URLSearchParams( location.search ).get( "id" ) ) {
+            history.replaceState( null, "", location.pathname + "?id=" + uuid );
+        }
+        return _created;
+    };
+
+    // Auto-save après une récupération de loot (décision utilisateur
+    // 2026-12-25) : push Firestore SEUL, 1 minute après la DERNIÈRE prise
+    // (chaque prise repousse le compte à rebours — debounce). Jamais de
+    // popup de login (pushSilent), jamais d'export fichier, rien si
+    // Firestore non configuré ou en lecture seule. Le personnage appelle
+    // scheduleLootAutoSave() sur une prise réussie ; le délai est une
+    // constante que les tests peuvent raccourcir. Le compte à rebours
+    // visible dans la barre décompte jusqu'au push, un clic dessus
+    // sauvegarde immédiatement (décision utilisateur 2026-12-25).
+    self.LOOT_AUTO_SAVE_DELAY_MS         = 60000;
+    self._loot_auto_save_timer           = null;
+    self._loot_auto_save_countdown_timer = null;
+    self._loot_auto_save_deadline        = 0;
+    self.scheduleLootAutoSave            = function () {
+        if ( self.remote_access === "readonly" || !REMOTE.Save.isConfigured() ) {
+            return;
+        }
+        if ( self._loot_auto_save_timer ) {
+            clearTimeout( self._loot_auto_save_timer );
+        }
+        self._loot_auto_save_timer = setTimeout( function () {
+            self._loot_auto_save_timer = null;
+            self._hideAutoSaveCountdown();
+            self._pushLootAutoSave();
+        }, self.LOOT_AUTO_SAVE_DELAY_MS );
+        self._showAutoSaveCountdown();
+    };
+
+    // Le push lui-même, partagé par le timer et le clic sur le compte à
+    // rebours
+    self._pushLootAutoSave = function () {
+        let _character = self.current_character;
+        if ( !_character ) {
+            return;
+        }
+        let _uuid = _character.getUUID();
+        REMOTE.Save.pushSilent( _uuid, _character.getDataToSave(), _character.getNameObject().getValue() || _uuid ).then( function ( pushed ) {
+            if ( !pushed || !pushed.ok ) {
+                return;
+            }
+            self._poseUrlIdIfCreated( pushed, _uuid );
+            self._showSaveToast( "Sauvegardé (auto)" );
+        } );
+    };
+
+    self._autoSaveCountdownDom = function () {
+        let _container = document.querySelector( ".character-sheet-windows" );
+        return _container ? _container.querySelector( ".autosave-countdown" ) : null;
+    };
+
+    self._showAutoSaveCountdown = function () {
+        let _dom = self._autoSaveCountdownDom();
+        if ( !_dom ) {
+            return;
+        }
+        self._loot_auto_save_deadline = Date.now() + self.LOOT_AUTO_SAVE_DELAY_MS;
+        SERVICE.DOM.setDataSet( _dom, "visible", 1 );
+        self._updateAutoSaveCountdown();
+        if ( self._loot_auto_save_countdown_timer ) {
+            clearInterval( self._loot_auto_save_countdown_timer );
+        }
+        self._loot_auto_save_countdown_timer = setInterval( self._updateAutoSaveCountdown, 1000 );
+    };
+
+    self._updateAutoSaveCountdown = function () {
+        let _dom = self._autoSaveCountdownDom();
+        if ( !_dom ) {
+            return;
+        }
+        let _remaining = Math.max( 0, Math.ceil( ( self._loot_auto_save_deadline - Date.now() ) / 1000 ) );
+        _dom.textContent = "⏳ " + _remaining + " s";
+    };
+
+    self._hideAutoSaveCountdown = function () {
+        if ( self._loot_auto_save_countdown_timer ) {
+            clearInterval( self._loot_auto_save_countdown_timer );
+            self._loot_auto_save_countdown_timer = null;
+        }
+        let _dom = self._autoSaveCountdownDom();
+        if ( _dom ) {
+            SERVICE.DOM.setDataSet( _dom, "visible", 0 );
+        }
     };
 
     // Petit toast ancré sous la barre d'onglets (sous le 💾) : un seul élément

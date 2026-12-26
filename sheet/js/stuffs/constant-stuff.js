@@ -619,6 +619,27 @@ STUFFS.mundaneNameOf = function ( name ) {
     return base;
 };
 
+// The rune/bonus parts of a name that a display shows for a stuff : ALL of
+// them once identified, only the REVEALED ones while unidentified (plus a
+// « … » chip while some stay hidden, and nothing at all when nothing is
+// revealed) — the card and the edit popup share this rule so no surface
+// leaks the hidden runes
+STUFFS.displayedRuneParts = function ( stuff, name_parts ) {
+    let all = name_parts.bonuses || [];
+    if ( !stuff.isUnidentified() ) {
+        return all;
+    }
+    let revealed = stuff.revealed_parts || [];
+    let parts    = all.filter( function ( p ) { return revealed.indexOf( p ) !== -1; } );
+    if ( !parts.length && revealed.indexOf( name_parts.item ) === -1 ) {
+        return [];
+    }
+    if ( all.some( function ( p ) { return revealed.indexOf( p ) === -1; } ) ) {
+        parts = parts.concat( [ "…" ] );
+    }
+    return parts;
+};
+
 STUFFS.getByName = function ( name ) {
     // Exact name first, then the base name without a trailing " (…)" : the
     // loot/admin names compose a rune suffix ("Dague (Puissance d'arme +1)")

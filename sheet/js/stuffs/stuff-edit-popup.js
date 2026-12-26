@@ -105,26 +105,31 @@ CHARACTER.StuffEditPopup.prototype = {
         let entry    = CONTROLLER.Character.current_character.getStuffs().getStuffByAddress( this.kind, this.value, this.serial );
 
         // The name stays read-only : it is the identity of the entry, the
-        // dataset scrapes its own
+        // dataset scrapes its own. An UNIDENTIFIED item shows its mundane
+        // type only (same rule as the card : entry.getCardName)
         let name_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-row" } ), body );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-label" }, "Objet" ), name_row );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-edit-popup-name" }, this.value ), name_row );
+        let display_name = entry && entry.isUnidentified() ? entry.getCardName() : this.value;
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-edit-popup-name" }, display_name ), name_row );
 
         // The runes of a rune-composed name, as chips in the configuration
         // (read-only : the name is the identity of the entry) — same chips as
-        // the card, each rune chip opens the rune's item popup
+        // the card : an unidentified item shows only its revealed parts (rule
+        // shared : STUFFS.displayedRuneParts)
         let name_runes = STUFFS.splitRunesOf( this.value );
-        if ( name_runes.bonuses.length ) {
+        let rune_parts = entry ? STUFFS.displayedRuneParts( entry, name_runes ) : name_runes.bonuses;
+        if ( rune_parts.length ) {
             let runes_row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-row stuffs-edit-popup-runes" } ), body );
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-form-popup-label" }, "Runes" ), runes_row );
             let runes_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-runes" } ), runes_row );
-            for ( let r = 0, _size_r = name_runes.bonuses.length; r < _size_r; r++ ) {
-                let rune_part = name_runes.bonuses[ r ];
-                let is_rune   = STUFFS.isRuneLabel( rune_part );
-                let attrs     = {
-                    class      : "stuffs-entry-rune" + ( is_rune ? "" : " stuffs-entry-rune--free" ),
+            for ( let r = 0, _size_r = rune_parts.length; r < _size_r; r++ ) {
+                let rune_part   = rune_parts[ r ];
+                let is_rune     = STUFFS.isRuneLabel( rune_part );
+                let is_ellipsis = rune_part === "…";
+                let attrs       = {
+                    class      : "stuffs-entry-rune" + ( is_rune ? "" : ( is_ellipsis ? " stuffs-entry-rune--hidden" : " stuffs-entry-rune--free" ) ),
                     "data-value": rune_part,
-                    title      : is_rune ? "Informations sur cette rune" : "Bonus libre (hors dataset)"
+                    title      : is_ellipsis ? "Runes non encore révélées" : ( is_rune ? "Informations sur cette rune" : "Bonus libre (hors dataset)" )
                 };
                 if ( is_rune ) {
                     attrs[ "data-rune" ] = rune_part + " (rune)";

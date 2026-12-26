@@ -32,20 +32,21 @@ CHARACTER.Stuffs.prototype = {
                     return;
                 }
                 this.addStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__location" ], params[ "param__stuff__comment" ], params[ "param__stuff__place" ], params[ "param__stuff__unidentified" ] );
-                this._addJournalEntry( "add", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Ajout : " + params[ "param__stuff__value" ] + " → " + STUFF.getLocationData( add_location ).label );
+                this._addJournalEntry( "add", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Ajout : " + this._journalName( params[ "param__stuff__value" ], !!params[ "param__stuff__unidentified" ] ) + " → " + STUFF.getLocationData( add_location ).label );
                 return;
             }
             case "event__stuff__remove": {
                 // A gift (« Donner à… ») rides the same remove with the
                 // recipient name on the plat : it journals as a « Don »
                 let to_name = params[ "param__stuff__to_name" ] || "";
+                let removed_stuff = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
+                let journal_name  = this._journalName( params[ "param__stuff__value" ], removed_stuff ? removed_stuff.isUnidentified() : false );
                 if ( to_name ) {
-                    this._addJournalEntry( "transfer", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Donné à " + to_name + " : " + params[ "param__stuff__value" ] );
+                    this._addJournalEntry( "transfer", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Donné à " + to_name + " : " + journal_name );
                 }
                 else {
-                    this._addJournalEntry( "remove", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Retrait : " + params[ "param__stuff__value" ] );
+                    this._addJournalEntry( "remove", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Retrait : " + journal_name );
                 }
-                let removed_stuff = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( removed_stuff ) {
                     if ( removed_stuff.value === STUFF.BELT_ITEM_NAME ) {
                         this._returnBeltContent();
@@ -75,7 +76,7 @@ CHARACTER.Stuffs.prototype = {
                     return;
                 }
                 this.equipStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
-                this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Équipé : " + params[ "param__stuff__value" ] );
+                this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Équipé : " + this._journalName( params[ "param__stuff__value" ], equip_entry ? equip_entry.isUnidentified() : false ) );
                 return;
             }
             case "event__stuff__set_location":
@@ -87,6 +88,7 @@ CHARACTER.Stuffs.prototype = {
             case "event__stuff__edit_current_hp": {
                 let entry = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
                 if ( entry ) {
+                    let journal_name = this._journalName( entry.value, entry.isUnidentified() );
                     if ( event_name === "event__stuff__set_location" ) {
                         // Dream world rule : a non-magic item of the vestibule
                         // stays there (converted to coins at the end of the
@@ -106,41 +108,41 @@ CHARACTER.Stuffs.prototype = {
                         if ( params[ "param__stuff__location" ] === "equipped" ) {
                             this._resolveEquipConflicts( entry );
                         }
-                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Déplacé : " + params[ "param__stuff__value" ] + " → " + STUFF.getLocationData( params[ "param__stuff__location" ] ).label );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Déplacé : " + journal_name + " → " + STUFF.getLocationData( params[ "param__stuff__location" ] ).label );
                     }
                     else if ( event_name === "event__stuff__edit_place" ) {
                         entry.setData( "place", params[ "param__stuff__place" ] );
-                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Lieu : " + params[ "param__stuff__value" ] + " — " + ( params[ "param__stuff__place" ] || "(vide)" ) );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Lieu : " + journal_name + " — " + ( params[ "param__stuff__place" ] || "(vide)" ) );
                     }
                     else if ( event_name === "event__stuff__edit_comment" ) {
                         entry.setData( "comment", params[ "param__stuff__comment" ] );
-                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Commentaire : " + params[ "param__stuff__value" ] + ( params[ "param__stuff__comment" ] ? " — « " + params[ "param__stuff__comment" ] + " »" : " — vidé" ) );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Commentaire : " + journal_name + ( params[ "param__stuff__comment" ] ? " — « " + params[ "param__stuff__comment" ] + " »" : " — vidé" ) );
                     }
                     else if ( event_name === "event__stuff__edit_characteristics" ) {
                         entry.setData( "characteristics", params[ "param__stuff__characteristics" ] );
-                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Caractéristiques modifiées : " + params[ "param__stuff__value" ] );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Caractéristiques modifiées : " + journal_name );
                     }
                     else if ( event_name === "event__stuff__set_slot" ) {
                         entry.setSlot( params[ "param__stuff__slot" ] );
                         this._resolveEquipConflicts( entry );
                         let slot_data = STUFF.getSlotData( params[ "param__stuff__slot" ] );
-                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Emplacement : " + params[ "param__stuff__value" ] + " — " + ( slot_data ? slot_data.label : params[ "param__stuff__slot" ] ) );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Emplacement : " + journal_name + " — " + ( slot_data ? slot_data.label : params[ "param__stuff__slot" ] ) );
                     }
                     else if ( event_name === "event__stuff__edit_current_hp" ) {
                         // The −/+ buttons of the Combat schema send a
                         // delta, the edit popup sends an absolute value
                         if ( params[ "param__delta" ] !== undefined ) {
                             entry.setCurrentHp( entry.getCurrentHp() + parseInt( params[ "param__delta" ], 10 ) );
-                            this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "PV : " + params[ "param__stuff__value" ] + " (" + ( parseInt( params[ "param__delta" ], 10 ) >= 0 ? "+" : "" ) + parseInt( params[ "param__delta" ], 10 ) + ")" );
+                            this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "PV : " + journal_name + " (" + ( parseInt( params[ "param__delta" ], 10 ) >= 0 ? "+" : "" ) + parseInt( params[ "param__delta" ], 10 ) + ")" );
                         }
                         else {
                             entry.setCurrentHp( params[ "param__stuff__current_hp" ] );
-                            this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "PV : " + params[ "param__stuff__value" ] + " → " + entry.getCurrentHp() );
+                            this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "PV : " + journal_name + " → " + entry.getCurrentHp() );
                         }
                     }
                     else {
                         entry.setData( "quantity", params[ "param__stuff__quantity" ] );
-                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Quantité : " + params[ "param__stuff__value" ] + " × " + entry.quantity );
+                        this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Quantité : " + journal_name + " × " + entry.quantity );
                     }
                 }
                 return;
@@ -171,6 +173,14 @@ CHARACTER.Stuffs.prototype = {
                 return;
             }
         }
+    },
+    // The name a journal line shows for a stuff : an UNIDENTIFIED item keeps
+    // its mundane type only (« Pierre d'éternité (…) » -> « Pierre »), same
+    // rule as the card and the loot line — the real name stays hidden until
+    // the GM reveals it. The stored « value » key keeps the full name (data,
+    // not display)
+    _journalName: function ( value, is_unidentified ) {
+        return is_unidentified ? STUFFS.mundaneNameOf( value ) : value;
     },
     // Appends one line to the equipment journal : the inventory entries are
     // saved data, the journal only records the gesture (never replayed)
@@ -244,7 +254,7 @@ CHARACTER.Stuffs.prototype = {
             }
             return true;
         }
-        let stackable = this._findStackable( kind, value, unidentified );
+        let stackable = this._findStackable( kind, value, unidentified, location );
         let target    = stackable ? stackable.location : location;
         return this._canEnterLocation( value, quantity || 1, target, false );
     },
@@ -333,13 +343,18 @@ CHARACTER.Stuffs.prototype = {
     // The stackable entry of a kind+value (light item holding a quantity).
     // When « unidentified » is given, only an entry in the SAME identification
     // state matches : an unidentified arrival never merges into an identified
-    // pile (the « À identifier » flag would be lost) and vice versa
-    _findStackable: function ( kind, value, unidentified ) {
+    // pile (the « À identifier » flag would be lost) and vice versa. The
+    // dream world and the real world never share a stack, whatever the
+    // destination of the arrival
+    _findStackable: function ( kind, value, unidentified, location ) {
         let base = kind + "__" + value;
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
             let entry = this.getContent( i );
             let uuid  = entry.getUUID();
             if ( ( uuid === base || uuid.indexOf( base + "__" ) === 0 ) && entry.hasQuantity() ) {
+                if ( ( entry.location === STUFF.DREAM_LOCATION ) !== ( location === STUFF.DREAM_LOCATION ) ) {
+                    continue;
+                }
                 if ( unidentified !== undefined && entry.isUnidentified() !== !!unidentified ) {
                     continue;
                 }
@@ -441,7 +456,7 @@ CHARACTER.Stuffs.prototype = {
         // A stackable consumable counts one more unit on its entry — the
         // entry keeps its location, stacking does not move it. Only a pile
         // in the SAME identification state absorbs the arrival
-        let stackable = this._findStackable( kind, value, !!unidentified );
+        let stackable = this._findStackable( kind, value, !!unidentified, location );
         if ( stackable && stackable.isConsumable() ) {
             stackable.setData( "quantity", stackable.quantity + 1 );
             return;
@@ -468,16 +483,17 @@ CHARACTER.Stuffs.prototype = {
         if ( !this._canAddStuff( kind, value, target_location, parsed, !!unidentified ) ) {
             return;
         }
-        this._addJournalEntry( "loot", kind, value, "Fouille : " + parsed + "× " + value + ( comment ? " (" + comment + ")" : "" ) + ( target_location !== STUFF.DEFAULT_LOCATION ? " → " + STUFF.getLocationData( target_location ).label : "" ) );
+        this._addJournalEntry( "loot", kind, value, "Fouille : " + parsed + "× " + this._journalName( value, !!unidentified ) + ( comment ? " (" + comment + ")" : "" ) + ( target_location !== STUFF.DEFAULT_LOCATION ? " → " + STUFF.getLocationData( target_location ).label : "" ) );
         // A light (bulk < 1), non-equipped item stacks its whole quantity
         // on a single entry ; anything else lands as N DISTINCT entries,
         // one per unit, each quantity 1 (retour utilisateur 2026-12-16)
         if ( STUFFS.hasQuantity( value, target_location ) ) {
-            let existing = this._findStackable( kind, value, !!unidentified );
+            let existing = this._findStackable( kind, value, !!unidentified, target_location );
             if ( existing ) {
                 existing.setData( "quantity", existing.quantity + parsed );
-                // la provenance suit la pile si elle n'a pas encore de commentaire
-                if ( comment && !existing.comment ) {
+                // La provenance de la DERNIÈRE prise remplace celle de la pile :
+                // le nom joueur courant ne doit pas rester figé sur un ancien lot
+                if ( comment && existing.comment !== comment ) {
                     existing.setData( "comment", comment );
                 }
                 return;
@@ -552,7 +568,7 @@ CHARACTER.Stuffs.prototype = {
         let target_location = STUFF.getLocationData( location ) ? location : STUFF.DEFAULT_LOCATION;
         // A whole object received as a loot line (« Don de <donneur> » pris
         // dans les Notifications) : journaled as a pickup too
-        this._addJournalEntry( "loot", stuff_data.kind, stuff_data.value, "Reçu : " + stuff_data.value + ( provenance ? " (" + provenance + ")" : "" ) + ( target_location !== STUFF.DEFAULT_LOCATION ? " → " + STUFF.getLocationData( target_location ).label : "" ) );
+        this._addJournalEntry( "loot", stuff_data.kind, stuff_data.value, "Reçu : " + this._journalName( stuff_data.value, !!stuff_data.unidentified ) + ( provenance ? " (" + provenance + ")" : "" ) + ( target_location !== STUFF.DEFAULT_LOCATION ? " → " + STUFF.getLocationData( target_location ).label : "" ) );
         let added = this.add( new CHARACTER.Stuff(
             stuff_data.kind,
             stuff_data.value,

@@ -59,8 +59,12 @@ CHARACTER.LevelUpWindow.prototype = {
                 break;
             case "event__level_up__take_level":
             case "event__level_up__remove_level":
-            case "event__level_up__select_boost_rule":
                 CONTROLLER.Character.current_character.doActionAfter( event_name, params );
+                SERVICE.DOM.empty( this.content_dom_element_target );
+                this._buildContent( CONTROLLER.Character.current_character );
+                break;
+            case "event__boost_rule__changed":
+            case "event__free_archetype__changed":
                 SERVICE.DOM.empty( this.content_dom_element_target );
                 this._buildContent( CONTROLLER.Character.current_character );
                 break;
@@ -114,6 +118,9 @@ CHARACTER.LevelUpWindow.prototype = {
 
     _wireHistoryCounters: function ( character_object ) {
         let histories = [ character_object.getLevelHistory(), character_object.getAncestryHistory(), character_object.getArchetypeHistory(), character_object.getHistoricHistory() ];
+        if ( character_object.hasFreeArchetypeProgression() ) {
+            histories.push( character_object.getFreeArchetypeHistory() );
+        }
         for ( let h = 0, _size_h = histories.length; h < _size_h; h++ ) {
             let history = histories[ h ];
             for ( let e = 0, _size_e = history.getSize(); e < _size_e; e++ ) {
@@ -123,13 +130,15 @@ CHARACTER.LevelUpWindow.prototype = {
     },
 
     _buildContent: function ( character_object ) {
-        var history           = character_object.getLevelHistory();
-        var ancestry_history  = character_object.getAncestryHistory();
-        var archetype_history = character_object.getArchetypeHistory();
-        var historic_history  = character_object.getHistoricHistory();
-        var race_name         = character_object.getRace().getValue();
-        var archetype_name    = archetype_history.getArchetypeName( character_object );
-        var historic_name     = character_object.getHistoric().getValue();
+        var history                = character_object.getLevelHistory();
+        var ancestry_history       = character_object.getAncestryHistory();
+        var archetype_history      = character_object.getArchetypeHistory();
+        var free_archetype_history = character_object.getFreeArchetypeHistory();
+        var historic_history       = character_object.getHistoricHistory();
+        var race_name              = character_object.getRace().getValue();
+        var archetype_name         = archetype_history.getArchetypeName( character_object );
+        var free_archetype_name    = free_archetype_history.getArchetypeName( character_object );
+        var historic_name          = character_object.getHistoric().getValue();
         this._selected_class = this._selected_class || character_object.getClasses().getHighestClassName();
 
         // En tête : les caractéristiques
@@ -151,13 +160,16 @@ CHARACTER.LevelUpWindow.prototype = {
         // choisit avant la classe), la section d'historique APRÈS
         // l'ascendance et AVANT la classe (ordre de création PF2 :
         // ascendance, historique, classe), les sections d'archétype APRÈS
-        // (ses dons se prennent sur la progression de classe). Sans section
+        // (principal puis gratuit, leurs dons se prennent sur la progression
+        // de classe). Sans section
         // de classe (ascendance posee, aucune classe), les sections
         // d'ascendance et d'historique se rendent seules
-        var ancestry_index  = 0;
-        var archetype_index = 0;
-        var historic_entry  = historic_history.getContentByUUID( "1" );
-        var historic_built  = false;
+        var ancestry_index       = 0;
+        var archetype_index      = 0;
+        var free_archetype_index = 0;
+        var historic_entry       = historic_history.getContentByUUID( "1" );
+        var historic_built       = false;
+        free_archetype_history.clearLineCounters();
         for ( var h = 0, _size_h = history.getSize(); h < _size_h; h++ ) {
             var entry = history.getContent( h );
             while ( ancestry_index < ancestry_history.getSize()
@@ -177,8 +189,13 @@ CHARACTER.LevelUpWindow.prototype = {
             SERVICE.DOM.addElementTo( entry.getDomElement(), this.content_dom_element_target );
             while ( archetype_index < archetype_history.getSize()
                     && parseInt( archetype_history.getContent( archetype_index ).getUUID(), 10 ) <= parseInt( entry.getUUID(), 10 ) ) {
-                this._buildArchetypeSection( character_object, archetype_history.getContent( archetype_index ), archetype_name );
+                this._buildArchetypeSection( archetype_history.getContent( archetype_index ), archetype_name, archetype_history );
                 archetype_index++;
+            }
+            while ( free_archetype_name && free_archetype_index < free_archetype_history.getSize()
+                    && parseInt( free_archetype_history.getContent( free_archetype_index ).getUUID(), 10 ) <= parseInt( entry.getUUID(), 10 ) ) {
+                this._buildArchetypeSection( free_archetype_history.getContent( free_archetype_index ), free_archetype_name, free_archetype_history );
+                free_archetype_index++;
             }
         }
         for ( ; ancestry_index < ancestry_history.getSize(); ancestry_index++ ) {
@@ -188,7 +205,11 @@ CHARACTER.LevelUpWindow.prototype = {
             this._buildHistoricSection( historic_entry, historic_name );
         }
         for ( ; archetype_index < archetype_history.getSize(); archetype_index++ ) {
-            this._buildArchetypeSection( character_object, archetype_history.getContent( archetype_index ), archetype_name );
+            this._buildArchetypeSection( archetype_history.getContent( archetype_index ), archetype_name, archetype_history );
+        }
+        while ( free_archetype_name && free_archetype_index < free_archetype_history.getSize() ) {
+            this._buildArchetypeSection( free_archetype_history.getContent( free_archetype_index ), free_archetype_name, free_archetype_history );
+            free_archetype_index++;
         }
     },
 
@@ -211,9 +232,9 @@ CHARACTER.LevelUpWindow.prototype = {
         SERVICE.DOM.addElementTo( ancestry_entry.getDomElement(), this.content_dom_element_target );
     },
 
-    _buildArchetypeSection: function ( character_object, archetype_entry, archetype_name ) {
+    _buildArchetypeSection: function ( archetype_entry, archetype_name, archetype_history ) {
         archetype_entry.setLinesCountersParent( this );
-        archetype_entry.computeHtml( archetype_name, character_object.getArchetypeHistory().getTakenValuesForEntry( archetype_entry.getUUID() ) );
+        archetype_entry.computeHtml( archetype_name, archetype_history.getTakenValuesForEntry( archetype_entry.getUUID() ) );
         SERVICE.DOM.addElementTo( archetype_entry.getDomElement(), this.content_dom_element_target );
     },
 
@@ -237,31 +258,9 @@ CHARACTER.LevelUpWindow.prototype = {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "level-up-life-total-value" }, "Points de vie : " + character_object.getHealth().getMaxHP() ), life_line );
         }
         this._buildClassSelector( character_object, bar );
-        if ( with_life ) {
-            this._buildBoostRuleToggle( character_object, bar );
-        }
         if ( bar.children.length > 0 ) {
             SERVICE.DOM.addElementTo( bar, this.content_dom_element_target );
         }
-    },
-
-    // Case à cocher de la règle des primes d'attribut des paliers
-    // (colonnes Niv5/10/15/20 de la grille) : standard (4 primes au palier
-    // 5, 10, 15, 20) ou alternative (1 prime à CHAQUE niveau du bloc :
-    // 2, 3, 4, 5, 7, 8, 9, 10, ...). Le choix vit sur le personnage (save
-    // "boost_rule") ; à la pose, les pools des colonnes se redistribuent
-    _buildBoostRuleToggle: function ( character_object, bar ) {
-        let label    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "label", {
-            class : "level-up-boost-rule",
-            title : "Règle alternative : une prime d'attribut à chaque niveau (2, 3, 4, 5, 7, 8, 9, 10, 12, ...) au lieu de 4 primes aux niveaux 5, 10, 15, 20. Dans un bloc de 5 niveaux, une caractéristique ne peut être primée qu'une fois."
-        } ), bar );
-        let checkbox = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
-            class   : "level-up-boost-rule-checkbox",
-            type    : "checkbox",
-            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__level_up__select_boost_rule',{'param__boost_rule': this.checked ? 'variant' : 'standard'})"
-        } ), label );
-        checkbox.checked = character_object.getBoostRule() === CHARACTERISTICS.BOOST_RULE.VARIANT;
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "level-up-boost-rule-label" }, "Primes d'attribut à chaque niveau (règle alternative)" ), label );
     },
 
     _buildClassSelector: function ( character_object, bar ) {

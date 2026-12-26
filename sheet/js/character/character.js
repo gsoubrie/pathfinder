@@ -14,6 +14,8 @@ CHARACTER.Current = function () {
     this.point_heroism     = HEROISM.start;
     this.race              = new RACES.Race();
     this.archetype         = new ARCHETYPES.Archetype();
+    this.free_rule         = false;
+    this.free_name         = "";
     this.historic          = new HISTORICS.Historic();
     this.health            = new CHARACTER.Health();
     this.class             = new CLASSES.CharacterClasses();
@@ -21,6 +23,7 @@ CHARACTER.Current = function () {
     this.levels_history    = new CHARACTER.LevelsHistory();
     this.ancestry_history  = new CHARACTER.AncestryHistory();
     this.archetype_history = new CHARACTER.ArchetypeHistory();
+    this.free_history      = new CHARACTER.ArchetypeHistory( true );
     this.historic_history  = new CHARACTER.HistoricHistory();
     this.adjustments       = new CHARACTER.Adjustments();
     this.effects           = new CHARACTER.Effects();
@@ -39,6 +42,7 @@ CHARACTER.Current = function () {
     // Niv5/10/15/20) : standard (4 primes aux niveaux 5/10/15/20) ou
     // alternative (1 prime à chaque niveau 2,3,4,5,7,8,9,10,...)
     this.boost_rule        = CHARACTERISTICS.BOOST_RULE.STANDARD;
+    this.dream_mode        = false;
     this.children          = new OBJECT.InterfaceContainer();
     this.children.add( this.player );
     this.children.add( this.name_object );
@@ -50,6 +54,7 @@ CHARACTER.Current = function () {
     this.children.add( this.levels_history );
     this.children.add( this.ancestry_history );
     this.children.add( this.archetype_history );
+    this.children.add( this.free_history );
     this.children.add( this.historic_history );
     this.children.add( this.adjustments );
     this.children.add( this.effects );
@@ -99,6 +104,7 @@ CHARACTER.Current.prototype = {
             this.levels_history.doActionAfter( "event__level_up__sync_lines", _final_params );
             this.ancestry_history.doActionAfter( "event__level_up__sync_lines", _final_params );
             this.archetype_history.doActionAfter( "event__level_up__sync_lines", _final_params );
+            this.free_history.doActionAfter( "event__level_up__sync_lines", _final_params );
             this.historic_history.doActionAfter( "event__level_up__sync_lines", _final_params );
             // Firestore ne preserve pas l'ordre des champs : si les
             // caracteristiques ont ete relues avant leur source (race, classe,
@@ -136,6 +142,7 @@ CHARACTER.Current.prototype = {
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                this.free_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
             case "event__level_up__take_level":
@@ -152,6 +159,7 @@ CHARACTER.Current.prototype = {
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                this.free_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 // Le niveau change : les jetons de primes du bloc correspondant
                 // suivent (règle standard ou alternative), et les ajustements
                 // filtrés par niveau aussi
@@ -190,6 +198,7 @@ CHARACTER.Current.prototype = {
                 this.levels_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.ancestry_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                this.free_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this._syncLevelBoostPools();
                 this.windows.doActionAfterContentChildren( "event__adjustments__changed", { "param__current_character__object": this } );
                 break;
@@ -204,21 +213,32 @@ CHARACTER.Current.prototype = {
                     this.windows.doActionAfterContentChildren( "event__adjustments__changed", { "param__current_character__object": this } );
                 }
                 break;
-            // La règle des primes de paliers (standard / alternative) change :
-            // on la pose, les pools Niv5/10/15/20 se redistribuent selon le
-            // niveau courant. PAS de broadcast aux fenêtres ici (l'événement
-            // vient de la fenêtre Progression, qui se re-rend elle-même —
-            // sinon boucle) : les phases des cellules suivent en place via
-            // le recompute des pools
             case "event__level_up__select_boost_rule":
                 this.setData( "boost_rule", params[ "param__boost_rule" ] );
                 this._syncLevelBoostPools();
+                this.windows.doActionAfterContentChildren( "event__boost_rule__changed", { "param__current_character__object": this } );
                 break;
+            case "event__free_archetype__toggle_rule":
+                this.setData( "free_archetype_rule", !!params[ "param__free_archetype__active" ] );
+                this.free_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                this.windows.doActionAfterContentChildren( "event__free_archetype__changed", { "param__current_character__object": this } );
+                break;
+            case "event__dream_mode__toggle": {
+                let _activate = !!params[ "param__dream_mode__active" ];
+                this.setData( "dream_mode", _activate );
+                if ( !_activate ) {
+                    let _result = this.endDream();
+                    this.windows.doActionAfterContentChildren( "event__stuff__end_dream", _result );
+                }
+                this.windows.doActionAfterContentChildren( "event__dream_mode__changed", { "param__current_character__object": this } );
+                break;
+            }
             case "event__level_up__toggle_skill":
             case "event__level_up__select_choice":
                 this.levels_history.doActionAfter( event_name, params );
                 this.ancestry_history.doActionAfter( event_name, params );
                 this.archetype_history.doActionAfter( event_name, params );
+                this.free_history.doActionAfter( event_name, params );
                 this.historic_history.doActionAfter( event_name, params );
                 // The validation may move the skill ranks: the feat options
                 // depend on them
@@ -244,6 +264,7 @@ CHARACTER.Current.prototype = {
                 this.levels_history.doActionAfter( event_name, params );
                 this.ancestry_history.doActionAfter( event_name, params );
                 this.archetype_history.doActionAfter( event_name, params );
+                this.free_history.doActionAfter( event_name, params );
                 this.historic_history.doActionAfter( event_name, params );
                 break;
             // The « + » of a library card poses the archetype of the
@@ -256,6 +277,13 @@ CHARACTER.Current.prototype = {
                 let _selected_archetype = params[ "param__archetype__name" ] === _current_value ? "" : params[ "param__archetype__name" ];
                 this.archetype.setValue( _selected_archetype );
                 this.archetype_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                break;
+            }
+            case "event__free_archetype__select": {
+                let _selected_archetype = params[ "param__archetype__name" ] === this.free_name ? "" : params[ "param__archetype__name" ];
+                this.setData( "free_archetype_name", _selected_archetype );
+                this.free_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
+                this.windows.doActionAfterContentChildren( "event__free_archetype__changed", { "param__current_character__object": this } );
                 break;
             }
             // The « + » of a library card poses the historic of the
@@ -395,6 +423,10 @@ CHARACTER.Current.prototype = {
                         params[ "param__loot__success" ] = "Pris : " + qty + "× " + ( line ? line.item : "" ) + LOOT.TO_BACKPACK;
                     }
                     self.windows.doActionAfterContentChildren( "event__loot__taken", params );
+                    // Auto-save 1 minute après la DERNIÈRE prise (décision
+                    // utilisateur 2026-12-25) : le contrôleur possède le
+                    // timer, le push silencieux et le toast
+                    CONTROLLER.Character.scheduleLootAutoSave();
                 };
                 if ( REMOTE.Save.isConfigured() ) {
                     let totals = LOOT.buildClaimsDoc( entry ).totals;
@@ -474,9 +506,8 @@ CHARACTER.Current.prototype = {
             }
             // « Identifier une magie » (PF2) : la popup a validé une compétence
             // (selon la tradition). Si le personnage est au moins qualifié
-            // (rang Q ou plus) dans cette compétence, la demande part
-            // au MJ avec tradition + compétence + rang + le TOTAL du jet saisi
-            // (le d20 n'est pas transmis) ; la révélation passe TOUJOURS par la
+            // (rang Q ou plus), la demande part au MJ avec tradition +
+            // compétence + rang, sans jet ; la révélation passe TOUJOURS par la
             // validation admin (identify_requests), même en owner
             case "event__stuff__identify_commit": {
                 let stuff = this.stuffs.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
@@ -484,11 +515,6 @@ CHARACTER.Current.prototype = {
                     return;
                 }
                 let info = this.getIdentifyInfo( params[ "param__tradition__key" ] );
-                // Le joueur a saisi le total de son jet : la demande part avec
-                // total + bonus (roll_d20 = null, le d20 reste secret côté joueur)
-                info.roll_d20   = ( params[ "param__roll__d20" ] !== undefined && params[ "param__roll__d20" ] !== null ) ? parseInt( params[ "param__roll__d20" ], 10 ) || 0 : null;
-                info.roll_bonus = parseInt( params[ "param__roll__bonus" ], 10 ) || 0;
-                info.roll_total = parseInt( params[ "param__roll__total" ], 10 ) || 0;
                 let self = this;
                 let notify = function ( status, extra ) {
                     self.windows.doActionAfterContentChildren( "event__stuff__identified", {
@@ -514,7 +540,7 @@ CHARACTER.Current.prototype = {
                         REMOTE.Save.push( self.uuid, self.getDataToSave(), self.getNameObject().getValue() ).then( function () {
                             return REMOTE.Save.createIdentifyRequest( self.uuid, self.getNameObject().getValue(), stuff.getUUID(), stuff.getDisplayName(), user, info );
                         } ).then( function ( ok ) {
-                            notify( ok ? "sent" : "error", info.skill_label + " — jet envoyé : " + info.roll_total );
+                            notify( ok ? "sent" : "error", info.skill_label );
                         } );
                     } );
                 }
@@ -532,6 +558,9 @@ CHARACTER.Current.prototype = {
             case "event__stuff__remove":
 
             case "event__stuff__equip":
+                if ( event_name === "event__stuff__add" && this.isDreamModeActive() ) {
+                    params = Object.assign( {}, params, { "param__stuff__location": STUFF.DREAM_LOCATION } );
+                }
                 this.stuffs.doActionAfter( event_name, params );
                 this.stuffs.pushBulkCounters( this );
                 // The inventory refreshes with its entries
@@ -629,6 +658,9 @@ CHARACTER.Current.prototype = {
             // The wallet (coins) lands on its domain, then the windows
             // refresh with the fresh state
             case "event__coins__operation":
+                if ( this.isDreamModeActive() && params[ "param__coins__from" ] === STUFF.COIN_OPERATION_OUTSIDE.key && params[ "param__coins__to" ] !== STUFF.COIN_OPERATION_OUTSIDE.key ) {
+                    params = Object.assign( {}, params, { "param__coins__to": STUFF.DREAM_LOCATION } );
+                }
                 this.coins.doActionAfter( event_name, params );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
@@ -855,6 +887,7 @@ CHARACTER.Current.prototype = {
         this.levels_history.addParamForEvents( key, value );
         this.ancestry_history.addParamForEvents( key, value );
         this.archetype_history.addParamForEvents( key, value );
+        this.free_history.addParamForEvents( key, value );
         this.historic_history.addParamForEvents( key, value );
     },
     //********************************************  COMPUTE   **************************************************//
@@ -935,7 +968,10 @@ CHARACTER.Current.prototype = {
         // Points d'héroïsme (champ simple, édité par −/+ dans l'onglet Aventure)
         to_return[ "point_heroism" ] = this.point_heroism;
         // La règle des primes de paliers (standard / alternative)
-        to_return[ "boost_rule" ] = this.boost_rule;
+        to_return[ "boost_rule" ]          = this.boost_rule;
+        to_return[ "free_archetype_rule" ] = this.free_rule;
+        to_return[ "free_archetype_name" ] = this.free_name;
+        to_return[ "dream_mode" ]          = this.dream_mode;
         return to_return;
     },
     //********************************************  UPDATE DATA   **************************************************//
@@ -998,6 +1034,15 @@ CHARACTER.Current.prototype = {
                 // updateData (le niveau n'est pas forcément relu à ce stade)
                 this.boost_rule = value === CHARACTERISTICS.BOOST_RULE.VARIANT ? CHARACTERISTICS.BOOST_RULE.VARIANT : CHARACTERISTICS.BOOST_RULE.STANDARD;
                 break;
+            case "free_archetype_rule":
+                this.free_rule = !!value;
+                break;
+            case "free_archetype_name":
+                this.free_name = value || "";
+                break;
+            case "dream_mode":
+                this.dream_mode = !!value;
+                break;
             case "levels_history":
                 // FOSSILS : the old entries carry no class_name and numeric
                 // level names — the class of the root object (case "class")
@@ -1055,6 +1100,9 @@ CHARACTER.Current.prototype = {
                 break;
             case "archetype_history":
                 this.archetype_history.updateData( value );
+                break;
+            case "free_archetype_history":
+                this.free_history.updateData( value );
                 break;
             case "historic_history":
                 this.historic_history.updateData( value );
@@ -1181,6 +1229,18 @@ CHARACTER.Current.prototype = {
     getArchetype: function () {
         return this.archetype;
     },
+    isFreeArchetypeRuleActive: function () {
+        return this.free_rule;
+    },
+    getFreeArchetypeName: function () {
+        return this.free_name;
+    },
+    hasFreeArchetypeProgression: function () {
+        return this.free_rule && this.getLevel() >= 2 && !!this.free_name;
+    },
+    isDreamModeActive: function () {
+        return this.dream_mode;
+    },
     /**
      * @returns {CLASSES.CharacterClasses}
      */
@@ -1231,6 +1291,9 @@ CHARACTER.Current.prototype = {
      */
     getArchetypeHistory: function () {
         return this.archetype_history;
+    },
+    getFreeArchetypeHistory: function () {
+        return this.free_history;
     },
     /**
      * @returns {CHARACTER.HistoricHistory}
@@ -1524,19 +1587,20 @@ CHARACTER.Current.prototype = {
     _applyLootTake: function ( entry, line_key, qty, coins_amount ) {
         // Destination trait (« onirique »…) : le loot part dans l'espace
         // visé — les objets à la location mapped, l'argent dans sa bourse
-        let dest_loc = entry.getDestinationLocation();
+        let dest_loc = entry.getDestinationLocation() || ( this.isDreamModeActive() ? STUFF.DREAM_LOCATION : null );
         if ( line_key === "coins" ) {
             entry.takeCoins( coins_amount );
-            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, dest_loc || STUFF.EQUIPPED_LOCATION, coins_amount, "Fouille : " + entry.getName() + ( dest_loc ? " → " + STUFF.getLocationData( dest_loc ).label + " (onirique)" : "" ) );
+            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, dest_loc || STUFF.EQUIPPED_LOCATION, coins_amount, "Fouille : " + entry.getDisplayName() + ( dest_loc ? " → " + STUFF.getLocationData( dest_loc ).label + " (onirique)" : "" ) );
         }
         else {
             let index = parseInt( line_key, 10 );
             let line  = entry.getLine( index );
             if ( line ) {
                 entry.takeLine( index, qty );
-                // Provenance : le commentaire posé à l'envoi (champ du
-                // drop admin), sinon le nom de l'entrée (PNJ / coffre)
-                let provenance = entry.getComment() || entry.getName() || "";
+                // Provenance affichée partout chez le joueur : nom du lot +
+                // commentaire éventuel, figés dans display_name à l'envoi.
+                // Anciens saves et dons : repli sur comment puis name.
+                let provenance = entry.getProvenance();
                 let target_loc = dest_loc || STUFF.DEFAULT_LOCATION;
                 let line_stuff = entry.getLineStuff( index );
                 if ( line_stuff ) {
@@ -1569,7 +1633,7 @@ CHARACTER.Current.prototype = {
             let pc      = ( unit_pc || 0 ) * entry.quantity;
             gained_pc  += pc;
             converted++;
-            this.stuffs._addJournalEntry( "dream", entry.kind, entry.value, "Fin du rêve : " + entry.value + ( entry.quantity > 1 ? " ×" + entry.quantity : "" ) + " converti en " + pc + " pc" );
+            this.stuffs._addJournalEntry( "dream", entry.kind, entry.value, "Fin du rêve : " + this.stuffs._journalName( entry.value, entry.isUnidentified() ) + ( entry.quantity > 1 ? " ×" + entry.quantity : "" ) + " converti en " + pc + " pc" );
             this.stuffs.removeContent( entry.getUUID(), null, true );
         }
         if ( gained_pc > 0 ) {
@@ -1619,20 +1683,6 @@ CHARACTER.Current.prototype = {
             }
         }
         return null;
-    },
-    // Bonus du jet d'identification (PF2 « Identifier une magie ») pour une
-    // tradition : niveau + caractéristique de la compétence + bonus de rang
-    getIdentifyRollBonus: function ( tradition_key ) {
-        let info      = this.getIdentifyInfo( tradition_key );
-        if ( !info ) {
-            return null;
-        }
-        let skill_key = MASTERY.getSkillKey( info.skill_label );
-        let skill     = SKILLS.LIST[ skill_key ];
-        return this.getMasteries().getRollModifier( this, {
-            "slot"          : MASTERY.getSkillSlot( info.skill_label ),
-            "characteristic": skill ? skill.characteristic : null
-        } );
     },
     // Au moins une tradition identifiable = qualifié (rang Q ou plus) dans
     // la compétence d'au moins une des quatre traditions

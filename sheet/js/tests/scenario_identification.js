@@ -8,14 +8,12 @@
  *     (rang Q+) dans Arcanes, Religion, Occultisme ou Nature (canIdentifyAny) ;
  *     sans maîtrise elle est « disabled » mais porte quand même son onclick :
  *     le clic affiche un feedback immédiat « qualifié » (pas de popup).
- *  3. Clic = popup « Identifier une magie » en 2 étapes : une ligne par
+ *  3. Clic = popup « Identifier une magie » à une étape : une ligne par
  *     compétence (libellée « Arcanes (tradition arcanique) » etc.), désactivée
- *     si la compétence n'est pas qualifiée ; le choix passe à l'étape « jet »
- *     (saisie du TOTAL du jet de compétence, bonus calculé via
- *     getIdentifyRollBonus) et « Envoyer la demande » envoie la demande au MJ
- *     (collection identify_requests, stub) avec tradition + compétence + rang
- *     + roll_total/roll_bonus (roll_d20 = null : le d20 n'est pas transmis) —
- *     l'objet reste non identifié, feedback « envoyée ».
+ *     si la compétence n'est pas qualifiée ; le choix envoie directement la
+ *     demande au MJ (collection identify_requests, stub) avec tradition +
+ *     compétence + rang, sans dé ni total — l'objet reste non identifié,
+ *     feedback « envoyée ».
  *  3b. Révélation partielle (revealed_parts, posée par le MJ côté admin) :
  *     affichage « Dague (Puissance d'arme +1, …) », puce « À identifier »
  *     conservée, persistance save/load.
@@ -205,7 +203,7 @@ TEST.RUNNER.register( "[IDENTIFY] puce inactive sans maîtrise, active avec Arca
     } );
 } );
 
-TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : compétence (tradition entre parenthèses) puis jet (total saisi, bonus calculé) = demande envoyée au MJ avec roll_total/bonus, roll_d20 = null", function () {
+TEST.RUNNER.register( "[IDENTIFY] popup à une étape : le choix de la compétence envoie directement la demande au MJ, sans dé ni total", function () {
     let _store   = {};
     let _restore = TEST_stubRemoteSave( _store, { "uid": "player-uid" } );
     let _promise = Promise.resolve().then( function () {
@@ -252,30 +250,13 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : compétence (tradition en
         TEST.ASSERT.ok( _label_style && _label_style.color === "rgb(232, 212, 168)", "Le libellé de compétence a le texte du thème (--c-text), obtenu : " + ( _label_style && _label_style.color ) );
         let _pick_style = _arcane_pick ? getComputedStyle( _arcane_pick ) : null;
         TEST.ASSERT.ok( _pick_style && _pick_style.backgroundImage.indexOf( "212, 175, 55" ) !== -1 && _pick_style.color === "rgb(26, 15, 8)", "Le bouton « Choisir » a le dégradé doré + texte sombre, obtenu : " + ( _pick_style && ( _pick_style.backgroundImage + " / " + _pick_style.color ) ) );
-        _arcane_row.click(); // clic sur la ligne entière (le bouton n'a plus de handler propre)
-        return TEST.wait( 150 );
+        TEST.ASSERT.isNull( _popup.querySelector( ".stuffs-identify-roll" ), "Aucun champ de dé dans la popup" );
+        TEST.ASSERT.isNull( _popup.querySelector( ".stuffs-identify-send" ), "Pas de seconde étape d'envoi" );
+        _arcane_row.click(); // le choix de la compétence envoie directement la demande
+        return TEST.wait( 250 );
     } ).then( function () {
-        // Étape 2 : la popup reste ouverte en mode « jet » (rien n'est envoyé à ce stade)
-        let _character = CONTROLLER.Character.current_character;
-        let _popup2    = document.querySelector( "body > .popup .stuffs-identify-popup" );
-        TEST.ASSERT.notNull( _popup2, "La popup reste ouverte après le choix de tradition (étape jet)" );
-        TEST.ASSERT.equal( REMOTE.Save.__identify_calls.length, 0, "Aucune demande envoyée à l'étape tradition" );
-        let _roll  = _popup2 ? _popup2.querySelector( ".stuffs-identify-roll" ) : null;
-        let _total = _popup2 ? _popup2.querySelector( ".stuffs-identify-total" ) : null;
-        TEST.ASSERT.notNull( _roll, "L'input du total du jet est rendu à l'étape jet" );
-        let _roll_style = _roll ? getComputedStyle( _roll ) : null;
-        TEST.ASSERT.ok( _roll_style && _roll_style.backgroundColor === "rgb(61, 40, 23)" && _roll_style.color === "rgb(232, 212, 168)", "L'input du jet a le fond carte + texte du thème (plus de fond blanc natif), obtenu : " + ( _roll_style && ( _roll_style.backgroundColor + " / " + _roll_style.color ) ) );
-        let _bonus = _character.getIdentifyRollBonus( "arcane" );
-        TEST.ASSERT.ok( typeof _bonus === "number", "getIdentifyRollBonus('arcane') renvoie un nombre, obtenu : " + _bonus );
-        let _rank_span = _popup2 ? _popup2.querySelector( ".stuffs-identify-tradition-rank" ) : null;
-        TEST.ASSERT.ok( _rank_span && _rank_span.textContent.indexOf( "bonus +" + _bonus ) !== -1, "Le bonus calculé est affiché, obtenu : " + ( _rank_span && _rank_span.textContent ) );
-        TEST.ASSERT.equal( _total.textContent, "jet envoyé : —", "Le jet envoyé affiché démarre à « — », obtenu : " + _total.textContent );
-        // saisie du total = 17 : le « jet envoyé » live suit
-        _roll.value = "17";
-        _roll.dispatchEvent( new Event( "input", { "bubbles": true } ) );
-        TEST.ASSERT.equal( _total.textContent, "jet envoyé : 17", "Le jet envoyé affiché suit la saisie, obtenu : " + _total.textContent );
-        // « Envoyer la demande » : la demande part avec total + bonus, sans d20
-        _popup2.querySelector( ".stuffs-identify-send" ).click();
+        TEST.ASSERT.isNull( document.querySelector( "body > .popup .stuffs-identify-popup" ), "La popup se referme dès le choix de la compétence" );
+        TEST.ASSERT.equal( REMOTE.Save.__identify_calls.length, 1, "Le choix envoie directement une demande, appels : " + REMOTE.Save.__identify_calls.length );
         return TEST.wait( 200 );
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
@@ -289,9 +270,9 @@ TEST.RUNNER.register( "[IDENTIFY] popup en 2 étapes : compétence (tradition en
             TEST.ASSERT.equal( _call.tradition, "arcane", "La demande porte la tradition choisie, obtenu : " + _call.tradition );
             TEST.ASSERT.equal( _call.skill_label, "Arcanes", "La demande porte la compétence requise, obtenu : " + _call.skill_label );
             TEST.ASSERT.equal( _call.rank, "Q", "La demande porte le rang du personnage, obtenu : " + _call.rank );
-            TEST.ASSERT.isNull( _call.roll_d20, "Le d20 n'est pas transmis (roll_d20 = null), obtenu : " + _call.roll_d20 );
-            TEST.ASSERT.equal( _call.roll_bonus, _character.getIdentifyRollBonus( "arcane" ), "La demande porte le bonus calculé, obtenu : " + _call.roll_bonus );
-            TEST.ASSERT.equal( _call.roll_total, 17, "La demande porte le total du jet saisi, obtenu : " + _call.roll_total );
+            TEST.ASSERT.equal( _call.roll_d20, undefined, "Aucun d20 transmis, obtenu : " + _call.roll_d20 );
+            TEST.ASSERT.equal( _call.roll_bonus, undefined, "Aucun bonus de dé transmis, obtenu : " + _call.roll_bonus );
+            TEST.ASSERT.equal( _call.roll_total, undefined, "Aucun total de dé transmis, obtenu : " + _call.roll_total );
         }
         // Le save est poussé AVANT la demande : l'admin relit save.stuffs pour
         // révéler l'objet — il doit y figurer même sans 💾 manuel (bug 2026-12-17 :
@@ -369,7 +350,7 @@ TEST.RUNNER.register( "[IDENTIFY] clic en owner SANS compétence d'identificatio
     } );
     return TEST.withCleanup( _promise, function () { _restore(); CONTROLLER.Character.remote_access = "local"; TEST.RESET.sheet(); } );
 } );
-TEST.RUNNER.register( "[IDENTIFY] owner AVEC compétence qualifiée : la puce ouvre quand même la popup (compétence + total du jet), la demande part à l'admin — pas de révélation directe", function () {
+TEST.RUNNER.register( "[IDENTIFY] owner AVEC compétence qualifiée : la puce ouvre quand même la popup, le choix de la compétence part à l'admin — pas de révélation directe", function () {
     let _store   = {};
     let _restore = TEST_stubRemoteSave( _store, { "uid": "player-uid" } );
     let _promise = Promise.resolve().then( function () {
@@ -395,19 +376,16 @@ TEST.RUNNER.register( "[IDENTIFY] owner AVEC compétence qualifiée : la puce ou
         TEST.ASSERT.notNull( _popup, "En owner avec compétence, la popup s'ouvre (pas de révélation directe)" );
         let _st = CONTROLLER.Character.current_character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1)" );
         TEST.ASSERT.ok( _st && _st.isUnidentified(), "L'objet est toujours non identifié après le clic" );
-        _popup.querySelector( ".stuffs-identify-tradition.pickable[data-tradition='arcane']" ).click(); // clic sur la ligne
-        return TEST.wait( 150 );
+        _popup.querySelector( ".stuffs-identify-tradition.pickable[data-tradition='arcane']" ).click(); // le choix envoie directement la demande
+        return TEST.wait( 250 );
     } ).then( function () {
-        let _popup2 = document.querySelector( "body > .popup .stuffs-identify-popup" );
-        let _roll   = _popup2.querySelector( ".stuffs-identify-roll" );
-        _roll.value = "17";
-        _roll.dispatchEvent( new Event( "input", { "bubbles": true } ) );
-        _popup2.querySelector( ".stuffs-identify-send" ).click();
+        TEST.ASSERT.isNull( document.querySelector( "body > .popup .stuffs-identify-popup" ), "La popup se referme dès le choix de la compétence" );
         return TEST.wait( 200 );
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
         TEST.ASSERT.equal( REMOTE.Save.__identify_calls.length, 1, "La demande part bien à l'admin (identify_requests) même en owner, appels : " + REMOTE.Save.__identify_calls.length );
-        TEST.ASSERT.equal( REMOTE.Save.__identify_calls.length ? REMOTE.Save.__identify_calls[ 0 ].roll_total : null, 17, "Le total saisi est transmis, obtenu : " + ( REMOTE.Save.__identify_calls[ 0 ] && REMOTE.Save.__identify_calls[ 0 ].roll_total ) );
+        TEST.ASSERT.equal( REMOTE.Save.__identify_calls.length ? REMOTE.Save.__identify_calls[ 0 ].skill_label : null, "Arcanes", "La compétence choisie est transmise, obtenue : " + ( REMOTE.Save.__identify_calls[ 0 ] && REMOTE.Save.__identify_calls[ 0 ].skill_label ) );
+        TEST.ASSERT.equal( REMOTE.Save.__identify_calls.length ? REMOTE.Save.__identify_calls[ 0 ].roll_total : undefined, undefined, "Aucun total de dé transmis" );
         let _st = _character.getStuffs().getContentByUUID( "weapon__Dague (Puissance d'arme +1)" );
         TEST.ASSERT.ok( _st && _st.isUnidentified(), "Toujours non identifié : la révélation attend la validation admin (onglet Identification)" );
         let _fb = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-identify-feedback" );
@@ -554,19 +532,15 @@ TEST.RUNNER.register( "[IDENTIFY] demande en attente : puce « Identification »
     } ).then( function () {
         return TEST.wait();
     } ).then( function () {
-        // envoi de la demande pour la dague runique (popup 2 étapes)
+        // envoi de la demande pour la dague runique (choix de la compétence)
         let _chip = TEST_identifyCard( "Dague (Puissance d'arme +1, Enflammée)" ).querySelector( ".stuffs-entry-trait--unidentified" );
         _chip.click();
         return TEST.wait( 150 );
     } ).then( function () {
         document.querySelector( "body > .popup .stuffs-identify-popup .stuffs-identify-tradition[data-tradition='arcane']" ).click();
-        return TEST.wait( 150 );
+        return TEST.wait( 250 );
     } ).then( function () {
-        let _popup = document.querySelector( "body > .popup .stuffs-identify-popup" );
-        let _roll  = _popup.querySelector( ".stuffs-identify-roll" );
-        _roll.value = "20";
-        _roll.dispatchEvent( new Event( "input", { "bubbles": true } ) );
-        _popup.querySelector( ".stuffs-identify-send" ).click();
+        TEST.ASSERT.isNull( document.querySelector( "body > .popup .stuffs-identify-popup" ), "La popup se referme dès le choix de la compétence" );
         return TEST.wait( 200 );
     } ).then( function () {
         let _character = CONTROLLER.Character.current_character;
@@ -852,4 +826,111 @@ TEST.RUNNER.register( "[IDENTIFY] empilement : une arrivée « À identifier » 
     CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "other", "param__stuff__value": _name, "param__stuff__serial": "1" } );
     CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "other", "param__stuff__value": _name, "param__stuff__serial": "" } );
     TEST.ASSERT.isNull( _stuffs.getContentByUUID( "other__" + _name ), "Nettoyage : plus aucune pierre sur la feuille" );
+} );
+
+// Le journal d'équipement et la popup d'édition ne fuient pas le vrai nom
+// d'un objet non identifié (même règle que la carte et la ligne de loot :
+// tant que ce n'est pas identifié, seul le type s'affiche)
+TEST.RUNNER.register( "[IDENTIFY] journal et popup d'édition : nom « normal » tant que non identifié, runes révélées seules", function () {
+    let _name      = "Pierre d'éternité (fuseau blanc perle)";
+    let _rune_name = "Dague (Puissance d'arme +1, Enflammée)";
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _stuffs = CONTROLLER.Character.current_character.getStuffs();
+        // la pierre « ! » par le chemin de la prise de loot (addStuffQuantity,
+        // appelé par _applyLootTake) ; la dague runique « ! » par le geste d'ajout
+        _stuffs.addStuffQuantity( "other", _name, 1, "backpack", true, "" );
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": _rune_name, "param__stuff__unidentified": true } );
+        let _pierre = _stuffs.getContentByUUID( "other__" + _name );
+        let _dague  = _stuffs.getContentByUUID( "weapon__" + _rune_name );
+        TEST.ASSERT.notNull( _pierre, "La pierre « ! » est posée au sac" );
+        TEST.ASSERT.notNull( _dague, "La dague runique « ! » est posée au sac" );
+        if ( !_pierre || !_dague ) {
+            return;
+        }
+        // journal (domaine) : libellés au nom normal, aucune fuite
+        let _labels = [];
+        for ( let i = 0; i < _stuffs.journal.length; i++ ) {
+            _labels.push( _stuffs.journal[ i ].label );
+        }
+        let _joined = _labels.join( " | " );
+        TEST.ASSERT.ok( _labels.indexOf( "Fouille : 1× Pierre" ) !== -1, "Journal : la fouille « ! » affiche le nom normal, obtenu : " + _joined );
+        TEST.ASSERT.ok( _labels.indexOf( "Ajout : Dague → Sac à dos" ) !== -1, "Journal : l'ajout « ! » affiche le nom normal, obtenu : " + _joined );
+        TEST.ASSERT.ok( _joined.indexOf( "éternité" ) === -1, "Journal : aucune fuite du vrai nom, obtenu : " + _joined );
+        TEST.ASSERT.ok( _joined.indexOf( "Enflammée" ) === -1, "Journal : aucune fuite des runes, obtenu : " + _joined );
+        // la clé data de l'entrée garde le nom complet (donnée, pas affichage)
+        let _loot_entry = null;
+        for ( let i = 0; i < _stuffs.journal.length; i++ ) {
+            if ( _stuffs.journal[ i ].action === "loot" ) {
+                _loot_entry = _stuffs.journal[ i ];
+            }
+        }
+        TEST.ASSERT.equal( _loot_entry ? _loot_entry.value : null, _name, "Journal : la clé data garde le nom complet" );
+        // révélation partielle de la dague : une seule rune révélée
+        _dague.setData( "revealed_parts", [ "Puissance d'arme +1" ] );
+        // re-rendu de la fenêtre (cartes + journal à jour)
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.GeneralWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        // journal DOM : le libellé rendu ne fuit pas le vrai nom
+        let _labels = document.querySelectorAll( ".stuffs-journal-entry-label" );
+        let _texts  = [];
+        for ( let i = 0; i < _labels.length; i++ ) {
+            _texts.push( _labels[ i ].textContent );
+        }
+        let _joined = _texts.join( " | " );
+        TEST.ASSERT.ok( _joined.indexOf( "Fouille : 1× Pierre" ) !== -1, "Journal DOM : libellé au nom normal, obtenu : " + _joined );
+        TEST.ASSERT.ok( _joined.indexOf( "éternité" ) === -1 && _joined.indexOf( "Enflammée" ) === -1, "Journal DOM : aucune fuite du vrai nom ni des runes, obtenu : " + _joined );
+        // popup d'édition de la pierre « ! » : nom normal, pas de ligne Runes
+        TEST_stuffsOpenEditPopup( "other", _name );
+        return TEST.wait();
+    } ).then( function () {
+        let _edit_popup = document.querySelector( "body > .popup .stuffs-edit-popup" );
+        TEST.ASSERT.notNull( _edit_popup, "La popup d'édition s'ouvre sur la pierre « ! »" );
+        if ( !_edit_popup ) {
+            return;
+        }
+        let _name_dom = _edit_popup.querySelector( ".stuffs-edit-popup-name" );
+        TEST.ASSERT.equal( _name_dom ? _name_dom.textContent : null, "Pierre", "Popup édition : nom normal tant que non identifié, obtenu : " + ( _name_dom ? _name_dom.textContent : "null" ) );
+        TEST.ASSERT.isNull( _edit_popup.querySelector( ".stuffs-edit-popup-runes" ), "Popup édition : pas de ligne Runes quand rien n'est révélé" );
+        TEST_stuffsValidateEditPopup();
+        return TEST.wait();
+    } ).then( function () {
+        // popup d'édition de la dague partiellement révélée : nom normal +
+        // rune révélée + « … » (les runes cachées ne fuient pas)
+        TEST_stuffsOpenEditPopup( "weapon", _rune_name );
+        return TEST.wait();
+    } ).then( function () {
+        let _edit_popup = document.querySelector( "body > .popup .stuffs-edit-popup" );
+        TEST.ASSERT.notNull( _edit_popup, "La popup d'édition s'ouvre sur la dague partiellement révélée" );
+        if ( !_edit_popup ) {
+            return;
+        }
+        let _name_dom = _edit_popup.querySelector( ".stuffs-edit-popup-name" );
+        TEST.ASSERT.equal( _name_dom ? _name_dom.textContent : null, "Dague", "Popup édition : nom normal sur révélation partielle, obtenu : " + ( _name_dom ? _name_dom.textContent : "null" ) );
+        let _runes_row = _edit_popup.querySelector( ".stuffs-edit-popup-runes" );
+        TEST.ASSERT.notNull( _runes_row, "Popup édition : la ligne Runes porte les runes révélées" );
+        let _chips = _runes_row ? _runes_row.querySelectorAll( ".stuffs-entry-rune" ) : [];
+        let _texts = [];
+        for ( let i = 0; i < _chips.length; i++ ) {
+            _texts.push( _chips[ i ].textContent );
+        }
+        TEST.ASSERT.equal( _texts.join( "," ), "Puissance d'arme +1,…", "Popup édition : rune révélée + « … », obtenues : " + _texts.join( "," ) );
+        TEST_stuffsValidateEditPopup();
+        return TEST.wait();
+    } ).then( function () {
+        // nettoyage : retirer les deux entrées pour laisser la suite propre
+        CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "other", "param__stuff__value": _name } );
+        CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "weapon", "param__stuff__value": _rune_name } );
+        let _stuffs = CONTROLLER.Character.current_character.getStuffs();
+        TEST.ASSERT.isNull( _stuffs.getContentByUUID( "other__" + _name ), "Nettoyage : plus de pierre" );
+        TEST.ASSERT.isNull( _stuffs.getContentByUUID( "weapon__" + _rune_name ), "Nettoyage : plus de dague runique" );
+    } );
 } );

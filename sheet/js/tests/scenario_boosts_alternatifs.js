@@ -35,6 +35,22 @@ function TEST_boostsCellule( pane, char_key, block_class ) {
     return pane.querySelector( ".characteristic-line[data-name='" + char_key + "'] ." + block_class + " [data-name='event__more_button']" );
 }
 
+function TEST_boostsRuleCheckbox() {
+    let _pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.AdjustmentsWindow.NAME + "']" );
+    return _pane.querySelector( ".alternative-rule-boost-checkbox" );
+}
+
+function TEST_boostsToggleRule() {
+    CHARACTER.LibraryWindow.goToSheet( CHARACTER.AdjustmentsWindow.NAME );
+    let _checkbox = TEST_boostsRuleCheckbox();
+    TEST.ASSERT.notNull( _checkbox, "La case de la règle devrait être dans l'onglet Ajustements" );
+    if ( _checkbox ) {
+        _checkbox.click();
+    }
+    CHARACTER.LibraryWindow.goToSheet( CHARACTER.LevelUpWindow.NAME );
+    return TEST.wait();
+}
+
 TEST.RUNNER.register( "[BOOSTS] grille : cellules Niv5/10/15/20 rendues, règle standard = 0 jeton avant le palier", function () {
     TEST.RESET.sheet();
     TEST_openRacePopup();
@@ -60,9 +76,10 @@ TEST.RUNNER.register( "[BOOSTS] grille : cellules Niv5/10/15/20 rendues, règle 
             TEST.ASSERT.notNull( _pane.querySelector( ".characteristic-line[data-name='FOR'] ." + _cls + " [data-name='event__more_button']" ), "La cellule " + _cls + " de FOR devrait porter son +" );
             TEST.ASSERT.notNull( _pane.querySelector( ".characteristic-line[data-name='FOR'] ." + _cls + " [data-name='event__less_button']" ), "La cellule " + _cls + " de FOR devrait porter son −" );
         }
-        // Case à cocher de la règle alternative, non cochée
-        let _checkbox = _pane.querySelector( ".level-up-boost-rule-checkbox" );
-        TEST.ASSERT.notNull( _checkbox, "La case à cocher de la règle alternative devrait être rendue" );
+        // La case vit dans Ajustements, plus dans la barre de Progression
+        TEST.ASSERT.isNull( _pane.querySelector( ".alternative-rule-boost-checkbox" ), "La case ne devrait plus être dans la Progression" );
+        let _checkbox = TEST_boostsRuleCheckbox();
+        TEST.ASSERT.notNull( _checkbox, "La case à cocher de la règle alternative devrait être dans Ajustements" );
         if ( _checkbox ) {
             TEST.ASSERT.notOk( _checkbox.checked, "La case ne devrait pas être cochée par défaut" );
         }
@@ -95,15 +112,8 @@ TEST.RUNNER.register( "[BOOSTS] règle standard au niveau 2 : toujours 0 jeton ;
         TEST.ASSERT.equal( _character.getLevel(), 2, "Pre-condition : niveau 2, obtenu : " + _character.getLevel() );
         let _pool5 = _character.getCharacteristics().getLevel5Bonus();
         TEST.ASSERT.equal( _pool5.bonus.getRemaining(), 0, "Règle standard au niveau 2 : 0 jeton au bloc 5, obtenu : " + _pool5.bonus.getRemaining() );
-        // Geste réel : la case à cocher active la règle alternative
-        let _pane     = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.LevelUpWindow.NAME + "']" );
-        let _checkbox = _pane.querySelector( ".level-up-boost-rule-checkbox" );
-        TEST.ASSERT.notNull( _checkbox, "Pre-condition : case à cocher rendue" );
-        if ( !_checkbox ) {
-            return;
-        }
-        _checkbox.click();
-        return TEST.wait();
+        // Geste réel : la case d'Ajustements active la règle alternative
+        return TEST_boostsToggleRule();
     } ).then( function () {
         TEST.ASSERT.equal( _character.getBoostRule(), "variant", "La règle alternative devrait être posée, obtenu : " + _character.getBoostRule() );
         let _pool5 = _character.getCharacteristics().getLevel5Bonus();
@@ -233,15 +243,12 @@ TEST.RUNNER.register( "[BOOSTS] retour en règle standard au niveau 5 : palier =
         return _remove();               // niveau 5
     } ).then( function () {
         TEST.ASSERT.equal( _character.getLevel(), 5, "Pre-condition : retour au niveau 5, obtenu : " + _character.getLevel() );
-        let _pane     = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.LevelUpWindow.NAME + "']" );
-        let _checkbox = _pane.querySelector( ".level-up-boost-rule-checkbox" );
-        TEST.ASSERT.notNull( _checkbox, "Pre-condition : case à cocher rendue" );
-        if ( !_checkbox ) {
-            return;
+        let _checkbox = TEST_boostsRuleCheckbox();
+        TEST.ASSERT.notNull( _checkbox, "Pre-condition : case à cocher rendue dans Ajustements" );
+        if ( _checkbox ) {
+            TEST.ASSERT.ok( _checkbox.checked, "La case devrait être cochée (règle alternative active)" );
         }
-        TEST.ASSERT.ok( _checkbox.checked, "La case devrait être cochée (règle alternative active)" );
-        _checkbox.click(); // retour en standard
-        return TEST.wait();
+        return TEST_boostsToggleRule(); // retour en standard
     } ).then( function () {
         TEST.ASSERT.equal( _character.getBoostRule(), "standard", "La règle standard devrait être de retour, obtenu : " + _character.getBoostRule() );
         let _pool5 = _character.getCharacteristics().getLevel5Bonus();

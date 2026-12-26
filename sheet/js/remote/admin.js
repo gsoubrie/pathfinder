@@ -943,7 +943,7 @@ ADMIN.Main = (function () {
     // l'ordre si le % échoue). La syntaxe est GÉNÉRÉE (LOOT.buildLineText) et
     // affichée en lecture seule — jamais tapée à la main.
     function _newLootLine() {
-        return { "pct": 100, "qty_text": "", "item": "", "bonuses": [], "unidentified": false, "alternatives": [] };
+        return { "pct": 100, "qty_text": "", "item": "", "bonuses": [], "unidentified": false, "magic_touched": false, "alternatives": [] };
     }
     function _newLootCoin() {
         return { "key": "pa", "amount_text": "", "pct": 100 };
@@ -1020,7 +1020,7 @@ ADMIN.Main = (function () {
     // magique+runes) — seules les largeurs de colonnes du tableau diffèrent
     function _newLootAlt() {
         // 50 % par défaut : un OU à 100 % n'est pas affiché (règle du % à 100)
-        return { "pct": 50, "qty_text": "", "item": "", "bonuses": [], "unidentified": false };
+        return { "pct": 50, "qty_text": "", "item": "", "bonuses": [], "unidentified": false, "magic_touched": false };
     }
     function addLootAlt( line ) {
         line.alternatives.push( _newLootAlt() );
@@ -1121,12 +1121,24 @@ ADMIN.Main = (function () {
             loot_form.lines.splice( loot_form.lines.indexOf( session.last_line ) + 1, 0, target );
         }
         target.item = entry.name;
-        // an object carrying the Magique trait ticks the line's Magique box
-        if ( STUFFS.hasTrait( entry.name, STUFF.MAGIC_TRAIT ) ) {
-            target.unidentified = true;
-        }
+        _syncMagicFlag( target );
         session.last_line = target;
         _renderLootLines();
+    }
+    // « Magique » suit le nom saisi tant que la case n'a pas été touchée à la
+    // main : un objet magique du dataset (trait « Magique » ou nom composé de
+    // runes, même règle que LOOT.effectiveUnidentified à l'envoi) coche la case,
+    // un objet mundane la décoche. Retourne true quand le flag a changé.
+    function _syncMagicFlag( obj ) {
+        if ( obj.magic_touched ) {
+            return false;
+        }
+        let magic = !!obj.item && STUFFS.isMagicName( obj.item );
+        if ( !!obj.unidentified === magic ) {
+            return false;
+        }
+        obj.unidentified = magic;
+        return true;
     }
     function _lootItemInput( row, obj, placeholder, multi_add ) {
         // the text input stays (free names outside the dataset), the "Choisir…"
@@ -1134,6 +1146,21 @@ ADMIN.Main = (function () {
         let cell  = _lootEl( "span", "loot-item-cell", row );
         let input = _lootTextInput( cell, "loot-line-item", placeholder || "Objet…", "loot-datalist-all", obj.item, function ( v ) {
             obj.item = v;
+            if ( !_syncMagicFlag( obj ) ) {
+                return;
+            }
+            // le flag a basculé : re-render (la sous-ligne des runes suit) et
+            // focus rendu au champ, même geste que le % qui franchit le seuil 100
+            let had_focus   = document.activeElement === input;
+            let item_index = Array.prototype.indexOf.call( dom.loot_lines.querySelectorAll( ".loot-line-item" ), input );
+            _renderLootLines();
+            if ( had_focus ) {
+                let fresh = dom.loot_lines.querySelectorAll( ".loot-line-item" )[ item_index ];
+                if ( fresh ) {
+                    fresh.focus();
+                    fresh.setSelectionRange( fresh.value.length, fresh.value.length );
+                }
+            }
         } );
         let pick  = _lootEl( "button", "btn btn-ghost loot-item-pick", cell, "+" );
         pick.title = "Choisir l\"objet dans la liste (type, coût, magique, contenu…) — le picker reste ouvert pour enchaîner les ajouts";
@@ -1151,10 +1178,7 @@ ADMIN.Main = (function () {
                         return;
                     }
                     obj.item = entry.name;
-                    // an object carrying the Magique trait ticks the line's Magique box
-                    if ( STUFFS.hasTrait( entry.name, STUFF.MAGIC_TRAIT ) ) {
-                        obj.unidentified = true;
-                    }
+                    _syncMagicFlag( obj );
                     _renderLootLines();
                 }
             } );
@@ -1180,7 +1204,8 @@ ADMIN.Main = (function () {
         mag_in.type     = "checkbox";
         mag_in.checked  = !!obj.unidentified;
         mag_in.onchange = function () {
-            obj.unidentified = mag_in.checked;
+            obj.unidentified  = mag_in.checked;
+            obj.magic_touched = true;   // touchée à la main : ne suit plus le nom saisi
             _renderLootLines();
         };
         _lootEl( "span", "loot-line-magic-label", mag, "Magique" );
@@ -1711,7 +1736,7 @@ ADMIN.Main = (function () {
             return {
                 "pct": a.pct || 100, "qty_text": a.qty_text || "", "item": a.item,
                 "bonuses": a.bonuses && a.bonuses.length ? a.bonuses : ( a.bonus ? [ a.bonus ] : [] ),
-                "unidentified": !!a.unidentified
+                "unidentified": !!a.unidentified, "magic_touched": false
             };
         } );
         loot_form.lines.push( row );
@@ -2138,13 +2163,7 @@ ADMIN.Main = (function () {
         label.textContent = ( req.character_name || req.character ) + " — " + ( req.item || "" )
             + ( req.tradition_label ? " — " + req.tradition_label : "" )
             + ( req.skill_label ? " → " + req.skill_label : "" )
-            + ( req.rank ? " (" + req.rank + ")" : "" )
-            + ( req.roll_total !== null && req.roll_total !== undefined
-                ? " · jet de compétence envoyé : " + req.roll_total
-                    + ( req.roll_d20 !== null && req.roll_d20 !== undefined
-                        ? " (d20 " + req.roll_d20 + " + bonus " + ( req.roll_bonus || 0 ) + ")"
-                        : " (bonus +" + ( req.roll_bonus || 0 ) + ")" )
-                : "" );
+            + ( req.rank ? " (" + req.rank + ")" : "" );
         line.appendChild( label );
         // Révélation partielle : une case par rune du vrai nom de l'objet
         if ( row.parts.length ) {
@@ -2497,7 +2516,7 @@ ADMIN.Main = (function () {
             n = 1;
         }
         n = Math.min( 20, n );
-        let name = dom.draft_name.value.trim() || ( tpl.name + " ×" + n );
+        let name = dom.draft_name.value.trim() || tpl.name;
         let comment = dom.draft_comment ? dom.draft_comment.value.trim() : "";
         // Traits cochés posés AU TIRAGE sur tout le lot (ex. ["onirique"])
         let traits = draft_traits.slice();
@@ -2505,6 +2524,7 @@ ADMIN.Main = (function () {
         let entries = [];
         for ( let u = 0; u < n; u++ ) {
             let result = LOOT.rollTemplate( LOOT.resolveTemplate( tpl, loot_templates ) );
+            result.name = name;
             entries.push( { "entry": LOOT.buildLootEntry( result, comment, traits ), "sent_to": [], "sent_at": null } );
         }
         drafts.push( { "name": name, "template_name": tpl.name, "createdAt": Date.now(), "entries": entries } );

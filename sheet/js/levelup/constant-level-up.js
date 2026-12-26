@@ -57,6 +57,10 @@ LEVELUP.ARCHETYPE_FEAT_LEVELS = [ 2, 4, 6, 8, 10, 12, 14, 16, 18, 20 ];
 LEVELUP.ARCHETYPE_FEAT_KEY   = "archetype_feat";
 LEVELUP.ARCHETYPE_FEAT_LABEL = "Don d'archétype";
 
+// The optional second archetype uses its own slot key : both histories
+// receive the same broadcast and their line uuids must not collide
+LEVELUP.FREE_ARCHETYPE_FEAT_KEY = "free_archetype_feat";
+
 // The historic (background) grants belong to character level 1, on
 // CHARACTER.HistoricHistory : one line per qualified skill (a FIXED grant,
 // pre-validated at build — positional slot key like the additional skills)

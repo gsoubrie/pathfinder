@@ -22,6 +22,7 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
         "fetchDoc"       : REMOTE.Save.fetchDoc,
         "askLogin"       : REMOTE.Save.askLogin,
         "askAccess"      : REMOTE.Save.askAccess,
+        "pushSilent"     : REMOTE.Save.pushSilent,
         "claimLootLine"  : REMOTE.Save.claimLootLine,
         "fetchLootClaims": REMOTE.Save.fetchLootClaims,
         "createIdentifyRequest": REMOTE.Save.createIdentifyRequest
@@ -90,6 +91,16 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
     };
     REMOTE.Save.__claim_calls    = [];
     REMOTE.Save.__remote_order   = [];
+    REMOTE.Save.__silent_pushes  = [];
+    // Stub du push silencieux (auto-save) : enregistrée en mémoire, délègue
+    // à _pushAs stubbé si un utilisateur est connecté (jamais askLogin)
+    REMOTE.Save.pushSilent = function ( uuid, data, name ) {
+        REMOTE.Save.__silent_pushes.push( { "uuid": uuid, "data": data, "name": name } );
+        return REMOTE.Save.whenAuth().then( function ( u ) {
+            if ( !u ) { return false; }
+            return REMOTE.Save._pushAs( u, uuid, data, name );
+        } );
+    };
     REMOTE.Save.fetchLootClaims  = function ( loot_uuid ) {
         return Promise.resolve( claims_store[ loot_uuid ] || null );
     };
@@ -106,10 +117,7 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
             "tradition"      : identify ? identify.tradition : null,
             "tradition_label": identify ? identify.tradition_label : null,
             "skill_label"    : identify ? identify.skill_label : null,
-            "rank"           : identify ? identify.rank : null,
-            "roll_d20"       : identify && identify.roll_d20 !== undefined ? identify.roll_d20 : null,
-            "roll_bonus"     : identify && identify.roll_bonus !== undefined ? identify.roll_bonus : null,
-            "roll_total"     : identify && identify.roll_total !== undefined ? identify.roll_total : null
+            "rank"           : identify ? identify.rank : null
         } );
         return Promise.resolve( true );
     };
@@ -122,6 +130,7 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
         REMOTE.Save.fetchDoc        = _orig.fetchDoc;
         REMOTE.Save.askLogin        = _orig.askLogin;
         REMOTE.Save.askAccess       = _orig.askAccess;
+        REMOTE.Save.pushSilent      = _orig.pushSilent;
         REMOTE.Save.claimLootLine   = _orig.claimLootLine;
         REMOTE.Save.fetchLootClaims = _orig.fetchLootClaims;
         REMOTE.Save.createIdentifyRequest = _orig.createIdentifyRequest;
@@ -129,6 +138,7 @@ function TEST_stubRemoteSave( store, user, claims_store ) {
         delete REMOTE.Save.__claim_calls;
         delete REMOTE.Save.__identify_calls;
         delete REMOTE.Save.__remote_order;
+        delete REMOTE.Save.__silent_pushes;
     };
 }
 

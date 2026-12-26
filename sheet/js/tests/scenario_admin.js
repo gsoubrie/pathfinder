@@ -302,7 +302,8 @@ TEST.RUNNER.register( "[ADMIN] loot : tableau (%/objet/qté/magique), OU en dess
         let _drafts = _store[ "admin_loot_drafts" ][ "mj-uid" ].items;
         TEST.ASSERT.equal( _drafts.length, 1, "Un lot généré depuis le template B" );
         let _entry = _drafts[ 0 ].entries[ 0 ].entry;
-        TEST.ASSERT.equal( _entry.name, "Assassin", "Nom de l'entrée = nom du template" );
+        TEST.ASSERT.equal( _entry.name, "Assassin", "Nom de l'entrée = nom du template quand le nom du lot est vide" );
+        TEST.ASSERT.equal( _entry.display_name, "Assassin", "Sans nom de lot ni commentaire, le nom joueur = le template" );
         // le template Voleur (hérité, 100 %) est toujours là ; la ligne 25 % est tirée au hasard
         TEST.ASSERT.ok( _entry.lines.some( function ( l ) { return l.item === "Dague" && !l.unidentified; } ), "La ligne héritée « Dague » (toujours) est présente, obtenu : " + JSON.stringify( _entry.lines ) );
         _entry.lines.forEach( function ( l ) {
@@ -889,6 +890,60 @@ TEST.RUNNER.register( "[ADMIN] loot : lignes refondues (Objet + | % | Nombre lib
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
 
+TEST.RUNNER.register( "[ADMIN] loot : case Magique auto-cochée à la saisie du nom (objet magique du dataset), case touchée à la main prioritaire", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.cancelLootTemplateEdit();   // formulaire vierge
+        return TEST.wait( 200 );
+    } ).then( function () {
+        document.getElementById( "loot-tpl-name" ).value = "AutoMagique";
+        // saisie MANUELLE du nom d'un objet magique du dataset : la case se coche toute seule
+        let _row = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 0 ];
+        TEST_setInputValue( _row.querySelector( ".loot-line-item" ), "Pierre d'éternité (fuseau blanc perle)" );
+        _row = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 0 ];
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-magic input" ).checked, true, "Nom magique saisi à la main : case Magique cochée automatiquement" );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-bonus-row" ), "La sous-ligne des runes apparaît" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "! Pierre d'éternité (fuseau blanc perle)", "La configuration porte le « ! », obtenu : " + TEST_lootLineTexts() );
+        // décochage MANUEL : prioritaire sur l'auto-cochage
+        TEST_setChecked( _row.querySelector( ".loot-line-magic input" ), false );
+        _row = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 0 ];
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-magic input" ).checked, false, "Décochage manuel appliqué" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "Pierre d'éternité (fuseau blanc perle)", "Plus de « ! » après décochage, obtenu : " + TEST_lootLineTexts() );
+        // un autre nom magique saisi ne RECOCHE pas la case touchée à la main
+        TEST_setInputValue( _row.querySelector( ".loot-line-item" ), "Dague empoisonnée" );
+        _row = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 0 ];
+        TEST.ASSERT.equal( _row.querySelector( ".loot-line-magic input" ).checked, false, "Case touchée à la main : un nom magique ne la recoche pas" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "Dague empoisonnée", "Ligne sans « ! » (choix manuel respecté), obtenu : " + TEST_lootLineTexts() );
+        // ligne 2 : nom mundane saisi → case décochée, pas de sous-ligne runes
+        ADMIN.Main.addLootLine();
+        let _row2 = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 1 ];
+        TEST_setInputValue( _row2.querySelector( ".loot-line-item" ), "Épée longue" );
+        _row2 = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 1 ];
+        TEST.ASSERT.equal( _row2.querySelector( ".loot-line-magic input" ).checked, false, "Nom mundane : case décochée" );
+        TEST.ASSERT.isNull( _row2.querySelector( ".loot-bonus-row" ), "Pas de sous-ligne runes sur un objet mundane" );
+        // coche MANUELLE puis nom magique : la case touchée reste cochée
+        TEST_setChecked( _row2.querySelector( ".loot-line-magic input" ), true );
+        _row2 = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 1 ];
+        TEST.ASSERT.notNull( _row2.querySelector( ".loot-bonus-row" ), "La coche manuelle fait apparaître les runes" );
+        TEST_setInputValue( _row2.querySelector( ".loot-line-item" ), "Pierre d'éternité (galet poli)" );
+        _row2 = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" )[ 1 ];
+        TEST.ASSERT.equal( _row2.querySelector( ".loot-line-magic input" ).checked, true, "Case cochée à la main : conservée quel que soit le nom saisi" );
+        TEST.ASSERT.equal( TEST_lootLineTexts(), "Dague empoisonnée\n! Pierre d'éternité (galet poli)", "Configuration des deux lignes, obtenu : " + TEST_lootLineTexts() );
+        ADMIN.Main.saveLootTemplate( true );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _tpl = _store[ "admin_loot_templates" ][ "mj-uid" ].items[ 0 ];
+        TEST.ASSERT.equal( _tpl.lines[ 0 ].text, "Dague empoisonnée", "Ligne 1 enregistrée sans « ! » (décochage manuel), obtenu : " + _tpl.lines[ 0 ].text );
+        TEST.ASSERT.equal( _tpl.lines[ 1 ].text, "! Pierre d'éternité (galet poli)", "Ligne 2 enregistrée avec « ! » (coche manuelle), obtenu : " + _tpl.lines[ 1 ].text );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
 TEST.RUNNER.register( "[ADMIN] loot : lignes d'argent refondues (monnaie | % | Montant libre | ×), fourchette de pièces, validation et round-trip", function () {
     let _store = {
         "characters": {},
@@ -1109,7 +1164,7 @@ TEST.RUNNER.register( "[ADMIN] loot : textarea d'import pré-rempli en édition 
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
 
-TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affiché, runes en cases), Révéler la sélection / tout / Échec", function () {
+TEST.RUNNER.register( "[ADMIN] identification : liste pending (compétence seule, aucun jet affiché, runes en cases), Révéler la sélection / tout / Échec", function () {
     let _store = {
         "characters": {
             "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [ { "kind": "weapon", "value": "Dague (Puissance d'arme +1, Enflammée)", "unidentified": true } ], "loot": [] } },
@@ -1139,9 +1194,10 @@ TEST.RUNNER.register( "[ADMIN] identification : liste pending (jet envoyé affic
         // tri : la plus récente d'abord (req-1, toMillis=2)
         let _label = _rows[ 0 ].querySelector( ".identify-row-label" ).textContent;
         TEST.ASSERT.ok( _label.indexOf( "Perso 1" ) !== -1 && _label.indexOf( "Arcanique → Arcanes (Q)" ) !== -1, "La ligne cite perso + tradition → compétence (rang), obtenu : " + _label );
-        TEST.ASSERT.ok( _label.indexOf( "jet de compétence envoyé : 22 (d20 15 + bonus 7)" ) !== -1, "La ligne affiche le jet envoyé par le joueur (avec d20 si transmis), obtenu : " + _label );
+        TEST.ASSERT.ok( _label.indexOf( "jet" ) === -1 && _label.indexOf( "22" ) === -1, "Aucun jet affiché, même sur une ancienne demande qui en porte encore, obtenu : " + _label );
         let _label2 = _rows[ 1 ].querySelector( ".identify-row-label" ).textContent;
-        TEST.ASSERT.ok( _label2.indexOf( "jet de compétence envoyé : 13 (bonus +9)" ) !== -1, "Sans d20 transmis, la ligne affiche le total + bonus seul, obtenu : " + _label2 );
+        TEST.ASSERT.ok( _label2.indexOf( "Divine → Religion (E)" ) !== -1, "La seconde ligne cite aussi la tradition → compétence (rang), obtenu : " + _label2 );
+        TEST.ASSERT.ok( _label2.indexOf( "jet" ) === -1 && _label2.indexOf( "13" ) === -1, "Aucun total ou bonus de dé affiché sur la seconde ligne, obtenu : " + _label2 );
         // req-1 : une case pour l OBJET lui-même + une case par rune du vrai
         // nom (lue dans le save du perso)
         let _checks = _rows[ 0 ].querySelectorAll( ".identify-part-check" );
@@ -1526,6 +1582,7 @@ TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélect
         document.getElementById( "draft-tpl" ).value = "0";
         document.getElementById( "draft-count" ).value = "2";
         document.getElementById( "draft-name" ).value = "2 voleurs niv 1";
+        document.getElementById( "draft-comment" ).value = "voleur - niv1";
         ADMIN.Main.generateDraft();
         return TEST.wait( 200 );
     } ).then( function () {
@@ -1533,6 +1590,8 @@ TEST.RUNNER.register( "[ADMIN] tirages anticipés : génération figée, sélect
         TEST.ASSERT.equal( _items.length, 1, "Le lot est persisté dans admin_loot_drafts, obtenu : " + ( _items && _items.length ) );
         TEST.ASSERT.equal( _items[ 0 ].name, "2 voleurs niv 1", "Nom du lot, obtenu : " + _items[ 0 ].name );
         TEST.ASSERT.equal( _items[ 0 ].template_name, "Voleur", "Template du lot" );
+        TEST.ASSERT.equal( _items[ 0 ].entries[ 0 ].entry.name, "2 voleurs niv 1", "Le tirage porte le nom du lot, obtenu : " + _items[ 0 ].entries[ 0 ].entry.name );
+        TEST.ASSERT.equal( _items[ 0 ].entries[ 0 ].entry.display_name, "2 voleurs niv 1 — voleur - niv1", "Le nom joueur combine nom du lot + provenance, obtenu : " + _items[ 0 ].entries[ 0 ].entry.display_name );
         TEST.ASSERT.equal( _items[ 0 ].entries.length, 2, "2 tirages figés" );
         _items[ 0 ].entries.forEach( function ( e, i ) {
             TEST.ASSERT.equal( e.entry.lines.length, 1, "Tirage " + i + " : 1 ligne (Dague, toujours)" );
@@ -1791,7 +1850,7 @@ TEST.RUNNER.register( "[ADMIN] identification : révélations partielles cumulé
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
 
-TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à la génération de lot (draft) puis au drop", function () {
+TEST.RUNNER.register( "[ADMIN] loot : nom du lot + provenance figés dans le nom joueur à la génération puis au drop", function () {
     let _store = {
         "characters": {
             "perso-1": { "name": "Perso 1", "owner": "mj-uid", "save": { "uuid": "perso-1", "stuffs": [], "loot": [] } }
@@ -1827,6 +1886,8 @@ TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à l
         let _drafts = _store[ "admin_loot_drafts" ][ "mj-uid" ].items;
         TEST.ASSERT.equal( _drafts.length, 1, "Un lot généré et persisté" );
         TEST.ASSERT.equal( _drafts[ 0 ].entries[ 0 ].entry.comment, "coffre - niv2", "Le tirage figé porte le commentaire du lot, obtenu : " + JSON.stringify( _drafts[ 0 ].entries[ 0 ].entry.comment ) );
+        TEST.ASSERT.equal( _drafts[ 0 ].entries[ 0 ].entry.name, "Voleur", "Nom de lot vide : le tirage retombe sur le template, obtenu : " + _drafts[ 0 ].entries[ 0 ].entry.name );
+        TEST.ASSERT.equal( _drafts[ 0 ].entries[ 0 ].entry.display_name, "Voleur — coffre - niv2", "Le nom joueur combine template de repli + provenance, obtenu : " + _drafts[ 0 ].entries[ 0 ].entry.display_name );
         TEST.ASSERT.equal( document.getElementById( "draft-comment" ).value, "", "Le champ commentaire du lot est vidé après génération" );
         // envoi du lot tel quel (« drop ») : le commentaire suit
         ADMIN.Main.sendDraftEntry( 0, 0 );
@@ -1834,7 +1895,8 @@ TEST.RUNNER.register( "[ADMIN] loot : champ « commentaire de provenance » à l
     } ).then( function () {
         let _loot = _store.characters[ "perso-1" ].save.loot;
         TEST.ASSERT.equal( _loot.length, 1, "Le tirage du lot est poussé tel quel dans le save" );
-        TEST.ASSERT.equal( _loot[ 0 ].name, "Voleur", "Le nom de l'entrée = nom du template" );
+        TEST.ASSERT.equal( _loot[ 0 ].name, "Voleur", "Le nom brut de l'entrée = repli sur le template" );
+        TEST.ASSERT.equal( _loot[ 0 ].display_name, "Voleur — coffre - niv2", "L'entrée envoyée garde le nom joueur complet, obtenu : " + _loot[ 0 ].display_name );
         TEST.ASSERT.equal( _loot[ 0 ].comment, "coffre - niv2", "L'entrée envoyée depuis le lot garde son commentaire de provenance, obtenu : " + JSON.stringify( _loot[ 0 ].comment ) );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );

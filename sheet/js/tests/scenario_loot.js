@@ -24,6 +24,9 @@
  *  9. Save → load : qty restante / qty_total / coins restants relus ; vieux
  *     format (taken / coins_taken) relu à 0 restant.
  *  10-11. Moteur de tirage + formulaire guidé (fonctions pures, inchangés).
+ *  12. Nom joueur figé à l'envoi = nom du lot (repli template) + provenance
+ *     éventuelle, sur la carte, les objets et les journaux ; ancien format
+ *     sans display_name et dons entre joueurs inchangés.
  */
 
 function TEST_lootPane() {
@@ -423,6 +426,123 @@ TEST.RUNNER.register( "[LOOT] claim serveur : « pris par Milo » affiché, « D
         TEST.ASSERT.equal( _line1.querySelector( ".notes-loot-line-text" ).textContent, "0× Épée longue — pris par Milo", "La ligne d'un autre reste « pris par Milo », obtenu : " + _line1.querySelector( ".notes-loot-line-text" ).textContent );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); TEST.RESET.sheet(); } );
+} );
+
+// Auto-save après récupération de loot (décision utilisateur 2026-12-25) :
+// push Firestore SEUL 1 minute après la DERNIÈRE prise (debounce), toast
+// discret, rien hors ligne ou en lecture seule
+TEST.RUNNER.register( "[LOOT] auto-save : push Firestore après la DERNIÈRE prise (debounce), toast discret, rien hors ligne", function () {
+    let _restore    = null;
+    let _orig_delay = CONTROLLER.Character.LOOT_AUTO_SAVE_DELAY_MS;
+    // Phase 1 — hors ligne (tests.html sans Firebase) : une prise ne programme RIEN
+    TEST.RESET.sheet();
+    let _promise = TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_injectLoot( [ TEST_lootEntryGobelin() ] );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        TEST.ASSERT.ok( TEST_findStuff( "Potion de guérison mineure" ), "Phase 1 : la prise hors ligne a bien eu lieu" );
+        TEST.ASSERT.isNull( CONTROLLER.Character._loot_auto_save_timer, "Hors ligne : aucune auto-save programmée" );
+        let _countdown_offline = document.querySelector( ".character-sheet-windows .autosave-countdown" );
+        TEST.ASSERT.equal( _countdown_offline ? _countdown_offline.getAttribute( "data-visible" ) : null, "0", "Hors ligne : aucun compte à rebours affiché" );
+        // Phase 2 — Firestore stubbé, délai raccourci : deux prises rapprochées
+        _restore = TEST_stubRemoteSave( {}, { "uid": "test-uid" }, {} );
+        CONTROLLER.Character.LOOT_AUTO_SAVE_DELAY_MS = 150;
+        TEST_injectLoot( [ TEST_lootEntryCoffre() ] );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test2']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait( 60 );
+    } ).then( function () {
+        let _countdown = document.querySelector( ".character-sheet-windows .autosave-countdown" );
+        TEST.ASSERT.equal( _countdown ? _countdown.getAttribute( "data-visible" ) : null, "1", "Le compte à rebours est visible après la prise" );
+        TEST.ASSERT.ok( _countdown && /^⏳ \d+ s$/.test( _countdown.textContent ), "Le libellé décompte (« ⏳ N s »), obtenu : " + ( _countdown ? _countdown.textContent : "null" ) );
+        // prise 2 rapide sur le gobelin (repousse le compte à rebours)
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        TEST_lootLine( _card, 1 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait( 60 );
+    } ).then( function () {
+        TEST.ASSERT.equal( REMOTE.Save.__silent_pushes.length, 0, "Aucun push avant le délai écoulé, obtenu : " + REMOTE.Save.__silent_pushes.length );
+        return TEST.wait( 400 );
+    } ).then( function () {
+        // debounce : UNE seule sauvegarde pour les deux prises rapprochées
+        TEST.ASSERT.equal( REMOTE.Save.__silent_pushes.length, 1, "Une seule auto-save après deux prises rapprochées, obtenu : " + REMOTE.Save.__silent_pushes.length );
+        let _push      = REMOTE.Save.__silent_pushes[ 0 ];
+        let _character = CONTROLLER.Character.current_character;
+        TEST.ASSERT.equal( _push.uuid, _character.getUUID(), "Le push porte l'uuid du personnage, obtenu : " + _push.uuid );
+        let _stuffs = ( _push.data.stuffs || [] ).map( function ( s ) { return s.value; } );
+        TEST.ASSERT.ok( _stuffs.indexOf( "Cotte de mailles" ) !== -1, "Le save poussé contient la cotte prise, obtenu : " + _stuffs.join( "," ) );
+        TEST.ASSERT.ok( _stuffs.indexOf( "Épée longue" ) !== -1, "Le save poussé contient l'épée prise, obtenu : " + _stuffs.join( "," ) );
+        // toast discret « Sauvegardé (auto) »
+        let _toast = document.querySelector( ".character-sheet-windows .save-toast" );
+        TEST.ASSERT.notNull( _toast, "Le toast de sauvegarde existe" );
+        TEST.ASSERT.ok( _toast && _toast.textContent.indexOf( "Sauvegardé (auto)" ) !== -1, "Toast « Sauvegardé (auto) », obtenu : " + ( _toast ? _toast.textContent : "null" ) );
+        TEST.ASSERT.equal( _toast ? _toast.getAttribute( "data-visible" ) : null, "1", "Le toast est visible" );
+        let _countdown = document.querySelector( ".character-sheet-windows .autosave-countdown" );
+        TEST.ASSERT.equal( _countdown ? _countdown.getAttribute( "data-visible" ) : null, "0", "Le compte à rebours disparaît quand la sauvegarde part" );
+    } );
+    return TEST.withCleanup( _promise, function () {
+        if ( _restore ) {
+            _restore();
+        }
+        CONTROLLER.Character.LOOT_AUTO_SAVE_DELAY_MS = _orig_delay;
+        if ( CONTROLLER.Character._loot_auto_save_timer ) {
+            clearTimeout( CONTROLLER.Character._loot_auto_save_timer );
+            CONTROLLER.Character._loot_auto_save_timer = null;
+        }
+        TEST.RESET.sheet();
+    } );
+} );
+
+// Compte à rebours visible dans la barre (décision utilisateur 2026-12-25) :
+// il décompte jusqu'au push et un clic dessus sauvegarde immédiatement
+TEST.RUNNER.register( "[LOOT] auto-save : compte à rebours dans la barre, clic = sauvegarde immédiate", function () {
+    let _restore = null;
+    TEST.RESET.sheet();
+    let _promise = TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        _restore = TEST_stubRemoteSave( {}, { "uid": "test-uid" }, {} );
+        TEST_injectLoot( [ TEST_lootEntryGobelin() ] );
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__test1']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        let _countdown = document.querySelector( ".character-sheet-windows .autosave-countdown" );
+        TEST.ASSERT.notNull( _countdown, "Le compte à rebours existe dans la barre" );
+        TEST.ASSERT.equal( _countdown ? _countdown.getAttribute( "data-visible" ) : null, "1", "Le compte à rebours est visible après la prise" );
+        TEST.ASSERT.ok( _countdown && /^⏳ \d+ s$/.test( _countdown.textContent ), "Le libellé décompte (« ⏳ 60 s »), obtenu : " + ( _countdown ? _countdown.textContent : "null" ) );
+        TEST.ASSERT.equal( REMOTE.Save.__silent_pushes.length, 0, "Aucun push tant que le délai n'est pas écoulé, obtenu : " + REMOTE.Save.__silent_pushes.length );
+        // clic = sauvegarde immédiate (le délai réel est 60 s, le test ne l'attend pas)
+        _countdown.click();
+        return TEST.wait( 150 );
+    } ).then( function () {
+        TEST.ASSERT.equal( REMOTE.Save.__silent_pushes.length, 1, "Le clic déclenche le push immédiatement, obtenu : " + REMOTE.Save.__silent_pushes.length );
+        TEST.ASSERT.isNull( CONTROLLER.Character._loot_auto_save_timer, "Le timer est annulé par le clic" );
+        let _countdown = document.querySelector( ".character-sheet-windows .autosave-countdown" );
+        TEST.ASSERT.equal( _countdown ? _countdown.getAttribute( "data-visible" ) : null, "0", "Le compte à rebours disparaît après le push" );
+        let _toast = document.querySelector( ".character-sheet-windows .save-toast" );
+        TEST.ASSERT.ok( _toast && _toast.textContent.indexOf( "Sauvegardé (auto)" ) !== -1, "Toast « Sauvegardé (auto) », obtenu : " + ( _toast ? _toast.textContent : "null" ) );
+    } );
+    return TEST.withCleanup( _promise, function () {
+        if ( _restore ) {
+            _restore();
+        }
+        if ( CONTROLLER.Character._loot_auto_save_timer ) {
+            clearTimeout( CONTROLLER.Character._loot_auto_save_timer );
+            CONTROLLER.Character._loot_auto_save_timer = null;
+        }
+        CONTROLLER.Character._hideAutoSaveCountdown();
+        TEST.RESET.sheet();
+    } );
 } );
 
 TEST.RUNNER.register( "[LOOT] 🔄 de la section = fusion save.loot + claims lus (« pris par Milo »)", function () {
@@ -1008,7 +1128,7 @@ TEST.RUNNER.register( "[LOOT] templates cumulatifs : resolveTemplate fusionne li
     return Promise.resolve();
 } );
 
-TEST.RUNNER.register( "[LOOT] provenance : le commentaire de l'objet pris = champ commentaire du drop, sinon le nom de l'entrée", function () {
+TEST.RUNNER.register( "[LOOT] ancien loot sans display_name : provenance = commentaire du drop, sinon nom de l'entrée", function () {
     TEST.RESET.sheet();
     return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
         return TEST.wait();
@@ -1070,4 +1190,160 @@ TEST.RUNNER.register( "[LOOT] provenance : le commentaire de l'objet pris = cham
         TEST.ASSERT.notNull( _fleche, "Les flèches devraient etre au sac" );
         TEST.ASSERT.equal( _fleche ? _fleche.comment : null, "Gobelin", "La pile créée porte aussi la provenance, obtenu : " + ( _fleche ? JSON.stringify( _fleche.comment ) : "null" ) );
     } );
+} );
+
+TEST.RUNNER.register( "[LOOT] nom joueur = lot + provenance sur la carte, les objets et les deux journaux", function () {
+    let _display_name = "2 voleurs niv 1 — voleur - niv1";
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_injectLoot( [
+            {
+                "uuid"         : "loot__lot_nomme",
+                "name"         : "2 voleurs niv 1",
+                "display_name" : _display_name,
+                "lines"        : [ { "item": "Dague", "qty": 1, "qty_total": 1 } ],
+                "coins"        : { "pp": 0, "po": 2, "pa": 0, "pc": 0 },
+                "coins_total"  : { "pp": 0, "po": 2, "pa": 0, "pc": 0 },
+                "note"         : "",
+                "rolls"        : [],
+                "comment"      : "voleur - niv1",
+                "found"        : false
+            },
+            {
+                "uuid"         : "loot__lot_sans_comment",
+                "name"         : "Coffre du pont",
+                "display_name" : "Coffre du pont",
+                "lines"        : [ { "item": "Épée longue", "qty": 1, "qty_total": 1 } ],
+                "coins"        : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+                "coins_total"  : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+                "note"         : "",
+                "rolls"        : [],
+                "comment"      : "",
+                "found"        : false
+            }
+        ] );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _entry     = _character.getLoot().getContentByUUID( "loot__lot_nomme" );
+        TEST.ASSERT.equal( _entry.getName(), "2 voleurs niv 1", "Le nom brut reste le nom du lot" );
+        TEST.ASSERT.equal( _entry.getComment(), "voleur - niv1", "Le commentaire brut reste la provenance seule" );
+        TEST.ASSERT.equal( _entry.getDisplayName(), _display_name, "getDisplayName = lot + provenance" );
+        TEST.ASSERT.equal( _entry.getProvenance(), _display_name, "getProvenance = le même nom joueur" );
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__lot_nomme']" );
+        TEST.ASSERT.equal( _card.querySelector( ".notes-loot-card-name" ).textContent, "Loot — " + _display_name, "La carte affiche le nom joueur complet, obtenu : " + _card.querySelector( ".notes-loot-card-name" ).textContent );
+        let _card_sans = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__lot_sans_comment']" );
+        TEST.ASSERT.equal( _card_sans.querySelector( ".notes-loot-card-name" ).textContent, "Loot — Coffre du pont", "Sans commentaire, la carte affiche le seul nom du lot" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _dague     = TEST_findStuff( "Dague" );
+        TEST.ASSERT.equal( _dague ? _dague.comment : null, _display_name, "Le commentaire de l'objet = lot + provenance, obtenu : " + ( _dague && _dague.comment ) );
+        let _stuffs_pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
+        let _comment_cell = _stuffs_pane.querySelector( ".stuffs-entry[data-value='Dague'] .stuffs-entry-comment" );
+        TEST.ASSERT.equal( _comment_cell ? _comment_cell.textContent : null, _display_name, "La colonne Commentaire affiche le nom joueur complet" );
+        let _journal_label = _character.getStuffs().getJournalEntries()[ 0 ].label;
+        TEST.ASSERT.equal( _journal_label, "Fouille : 1× Dague (" + _display_name + ")", "Le journal équipement cite le nom joueur complet, obtenu : " + _journal_label );
+        let _journal_dom = _stuffs_pane.querySelector( ".stuffs-journal-entry-label" );
+        TEST.ASSERT.equal( _journal_dom ? _journal_dom.textContent : null, _journal_label, "Le journal équipement rendu porte le même libellé" );
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__lot_nomme']" );
+        TEST_lootLine( _card, 1 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _coins_label = _character.getCoins().getJournalEntries()[ 0 ].label;
+        TEST.ASSERT.equal( _coins_label, "Fouille : " + _display_name, "Le journal argent cite le nom joueur complet, obtenu : " + _coins_label );
+        let _coins_dom = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-coins-entry-label" );
+        TEST.ASSERT.equal( _coins_dom ? _coins_dom.textContent : null, _coins_label, "Le journal argent rendu porte le même libellé" );
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__lot_sans_comment']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _epee = TEST_findStuff( "Épée longue" );
+        TEST.ASSERT.equal( _epee ? _epee.comment : null, "Coffre du pont", "Sans commentaire, l'objet porte le seul nom du lot, obtenu : " + ( _epee && _epee.comment ) );
+        let _saved = CONTROLLER.Character.current_character.getDataToSave();
+        let _saved_loot = null;
+        let _saved_stuff = null;
+        _saved.loot.forEach( function ( entry ) { if ( entry.uuid === "loot__lot_nomme" ) { _saved_loot = entry; } } );
+        _saved.stuffs.forEach( function ( stuff ) { if ( stuff.value === "Dague" ) { _saved_stuff = stuff; } } );
+        TEST.ASSERT.equal( _saved_loot ? _saved_loot.display_name : null, _display_name, "Le save de l'entrée loot persiste display_name" );
+        TEST.ASSERT.equal( _saved_stuff ? _saved_stuff.comment : null, _display_name, "Le save de l'objet persiste le nom joueur complet" );
+        let _character = CONTROLLER.Character.current_character;
+        _character.getLoot().updateData( [ _saved_loot ] );
+        let _reloaded = _character.getLoot().getContentByUUID( "loot__lot_nomme" );
+        TEST.ASSERT.equal( _reloaded ? _reloaded.getDisplayName() : null, _display_name, "Après relecture du save, la carte retrouvera le nom joueur complet" );
+        TEST.ASSERT.equal( _reloaded ? _reloaded.getProvenance() : null, _display_name, "Après relecture du save, la provenance reste le nom joueur complet" );
+    } );
+} );
+
+TEST.RUNNER.register( "[LOOT] pile existante : la dernière prise remplace l'ancien nom de template dans le formulaire", function () {
+    let _display_name = "Coffre — rêve";
+    let _promise = Promise.resolve().then( function () {
+        TEST.RESET.sheet();
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_injectLoot( [ {
+            "uuid"         : "loot__ancien_template",
+            "name"         : "objet temp de transfert (copie)",
+            "display_name" : "",
+            "lines"        : [ { "item": "Flèche", "qty": 1, "qty_total": 1 } ],
+            "coins"        : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "coins_total"  : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "note"         : "",
+            "rolls"        : [],
+            "comment"      : "",
+            "found"        : false
+        } ] );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__ancien_template']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _fleche = TEST_findStuff( "Flèche" );
+        TEST.ASSERT.equal( _fleche ? _fleche.comment : null, "objet temp de transfert (copie)", "Pre-condition : la pile porte l'ancien nom du template" );
+        TEST_injectLoot( [ {
+            "uuid"         : "loot__nouveau_lot",
+            "name"         : "Coffre",
+            "display_name" : _display_name,
+            "lines"        : [ { "item": "Flèche", "qty": 2, "qty_total": 2 } ],
+            "coins"        : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "coins_total"  : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "note"         : "",
+            "rolls"        : [],
+            "comment"      : "rêve",
+            "found"        : false
+        } ] );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__nouveau_lot']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _fleche    = TEST_findStuff( "Flèche" );
+        TEST.ASSERT.equal( _fleche ? _fleche.quantity : null, 3, "Les deux prises alimentent la MÊME pile, quantité obtenue : " + ( _fleche && _fleche.quantity ) );
+        TEST.ASSERT.equal( _fleche ? _fleche.comment : null, _display_name, "La dernière provenance remplace l'ancien nom du template, obtenu : " + ( _fleche && _fleche.comment ) );
+        let _journal = _character.getStuffs().getJournalEntries();
+        let _label   = _journal[ _journal.length - 1 ].label;
+        TEST.ASSERT.equal( _label, "Fouille : 2× Flèche (" + _display_name + ")", "Le journal de la nouvelle prise porte le nouveau lot, obtenu : " + _label );
+        let _gear = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-entry[data-value='Flèche'] .stuffs-entry-edit" );
+        TEST.ASSERT.notNull( _gear, "La roue crantée de la pile est rendue" );
+        _gear.click();
+        return TEST.wait();
+    } ).then( function () {
+        let _input = document.querySelector( "body > .popup .stuffs-edit-popup .stuffs-form-popup-comment-input" );
+        TEST.ASSERT.notNull( _input, "Le formulaire d'édition est ouvert" );
+        TEST.ASSERT.equal( _input ? _input.value : null, _display_name, "Le formulaire affiche le nouveau lot et non l'ancien template, obtenu : " + ( _input && _input.value ) );
+        let _saved = CONTROLLER.Character.current_character.getDataToSave();
+        let _saved_stuff = null;
+        _saved.stuffs.forEach( function ( stuff ) { if ( stuff.value === "Flèche" ) { _saved_stuff = stuff; } } );
+        TEST.ASSERT.equal( _saved_stuff ? _saved_stuff.comment : null, _display_name, "Le save de la pile porte la dernière provenance" );
+    } );
+    return TEST.withCleanup( _promise, function () { TEST.RESET.sheet(); } );
 } );

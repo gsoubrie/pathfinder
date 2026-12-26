@@ -805,8 +805,10 @@ LOOT.correlateLine = function ( line ) {
 // ["onirique"] : où l'entrée entière part à la prise côté joueur
 // (un string seul est accepté pour compat, ex. "onirique")
 LOOT.buildLootEntry = function ( result, comment, traits ) {
-    let trait_list = LOOT.normalizeTraits( traits );
-    let lines = [];
+    let trait_list   = LOOT.normalizeTraits( traits );
+    let provenance   = comment ? String( comment ) : "";
+    let display_name = result.name + ( provenance ? " — " + provenance : "" );
+    let lines        = [];
     for ( let i = 0, _size_i = result.lines.length; i < _size_i; i++ ) {
         lines.push( LOOT.correlateLine( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": LOOT.effectiveUnidentified( result.lines[ i ].item, result.lines[ i ].unidentified ) } ) );
     }
@@ -816,21 +818,22 @@ LOOT.buildLootEntry = function ( result, comment, traits ) {
         coins_total[ LOOT.COIN_KEYS[ c ] ] = result.coins[ LOOT.COIN_KEYS[ c ] ] || 0;
     }
     return {
-        "uuid"        : "loot__" + Date.now() + "__" + Math.floor( Math.random() * 1000000000 ).toString( 36 ),
-        "name"        : result.name,
-        "lines"       : lines,
-        "coins"       : coins,
-        "coins_total" : coins_total,
-        "note"        : result.note || "",
+        "uuid"         : "loot__" + Date.now() + "__" + Math.floor( Math.random() * 1000000000 ).toString( 36 ),
+        "name"         : result.name,
+        // Nom joueur figé au tirage : lot + provenance. Les anciens saves
+        // sans display_name gardent leur comportement à la relecture.
+        "display_name" : display_name,
+        "lines"        : lines,
+        "coins"        : coins,
+        "coins_total"  : coins_total,
+        "note"         : result.note || "",
         // traits posés au tirage + destination dérivée (compat anciens saves :
         // premier trait mappé, vide = inventaire normal)
-        "traits"      : trait_list,
-        "destination" : LOOT.firstMappedTrait( trait_list ),
-        // Provenance stampée à l'envoi (champ « commentaire » du drop admin) :
-        // posée sur le COMMENTAIRE de l'objet à la prise ; vide = nom de l'entrée
-        "comment"     : comment ? String( comment ) : "",
-        "rolls"       : result.rolls,
-        "found"       : false
+        "traits"       : trait_list,
+        "destination"  : LOOT.firstMappedTrait( trait_list ),
+        "comment"      : provenance,
+        "rolls"        : result.rolls,
+        "found"        : false
     };
 };
 

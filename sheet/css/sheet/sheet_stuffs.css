@@ -1418,25 +1418,6 @@
     cursor  : not-allowed;
     opacity : 0.45;
 }
-/* Étape « jet » de la popup : saisie du total du jet de compétence, bonus affiché, jet envoyé au MJ */
-.stuffs-identify-roll-row {
-    align-items : center;
-    display     : flex;
-    gap         : var(--s-sm);
-}
-
-.stuffs-identify-roll {
-    background    : var(--c-bg-card);
-    border        : var(--b-thin) solid var(--c-border-dark);
-    border-radius : var(--r-sm);
-    color         : var(--c-text);
-    width         : 70px;
-}
-
-.stuffs-identify-total {
-    color : var(--c-text-gold);
-}
-
 /* Ceinture à consommable : les BELT_CAPACITY cases sous la carte de la ceinture
    (schéma Équipé, case Taille) — une case par entrée, le compteur lit les unités */
 .stuffs-belt-head {

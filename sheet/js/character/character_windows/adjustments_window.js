@@ -24,9 +24,15 @@ CHARACTER.AdjustmentsWindow.prototype = {
     //********************************************  EVENT LISTENER  **************************************************//
     doActionAfter: function ( event_name, params ) {
         switch ( event_name ) {
+            case "event__level_up__select_boost_rule":
+                CONTROLLER.Character.current_character.doActionAfter( event_name, params );
+                this._refreshContent();
+                return;
             case "event__adjustment__add":
             case "event__adjustment__remove":
             case "event__adjustments__changed":
+            case "event__free_archetype__changed":
+            case "event__dream_mode__changed":
                 this._refreshContent();
                 break;
             case "event__adjustment__toggle_selector": {
@@ -169,7 +175,9 @@ CHARACTER.AdjustmentsWindow.prototype = {
     },
 
     _buildContent: function () {
-        let adjustments = CONTROLLER.Character.current_character.getAdjustments();
+        let character_object = CONTROLLER.Character.current_character;
+        let adjustments      = character_object.getAdjustments();
+        this._buildAlternativeRulesSection( character_object );
         for ( let k = 0, _size_k = ADJUSTMENT.KINDS.length; k < _size_k; k++ ) {
             let kind_data = ADJUSTMENT.KINDS[ k ];
             // Un kind "in_section" ne rend pas sa propre section : il vit
@@ -205,6 +213,54 @@ CHARACTER.AdjustmentsWindow.prototype = {
             }
         }
         this._buildEffectsSection();
+    },
+
+    _buildAlternativeRulesSection: function ( character_object ) {
+        let section = SERVICE.DOM.addElementTo(
+            SERVICE.DOM.createElement( "div", { class: "adjustments-section alternative-rules-section" } ),
+            this.content_dom_element_target
+        );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "adjustments-section-title" }, "Règles alternatives" ), section );
+        let label    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "label", {
+            class: "alternative-rule-row",
+            title: "Une prime d'attribut à chaque niveau (2, 3, 4, 5, 7, 8, 9, 10, 12, ...) au lieu de 4 primes aux niveaux 5, 10, 15, 20. Dans un bloc de 5 niveaux, une caractéristique ne peut être primée qu'une fois."
+        } ), section );
+        let checkbox = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+            class   : "alternative-rule-checkbox alternative-rule-boost-checkbox",
+            type    : "checkbox",
+            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__level_up__select_boost_rule',{'param__boost_rule': this.checked ? 'variant' : 'standard'})"
+        } ), label );
+        checkbox.checked = character_object.getBoostRule() === CHARACTERISTICS.BOOST_RULE.VARIANT;
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "alternative-rule-label" }, "Primes d'attribut à chaque niveau" ), label );
+        let free_label    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "label", { class: "alternative-rule-row" } ), section );
+        let free_checkbox = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+            class   : "alternative-rule-checkbox alternative-rule-free-checkbox",
+            type    : "checkbox",
+            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__free_archetype__toggle_rule',{'param__free_archetype__active':this.checked})"
+        } ), free_label );
+        free_checkbox.checked = character_object.isFreeArchetypeRuleActive();
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "alternative-rule-label" }, "Archétype supplémentaire (niveau 2)" ), free_label );
+        if ( character_object.isFreeArchetypeRuleActive() && character_object.getLevel() >= 2 ) {
+            let field = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "alternative-rule-free-field" } ), section );
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "alternative-rule-label" }, "Archétype gratuit :" ), field );
+            let free_name = character_object.getFreeArchetypeName();
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
+                class  : "alternative-rule-free-choice",
+                type   : "button",
+                onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__free_archetype__goto_library')"
+            }, free_name || "Choisir…" ), field );
+        }
+        let dream_label    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "label", {
+            class: "alternative-rule-row",
+            title: "Tant que le mode est actif, les nouveaux objets et les gains d'argent vont au Vestibule des songes. Le désactiver lance la Fin du rêve : les objets non magiques du Vestibule sont convertis en argent dans sa bourse."
+        } ), section );
+        let dream_checkbox = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+            class   : "alternative-rule-checkbox alternative-rule-dream-checkbox",
+            type    : "checkbox",
+            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__dream_mode__toggle',{'param__dream_mode__active':this.checked})"
+        } ), dream_label );
+        dream_checkbox.checked = character_object.isDreamModeActive();
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "alternative-rule-label" }, "Monde onirique" ), dream_label );
     },
 
     // Une sous-partie de section (décision utilisateur : la partie

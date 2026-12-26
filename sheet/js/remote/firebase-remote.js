@@ -218,6 +218,19 @@ REMOTE.Save = (function ( self ) {
         } );
     };
 
+    // Push SANS overlay de login : résout le résultat de _pushAs si un
+    // utilisateur est DÉJÀ connecté, false sinon. Réservé à l'auto-save
+    // (une sauvegarde automatique ne doit jamais ouvrir askLogin, contrairement
+    // au 💾 manuel)
+    self.pushSilent = function ( uuid, save_data, name ) {
+        return self.whenAuth().then( function ( user ) {
+            if ( user && self.ready ) {
+                return self._pushAs( user, uuid, save_data, name );
+            }
+            return false;
+        } );
+    };
+
     // Lit le save d'un personnage (get par id — le list est interdit par les
     // règles). Essaie l'uuid tel quel, en minuscules puis « Capitalisé »
     // (un get par id est sensible à la casse : ?id=arkus doit trouver "Arkus").
@@ -805,9 +818,9 @@ REMOTE.Save = (function ( self ) {
     //********************************************  IDENTIFY REQUESTS  **************************************************//
     // Collection identify_requests : une demande par choix de tradition dans
     // la popup « Identifier une magie » (PF2 : compétence selon la tradition,
-    // au moins entraîné requis). La demande porte tradition + compétence +
-    // rang pour le jet secret du MJ. Lue et traitée par l'admin (onglet
-    // « Identification » d'admin.html).
+    // au moins qualifié requis). La demande porte tradition + compétence +
+    // rang, sans jet. Lue et traitée par l'admin (onglet « Identification »
+    // d'admin.html).
     self.createIdentifyRequest = function ( character_uuid, character_name, stuff_uuid, item_label, user, identify ) {
         self._ensure();
         if ( !self.ready ) {
@@ -823,9 +836,6 @@ REMOTE.Save = (function ( self ) {
             "tradition_label": identify ? identify.tradition_label : null,
             "skill_label"    : identify ? identify.skill_label : null,
             "rank"           : identify ? identify.rank : null,
-            "roll_d20"       : identify && identify.roll_d20 !== undefined ? identify.roll_d20 : null,
-            "roll_bonus"     : identify && identify.roll_bonus !== undefined ? identify.roll_bonus : null,
-            "roll_total"     : identify && identify.roll_total !== undefined ? identify.roll_total : null,
             "createdAt"      : firebase.firestore.FieldValue.serverTimestamp()
         } ).then( function () {
             return true;

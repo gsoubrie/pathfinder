@@ -27,6 +27,48 @@
     padding      : 4px 2px 6px;
 }
 
+.alternative-rule-row {
+    align-items : center;
+    color       : var(--c-text-muted);
+    cursor      : pointer;
+    display     : flex;
+    font-size   : 13px;
+    gap         : var(--s-sm);
+    padding     : var(--s-xs) 2px;
+}
+
+.alternative-rule-row:hover {
+    color: var(--c-gold);
+}
+
+.alternative-rule-checkbox {
+    accent-color: var(--c-gold);
+    cursor      : pointer;
+}
+
+.alternative-rule-free-field {
+    align-items : center;
+    display     : flex;
+    flex-wrap   : wrap;
+    gap         : var(--s-sm);
+    padding     : 0 2px var(--s-xs) 24px;
+}
+
+.alternative-rule-free-choice {
+    background   : var(--c-bg-card);
+    border       : var(--b-thin) solid var(--c-border-dark);
+    border-radius: var(--r-sm);
+    color        : var(--c-text);
+    cursor       : pointer;
+    font-size    : 13px;
+    padding      : 3px 10px;
+}
+
+.alternative-rule-free-choice:hover {
+    border-color: var(--c-gold-light);
+    color       : var(--c-gold-light);
+}
+
 /* Une section peut contenir des sous-parties (Compétences = Ajout + Bonus),
    séparées visiblement du reste de la section */
 .adjustments-subsection {

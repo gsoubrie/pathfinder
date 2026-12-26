@@ -849,25 +849,10 @@ CHARACTER.StuffsWindow.prototype = {
     // The runes (and free bonus parts) of a rune-composed name, as chips on
     // their OWN line under the name — each rune chip opens the rune's item
     // popup ("Puissance d'arme +1 (rune)"). Unidentified : only the revealed
-    // parts show, plus a "…" chip while some stay hidden
+    // parts show, plus a "…" chip while some stay hidden (rule shared with
+    // the edit popup : STUFFS.displayedRuneParts)
     _addRunesBox: function ( parent, stuff, name_parts ) {
-        let parts = [];
-        if ( stuff.isUnidentified() ) {
-            let revealed = stuff.revealed_parts || [];
-            let all      = name_parts.bonuses || [];
-            parts        = all.filter( function ( p ) { return revealed.indexOf( p ) !== -1; } );
-            // l'objet lui-même révélé mais aucune rune : la box porte « … »
-            let object_revealed = revealed.indexOf( name_parts.item ) !== -1;
-            if ( !parts.length && !object_revealed ) {
-                return;
-            }
-            if ( all.some( function ( p ) { return revealed.indexOf( p ) === -1; } ) ) {
-                parts = parts.concat( [ "…" ] );
-            }
-        }
-        else {
-            parts = name_parts.bonuses || [];
-        }
+        let parts = STUFFS.displayedRuneParts( stuff, name_parts );
         if ( !parts.length ) {
             return;
         }
@@ -915,7 +900,7 @@ CHARACTER.StuffsWindow.prototype = {
                     ? "Identification impossible ici — il faut être au moins qualifié dans Arcanes, Religion, Occultisme ou Nature"
                     : ( owner_shortcut
                         ? "Révéler l'objet directement (vous êtes le propriétaire du personnage)"
-                        : "Identifier l'objet (compétence selon la tradition de l'objet, au moins qualifié requis, jet envoyé au MJ)" ) )
+                        : "Identifier l'objet (compétence selon la tradition de l'objet, au moins qualifié requis, compétence envoyée au MJ)" ) )
         }, pending ? "Identification" : STUFF.UNIDENTIFIED_TRAIT ), parent );
         if ( pending ) {
             chip.setAttribute( "onclick", "event.stopPropagation(); MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__identify_refresh'," + params + ")" );

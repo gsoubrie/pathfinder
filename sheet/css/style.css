@@ -318,6 +318,30 @@ body {
     transform : scale(1.1);
 }
 
+/* Compte à rebours de la sauvegarde auto (prise de loot) : discret à
+   côté du 💾/📂, data-visible porte l'état, clic = sauvegarde immédiate */
+.character-sheet-windows .autosave-countdown {
+    order         : 1;
+    margin-left   : var(--s-sm);
+    padding       : var(--s-xs) var(--s-sm);
+    border        : var(--b-thin) solid var(--c-gold-dark);
+    border-radius : var(--r-md);
+    color         : var(--c-gold-dark);
+    cursor        : pointer;
+    display       : none;
+    font-size     : 13px;
+    line-height   : 1;
+    white-space   : nowrap;
+}
+
+.character-sheet-windows .autosave-countdown[data-visible="1"] {
+    display : inline-block;
+}
+
+.character-sheet-windows .autosave-countdown:hover {
+    color : var(--c-gold-light);
+}
+
 /* Popups de sauvegarde (choix du mode) et de chargement (backup JSON) :
    conteneurs plus étroits que la popup d'édition générique */
 .popup .edition-property-popup.save-popup,

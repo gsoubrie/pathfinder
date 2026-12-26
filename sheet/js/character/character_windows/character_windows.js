@@ -27,6 +27,7 @@ CHARACTER.WindowGroup.prototype = {
         let _windows_container = document.querySelector( ".character-sheet-windows" );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "save-button", title: "Sauvegarder le personnage", onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__save__open_popup')" }, "💾" ), _windows_container );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "load-button", title: "Charger un backup JSON", onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__load__open_popup')" }, "📂" ), _windows_container );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "autosave-countdown", "data-visible": "0", title: "Sauvegarde automatique planifiée — clic pour sauvegarder maintenant", onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__loot_auto_save__now')" } ), _windows_container );
         SERVICE.DOM.addElementTo( this.getDomElement(), _windows_container );
         this.computeHtmlTargets( document.querySelector( ".characters-sheet-content" ) );
     },

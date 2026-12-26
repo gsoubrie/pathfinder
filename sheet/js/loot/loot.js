@@ -16,6 +16,7 @@ CHARACTER.Loot.prototype = {
         data              = data || {};
         this.uuid         = data.uuid || "loot__unknown";
         this.name         = data.name || "";
+        this.display_name = data.display_name || "";
         this.lines        = [];
         let saved_lines   = data.lines || [];
         for ( let i = 0, _size_i = saved_lines.length; i < _size_i; i++ ) {
@@ -66,6 +67,12 @@ CHARACTER.Loot.prototype = {
     },
     getName: function () {
         return this.name;
+    },
+    getDisplayName: function () {
+        return this.display_name || this.name;
+    },
+    getProvenance: function () {
+        return this.display_name || this.comment || this.name;
     },
     getNote: function () {
         return this.note;
@@ -217,17 +224,18 @@ CHARACTER.Loot.prototype = {
     //********************************************  SAVE   **************************************************//
     getDataToSave: function () {
         return {
-            "uuid"        : this.uuid,
-            "name"        : this.name,
-            "lines"       : this.lines,
-            "coins"       : this.coins,
-            "coins_total" : this.coins_total,
-            "note"        : this.note,
-            "comment"     : this.comment,
-            "rolls"       : this.rolls,
-            "found"       : this.found,
-            "traits"      : this.traits.slice(),
-            "destination" : this.getDestination()   // compat anciens lecteurs
+            "uuid"         : this.uuid,
+            "name"         : this.name,
+            "display_name" : this.display_name,
+            "lines"        : this.lines,
+            "coins"        : this.coins,
+            "coins_total"  : this.coins_total,
+            "note"         : this.note,
+            "comment"      : this.comment,
+            "rolls"        : this.rolls,
+            "found"        : this.found,
+            "traits"       : this.traits.slice(),
+            "destination"  : this.getDestination()   // compat anciens lecteurs
         };
     },
     //********************************************  UPDATE DATA   **************************************************//

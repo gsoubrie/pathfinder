@@ -3,12 +3,13 @@
  * @class CHARACTER.ArchetypeLevelHistory
  * @extends OBJECT.InterfaceContainerHtml
  */
-CHARACTER.ArchetypeLevelHistory = function ( level_name ) {
-    this.init( level_name );
+CHARACTER.ArchetypeLevelHistory = function ( level_name, is_free ) {
+    this.init( level_name, is_free );
 };
 CHARACTER.ArchetypeLevelHistory.prototype = {
-    init: function ( level_name ) {
+    init: function ( level_name, is_free ) {
         this.level_name = level_name;
+        this.is_free    = !!is_free;
         this.initContents();
     },
     //********************************************  EVENT LISTENER  **************************************************//
@@ -28,7 +29,8 @@ CHARACTER.ArchetypeLevelHistory.prototype = {
         return this.level_name;
     },
     getLine: function () {
-        return this.getContentByUUID( this.level_name + "__" + LEVELUP.ARCHETYPE_FEAT_KEY );
+        let feat_key = this.is_free ? LEVELUP.FREE_ARCHETYPE_FEAT_KEY : LEVELUP.ARCHETYPE_FEAT_KEY;
+        return this.getContentByUUID( this.level_name + "__" + feat_key );
     },
     setLinesCountersParent: function ( parent ) {
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
@@ -40,11 +42,12 @@ CHARACTER.ArchetypeLevelHistory.prototype = {
     // staging), a change of archetype empties a choice the new one doesn't
     // carry (user decision: the sections resynchronize)
     syncLine: function ( archetype_name, is_final_load ) {
-        let line = this.getLine();
+        let feat_key = this.is_free ? LEVELUP.FREE_ARCHETYPE_FEAT_KEY : LEVELUP.ARCHETYPE_FEAT_KEY;
+        let line     = this.getLine();
         if ( !line ) {
             line = this.add( new CHARACTER.LevelUpSkillWithSelect( {
                 "level_name" : this.level_name,
-                "slot_key"   : LEVELUP.ARCHETYPE_FEAT_KEY,
+                "slot_key"   : feat_key,
                 "label"      : LEVELUP.ARCHETYPE_FEAT_LABEL,
                 "type"       : LEVELUP.ARCHETYPE_FEAT_KEY,
                 "ability_key": LEVELUP.ARCHETYPE_FEAT_KEY,
@@ -53,7 +56,7 @@ CHARACTER.ArchetypeLevelHistory.prototype = {
             } ) );
         }
         else if ( this.level_skill ) {
-            line.setSelectedValue( this.level_skill[ LEVELUP.ARCHETYPE_FEAT_KEY ] || null );
+            line.setSelectedValue( this.level_skill[ feat_key ] || null );
         }
         let options = ARCHETYPES.getFeatsUpToLevel( archetype_name, parseInt( this.level_name, 10 ) );
         if ( line.getSelectedValue() ) {
@@ -113,14 +116,16 @@ CHARACTER.ArchetypeLevelHistory.prototype = {
     //********************************************  HTML   **************************************************//
     computeHtml: function ( archetype_name, taken_values ) {
         this.dom_element = SERVICE.DOM.createElement( "div", {
-            class                     : "level-up-block archetype-up-block",
-            "data-archetype-level-name": this.level_name
+            class                     : "level-up-block archetype-up-block" + ( this.is_free ? " free-archetype-up-block" : "" ),
+            "data-archetype-level-name": this.level_name,
+            "data-free"                : this.is_free ? "1" : "0"
         } );
         let title = SERVICE.DOM.addElementTo(
             SERVICE.DOM.createElement( "div", { class: "level-up-block-title" } ),
             this.dom_element
         );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "level-up-block-level-num" }, "Archétype : " + archetype_name + " (" + this.level_name + ")" ), title );
+        let title_prefix = this.is_free ? "Archétype gratuit : " : "Archétype : ";
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "level-up-block-level-num" }, title_prefix + archetype_name + " (" + this.level_name + ")" ), title );
         let line = this.getLine();
         line.computeHtml( null, taken_values );
         SERVICE.DOM.addElementTo( line.getDomElement(), this.dom_element );
