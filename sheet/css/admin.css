@@ -453,7 +453,7 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 /* ── Liste des notes ── */
 .prep-row {
     display               : grid;
-    grid-template-columns : auto minmax( 0, 220px ) 110px 220px 1fr auto auto;
+    grid-template-columns : auto minmax( 0, 220px ) 110px 220px 1fr auto auto auto;
     gap                   : var(--s-md);
     align-items           : center;
     padding               : var(--s-sm) 0;
@@ -474,7 +474,7 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
     overflow      : hidden;
     text-overflow : ellipsis;
 }
-.prep-edit, .prep-remove { flex-shrink: 0; }
+.prep-edit, .prep-duplicate, .prep-remove { flex-shrink: 0; }
 
 /* Onglet Loot : formulaire guidé (la syntaxe est générée, jamais tapée) */
 .loot-section-title {
@@ -722,6 +722,7 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 .loot-line-pct { width: 56px; }
 .loot-line-qty { width: 90px; }
+.loot-line-price { width: 90px; }
 .loot-form-line input.loot-line-qty--invalid { border-color: var(--c-error, #EC5757); }
 .loot-line-magic {
     align-items : center;

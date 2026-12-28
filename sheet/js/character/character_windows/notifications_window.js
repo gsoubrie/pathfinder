@@ -69,6 +69,11 @@ CHARACTER.NotificationsWindow.prototype = {
                 this.loot_status = { "status": params[ "param__loot__status" ], "count": params[ "param__loot__count" ] || 0, "kept": params[ "param__loot__kept" ] || 0 };
                 this._refreshContent();
                 break;
+            // Le rêve entre ou sort : le marqueur « onirique » des cartes
+            // de loot suit en place
+            case "event__dream_mode__changed":
+                this._refreshContent();
+                break;
             // Le contenu se recalcule à l'activation de l'onglet, toujours
             // sur l'état frais du personnage
             case "click_on__window_navigation__done":
@@ -296,6 +301,13 @@ CHARACTER.NotificationsWindow.prototype = {
                 }
                 return;
             }
+            // « ? » d'une ligne objet : la fiche objet, valeur lue du
+            // data-attribute (jamais inline — apostrophes)
+            let info_button = event.target.closest( ".notes-loot-info" );
+            if ( info_button ) {
+                MANAGER.EventManagerV2.doActionAfter( event, "event__show_information__item", { "param__stuff__value": info_button.getAttribute( "data-value" ) } );
+                return;
+            }
             if ( event.target.closest( ".notes-loot-clean" ) ) {
                 CONTROLLER.Character.current_character.doActionAfter( "event__loot__clean", {} );
                 return;
@@ -362,8 +374,14 @@ CHARACTER.NotificationsWindow.prototype = {
         let head = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-loot-card-head" } ), card );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-card-name" }, LOOT.CARD_PREFIX + entry.getDisplayName() ), head );
         // Traits du loot (« onirique »…) : affichés comme des traits normaux,
-        // juste leur nom
+        // juste leur nom. Tant que le mode rêve est actif, tout loot sans
+        // destination mappée porte le marqueur « onirique » — visible
+        // seulement : les prises partent au sac à dos marquées oniriques
+        // via le mode rêve, rien n'est persisté sur l'entrée
         let _traits = entry.getTraits();
+        if ( !entry.getDestinationLocation() && CONTROLLER.Character.current_character.isDreamModeActive() ) {
+            _traits = _traits.concat( [ "onirique" ] );
+        }
         if ( _traits.length ) {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
                 class : "notes-loot-card-dest"
@@ -450,6 +468,20 @@ CHARACTER.NotificationsWindow.prototype = {
         let text_dom  = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-line-text" }, text ), line_dom );
         if ( remaining > 0 && remaining < total ) {
             text_dom.title = total + " au total — " + ( total - remaining ) + " déjà pris" + ( by.length ? " par " + by.join( ", " ) : "" );
+        }
+        // « ? » fiche objet : PAS sur une ligne « à identifier » (la popup
+        // révélerait le vrai nom et les runes — même interdit que la carte
+        // Équipement), ni hors dataset (aucune fiche derrière, repli nom de
+        // base compris via getEntryData). Un commun n'est jamais « à
+        // identifier » : son « ? » s'affiche. Visible aussi sur une ligne
+        // déjà prise. Valeur en data-attribute (apostrophes), lue au clic
+        // par le listener délégué de la section.
+        if ( !line.unidentified && STUFFS.getEntryData( line.item ) ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                class       : "notes-loot-info gs-link-information",
+                title       : "Informations sur l'objet",
+                "data-value": line.item
+            }, "?" ), line_dom );
         }
         if ( remaining > 0 ) {
             let actions   = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-loot-actions" } ), line_dom );

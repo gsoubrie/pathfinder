@@ -47,10 +47,12 @@ CHARACTER.StuffEditPopup.prototype = {
         this.quantity_input          = null;
         this.current_hp_input        = null;
         this.characteristic_inputs   = {};
+        this.dream_origin            = false;
         let entry                    = CONTROLLER.Character.current_character.getStuffs().getStuffByAddress( kind, value, this.serial );
         if ( entry ) {
             this.pending_location = entry.location;
             this.pending_slot     = entry.getSlot();
+            this.dream_origin     = entry.isDreamOrigin();
         }
         this.computeHtml();
     },
@@ -145,10 +147,23 @@ CHARACTER.StuffEditPopup.prototype = {
         location_component.setToggleEventName( "event__stuff__toggle_edit_location_selector" );
         location_component.setClickEventName( "event__stuff__pick_edit_location" );
         // The consumable belt is only offered to consumables (the domain
-        // refuses the others too, this filter is the UI courtesy)
+        // refuses the others too, this filter is the UI courtesy). Règle
+        // onirique : un objet réel ne se dépose pas au Vestibule, un
+        // onirique ne s'entrepose pas dans le monde réel (garde domaine
+        // _canMoveToLocation derrière)
         let item_value = this.value;
+        let is_dream   = this.dream_origin;
         let location_options = STUFF.LOCATIONS.filter( function ( location_data ) {
-            return location_data.key !== STUFF.BELT_LOCATION || STUFFS.isConsumable( item_value );
+            if ( location_data.key === STUFF.BELT_LOCATION && !STUFFS.isConsumable( item_value ) ) {
+                return false;
+            }
+            if ( location_data.key === STUFF.DREAM_LOCATION && !is_dream ) {
+                return false;
+            }
+            if ( location_data.key === STUFF.STORED_LOCATION && is_dream ) {
+                return false;
+            }
+            return true;
         } ).map( function ( location_data ) { return { "name": location_data.key, "label": location_data.label }; } );
         location_component.setOptions( location_options );
         location_component.setSelectedName( this.pending_location );

@@ -71,11 +71,16 @@ CHARACTER.StuffsWindow.prototype = {
             // « Fin du rêve » : conversion des objets non magiques du
             // Vestibule en argent (bourse du Vestibule) — feedback + re-rendu
             case "event__stuff__end_dream": {
-                let count  = parseInt( params[ "param__dream__count" ], 10 ) || 0;
-                let gained = parseInt( params[ "param__dream__gained_pc" ], 10 ) || 0;
+                let count   = parseInt( params[ "param__dream__count" ], 10 ) || 0;
+                let gained  = parseInt( params[ "param__dream__gained_pc" ], 10 ) || 0;
+                let deleted = parseInt( params[ "param__dream__deleted" ], 10 ) || 0;
                 this._dream_feedback = count
-                    ? "Fin du rêve : " + count + " objet(s) non magique(s) converti(s) en " + gained + " pc — bourse du Vestibule des songes. Les objets magiques restent."
-                    : "Fin du rêve : rien à convertir (que des objets magiques au Vestibule).";
+                    ? "Fin du rêve : " + count + " objet(s) non magique(s) converti(s) en " + gained + " pc — bourse du Vestibule des songes. Les objets magiques restent (trait onirique conservé)."
+                    : "Fin du rêve : rien à convertir (que des objets magiques oniriques).";
+                if ( deleted > 0 ) {
+                    this._dream_feedback = ( count > 0 ? this._dream_feedback + " " : "Fin du rêve : " )
+                        + deleted + " objet(s) supprimé(s) (onirique gratuit — magique ou non, sans conversion).";
+                }
                 this._refreshContent();
                 return;
             }
@@ -299,21 +304,7 @@ CHARACTER.StuffsWindow.prototype = {
                 SERVICE.DOM.createElement( "div", { class: "stuffs-section", "data-location": location_data.key } ),
                 this.content_dom_element_target
             );
-            let section_title = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-section-title" }, location_data.label ), section );
-            // Le Vestibule des songes porte son bouton « Fin du rêve » :
-            // conversion des objets non magiques en argent (sa bourse)
-            if ( location_data.key === STUFF.DREAM_LOCATION ) {
-                let convertible  = stuffs.getDreamConvertibleCount();
-                let dream_attrs  = {
-                    class  : "stuffs-dream-end",
-                    title  : "Convertir les objets non magiques du Vestibule en argent (bourse du Vestibule) ; les objets magiques restent (droit de passage)",
-                    onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__end_dream',{})"
-                };
-                if ( !convertible ) {
-                    dream_attrs[ "disabled" ] = "disabled";
-                }
-                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", dream_attrs, "🌙 Fin du rêve (" + convertible + ")" ), section_title );
-            }
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-section-title" }, location_data.label ), section );
             // Refonte cartes : les entrées vivent dans une grille de cartes
             // (plus d'entête de colonnes titrées) ; une section vide
             // n'affiche qu'une ligne pointillée compacte
@@ -702,7 +693,7 @@ CHARACTER.StuffsWindow.prototype = {
             this._buildEmptySection( section, STUFF.getLocationData( "backpack" ) );
             return;
         }
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-section-hint" }, "Cliquer sur une vignette pour équiper (" + entries.length + " disponibles)" ), section );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-section-hint" }, "Cliquer sur une vignette pour équiper — les consommables vont en ceinture (" + stuffs.getBeltUnits() + " / " + STUFF.BELT_CAPACITY + " unités) — " + entries.length + " disponible" + ( entries.length > 1 ? "s" : "" ) ), section );
         let entries_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-entries" } ), section );
         for ( let e = 0, _size_e = entries.length; e < _size_e; e++ ) {
             this._buildCard( entries_box, entries[ e ], "backpack" );
@@ -827,8 +818,29 @@ CHARACTER.StuffsWindow.prototype = {
                 traits.push( STUFF.MAGIC_TRAIT );
             }
         }
-        if ( traits.length || stuff.isUnidentified() ) {
+        // Le trait onirique (flag dream_origin, permanent) s'affiche sur la
+        // carte : l'objet partira en argent à la Fin du rêve s'il n'est pas
+        // magique. Chip non cliquable (stopPropagation : la carte équipe).
+        // Même pattern pour « onirique gratuit » (flag dream_free) : supprimé
+        // à la Fin du rêve, magique ou non, sans conversion
+        let is_onirique = stuff.isDreamOrigin();
+        let is_free     = stuff.isDreamFree();
+        if ( traits.length || stuff.isUnidentified() || is_onirique || is_free ) {
             let traits_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "stuffs-entry-traits" } ), object_cell );
+            if ( is_onirique ) {
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                    class   : "stuffs-entry-trait stuffs-entry-trait--dream",
+                    title   : "Objet onirique — converti en argent à la Fin du rêve s'il n'est pas magique ; ne s'entrepose qu'au Vestibule des songes",
+                    onclick : "event.stopPropagation();"
+                }, STUFF.ONIRIQUE_TRAIT_LABEL ), traits_box );
+            }
+            if ( is_free ) {
+                SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
+                    class   : "stuffs-entry-trait stuffs-entry-trait--dream-free",
+                    title   : "Objet onirique gratuit — supprimé à la Fin du rêve, magique ou non, sans conversion en argent",
+                    onclick : "event.stopPropagation();"
+                }, STUFF.ONIRIQUE_FREE_TRAIT_LABEL ), traits_box );
+            }
             if ( stuff.isUnidentified() ) {
                 this._addUnidentifiedChip( traits_box, stuff );
             }
@@ -971,6 +983,10 @@ CHARACTER.StuffsWindow.prototype = {
         // The title uses the card name : an unidentified item must not leak
         // its real name in the tooltip
         let shown = stuff.getCardName();
+        // Consommable : le clic l'envoie en ceinture, pas sur le schéma
+        if ( STUFFS.isConsumable( stuff.value ) ) {
+            return "Placer « " + shown + " » dans la ceinture à consommable (clic sur la vignette)";
+        }
         if ( STUFFS.isTwoHanded( stuff.value ) ) {
             return "Équiper « " + shown + " » à deux mains (occupe Main + Main secondaire, le bouclier repart au sac)";
         }

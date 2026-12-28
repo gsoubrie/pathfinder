@@ -59,6 +59,9 @@ NOTES.LONG_REST_TEXT           = "PV au maximum, PV temporaires remis à 0, tous
 NOTES.REST_PV_GAIN_TITLE       = "Gains de PV";
 NOTES.REST_TEMP_LOST_TITLE     = "PV temporaires perdus";
 NOTES.REST_SPELLS_RELIT_TITLE  = "Sorts réallumés";
+// Fin du rêve : UNE notification système avec le calcul de la conversion
+// en argent des objets oniriques (détail par objet + total)
+NOTES.DREAM_CONVERSION_TITLE   = "Fin du rêve";
 // Bouton ✓ d'une notification-action : applique l'effet, une à une
 NOTES.ACCEPT_LABEL            = "✓";
 NOTES.ACCEPT_TITLE            = "Appliquer l'effet de cette action (la notification quitte alors les non traitées)";

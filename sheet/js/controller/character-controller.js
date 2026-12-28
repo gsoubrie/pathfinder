@@ -307,8 +307,6 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__stuff__equip":
 
-            case "event__stuff__end_dream":
-
             case "event__stuff__identify_commit":
 
             case "event__stuff__transfer":
@@ -342,7 +340,9 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__free_archetype__toggle_rule":
 
-            case "event__dream_mode__toggle":
+            case "event__dream_access__toggle":
+
+            case "event__dream__toggle":
 
             case "event__free_archetype__select":
 

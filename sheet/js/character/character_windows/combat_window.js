@@ -70,6 +70,11 @@ CHARACTER.CombatWindow.prototype = {
             case "event__heroism__changed":
                 this._refreshHealthBand( CONTROLLER.Character.current_character );
                 break;
+            // Le rêve entre ou sort (bouton de la bande ou case d'accès
+            // décochée) : le bouton « Rêve » suit en place
+            case "event__dream_mode__changed":
+                this._refreshHealthBand( CONTROLLER.Character.current_character );
+                break;
             // Changement de race/héritage/classe : la vitesse, la CA et les
             // astérisques de bonus conditionnel suivent (l'héritage peut
             // porter ou retirer un bonus)
@@ -209,6 +214,16 @@ CHARACTER.CombatWindow.prototype = {
             title  : "Gagner un point d'héroïsme",
             onclick: "MANAGER.EventManagerV2.doActionAfter(event,'event__heroism__more')"
         }, "+" ), heroism );
+        // Mode de jeu « Rêve » (débloqué par « Accès au monde onirique ») :
+        // le bouton entre dans le rêve ou le termine (Fin du rêve) ; sa
+        // visibilité et son état vivent dans les data, le CSS suit
+        this.dream_toggle = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "combat-dream", "data-access": "0" } ), this.band_element );
+        this.dom_element_dream_button = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "button", {
+            class        : "combat-dream-button",
+            "data-active": "0",
+            title        : "Entrer dans le rêve : les nouveaux objets et les gains d'argent vont au Vestibule des songes",
+            onclick      : "MANAGER.EventManagerV2.doActionAfter(event,'event__dream__toggle',{'param__dream__active':this.getAttribute('data-active')!=='1'})"
+        }, "🌙 Rêve" ), this.dream_toggle );
     },
 
     //********************************************  EFFECTS ZONE   **************************************************//
@@ -663,6 +678,14 @@ CHARACTER.CombatWindow.prototype = {
         this.dom_element_heroism_value.textContent = heroism_value + " / " + HEROISM.max;
         this.dom_element_heroism_less.disabled = heroism_value <= 0;
         this.dom_element_heroism_more.disabled = heroism_value >= HEROISM.max;
+        // Bouton « Rêve » : visible avec l'accès débloqué, allumé en rêve
+        let dream_active = character_object.isDreamModeActive();
+        SERVICE.DOM.setDataSet( this.dream_toggle, "access", character_object.isDreamAccessActive() ? "1" : "0" );
+        SERVICE.DOM.setDataSet( this.dom_element_dream_button, "active", dream_active ? "1" : "0" );
+        this.dom_element_dream_button.textContent = dream_active ? "🌙 En rêve · terminer" : "🌙 Rêve";
+        this.dom_element_dream_button.title = dream_active
+            ? "Terminer le rêve : les objets non magiques du Vestibule sont convertis en argent (bourse du Vestibule)"
+            : "Entrer dans le rêve : les nouveaux objets et les gains d'argent vont au Vestibule des songes";
     }
 };
 

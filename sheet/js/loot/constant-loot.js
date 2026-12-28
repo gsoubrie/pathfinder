@@ -22,15 +22,32 @@ LOOT.COIN_KEYS = [ "pp", "po", "pa", "pc" ];
 //   "50% 3d6 pa"                  chance, then dice money
 //   "25% épée +1 / épée longue"   fallback: on a failed roll, the part after
 //                                 " / " is given instead (simple name, coin ok)
+//   "Broche en argent [15 po]"    optional price suffix (pp/po/pa/pc) : posed
+//                                 on the item at pick time, used by the dream
+//                                 end conversion and by the GM for resale —
+//                                 never displayed on the player sheet
 // The name is FREE TEXT (the admin can write anything); " / " inside a line
 // now means "fallback", it can no longer appear in an item name.
 // Traits de loot (« onirique »…) : liste des traits DISPONIBLES posables au
-// tirage (UI = chips dans « Générer un lot »). Un trait peut mapper une
-// location : à la prise, les objets atterrissent à cette location et l'argent
-// dans sa bourse. Sans trait mappé = inventaire normal (sac à dos / bourse).
+// tirage (UI = chips dans « Générer un lot »). Le trait « onirique » mappe
+// la location dream_vestibule : à la prise, les OBJETS partent au sac à dos
+// marqués oniriques (flag dream_origin) et l'ARGENT dans la bourse du
+// Vestibule — en rêve comme hors rêve. Sans trait mappé = inventaire normal
+// (sac à dos / bourse), sauf si le mode rêve est actif (même routage onirique)
 LOOT.TRAITS = [
-    { "key": "onirique", "label": "🌙 Onirique — Vestibule des songes", "location": "dream_vestibule" }
+    { "key": "onirique", "label": "🌙 Onirique — objets marqués, argent au Vestibule", "location": "dream_vestibule" },
+    { "key": "onirique_free", "label": "🌙 Onirique gratuit — supprimé à la Fin du rêve (magique ou non, sans conversion)", "location": "dream_vestibule" }
 ];
+
+// Clé du trait « onirique gratuit » (décision utilisateur 2026-12-27) : les
+// objets du lot portent le flag dream_free à la prise et sont SUPPRIMÉS à la
+// Fin du rêve — magique ou non, sans conversion en argent
+LOOT.ONIRIQUE_FREE_KEY = "onirique_free";
+
+// Le trait est-il dans la liste (texte libre posé au tirage) ?
+LOOT.hasTrait = function ( traits, key ) {
+    return ( traits || [] ).indexOf( key ) !== -1;
+};
 
 // compat : ancienne carte destination (clé → label / location)
 LOOT.DESTINATIONS = LOOT.TRAITS.map( function ( t ) { return { "key": t.key, "label": t.label }; } );
@@ -102,8 +119,48 @@ LOOT.normalizeTraits = function ( traits ) {
     return ( traits || [] ).slice();
 };
 
+// Prix optionnel d'une ligne de template : suffixe « [15 po] » en fin de
+// segment (pp/po/pa/pc, décimales virgule ou point acceptées). INVISIBLE sur
+// la feuille joueur (décision utilisateur) : posé sur l'objet à la prise,
+// il sert à la conversion à la Fin du rêve et à la revente (le MJ consulte
+// ses templates). Retourne le texte normalisé (« 15 po ») ou null si vide
+// ou invalide
+LOOT.parsePriceText = function ( text ) {
+    let m = String( text || "" ).trim().match( /^(\d[\d ]*(?:[.,]\d+)?)\s*(pp|po|pa|pc)$/ );
+    if ( !m ) {
+        return null;
+    }
+    return m[ 1 ].replace( /\s/g, "" ).replace( ",", "." ) + " " + m[ 2 ];
+};
+
+// Conversion en pc d'un texte de prix (« 15 po » → 1500, « 1,5 po » → 150) ;
+// null si absent ou invalide — l'appelant replie alors sur le prix du dataset
+LOOT.priceTextToPc = function ( text ) {
+    let normalized = LOOT.parsePriceText( text );
+    if ( !normalized ) {
+        return null;
+    }
+    let m = normalized.match( /^([\d.]+) (pp|po|pa|pc)$/ );
+    return parseFloat( m[ 1 ] ) * { "pp": 1000, "po": 100, "pa": 10, "pc": 1 }[ m[ 2 ] ];
+};
+
+// Extrait le suffixe prix « [15 po] » d'un segment de ligne (ligne
+// principale ou repli OU) : { text, price } — price = "" quand le segment
+// n'en porte pas, ou quand le contenu des crochets n'est pas un prix valide
+// (le texte reste alors entier, comportement d'avant)
+LOOT._extractPrice = function ( text ) {
+    let m = String( text || "" ).match( /^(.*?)\s*\[([^\[\]]+)\]\s*$/ );
+    if ( m && m[ 1 ].trim() ) {
+        let price = LOOT.parsePriceText( m[ 2 ] );
+        if ( price ) {
+            return { "text": m[ 1 ].trim(), "price": price };
+        }
+    }
+    return { "text": String( text || "" ).trim(), "price": "" };
+};
+
 LOOT.parseLootLine = function ( text ) {
-    let to_return = { "pct": 0, "dice": null, "range": null, "expr": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "alternatives": [] };
+    let to_return = { "pct": 0, "dice": null, "range": null, "expr": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "price": "", "alternatives": [] };
     let rest      = String( text || "" ).trim();
     // "!" prefix: the item is sent UNIDENTIFIED (« À identifier » on the player
     // side — the magic stays hidden until the MJ reveals the real object)
@@ -162,7 +219,9 @@ LOOT.parseLootLine = function ( text ) {
     // « / » sépare les replis « OU » (plusieurs possibles) : chaque segment
     // a son propre % / quantité / objet, essayé dans l'ordre si le % échoue
     let parts              = rest.split( " / " );
-    to_return.name         = parts[ 0 ].trim();
+    let main_segment       = LOOT._extractPrice( parts[ 0 ] );
+    to_return.name         = main_segment.text;
+    to_return.price        = main_segment.price;
     for ( let s_i = 1; s_i < parts.length; s_i++ ) {
         let alt = LOOT._parseAltSegment( parts[ s_i ] );
         if ( alt.name ) {
@@ -184,7 +243,7 @@ LOOT.parseLootLine = function ( text ) {
 // « 2d6 » (dés), « 2-4 » (fourchette), expression composée « 3+2d6 ».
 // Un « ! » en tête de segment marque CE repli comme « à identifier »
 LOOT._parseAltSegment = function ( segment ) {
-    let to_return = { "pct": 0, "qty": 0, "dice": null, "range": null, "expr": null, "name": "", "coin": null, "unidentified": false };
+    let to_return = { "pct": 0, "qty": 0, "dice": null, "range": null, "expr": null, "name": "", "coin": null, "unidentified": false, "price": "" };
     let rest      = String( segment || "" ).trim();
     let m         = rest.match( /^!\s*(.+)$/ );
     if ( m ) {
@@ -233,7 +292,9 @@ LOOT._parseAltSegment = function ( segment ) {
             }
         }
     }
-    to_return.name = rest.trim();
+    let extracted = LOOT._extractPrice( rest );
+    to_return.name  = extracted.text;
+    to_return.price = extracted.price;
     if ( LOOT.COIN_KEYS.indexOf( to_return.name ) !== -1 ) {
         to_return.coin = to_return.name;
     }
@@ -422,7 +483,10 @@ LOOT.splitBonusSuffix = function ( name, known_runes ) {
 LOOT.buildLineText = function ( line ) {
     let bonuses = ( line.bonuses && line.bonuses.length ) ? line.bonuses : ( line.bonus ? [ line.bonus ] : [] );
     let suffix  = LOOT.bonusesSuffix( bonuses );
-    let name    = line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" );
+    // prix optionnel : suffixe « [15 po] » après le nom (runes comprises),
+    // AVANT les replis « / » — chaque segment porte le sien
+    let price_txt = line.price ? " [" + line.price + "]" : "";
+    let name    = ( line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" ) ) + price_txt;
     // préfixe de quantité : le texte brut « qty_text » du formulaire admin s'il
     // est posé (« 3 », « 2d6 », « 2-4 »), sinon dérivé du mode (ancien format)
     let qty_txt = "";
@@ -451,14 +515,14 @@ LOOT.buildLineText = function ( line ) {
                 + ( alts.length ? " / " + alts.map( LOOT._altText ).join( " / " ) : "" );
             break;
         }
-        case "free": text = line.free || ""; break;
+        case "free": text = name; break;
         default:     text = qty_txt + name;
     }
     // "!" = objet envoyé non identifié (« À identifier » côté joueur)
     return ( line.unidentified ? "! " : "" ) + text;
 };
 
-// Un repli « OU » en texte : [!] [pct%] [quantité] objet (+runes, une parenthèse)
+// Un repli « OU » en texte : [!] [pct%] [quantité] objet (+runes, une parenthèse) [prix]
 LOOT._altText = function ( alt ) {
     let bonuses = ( alt.bonuses && alt.bonuses.length ) ? alt.bonuses : ( alt.bonus ? [ alt.bonus ] : [] );
     let suffix  = LOOT.bonusesSuffix( bonuses );
@@ -468,7 +532,8 @@ LOOT._altText = function ( alt ) {
     return ( alt.unidentified ? "! " : "" )
         + ( alt.pct && alt.pct < 100 ? alt.pct + "% " : "" )
         + qty_txt
-        + alt.item + ( suffix ? " " + suffix : "" );
+        + alt.item + ( suffix ? " " + suffix : "" )
+        + ( alt.price ? " [" + alt.price + "]" : "" );
 };
 
 LOOT.buildValueText = function ( value_item ) {
@@ -517,6 +582,7 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
     let line = {
         "mode": "always", "item": p.name, "bonus": "", "bonuses": [], "free": "", "unidentified": !!p.unidentified,
         "qty": p.qty || 1, "pct": p.pct || 50, "has_pct": !!p.pct, "qty_text": LOOT.qtyPrefixText( p ),
+        "price": p.price || "",
         "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6,
         "rangeMin": p.range ? p.range.min : 1, "rangeMax": p.range ? p.range.max : 1,
         "fallback": "__none", "fallback_bonus": "", "alternatives": []
@@ -541,7 +607,7 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
     line.bonuses = split.bonuses;
     ( p.alternatives || [] ).forEach( function ( a ) {
         let asplit = LOOT.splitBonusSuffix( a.name, known_runes );
-        line.alternatives.push( { "pct": a.pct || 0, "qty": a.qty || 1, "qty_text": LOOT.qtyPrefixText( a ), "item": asplit.item, "bonus": asplit.bonus, "bonuses": asplit.bonuses, "unidentified": !!a.unidentified } );
+        line.alternatives.push( { "pct": a.pct || 0, "qty": a.qty || 1, "qty_text": LOOT.qtyPrefixText( a ), "item": asplit.item, "bonus": asplit.bonus, "bonuses": asplit.bonuses, "unidentified": !!a.unidentified, "price": a.price || "" } );
     } );
     if ( line.alternatives.length ) {
         line.fallback       = line.alternatives[ 0 ].item;
@@ -607,9 +673,12 @@ LOOT.lineBadge = function ( text ) {
     else if ( !p.dice && !p.qty && !p.expr ) {
         core = "toujours · " + core;
     }
+    if ( p.price ) {
+        core += " [" + p.price + "]";
+    }
     if ( p.alternatives && p.alternatives.length ) {
         core += "  sinon  " + p.alternatives.map( function ( a ) {
-            return ( a.unidentified ? "à identifier · " : "" ) + ( a.pct ? a.pct + "% " : "" ) + ( a.expr ? LOOT.qtyExpressionText( a.expr ) + " " : ( a.qty > 1 ? "\\u00d7" + a.qty + " " : "" ) ) + a.name;
+            return ( a.unidentified ? "à identifier · " : "" ) + ( a.pct ? a.pct + "% " : "" ) + ( a.expr ? LOOT.qtyExpressionText( a.expr ) + " " : ( a.qty > 1 ? "\\u00d7" + a.qty + " " : "" ) ) + a.name + ( a.price ? " [" + a.price + "]" : "" );
         } ).join( " / " );
     }
     else if ( p.fallback ) {
@@ -628,11 +697,23 @@ LOOT.lineBadge = function ( text ) {
 // template name, cycles ignored, a template never inherits itself (the admin
 // selector excludes it). Templates without "inherits" resolve to themselves.
 // Returns a rollable template { name, lines, coins, note } + inherited_names
+// Union dédupliquée de deux listes de traits (template ∪ tirage, héritages)
+LOOT.unionTraits = function ( a, b ) {
+    let to_return = [];
+    ( a || [] ).concat( b || [] ).forEach( function ( t ) {
+        if ( t && to_return.indexOf( t ) === -1 ) {
+            to_return.push( t );
+        }
+    } );
+    return to_return;
+};
+
 LOOT.resolveTemplate = function ( template, all_templates ) {
     let visited         = {};
     let lines           = [];
     let coins           = {};
     let notes           = [];
+    let traits          = [];
     let inherited_names = [];
     let collect         = function ( tpl ) {
         if ( !tpl || visited[ tpl.name ] ) {
@@ -661,6 +742,9 @@ LOOT.resolveTemplate = function ( template, all_templates ) {
         if ( tpl.note ) {
             notes.push( tpl.note );
         }
+        // traits cumulés comme les lignes/monnaies/notes (union, Round 145) :
+        // le trait marque le LOT entier, lignes héritées comprises
+        traits = LOOT.unionTraits( traits, tpl.traits );
     };
     collect( template );
     return {
@@ -668,6 +752,7 @@ LOOT.resolveTemplate = function ( template, all_templates ) {
         "lines"           : lines,
         "coins"           : coins,
         "note"            : notes.join( " — " ),
+        "traits"          : traits,
         "inherited_names" : inherited_names
     };
 };
@@ -731,7 +816,7 @@ LOOT.rollTemplate = function ( template ) {
                 if ( chosen ) {
                     // le « ! » du repli choisi s'applique au résultat ; un « ! » en
                     // tête de ligne couvre toute la ligne (main + replis, compat)
-                    active = { "pct": 0, "dice": chosen.dice || null, "range": chosen.range || null, "expr": chosen.expr || null, "qty": chosen.qty || 1, "name": chosen.name, "coin": chosen.coin || null, "fallback": null, "unidentified": !!chosen.unidentified };
+                    active = { "pct": 0, "dice": chosen.dice || null, "range": chosen.range || null, "expr": chosen.expr || null, "qty": chosen.qty || 1, "name": chosen.name, "coin": chosen.coin || null, "fallback": null, "unidentified": !!chosen.unidentified, "price": chosen.price || "" };
                 }
                 else {
                     result.rolls.push( p.pct + "% « " + p.name + " » → jet " + jet + " ✗ raté, aucun repli" );
@@ -765,7 +850,7 @@ LOOT.rollTemplate = function ( template ) {
             result.coins[ active.coin ] += qty;
         }
         else if ( qty > 0 ) {
-            result.lines.push( { "item": active.name, "qty": qty, "unidentified": !!( p.unidentified || active.unidentified ) } );
+            result.lines.push( { "item": active.name, "qty": qty, "unidentified": !!( p.unidentified || active.unidentified ), "price": active.price || "" } );
         }
     }
     return result;
@@ -810,7 +895,7 @@ LOOT.buildLootEntry = function ( result, comment, traits ) {
     let display_name = result.name + ( provenance ? " — " + provenance : "" );
     let lines        = [];
     for ( let i = 0, _size_i = result.lines.length; i < _size_i; i++ ) {
-        lines.push( LOOT.correlateLine( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": LOOT.effectiveUnidentified( result.lines[ i ].item, result.lines[ i ].unidentified ) } ) );
+        lines.push( LOOT.correlateLine( { "item": result.lines[ i ].item, "qty": result.lines[ i ].qty, "qty_total": result.lines[ i ].qty, "unidentified": LOOT.effectiveUnidentified( result.lines[ i ].item, result.lines[ i ].unidentified ), "price": result.lines[ i ].price || "" } ) );
     }
     let coins = {}, coins_total = {};
     for ( let c = 0, _size_c = LOOT.COIN_KEYS.length; c < _size_c; c++ ) {

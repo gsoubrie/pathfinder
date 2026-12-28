@@ -10,17 +10,22 @@
       - cleanup must never go by image name: only the process tree carrying
         the dedicated --user-data-dir profile of this run gets killed.
 
-    Usage : powershell -NoProfile -ExecutionPolicy Bypass -File run_headless_tests.ps1 [-Page tests.html|admin-tests.html] [-Groups "ajustements,loot"] [-ListThemes]
+    Usage : powershell -NoProfile -ExecutionPolicy Bypass -File run_headless_tests.ps1 [-Page tests.html|admin-tests.html] [-Pack equipement|notifications|bibliotheque|sorts|ajustements|combat|admin] [-Groups "ajustements,loot"] [-ListThemes]
       -Page tests.html (default) : full character-sheet suite (tests.html)
       -Page admin-tests.html     : admin suite ONLY (admin.js + LOOT + identify
         requests) — use it when only admin.html / admin.js changed, no need
         to re-run the whole sheet suite.
+      -Pack <onglet>             : run ONLY the test tags of the touched tab
+        (shortcut over -Groups, see the $Packs map below). Use it for every
+        scoped validation : a loot template field does NOT re-run the whole
+        sheet. Packs cover the independent suites ; the levelup CHAIN
+        (Progression/Général) has no pack — it runs whole or not at all.
       -Groups "tag1,tag2"        : run ONLY the test groups whose [TAG] matches
         (case-insensitive, ex. -Groups "ajustements" runs just [AJUSTEMENTS]).
         Beware : scenarios chain on the same character, a filter can break a
         chain's pre-conditions. The report title lists the skipped count.
       -ListThemes                : print the available [TAG] groups of
-        sheet/js/tests/*.js and exit, without launching Edge.
+        sheet/js/tests/*.js and the defined packs, then exit (no Edge).
     The parsed report title is written to the standard output, the raw dump
     stays in .<page>_dom_dump.html (removed at the start of the next run of
     the same page).
@@ -28,6 +33,7 @@
 param(
     [string] $ProjectDir    = "C:\dev\workspace\Perso\Pathfinder",
     [string] $Page          = "tests.html",
+    [string] $Pack          = "",
     [string] $Groups        = "",
     [switch] $ListThemes,
     [int]    $MaxWaitSeconds = 300,
@@ -38,6 +44,44 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# Packs par onglet (Round 142) : -Pack <onglet> ne lance QUE les tags de
+# l'onglet touché par la modification. Les suites listées sont indépendantes
+# (chacune pose son propre état) — la chaîne levelup (Progression/Général) n'a
+# PAS de pack : elle s'enchaîne sur le même personnage et doit tourner entière.
+# Sont AUSSI hors pack, scénarios de chaîne vérifiés rouges en run filtré :
+# [COMBAT] et [COMBAT SORTS RESTANTS] (personnage configuré par la chaîne) —
+# ils ne sont couverts que par le run complet.
+# Les tags accentués sont construits par [char] : Windows PowerShell 5.1 lit ce
+# fichier en ANSI (-File), un littéral UTF-8 y serait cabossé. Ils passent par
+# des VARIABLES : dans un littéral @() de hashtable, "a" + [char]0xE9 + "b"
+# est parsé en mode argument et se découpe en trois éléments (piège constaté).
+$tagJournalEquipement = "journal " + [char]0xE9 + "quipement"
+$tagBibliotheque      = "biblioth" + [char]0xE8 + "que"
+$Packs = @{
+    "equipement"    = @( "stuffs", "traits", "argent", "loot", "loot onirique", "vestibule", "identify", $tagJournalEquipement, "transfert" )
+    "notifications" = @( "notifications", "communes", "loot" )
+    "bibliotheque"  = @( $tagBibliotheque, "bibliotheque descriptions", "don" )
+    "sorts"         = @( "sorts", "emplacements", "preparation" )
+    "ajustements"   = @( "ajustements", "alternatives", "effets", "boosts", "boost 18" )
+    "combat"        = @( "combat actions", "combat modes", "effets", "heroisme", "pv dons", "pv carac", "bonus save" )
+    "admin"         = @( "admin" )
+}
+
+# -Pack alimente -Groups (les deux se combinent : -Groups reste utilisable seul)
+if ( $Pack -ne "" ) {
+    $packKey = $Pack.ToLower()
+    if ( -not $Packs.ContainsKey( $packKey ) ) {
+        Write-Output ( "PACK inconnu : " + $Pack + " — packs disponibles : " + ( $Packs.Keys -join ", " ) )
+        exit 1
+    }
+    $packGroups = $Packs[ $packKey ] -join ","
+    if ( $Groups -ne "" ) {
+        $Groups = $packGroups + "," + $Groups
+    } else {
+        $Groups = $packGroups
+    }
+}
+
 # List the available [TAG] groups of the scenario files and exit (no Edge)
 if ( $ListThemes ) {
     $tags = Get-ChildItem ( Join-Path $ProjectDir "sheet\js\tests\*.js" ) |
@@ -45,6 +89,7 @@ if ( $ListThemes ) {
         ForEach-Object { $_.Matches[ 0 ].Groups[ 1 ].Value } |
         Sort-Object -Unique
     Write-Output ( "THEMES (" + $tags.Count + ") : " + ( $tags -join ", " ) )
+    Write-Output ( "PACKS : " + ( $Packs.Keys -join ", " ) )
     exit 0
 }
 

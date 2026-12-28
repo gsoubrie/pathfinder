@@ -150,13 +150,27 @@ STUFF.COINS_LOCATIONS = STUFF.LOCATIONS.filter( function ( location_data ) {
     return !location_data.hidden;
 } );
 
-// The dream world storage : a parallel place where the equipment stays
-// (POC C:\dev\poc\vestibule-songes validé). Magic items have a right of
-// passage (they can leave the vestibule and be equipped) ; the others are
-// locked there and converted to coins at the « Fin du rêve » ; its purse
-// can only be spent in that world (towards the outside), never moved to a
-// real location. Not carried : it never weighs on the bulk bar
+// The dream world (2026-12-26, révisé) : a game MODE, not a storage place
+// for the gains. While the dream is active (or a loot carries the
+// « onirique » trait), the ITEMS land in the backpack flagged
+// dream_origin (the « onirique » trait, permanent once posed) and the
+// MONEY lands in the vestibule purse. The vestibule section only
+// receives onirique items (a real item never enters it) and an onirique
+// item never sits in the real « stored » location — it is stowed only
+// in the vestibule. At the « Fin du rêve » every non-magic onirique item
+// (wherever it sits) is converted to coins towards the vestibule purse ;
+// the magic ones keep their right of passage AND their onirique trait.
+// The vestibule purse can only be spent in that world (towards the
+// outside), never moved to a real location. Not carried : the vestibule
+// never weighs on the bulk bar
 STUFF.DREAM_LOCATION = "dream_vestibule";
+
+// The chip of an onirique item (card of the Équipement tab)
+STUFF.ONIRIQUE_TRAIT_LABEL = "🌙 onirique";
+
+// The chip of an « onirique gratuit » item (flag dream_free) : deleted at the
+// « Fin du rêve », magic or not, never converted to coins
+STUFF.ONIRIQUE_FREE_TRAIT_LABEL = "🌙 onirique gratuit";
 
 // A stuff locked in the dream world leaves it only when it is magic
 STUFF.canLeaveDreamWorld = function ( value ) {
@@ -175,6 +189,7 @@ STUFF.EQUIPPED_LOCATION = "equipped";
 // PF2 : the equipped stuff is worn on the character, everything else
 // enters the backpack ; the categories bar shows them ALL at once
 STUFF.DEFAULT_LOCATION = "backpack";
+STUFF.STORED_LOCATION  = "stored";
 STUFF.FILTER_ALL       = "all";
 
 //********************************************  JOURNAL  **************************************************//

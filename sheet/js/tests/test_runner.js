@@ -406,6 +406,7 @@ TEST.RESET.sheet                            = function ( character_uuid ) {
     delete document.body.dataset.isClassSet;
     delete document.body.dataset.levelupMissing;
     delete document.body.dataset.remoteAccess;
+    delete document.body.dataset.dreamActive;
     let _access_badge                      = document.querySelector( ".character-sheet-windows .remote-access-badge" );
     if ( _access_badge ) {
         _access_badge.parentNode.removeChild( _access_badge );

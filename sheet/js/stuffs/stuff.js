@@ -24,12 +24,22 @@ CHARACTER.Stuff.prototype = {
         }
         this.place           = place || null;
         this.comment         = comment || null;
+        // Prix défini au template de loot (suffixe « [15 po] »), posé à la
+        // prise — INVISIBLE sur la feuille (décision utilisateur) : conversion
+        // à la Fin du rêve et revente (le MJ consulte ses templates)
+        this.price           = null;
         this.slot            = STUFF.getSlotData( slot ) ? slot : null;
         // Objet magique « À identifier » : la magie est masquée à l'affichage
         // tant que le MJ ne l'a pas révélé (voir event__stuff__identify)
         this.unidentified    = !!unidentified;
         this.revealed_parts  = [];
         this.identify_pending = false;
+        // Objet onirique sorti du Vestibule pour être équipé pendant le
+        // rêve : converti en argent à la Fin du rêve, où qu'il soit
+        this.dream_origin    = false;
+        // Objet « onirique gratuit » (trait de lot onirique_free) : SUPPRIMÉ à
+        // la Fin du rêve, magique ou non, sans conversion en argent
+        this.dream_free      = false;
         this.current_hp      = current_hp !== null && current_hp !== undefined && !isNaN( parseInt( current_hp, 10 ) ) ? parseInt( current_hp, 10 ) : null;
         this.characteristics = {};
         let characteristics_to_read = characteristics || {};
@@ -51,6 +61,18 @@ CHARACTER.Stuff.prototype = {
     },
     isUnidentified: function () {
         return !!this.unidentified;
+    },
+    isDreamOrigin: function () {
+        return this.dream_origin;
+    },
+    isDreamFree: function () {
+        return this.dream_free;
+    },
+    // Prix du template converti en pc, null quand aucun prix n'est défini
+    // (ou invalide) — l'appelant replie alors sur le prix du dataset. Le
+    // prix du template PRIME sur le dataset (décision utilisateur)
+    getPricePc: function () {
+        return this.price ? LOOT.priceTextToPc( this.price ) : null;
     },
     // Une demande d'identification est en attente de la réponse du MJ
     isIdentifyPending: function () {
@@ -171,12 +193,15 @@ CHARACTER.Stuff.prototype = {
             "location"       : this.location,
             "place"          : this.place,
             "comment"        : this.comment,
+            "price"          : this.price,
             "characteristics": this.characteristics,
             "slot"           : this.slot,
             "current_hp"     : this.current_hp,
             "unidentified"     : this.unidentified,
             "revealed_parts"   : this.revealed_parts,
-            "identify_pending" : this.identify_pending
+            "identify_pending" : this.identify_pending,
+            "dream_origin"     : this.dream_origin,
+            "dream_free"       : this.dream_free
         };
     },
     //********************************************  UPDATE DATA   **************************************************//
@@ -204,6 +229,9 @@ CHARACTER.Stuff.prototype = {
             case "comment":
                 this.comment = value ? String( value ) : null;
                 break;
+            case "price":
+                this.price = value ? String( value ) : null;
+                break;
             case "slot":
                 this.slot = STUFF.getSlotData( value ) ? value : null;
                 break;
@@ -215,6 +243,12 @@ CHARACTER.Stuff.prototype = {
                 break;
             case "identify_pending":
                 this.identify_pending = !!value;
+                break;
+            case "dream_origin":
+                this.dream_origin = !!value;
+                break;
+            case "dream_free":
+                this.dream_free = !!value;
                 break;
             case "current_hp": {
                 let parsed_hp = parseInt( value, 10 );

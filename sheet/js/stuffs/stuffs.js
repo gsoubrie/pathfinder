@@ -28,11 +28,12 @@ CHARACTER.Stuffs.prototype = {
         switch ( event_name ) {
             case "event__stuff__add": {
                 let add_location = STUFF.getLocationData( params[ "param__stuff__location" ] ) ? params[ "param__stuff__location" ] : STUFF.DEFAULT_LOCATION;
-                if ( !this._canAddStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], add_location, 1, !!params[ "param__stuff__unidentified" ] ) ) {
+                let add_dream    = !!params[ "param__stuff__dream_origin" ] || add_location === STUFF.DREAM_LOCATION;
+                if ( !this._canAddStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], add_location, 1, !!params[ "param__stuff__unidentified" ], add_dream ) ) {
                     return;
                 }
-                this.addStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__location" ], params[ "param__stuff__comment" ], params[ "param__stuff__place" ], params[ "param__stuff__unidentified" ] );
-                this._addJournalEntry( "add", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Ajout : " + this._journalName( params[ "param__stuff__value" ], !!params[ "param__stuff__unidentified" ] ) + " → " + STUFF.getLocationData( add_location ).label );
+                this.addStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__location" ], params[ "param__stuff__comment" ], params[ "param__stuff__place" ], params[ "param__stuff__unidentified" ], add_dream );
+                this._addJournalEntry( "add", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Ajout : " + this._journalName( params[ "param__stuff__value" ], !!params[ "param__stuff__unidentified" ] ) + " → " + STUFF.getLocationData( add_location ).label + ( add_dream ? " (onirique)" : "" ) );
                 return;
             }
             case "event__stuff__remove": {
@@ -71,8 +72,17 @@ CHARACTER.Stuffs.prototype = {
             // hands and sends the shield back)
             case "event__stuff__equip": {
                 let equip_entry = this.getStuffByAddress( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
-                // Dream world rule : only magic items have a right of passage
-                if ( equip_entry && !this._canLeaveDreamWorld( equip_entry ) ) {
+                // Consommable (trait « Consommable » du dataset) : le clic
+                // l'envoie directement dans la ceinture à consommable si des
+                // unités sont libres — sinon refus avec message, il reste au
+                // sac (décision utilisateur 2026-12-28, même garde que les
+                // autres chemins d'entrée en ceinture)
+                if ( equip_entry && STUFFS.isConsumable( equip_entry.value ) ) {
+                    if ( !this._canEnterLocation( equip_entry.value, equip_entry.quantity, STUFF.BELT_LOCATION, false ) ) {
+                        return;
+                    }
+                    equip_entry.setData( "location", STUFF.BELT_LOCATION );
+                    this._addJournalEntry( "edit", params[ "param__stuff__kind" ], params[ "param__stuff__value" ], "Équipé : " + this._journalName( params[ "param__stuff__value" ], equip_entry.isUnidentified() ) + " → " + STUFF.getLocationData( STUFF.BELT_LOCATION ).label );
                     return;
                 }
                 this.equipStuff( params[ "param__stuff__kind" ], params[ "param__stuff__value" ], params[ "param__stuff__serial" ] );
@@ -90,10 +100,9 @@ CHARACTER.Stuffs.prototype = {
                 if ( entry ) {
                     let journal_name = this._journalName( entry.value, entry.isUnidentified() );
                     if ( event_name === "event__stuff__set_location" ) {
-                        // Dream world rule : a non-magic item of the vestibule
-                        // stays there (converted to coins at the end of the
-                        // dream) — only magic items have a right of passage
-                        if ( params[ "param__stuff__location" ] !== STUFF.DREAM_LOCATION && !this._canLeaveDreamWorld( entry ) ) {
+                        // Règle onirique : seuls les objets oniriques entrent
+                        // au Vestibule, un onirique ne s'entrepose qu'y
+                        if ( !this._canMoveToLocation( entry, params[ "param__stuff__location" ] ) ) {
                             return;
                         }
                         if ( !this._canEnterLocation( entry.value, entry.quantity, params[ "param__stuff__location" ], entry.location === STUFF.BELT_LOCATION ) ) {
@@ -213,17 +222,21 @@ CHARACTER.Stuffs.prototype = {
         this.last_move_refusal  = null;
         return to_return;
     },
-    // Dream world : a stuff locked in the vestibule leaves it only when it is
-    // magic (right of passage) ; the refusal message rides the transient
-    _canLeaveDreamWorld: function ( entry ) {
-        if ( entry.location !== STUFF.DREAM_LOCATION ) {
-            return true;
+    // Règle onirique (2026-12-26) : un objet onirique (flag dream_origin,
+    // permanent une fois posé) ne s'entrepose QUE dans le Vestibule des
+    // songes — jamais dans l'Entreposé réel ; un objet réel ne se dépose
+    // pas au Vestibule. Équipé / ceinture / sac à dos restent libres pour
+    // tous. Le refus voyage dans le transitoire last_move_refusal
+    _canMoveToLocation: function ( entry, target_location ) {
+        if ( target_location === STUFF.DREAM_LOCATION && !entry.isDreamOrigin() ) {
+            this.last_move_refusal = "Refusé : seuls les objets oniriques peuvent être déposés au Vestibule des songes.";
+            return false;
         }
-        if ( STUFF.canLeaveDreamWorld( entry.value ) ) {
-            return true;
+        if ( target_location === STUFF.STORED_LOCATION && entry.isDreamOrigin() ) {
+            this.last_move_refusal = "Refusé : « " + entry.value + " » est onirique — il ne s'entrepose que dans le Vestibule des songes.";
+            return false;
         }
-        this.last_move_refusal = "Refusé : « " + entry.value + " » n'est pas magique — il reste dans le Vestibule des songes (converti en argent à la fin du rêve). Seuls les objets magiques ont un droit de passage.";
-        return false;
+        return true;
     },
     // Potion belt : consumables only, BELT_CAPACITY units max (a stack
     // counts its quantity) ; the refusal rides the same transient as the
@@ -246,7 +259,7 @@ CHARACTER.Stuffs.prototype = {
     // Central guard of the add paths (library « + », loot pickup) : one
     // belt per character, and the belt rules when the target is the belt —
     // including a stack landing on an entry already in the belt
-    _canAddStuff: function ( kind, value, location, quantity, unidentified ) {
+    _canAddStuff: function ( kind, value, location, quantity, unidentified, dream_origin, dream_free ) {
         if ( value === STUFF.BELT_ITEM_NAME ) {
             if ( this.getContentByUUID( "other__" + STUFF.BELT_ITEM_NAME ) ) {
                 this.last_move_refusal = "Refusé : chaque personnage n'a qu'une ceinture à consommable.";
@@ -254,7 +267,7 @@ CHARACTER.Stuffs.prototype = {
             }
             return true;
         }
-        let stackable = this._findStackable( kind, value, unidentified, location );
+        let stackable = this._findStackable( kind, value, unidentified, location, dream_origin, dream_free );
         let target    = stackable ? stackable.location : location;
         return this._canEnterLocation( value, quantity || 1, target, false );
     },
@@ -294,20 +307,22 @@ CHARACTER.Stuffs.prototype = {
             this._addJournalEntry( "edit", "other", STUFF.BELT_ITEM_NAME, "Contenu de la ceinture rendu au sac à dos (" + units + " unité" + ( units > 1 ? "s" : "" ) + ")" );
         }
     },
-    // The vestibule entries, and the count of the non-magic ones (converted
-    // to coins at the « Fin du rêve »)
+    // The vestibule entries
     getDreamEntries: function () {
         return this.getStuffsByLocation( STUFF.DREAM_LOCATION );
     },
-    getDreamConvertibleCount: function () {
-        let entries = this.getDreamEntries();
-        let count   = 0;
-        for ( let i = 0, _size_i = entries.length; i < _size_i; i++ ) {
-            if ( !STUFF.canLeaveDreamWorld( entries[ i ].value ) ) {
-                count++;
+    // Every dream item : flagged dream_origin (gained in dream or via an
+    // « onirique » loot, wherever it sits) or sitting in the vestibule —
+    // snapshot for the end-of-dream sweep
+    getDreamItems: function () {
+        let to_return = [];
+        for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
+            let entry = this.getContent( i );
+            if ( entry.location === STUFF.DREAM_LOCATION || entry.isDreamOrigin() ) {
+                to_return.push( entry );
             }
         }
-        return count;
+        return to_return;
     },
     //********************************************  DATA   **************************************************//
     // The uuid of an entry address : kind__value for the canonical entry,
@@ -346,13 +361,23 @@ CHARACTER.Stuffs.prototype = {
     // pile (the « À identifier » flag would be lost) and vice versa. The
     // dream world and the real world never share a stack, whatever the
     // destination of the arrival
-    _findStackable: function ( kind, value, unidentified, location ) {
+    _findStackable: function ( kind, value, unidentified, location, dream_origin, dream_free ) {
         let base = kind + "__" + value;
         for ( let i = 0, _size_i = this.getSize(); i < _size_i; i++ ) {
             let entry = this.getContent( i );
             let uuid  = entry.getUUID();
             if ( ( uuid === base || uuid.indexOf( base + "__" ) === 0 ) && entry.hasQuantity() ) {
                 if ( ( entry.location === STUFF.DREAM_LOCATION ) !== ( location === STUFF.DREAM_LOCATION ) ) {
+                    continue;
+                }
+                // Une pile onirique ne fusionne jamais avec une pile réelle
+                if ( entry.isDreamOrigin() !== !!dream_origin ) {
+                    continue;
+                }
+                // Une pile « onirique gratuit » ne fusionne jamais avec une
+                // pile sans le flag (sinon la suppression à la Fin du rêve
+                // emporterait des objets qui ne le portaient pas)
+                if ( entry.isDreamFree() !== !!dream_free ) {
                     continue;
                 }
                 if ( unidentified !== undefined && entry.isUnidentified() !== !!unidentified ) {
@@ -449,14 +474,15 @@ CHARACTER.Stuffs.prototype = {
         }
     },
 
-    addStuff: function ( kind, value, location, comment, place, unidentified ) {
+    addStuff: function ( kind, value, location, comment, place, unidentified, dream_origin ) {
         if ( !value ) {
             return;
         }
+        let is_dream = !!dream_origin || location === STUFF.DREAM_LOCATION;
         // A stackable consumable counts one more unit on its entry — the
         // entry keeps its location, stacking does not move it. Only a pile
         // in the SAME identification state absorbs the arrival
-        let stackable = this._findStackable( kind, value, !!unidentified, location );
+        let stackable = this._findStackable( kind, value, !!unidentified, location, is_dream );
         if ( stackable && stackable.isConsumable() ) {
             stackable.setData( "quantity", stackable.quantity + 1 );
             return;
@@ -465,13 +491,16 @@ CHARACTER.Stuffs.prototype = {
         // (retour utilisateur 2026-12-16 : un objet porté ou d'encombrement
         // >= 1 n'a pas de quantité, deux exemplaires = deux entrées)
         let added_stuff = this.add( new CHARACTER.Stuff( kind, value, 1, location || STUFF.DEFAULT_LOCATION, comment, place, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
+        if ( added_stuff && is_dream ) {
+            added_stuff.setData( "dream_origin", true );
+        }
         if ( added_stuff && added_stuff.location === "equipped" ) {
             this._resolveEquipConflicts( added_stuff );
         }
     },
     // The loot pickup adds a whole QUANTITY at once (the plain add stacks
     // the consumables by one only)
-    addStuffQuantity: function ( kind, value, quantity, location, unidentified, comment ) {
+    addStuffQuantity: function ( kind, value, quantity, location, unidentified, comment, price, dream_origin, dream_free ) {
         if ( !value ) {
             return;
         }
@@ -480,15 +509,17 @@ CHARACTER.Stuffs.prototype = {
             return;
         }
         let target_location = STUFF.getLocationData( location ) ? location : STUFF.DEFAULT_LOCATION;
-        if ( !this._canAddStuff( kind, value, target_location, parsed, !!unidentified ) ) {
+        let is_dream        = !!dream_origin || target_location === STUFF.DREAM_LOCATION;
+        let is_free         = !!dream_free;
+        if ( !this._canAddStuff( kind, value, target_location, parsed, !!unidentified, is_dream, is_free ) ) {
             return;
         }
-        this._addJournalEntry( "loot", kind, value, "Fouille : " + parsed + "× " + this._journalName( value, !!unidentified ) + ( comment ? " (" + comment + ")" : "" ) + ( target_location !== STUFF.DEFAULT_LOCATION ? " → " + STUFF.getLocationData( target_location ).label : "" ) );
+        this._addJournalEntry( "loot", kind, value, "Fouille : " + parsed + "× " + this._journalName( value, !!unidentified ) + ( comment ? " (" + comment + ")" : "" ) + ( target_location !== STUFF.DEFAULT_LOCATION ? " → " + STUFF.getLocationData( target_location ).label : "" ) + ( is_dream ? " (onirique)" : "" ) );
         // A light (bulk < 1), non-equipped item stacks its whole quantity
         // on a single entry ; anything else lands as N DISTINCT entries,
         // one per unit, each quantity 1 (retour utilisateur 2026-12-16)
         if ( STUFFS.hasQuantity( value, target_location ) ) {
-            let existing = this._findStackable( kind, value, !!unidentified, target_location );
+            let existing = this._findStackable( kind, value, !!unidentified, target_location, is_dream, is_free );
             if ( existing ) {
                 existing.setData( "quantity", existing.quantity + parsed );
                 // La provenance de la DERNIÈRE prise remplace celle de la pile :
@@ -496,13 +527,35 @@ CHARACTER.Stuffs.prototype = {
                 if ( comment && existing.comment !== comment ) {
                     existing.setData( "comment", comment );
                 }
+                // Même règle pour le prix du template : la dernière prise gagne
+                if ( price && existing.price !== price ) {
+                    existing.setData( "price", price );
+                }
                 return;
             }
-            this.add( new CHARACTER.Stuff( kind, value, parsed, target_location, comment || null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
+            let added_stack = this.add( new CHARACTER.Stuff( kind, value, parsed, target_location, comment || null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
+            if ( added_stack && is_dream ) {
+                added_stack.setData( "dream_origin", true );
+            }
+            if ( added_stack && is_free ) {
+                added_stack.setData( "dream_free", true );
+            }
+            if ( added_stack && price ) {
+                added_stack.setData( "price", price );
+            }
             return;
         }
         for ( let q = 0; q < parsed; q++ ) {
-            this.add( new CHARACTER.Stuff( kind, value, 1, target_location, comment || null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
+            let added_unit = this.add( new CHARACTER.Stuff( kind, value, 1, target_location, comment || null, null, null, null, null, unidentified, this._nextSerialFor( kind, value ) ) );
+            if ( added_unit && is_dream ) {
+                added_unit.setData( "dream_origin", true );
+            }
+            if ( added_unit && is_free ) {
+                added_unit.setData( "dream_free", true );
+            }
+            if ( added_unit && price ) {
+                added_unit.setData( "price", price );
+            }
         }
     },
     // The bulk of the asked locations only : the bar counts the carried
@@ -585,6 +638,9 @@ CHARACTER.Stuffs.prototype = {
         if ( added ) {
             added.setData( "revealed_parts", stuff_data.revealed_parts || [] );
             added.setData( "identify_pending", !!stuff_data.identify_pending );
+            added.setData( "dream_origin", !!stuff_data.dream_origin || target_location === STUFF.DREAM_LOCATION );
+            added.setData( "dream_free", !!stuff_data.dream_free );
+            added.setData( "price", stuff_data.price || null );
         }
         return added;
     },
@@ -619,6 +675,9 @@ CHARACTER.Stuffs.prototype = {
                 if ( data[ i ][ "comment" ] !== undefined ) {
                     current.setData( "comment", data[ i ][ "comment" ] );
                 }
+                if ( data[ i ][ "price" ] !== undefined ) {
+                    current.setData( "price", data[ i ][ "price" ] );
+                }
                 if ( data[ i ][ "slot" ] !== undefined ) {
                     current.setData( "slot", data[ i ][ "slot" ] );
                 }
@@ -628,6 +687,10 @@ CHARACTER.Stuffs.prototype = {
                 current.setData( "unidentified", data[ i ][ "unidentified" ] );
                 current.setData( "revealed_parts", data[ i ][ "revealed_parts" ] );
                 current.setData( "identify_pending", data[ i ][ "identify_pending" ] );
+                // Vieux saves : tout objet relu AU Vestibule est onirique
+                // (le flag est permanent une fois posé)
+                current.setData( "dream_origin", !!data[ i ][ "dream_origin" ] || location === STUFF.DREAM_LOCATION );
+                current.setData( "dream_free", !!data[ i ][ "dream_free" ] );
             }
         }
 

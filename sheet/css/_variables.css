@@ -39,12 +39,19 @@
     
     --c-border-dark: #6B4E2A;
     --c-border-gold: #D4AF37;
+
+    /* Mode de jeu « Rêve » : fond de feuille teinté nuit et bouton allumé */
+    --c-dream: #9B7ED4;
+    --c-dream-light: #E8DCFF;
+    --c-dream-border: #7E5AA8;
     
     
     /* GRADIENTS */
     
     --g-bg-body: linear-gradient(135deg, #1A0F08 0%, #0D0604 100%);
     --g-bg-paper: linear-gradient(135deg, #D6C6B8 0%, #C4B4A6 100%);
+    --g-bg-paper-dream: linear-gradient(135deg, #2E1F4D 0%, #1A1030 100%);
+    --g-dream-button: linear-gradient(135deg, #4A2E6B 0%, #2E1B47 100%);
     --g-panel-dark: linear-gradient(135deg, #2C1810 0%, #1A0F08 100%);
     --g-panel: linear-gradient(135deg, #3D2817 0%, #2A1B10 100%);
     --g-card: linear-gradient(135deg, #3D2817 0%, #2A1B10 100%);

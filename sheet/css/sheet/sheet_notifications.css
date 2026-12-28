@@ -112,6 +112,19 @@
     flex: 1 1 160px;
 }
 
+/* « ? » fiche objet d'une ligne de loot : discret, doré au survol
+   (même langage que les « ? » des cartes Équipement) */
+.notes-loot-info {
+    color       : var(--c-text-muted);
+    cursor      : pointer;
+    flex-shrink : 0;
+    font-size   : 12px;
+}
+
+.notes-loot-info:hover {
+    color: var(--c-gold-light);
+}
+
 .notes-loot-actions {
     align-items: center;
     display    : flex;

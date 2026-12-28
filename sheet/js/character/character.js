@@ -43,6 +43,7 @@ CHARACTER.Current = function () {
     // alternative (1 prime à chaque niveau 2,3,4,5,7,8,9,10,...)
     this.boost_rule        = CHARACTERISTICS.BOOST_RULE.STANDARD;
     this.dream_mode        = false;
+    this.dream_access      = false;
     this.children          = new OBJECT.InterfaceContainer();
     this.children.add( this.player );
     this.children.add( this.name_object );
@@ -81,6 +82,9 @@ CHARACTER.Current.prototype = {
         if ( data ) {
             this.updateData( data );
         }
+        // Le fond de feuille suit le rêve actif (data lu par le CSS), y
+        // compris quand le save ne porte pas la clé
+        document.body.dataset.dreamActive = this.dream_mode ? "1" : "0";
         // House rule : every character owns a potion belt (granted at
         // creation, added on load when absent)
         this.stuffs.ensureBeltPouch();
@@ -223,8 +227,23 @@ CHARACTER.Current.prototype = {
                 this.free_history.doActionAfter( "event__level_up__sync_lines", { "param__current_character__object": this } );
                 this.windows.doActionAfterContentChildren( "event__free_archetype__changed", { "param__current_character__object": this } );
                 break;
-            case "event__dream_mode__toggle": {
-                let _activate = !!params[ "param__dream_mode__active" ];
+            // « Accès au monde onirique » (Ajustements) : débloque le bouton
+            // « Rêve » de l'Aventure ; décocher pendant un rêve termine le rêve
+            case "event__dream_access__toggle": {
+                let _activate = !!params[ "param__dream_access__active" ];
+                this.setData( "dream_access", _activate );
+                if ( !_activate && this.dream_mode ) {
+                    this.setData( "dream_mode", false );
+                    let _result = this.endDream();
+                    this.windows.doActionAfterContentChildren( "event__stuff__end_dream", _result );
+                }
+                this.windows.doActionAfterContentChildren( "event__dream_mode__changed", { "param__current_character__object": this } );
+                break;
+            }
+            // Bouton « 🌙 Rêve » de la bande PV de l'Aventure : entre dans le
+            // rêve, ou en sort (Fin du rêve : conversion des non magiques)
+            case "event__dream__toggle": {
+                let _activate = !!params[ "param__dream__active" ];
                 this.setData( "dream_mode", _activate );
                 if ( !_activate ) {
                     let _result = this.endDream();
@@ -558,8 +577,10 @@ CHARACTER.Current.prototype = {
             case "event__stuff__remove":
 
             case "event__stuff__equip":
+                // En rêve, un objet gagné part au sac à dos MARQUÉ onirique
+                // (flag dream_origin) — plus de redirection vers le Vestibule
                 if ( event_name === "event__stuff__add" && this.isDreamModeActive() ) {
-                    params = Object.assign( {}, params, { "param__stuff__location": STUFF.DREAM_LOCATION } );
+                    params = Object.assign( {}, params, { "param__stuff__dream_origin": true } );
                 }
                 this.stuffs.doActionAfter( event_name, params );
                 this.stuffs.pushBulkCounters( this );
@@ -647,14 +668,6 @@ CHARACTER.Current.prototype = {
                 this.stuffs.doActionAfter( event_name, params );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
-            // « Fin du rêve » (Vestibule des songes) : les objets NON
-            // magiques du Vestibule sont convertis en argent (prix × quantité)
-            // versé dans sa bourse, puis retirés ; les magiques restent
-            case "event__stuff__end_dream": {
-                let result = this.endDream();
-                this.windows.doActionAfterContentChildren( "event__stuff__end_dream", result );
-                break;
-            }
             // The wallet (coins) lands on its domain, then the windows
             // refresh with the fresh state
             case "event__coins__operation":
@@ -972,6 +985,7 @@ CHARACTER.Current.prototype = {
         to_return[ "free_archetype_rule" ] = this.free_rule;
         to_return[ "free_archetype_name" ] = this.free_name;
         to_return[ "dream_mode" ]          = this.dream_mode;
+        to_return[ "dream_access" ]        = this.dream_access;
         return to_return;
     },
     //********************************************  UPDATE DATA   **************************************************//
@@ -1040,8 +1054,16 @@ CHARACTER.Current.prototype = {
             case "free_archetype_name":
                 this.free_name = value || "";
                 break;
+            case "dream_access":
+                this.dream_access = !!value;
+                break;
             case "dream_mode":
                 this.dream_mode = !!value;
+                // Un rêve actif suppose l'accès débloqué (vieux saves)
+                if ( this.dream_mode ) {
+                    this.dream_access = true;
+                }
+                document.body.dataset.dreamActive = this.dream_mode ? "1" : "0";
                 break;
             case "levels_history":
                 // FOSSILS : the old entries carry no class_name and numeric
@@ -1240,6 +1262,9 @@ CHARACTER.Current.prototype = {
     },
     isDreamModeActive: function () {
         return this.dream_mode;
+    },
+    isDreamAccessActive: function () {
+        return this.dream_access;
     },
     /**
      * @returns {CLASSES.CharacterClasses}
@@ -1583,14 +1608,20 @@ CHARACTER.Current.prototype = {
         } );
     },
     // Applique une prise de loot localement : la ligne diminue (restant),
-    // la quantité part au sac à dos, l'argent à la bourse (journal « Fouille »)
+    // les objets partent au sac à dos (marqués oniriques en rêve ou si le
+    // lot porte le trait « onirique »), l'argent à la bourse du Vestibule
+    // dans ce cas, à la bourse sinon (journal « Fouille »)
     _applyLootTake: function ( entry, line_key, qty, coins_amount ) {
-        // Destination trait (« onirique »…) : le loot part dans l'espace
-        // visé — les objets à la location mapped, l'argent dans sa bourse
-        let dest_loc = entry.getDestinationLocation() || ( this.isDreamModeActive() ? STUFF.DREAM_LOCATION : null );
+        // Trait « onirique » du lot OU mode rêve actif : les objets sont
+        // marqués oniriques (sac à dos), l'argent va à la bourse du Vestibule
+        let dest_loc  = entry.getDestinationLocation();
+        let onirique  = this.isDreamModeActive() || dest_loc === STUFF.DREAM_LOCATION;
+        // Trait « onirique free » du lot : les objets pris portent le flag
+        // dream_free (supprimés à la Fin du rêve, magique ou non)
+        let free      = LOOT.hasTrait( entry.getTraits(), LOOT.ONIRIQUE_FREE_KEY );
         if ( line_key === "coins" ) {
             entry.takeCoins( coins_amount );
-            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, dest_loc || STUFF.EQUIPPED_LOCATION, coins_amount, "Fouille : " + entry.getDisplayName() + ( dest_loc ? " → " + STUFF.getLocationData( dest_loc ).label + " (onirique)" : "" ) );
+            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, onirique ? STUFF.DREAM_LOCATION : ( dest_loc || STUFF.EQUIPPED_LOCATION ), coins_amount, "Fouille : " + entry.getDisplayName() + ( onirique ? " → " + STUFF.getLocationData( STUFF.DREAM_LOCATION ).label + " (onirique)" : "" ) );
         }
         else {
             let index = parseInt( line_key, 10 );
@@ -1601,46 +1632,99 @@ CHARACTER.Current.prototype = {
                 // commentaire éventuel, figés dans display_name à l'envoi.
                 // Anciens saves et dons : repli sur comment puis name.
                 let provenance = entry.getProvenance();
-                let target_loc = dest_loc || STUFF.DEFAULT_LOCATION;
+                let target_loc = ( dest_loc && dest_loc !== STUFF.DREAM_LOCATION ) ? dest_loc : STUFF.DEFAULT_LOCATION;
                 let line_stuff = entry.getLineStuff( index );
                 if ( line_stuff ) {
                     // Transfert « Donner à… » : l'objet est posé tel quel
-                    // (données complètes sur la ligne), à la destination visée
-                    this.stuffs.addStuffFromData( line_stuff, provenance, target_loc );
+                    // (données complètes sur la ligne, flag onirique compris),
+                    // à la destination visée
+                    let received = this.stuffs.addStuffFromData( line_stuff, provenance, target_loc );
+                    if ( received && onirique ) {
+                        received.setData( "dream_origin", true );
+                    }
+                    if ( received && free ) {
+                        received.setData( "dream_free", true );
+                    }
                 }
                 else {
-                    this.stuffs.addStuffQuantity( line.kind, line.item, qty, target_loc, line.unidentified, provenance );
+                    this.stuffs.addStuffQuantity( line.kind, line.item, qty, target_loc, line.unidentified, provenance, line.price, onirique, free );
                 }
             }
         }
         this.stuffs.pushBulkCounters( this );
     },
-    // « Fin du rêve » (Vestibule des songes) : chaque objet NON magique du
-    // Vestibule est converti en argent à son prix (STUFFS.priceToPc × quantité),
-    // versé dans la bourse du Vestibule (journal argent via applyOperation),
-    // puis retiré (journal équipement « Fin du rêve »). Les objets magiques
-    // restent (droit de passage)
+    // « Fin du rêve » : chaque objet NON magique onirique — flaggué
+    // dream_origin, où qu'il soit (sac à dos, équipé, ceinture, Vestibule) —
+    // est converti en argent à son prix (STUFFS.priceToPc × quantité), versé
+    // dans la bourse du Vestibule (journal argent via applyOperation), puis
+    // retiré (journal équipement « Fin du rêve »). Les objets magiques
+    // restent (droit de passage) EN GARDANT leur trait onirique
     endDream: function () {
-        let dream_entries = this.stuffs.getDreamEntries();
+        let dream_entries = this.stuffs.getDreamItems();
         let gained_pc     = 0;
         let converted     = 0;
+        let deleted       = 0;
+        let kept_magic    = 0;
+        let detail_lines  = [];
         for ( let i = 0, _size_i = dream_entries.length; i < _size_i; i++ ) {
             let entry = dream_entries[ i ];
-            if ( STUFF.canLeaveDreamWorld( entry.value ) ) {
+            // « Onirique gratuit » (flag dream_free, trait de lot onirique_free) :
+            // SUPPRIMÉ à la Fin du rêve — magique ou non, SANS conversion en
+            // argent (décision utilisateur 2026-12-27). Avant le droit de
+            // passage des magiques : le flag prime sur lui
+            if ( entry.isDreamFree() ) {
+                deleted++;
+                detail_lines.push( this.stuffs._journalName( entry.value, entry.isUnidentified() ) + ( entry.quantity > 1 ? " × " + entry.quantity : "" ) + " : supprimé (onirique gratuit)" );
+                this.stuffs._addJournalEntry( "dream", entry.kind, entry.value, "Fin du rêve : " + this.stuffs._journalName( entry.value, entry.isUnidentified() ) + ( entry.quantity > 1 ? " ×" + entry.quantity : "" ) + " supprimé (onirique gratuit)" );
+                this.stuffs.removeContent( entry.getUUID(), null, true );
                 continue;
             }
-            let unit_pc = STUFFS.priceToPc( STUFFS.getByName( entry.value ) );
+            if ( STUFF.canLeaveDreamWorld( entry.value ) ) {
+                kept_magic++;
+                continue;
+            }
+            // Le prix défini au template de loot PRIME sur le prix du dataset
+            // (décision utilisateur) ; sans prix défini, le dataset fait foi
+            let unit_pc = entry.getPricePc();
+            if ( unit_pc === null ) {
+                unit_pc = STUFFS.priceToPc( STUFFS.getByName( entry.value ) );
+            }
             let pc      = ( unit_pc || 0 ) * entry.quantity;
             gained_pc  += pc;
             converted++;
+            let _dataset    = STUFFS.getByName( entry.value );
+            let _price_text = entry.price || ( _dataset && _dataset.price ) || "sans prix";
+            detail_lines.push( this.stuffs._journalName( entry.value, entry.isUnidentified() ) + " : " + _price_text + ( entry.quantity > 1 ? " × " + entry.quantity : "" ) + " = " + pc + " pc" );
             this.stuffs._addJournalEntry( "dream", entry.kind, entry.value, "Fin du rêve : " + this.stuffs._journalName( entry.value, entry.isUnidentified() ) + ( entry.quantity > 1 ? " ×" + entry.quantity : "" ) + " converti en " + pc + " pc" );
             this.stuffs.removeContent( entry.getUUID(), null, true );
         }
         if ( gained_pc > 0 ) {
-            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, STUFF.DREAM_LOCATION, STUFF.pcToCoins( gained_pc ), "Fin du rêve : conversion des objets non magiques du Vestibule" );
+            this.coins.applyOperation( STUFF.COIN_OPERATION_OUTSIDE.key, STUFF.DREAM_LOCATION, STUFF.pcToCoins( gained_pc ), "Fin du rêve : conversion des objets oniriques non magiques" );
         }
         this.stuffs.pushBulkCounters( this );
-        return { "param__dream__count": converted, "param__dream__gained_pc": gained_pc };
+        // Notification « Événements » : le calcul de la conversion en argent,
+        // détail par objet puis total versé à la bourse du Vestibule (poussée
+        // AVANT le broadcast : la fenêtre se rafraîchit sur l'état frais).
+        // Les suppressions « onirique gratuit » y figurent aussi
+        if ( converted > 0 || deleted > 0 ) {
+            let _now  = new Date();
+            let _time = ( "0" + _now.getHours() ).slice( -2 ) + ":" + ( "0" + _now.getMinutes() ).slice( -2 );
+            let _text = _time + " — ";
+            if ( converted > 0 ) {
+                _text += converted + " objet" + ( converted > 1 ? "s" : "" ) + " onirique" + ( converted > 1 ? "s" : "" ) + " converti" + ( converted > 1 ? "s" : "" ) + " : " + gained_pc + " pc → " + STUFF.formatCoinsTotal( STUFF.pcToCoins( gained_pc ) ) + " (bourse du Vestibule des songes)";
+            }
+            if ( deleted > 0 ) {
+                _text += ( converted > 0 ? " · " : "" ) + deleted + " objet" + ( deleted > 1 ? "s" : "" ) + " supprimé" + ( deleted > 1 ? "s" : "" ) + " (onirique gratuit — magique ou non, sans conversion)";
+            }
+            for ( let i = 0, _size_i = detail_lines.length; i < _size_i; i++ ) {
+                _text += "\n" + detail_lines[ i ];
+            }
+            if ( kept_magic > 0 ) {
+                _text += "\n" + kept_magic + " objet" + ( kept_magic > 1 ? "s" : "" ) + " magique" + ( kept_magic > 1 ? "s" : "" ) + " conservé" + ( kept_magic > 1 ? "s" : "" ) + " (droit de passage — garde le trait onirique)";
+            }
+            this.notes.addSystemNote( NOTES.DREAM_CONVERSION_TITLE, _text );
+        }
+        return { "param__dream__count": converted, "param__dream__gained_pc": gained_pc, "param__dream__deleted": deleted };
     },
     /**
      * @returns {CHARACTER.Stuffs}

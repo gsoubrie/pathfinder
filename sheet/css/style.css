@@ -31,6 +31,15 @@ body {
     overflow: hidden;
 }
 
+/* Mode de jeu « Rêve » actif : le papier de la feuille est teinté nuit
+   (data posée par le personnage, le CSS suit) */
+body[data-dream-active="1"] .character-content {
+    /* la texture reste au-dessus, le dégradé nuit en dessous (le
+       background-image de la règle de base écraserait le shorthand) */
+    background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png'), var(--g-bg-paper-dream);
+    border-color: var(--c-dream-border);
+}
+
 .character-sheet-windows {
     position: relative;
     background: var(--g-panel-dark);

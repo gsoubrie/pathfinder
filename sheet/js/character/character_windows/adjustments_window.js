@@ -252,15 +252,15 @@ CHARACTER.AdjustmentsWindow.prototype = {
         }
         let dream_label    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "label", {
             class: "alternative-rule-row",
-            title: "Tant que le mode est actif, les nouveaux objets et les gains d'argent vont au Vestibule des songes. Le désactiver lance la Fin du rêve : les objets non magiques du Vestibule sont convertis en argent dans sa bourse."
+            title: "Débloque le mode de jeu « Rêve » : le bouton 🌙 Rêve apparaît dans la bande PV de l'onglet Aventure. Tant que le rêve est actif, les nouveaux objets et les gains d'argent vont au Vestibule des songes. Décocher pendant un rêve termine le rêve (Fin du rêve)."
         } ), section );
         let dream_checkbox = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
             class   : "alternative-rule-checkbox alternative-rule-dream-checkbox",
             type    : "checkbox",
-            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__dream_mode__toggle',{'param__dream_mode__active':this.checked})"
+            onchange: "MANAGER.EventManagerV2.doActionAfter(event,'event__dream_access__toggle',{'param__dream_access__active':this.checked})"
         } ), dream_label );
-        dream_checkbox.checked = character_object.isDreamModeActive();
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "alternative-rule-label" }, "Monde onirique" ), dream_label );
+        dream_checkbox.checked = character_object.isDreamAccessActive();
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "alternative-rule-label" }, "Accès au monde onirique" ), dream_label );
     },
 
     // Une sous-partie de section (décision utilisateur : la partie

@@ -155,6 +155,10 @@ TEST.RUNNER.register( "[ADMIN] boot : onglets, formulaire loot initialisé, data
     TEST.ASSERT.ok( document.querySelectorAll( "#loot-datalist-all option" ).length > 100, "La datalist des objets est remplie depuis STUFFS, obtenu : " + document.querySelectorAll( "#loot-datalist-all option" ).length );
     TEST.ASSERT.ok( document.querySelector( "#pane-identify .identify-hint" ).textContent.indexOf( "Identifier une magie" ) !== -1, "L'astuce PF2 est affichée dans le panneau identify" );
     TEST.ASSERT.notNull( document.getElementById( "identify-refresh" ), "Le panneau identify porte un bouton 🔄 Relire (pas obligé de changer d'onglet)" );
+    // datalist des traits de lot : « onirique » ET « onirique_free » suggérés
+    let _trait_options = Array.prototype.map.call( document.querySelectorAll( "#draft-traits-datalist option" ), function ( o ) { return o.value; } );
+    TEST.ASSERT.ok( _trait_options.indexOf( "onirique" ) !== -1, "La datalist des traits suggère « onirique », obtenu : " + _trait_options.join( "," ) );
+    TEST.ASSERT.ok( _trait_options.indexOf( LOOT.ONIRIQUE_FREE_KEY ) !== -1, "La datalist des traits suggère « onirique_free », obtenu : " + _trait_options.join( "," ) );
     // init a tourné avec ready=false : statut affiché
     TEST.ASSERT.ok( document.getElementById( "login-status" ).textContent.length > 0, "Le statut de connexion est renseigné" );
 } );
@@ -1970,6 +1974,222 @@ TEST.RUNNER.register( "[ADMIN] notes : formulaire pleine largeur, datalists dyna
         TEST.ASSERT.ok( document.getElementById( "preps-send-btn" ).disabled, "Bouton re-désactivé après l'envoi (coches et sélection vidées)" );
         TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "0 / 2 cochés", "Sélection vidée après l'envoi, obtenu : " + document.getElementById( "selection-count" ).textContent );
         TEST.ASSERT.ok( document.querySelectorAll( "#journal-body .journal-entry" ).length >= 1, "Une ligne de journal pour l'envoi" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] notes : dupliquer une note pré-remplit le formulaire en création, rien n'est écrit avant Enregistrer", function () {
+
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "Le PNJ arrive par la porte nord." }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+
+        ADMIN.Main.loadPreparations();
+        return TEST.wait( 250 );
+    } ).then( function () {
+
+        // le bouton ⧉ est rendu sur chaque ligne, entre Éditer et ×
+        let _btn = document.querySelector( "#preps-list .prep-row .prep-duplicate" );
+        TEST.ASSERT.notNull( _btn, "Le bouton ⧉ Dupliquer est rendu sur la ligne de note" );
+        _btn.click();
+        return TEST.wait( 50 );
+    } ).then( function () {
+
+        // clic = formulaire pré-rempli en mode CRÉATION avec les valeurs de la source
+        TEST.ASSERT.equal( document.getElementById( "prep-name" ).value, "Note A", "Nom interne pré-rempli, obtenu : " + document.getElementById( "prep-name" ).value );
+        TEST.ASSERT.equal( document.getElementById( "prep-category" ).value, "PNJ", "Catégorie pré-remplie, obtenu : " + document.getElementById( "prep-category" ).value );
+        TEST.ASSERT.equal( document.getElementById( "prep-title" ).value, "Rencontre 1", "Titre pré-rempli, obtenu : " + document.getElementById( "prep-title" ).value );
+        TEST.ASSERT.equal( document.getElementById( "prep-text" ).value, "Le PNJ arrive par la porte nord.", "Texte pré-rempli" );
+        TEST.ASSERT.equal( document.getElementById( "prep-save-btn" ).textContent, "Enregistrer la note", "Bouton en mode CRÉATION (pas « Enregistrer les modifications »), obtenu : " + document.getElementById( "prep-save-btn" ).textContent );
+        TEST.ASSERT.ok( !document.getElementById( "prep-cancel-btn" ).hidden, "Le bouton Annuler est visible pour abandonner la copie" );
+
+        // RIEN n'a été écrit : toujours 1 note en base et 1 ligne dans la liste
+        TEST.ASSERT.equal( _store.admin_preparations[ "mj-uid" ].items.length, 1, "Aucune écriture Firestore avant Enregistrer, obtenu : " + _store.admin_preparations[ "mj-uid" ].items.length );
+        TEST.ASSERT.equal( document.querySelectorAll( "#preps-list .prep-row" ).length, 1, "Toujours 1 seule ligne dans la liste" );
+
+        // on modifie le titre puis on Enregistre = la copie est créée
+        TEST_setInputValue( document.getElementById( "prep-title" ), "Rencontre 1 (copie)" );
+        document.getElementById( "prep-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 2, "La copie est enregistrée au clic Enregistrer, obtenu : " + _items.length );
+        TEST.ASSERT.equal( _items[ 1 ].title, "Rencontre 1 (copie)", "Titre modifié de la copie, obtenu : " + _items[ 1 ].title );
+        TEST.ASSERT.equal( _items[ 1 ].category, "PNJ", "Catégorie copiée" );
+        TEST.ASSERT.equal( _items[ 1 ].text, "Le PNJ arrive par la porte nord.", "Texte copié" );
+        TEST.ASSERT.equal( _items[ 1 ].name, "Note A", "Nom interne copié" );
+        TEST.ASSERT.equal( _items[ 0 ].title, "Rencontre 1", "La source est intacte" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#preps-list .prep-row" ).length, 2, "2 lignes dans la liste après l'enregistrement, obtenu : " + document.querySelectorAll( "#preps-list .prep-row" ).length );
+        TEST.ASSERT.equal( document.getElementById( "prep-title" ).value, "", "Formulaire réinitialisé après Enregistrer" );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : prix « [15 po] » dans le formulaire (champ Prix, validation, import, badge)", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.cancelLootTemplateEdit();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // champ Prix rendu sur la ligne principale
+        let _rows = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.ok( _rows.length >= 1, "Au moins une ligne de formulaire, obtenu : " + _rows.length );
+        TEST.ASSERT.notNull( _rows[ 0 ].querySelector( ".loot-line-price" ), "Le champ Prix est rendu sur la ligne" );
+        // saisie d'un prix : la syntaxe générée porte le suffixe « [15 po] »
+        document.getElementById( "loot-tpl-name" ).value = "Coffre prix";
+        TEST_setInputValue( _rows[ 0 ].querySelector( ".loot-line-item" ), "Broche en argent" );
+        TEST_setInputValue( _rows[ 0 ].querySelector( ".loot-line-price" ), "15 po" );
+        let _texts = TEST_lootLineTexts();
+        TEST.ASSERT.ok( _texts.indexOf( "Broche en argent [15 po]" ) !== -1, "La syntaxe générée porte le suffixe prix, obtenu : " + _texts );
+        // prix invalide : classe d'erreur à la frappe + enregistrement bloqué
+        TEST_setInputValue( _rows[ 0 ].querySelector( ".loot-line-price" ), "abc" );
+        TEST.ASSERT.ok( _rows[ 0 ].querySelector( ".loot-line-price" ).classList.contains( "loot-line-qty--invalid" ), "Le champ prix invalide porte la classe d'erreur à la frappe" );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _fb = document.getElementById( "loot-tpl-feedback" ).textContent;
+        TEST.ASSERT.ok( _fb.indexOf( "Prix invalide" ) !== -1, "L'enregistrement est bloqué avec un message prix, obtenu : " + _fb );
+        TEST.ASSERT.equal( _store[ "admin_loot_templates" ][ "mj-uid" ].items.length, 0, "Aucun template enregistré avec un prix invalide, obtenu : " + _store[ "admin_loot_templates" ][ "mj-uid" ].items.length );
+        // correction puis enregistrement : la ligne persistée porte le suffixe
+        let _rows = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
+        TEST_setInputValue( _rows[ 0 ].querySelector( ".loot-line-price" ), "15 po" );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 1, "Template enregistré après correction, obtenu : " + _items.length );
+        TEST.ASSERT.equal( _items[ 0 ].lines[ 0 ].text, "Broche en argent [15 po]", "La ligne persistée porte le suffixe prix, obtenu : " + _items[ 0 ].lines[ 0 ].text );
+        ADMIN.Main.cancelLootTemplateEdit();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // import : le suffixe prix remplit le champ Prix (ligne ET repli OU)
+        let _ta = document.getElementById( "loot-import-text" );
+        _ta.value = [ "nom: Coffre importé", "Broche en argent [15 po]", "25% Dague [5 pa] / 50% Rapière [8 po]" ].join( "\n" );
+        ADMIN.Main.importLootText();
+        let _rows = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.equal( _rows.length, 2, "2 lignes importées, obtenu : " + _rows.length );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( ".loot-line-price" ).value, "15 po", "Le champ Prix est rempli à l'import, obtenu : " + _rows[ 0 ].querySelector( ".loot-line-price" ).value );
+        TEST.ASSERT.equal( _rows[ 1 ].querySelector( ".loot-line-price" ).value, "5 pa", "Prix de la ligne à replis, obtenu : " + _rows[ 1 ].querySelector( ".loot-line-price" ).value );
+        let _alt_price = _rows[ 1 ].querySelector( ".loot-alt-row .loot-line-price" );
+        TEST.ASSERT.equal( _alt_price ? _alt_price.value : null, "8 po", "Le champ Prix du repli OU est rempli, obtenu : " + ( _alt_price && _alt_price.value ) );
+        // round-trip : la syntaxe régénérée est identique
+        let _texts = TEST_lootLineTexts();
+        TEST.ASSERT.ok( _texts.indexOf( "Broche en argent [15 po]" ) !== -1, "Round-trip ligne principale, obtenu : " + _texts );
+        TEST.ASSERT.ok( _texts.indexOf( "25% Dague [5 pa] / 50% Rapière [8 po]" ) !== -1, "Round-trip avec repli prixé, obtenu : " + _texts );
+        ADMIN.Main.saveLootTemplate( true );
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // badge de la liste des templates : le prix y est visible (le MJ
+        // consulte ses templates pour la revente)
+        let _previews = document.querySelectorAll( ".loot-tpl-row .loot-tpl-preview" );
+        let _all_badges = "";
+        _previews.forEach( function ( p ) { _all_badges += p.textContent + " | "; } );
+        TEST.ASSERT.ok( _previews.length >= 2, "Les deux templates sont listés, obtenu : " + _previews.length );
+        TEST.ASSERT.ok( _all_badges.indexOf( "[15 po]" ) !== -1, "Le badge de liste affiche le prix, obtenu : " + _all_badges );
+        TEST.ASSERT.ok( _all_badges.indexOf( "[8 po]" ) !== -1, "Le badge affiche aussi le prix du repli, obtenu : " + _all_badges );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : traits dans le template (chips, config texte, génération avec union)", function () {
+    let _store = {
+        "characters": {},
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [] } },
+        "admin_loot_drafts":    { "mj-uid": { "owner": "mj-uid", "items": [] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.loadDrafts();
+        ADMIN.Main.cancelLootTemplateEdit();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // rangée Traits dans la popup de template + popup d'ajout dédiée
+        TEST.ASSERT.notNull( document.getElementById( "loot-tpl-traits" ), "La rangée Traits existe dans le formulaire de template" );
+        TEST.ASSERT.notNull( document.getElementById( "loot-tpl-trait-popup" ), "La popup d'ajout de trait du template existe" );
+        // pose d'un trait via la popup
+        document.getElementById( "loot-tpl-name" ).value = "Stock rêve";
+        let _rows = document.querySelectorAll( "#loot-tpl-lines .loot-form-line" );
+        TEST_setInputValue( _rows[ 0 ].querySelector( ".loot-line-item" ), "Potion de guérison mineure" );
+        ADMIN.Main.openTplTraitPopup();
+        document.getElementById( "loot-tpl-trait-input" ).value = "onirique_free";
+        ADMIN.Main.commitTplTrait();
+        let _chips = document.querySelectorAll( "#loot-tpl-traits .loot-trait-chip" );
+        TEST.ASSERT.equal( _chips.length, 1, "Le chip du trait est rendu, obtenu : " + _chips.length );
+        TEST.ASSERT.equal( _chips.length ? _chips[ 0 ].getAttribute( "data-trait" ) : null, "onirique_free", "Valeur du chip, obtenu : " + ( _chips.length ? _chips[ 0 ].getAttribute( "data-trait" ) : null ) );
+        // la config texte porte l'en-tête « traits: »
+        ADMIN.Main.refreshLootImportText();
+        let _text = document.getElementById( "loot-import-text" ).value;
+        TEST.ASSERT.ok( _text.indexOf( "traits: onirique_free" ) !== -1, "La config texte porte « traits: onirique_free », obtenu : " + _text );
+        // enregistrement : le template persisté porte ses traits
+        ADMIN.Main.saveLootTemplate( true );
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 1, "Template enregistré, obtenu : " + _items.length );
+        TEST.ASSERT.deepEqual( _items[ 0 ].traits, [ "onirique_free" ], "Le template persisté porte ses traits, obtenu : " + JSON.stringify( _items[ 0 ].traits ) );
+        // édition : chips et config texte re-remplis
+        ADMIN.Main.editLootTemplate( 0 );
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _chips = document.querySelectorAll( "#loot-tpl-traits .loot-trait-chip" );
+        TEST.ASSERT.equal( _chips.length, 1, "Édition : le chip du trait est re-rempli, obtenu : " + _chips.length );
+        let _text = document.getElementById( "loot-import-text" ).value;
+        TEST.ASSERT.ok( _text.indexOf( "traits: onirique_free" ) !== -1, "Édition : la config texte pré-remplie porte les traits, obtenu : " + _text );
+        ADMIN.Main.cancelLootTemplateEdit();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // import d'un en-tête « traits: » (deux traits)
+        let _ta = document.getElementById( "loot-import-text" );
+        _ta.value = [ "nom: Stock importé", "traits: onirique_free, onirique", "2 Potion de guérison mineure" ].join( "\n" );
+        ADMIN.Main.importLootText();
+        let _chips = document.querySelectorAll( "#loot-tpl-traits .loot-trait-chip" );
+        TEST.ASSERT.equal( _chips.length, 2, "Import : 2 chips de traits, obtenu : " + _chips.length );
+        ADMIN.Main.refreshLootImportText();
+        let _text = document.getElementById( "loot-import-text" ).value;
+        TEST.ASSERT.ok( _text.indexOf( "traits: onirique_free, onirique" ) !== -1, "Round-trip de l'en-tête traits, obtenu : " + _text );
+        ADMIN.Main.saveLootTemplate( true );
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // génération : les traits du template s'appliquent SANS les re-poser,
+        // en UNION avec un trait posé au tirage
+        let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 2, "2 templates enregistrés, obtenu : " + _items.length );
+        document.getElementById( "draft-tpl" ).value = "1";
+        document.getElementById( "draft-count" ).value = "1";
+        document.getElementById( "draft-name" ).value = "Lot auto";
+        ADMIN.Main.openDraftTraitPopup();
+        document.getElementById( "draft-trait-input" ).value = "extra";
+        ADMIN.Main.commitDraftTrait();
+        ADMIN.Main.generateDraft();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _drafts = ( _store[ "admin_loot_drafts" ] || {} )[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _drafts.length, 1, "Lot généré, obtenu : " + ( _drafts && _drafts.length ) );
+        let _traits = _drafts[ 0 ].entries[ 0 ].entry.traits;
+        TEST.ASSERT.deepEqual( _traits, [ "onirique_free", "onirique", "extra" ], "Union template ∪ tirage sur l'entrée, obtenu : " + JSON.stringify( _traits ) );
+        // deuxième génération SANS trait au tirage : le trait du template suffit
+        document.getElementById( "draft-tpl" ).value = "1";
+        document.getElementById( "draft-count" ).value = "1";
+        document.getElementById( "draft-name" ).value = "Lot auto 2";
+        ADMIN.Main.generateDraft();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        let _drafts = ( _store[ "admin_loot_drafts" ] || {} )[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _drafts.length, 2, "2 lots générés, obtenu : " + ( _drafts && _drafts.length ) );
+        TEST.ASSERT.deepEqual( _drafts[ 1 ].entries[ 0 ].entry.traits, [ "onirique_free", "onirique" ], "Sans trait au tirage, les traits du template suffisent, obtenu : " + JSON.stringify( _drafts[ 1 ].entries[ 0 ].entry.traits ) );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );

@@ -27,6 +27,10 @@
  *  12. Nom joueur figé à l'envoi = nom du lot (repli template) + provenance
  *     éventuelle, sur la carte, les objets et les journaux ; ancien format
  *     sans display_name et dons entre joueurs inchangés.
+ *  13-15. Prix défini au template (suffixe « [15 po] ») : parse/génération/
+ *     round-trip/badges/tirage, prix posé sur l'objet à la prise (save,
+ *     relecture, empilement dernière prise, jamais affiché sur la feuille),
+ *     Fin du rêve : conversion au prix du template qui prime sur le dataset.
  */
 
 function TEST_lootPane() {
@@ -1344,6 +1348,394 @@ TEST.RUNNER.register( "[LOOT] pile existante : la dernière prise remplace l'anc
         let _saved_stuff = null;
         _saved.stuffs.forEach( function ( stuff ) { if ( stuff.value === "Flèche" ) { _saved_stuff = stuff; } } );
         TEST.ASSERT.equal( _saved_stuff ? _saved_stuff.comment : null, _display_name, "Le save de la pile porte la dernière provenance" );
+    } );
+    return TEST.withCleanup( _promise, function () { TEST.RESET.sheet(); } );
+} );
+
+// Prix défini au template (suffixe « [15 po] ») : invisible sur la feuille
+// joueur (décision utilisateur), posé sur l'objet à la prise, conversion à la
+// Fin du rêve où il PRIME sur le prix du dataset, revente (le MJ consulte ses
+// templates — le badge de liste admin l'affiche).
+TEST.RUNNER.register( "[LOOT] prix « [15 po] » : parse, génération, round-trip, badge, tirage", function () {
+    // suffixe prix en fin de segment (ligne principale comme replis OU)
+    let _parsed = LOOT.parseLootLine( "Broche en argent [15 po]" );
+    TEST.ASSERT.equal( _parsed.name, "Broche en argent", "Le nom est débarrassé du suffixe prix, obtenu : " + _parsed.name );
+    TEST.ASSERT.equal( _parsed.price, "15 po", "Le prix est parsé, obtenu : " + _parsed.price );
+    let _parsed_alts = LOOT.parseLootLine( "25% 2 Dague [5 pa] / 50% Rapière [8 po] / Targe" );
+    TEST.ASSERT.equal( _parsed_alts.price, "5 pa", "Prix de la ligne principale, obtenu : " + _parsed_alts.price );
+    TEST.ASSERT.equal( _parsed_alts.alternatives[ 0 ].price, "8 po", "Prix du premier repli, obtenu : " + _parsed_alts.alternatives[ 0 ].price );
+    TEST.ASSERT.equal( _parsed_alts.alternatives[ 1 ].price, "", "Un repli sans prix garde un prix vide" );
+    // crochet qui n'est PAS un prix valide : le texte reste entier (comportement d'avant)
+    let _parsed_bracket = LOOT.parseLootLine( "Broche [abc]" );
+    TEST.ASSERT.equal( _parsed_bracket.name, "Broche [abc]", "Un crochet non-prix reste dans le nom, obtenu : " + _parsed_bracket.name );
+    TEST.ASSERT.equal( _parsed_bracket.price, "", "Pas de prix parsé sur un crochet invalide" );
+    // ligne monnaie inchangée
+    let _parsed_coin = LOOT.parseLootLine( "30 po" );
+    TEST.ASSERT.equal( _parsed_coin.coin, "po", "La ligne monnaie reste de l'argent" );
+    TEST.ASSERT.equal( _parsed_coin.qty, 30, "Montant 30 relu, obtenu : " + _parsed_coin.qty );
+    TEST.ASSERT.equal( _parsed_coin.price, "", "Pas de prix sur une monnaie" );
+    // helpers de prix
+    TEST.ASSERT.equal( LOOT.parsePriceText( "15 po" ), "15 po", "Prix simple normalisé" );
+    TEST.ASSERT.equal( LOOT.parsePriceText( "1,5 pp" ), "1.5 pp", "Décimale virgule normalisée, obtenu : " + LOOT.parsePriceText( "1,5 pp" ) );
+    TEST.ASSERT.isNull( LOOT.parsePriceText( "15" ), "Sans monnaie = invalide" );
+    TEST.ASSERT.isNull( LOOT.parsePriceText( "abc" ), "Texte libre = invalide" );
+    TEST.ASSERT.equal( LOOT.priceTextToPc( "15 po" ), 1500, "15 po = 1500 pc, obtenu : " + LOOT.priceTextToPc( "15 po" ) );
+    TEST.ASSERT.equal( LOOT.priceTextToPc( "1,5 po" ), 150, "1,5 po = 150 pc, obtenu : " + LOOT.priceTextToPc( "1,5 po" ) );
+    TEST.ASSERT.equal( LOOT.priceTextToPc( "2 pa" ), 20, "2 pa = 20 pc, obtenu : " + LOOT.priceTextToPc( "2 pa" ) );
+    TEST.ASSERT.isNull( LOOT.priceTextToPc( "" ), "Prix vide = null (repli dataset à la conversion)" );
+    // round-trip formulaire : parseLineForForm -> buildLineText
+    let _form = LOOT.parseLineForForm( "!Épée longue (Puissance d'arme +1) [20 po]", [ "Puissance d'arme +1 (rune)" ] );
+    TEST.ASSERT.equal( _form.line.price, "20 po", "Le formulaire relit le prix, obtenu : " + _form.line.price );
+    TEST.ASSERT.equal( _form.line.item, "Épée longue", "Le nom reste séparé des runes, obtenu : " + _form.line.item );
+    let _rebuilt = LOOT.buildLineText( { "mode": "always", "item": _form.line.item, "bonuses": _form.line.bonuses, "unidentified": true, "price": _form.line.price, "qty_text": "" } );
+    TEST.ASSERT.equal( _rebuilt, "! Épée longue (Puissance d'arme +1) [20 po]", "La syntaxe régénérée porte le prix, obtenue : " + _rebuilt );
+    let _form_alts = LOOT.parseLineForForm( "25% 2 Dague [5 pa] / 50% Rapière [8 po]", [] );
+    let _rebuilt_alts = LOOT.buildLineText( { "mode": "pct_fallback", "item": _form_alts.line.item, "pct": _form_alts.line.pct, "qty_text": _form_alts.line.qty_text, "price": _form_alts.line.price, "alternatives": _form_alts.line.alternatives } );
+    TEST.ASSERT.equal( _rebuilt_alts, "25% 2 Dague [5 pa] / 50% Rapière [8 po]", "Round-trip avec replis prixés, obtenu : " + _rebuilt_alts );
+    // badge de liste : le prix y est visible (le MJ consulte ses templates)
+    TEST.ASSERT.ok( LOOT.lineBadge( "Broche en argent [15 po]" ).indexOf( "[15 po]" ) !== -1, "Le badge affiche le prix, obtenu : " + LOOT.lineBadge( "Broche en argent [15 po]" ) );
+    // le tirage porte le prix jusqu'à l'entrée envoyée
+    let _roll = LOOT.rollTemplate( { "name": "T", "lines": [ { "text": "Broche en argent [15 po]" } ], "coins": {} } );
+    TEST.ASSERT.equal( _roll.lines[ 0 ].price, "15 po", "Le tirage conserve le prix, obtenu : " + _roll.lines[ 0 ].price );
+    let _entry = LOOT.buildLootEntry( _roll, "" );
+    TEST.ASSERT.equal( _entry.lines[ 0 ].price, "15 po", "L'entrée envoyée porte le prix, obtenu : " + _entry.lines[ 0 ].price );
+} );
+
+TEST.RUNNER.register( "[LOOT] prix posé sur l'objet à la prise : save, relecture, empilement (dernière prise)", function () {
+    TEST.RESET.sheet();
+    let _promise = TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_injectLoot( [ {
+            "uuid"         : "loot__prix1",
+            "name"         : "Coffre aux prix",
+            "lines"        : [
+                { "item": "Flèche", "qty": 4, "qty_total": 4, "price": "2 pa" },
+                { "item": "Broche en argent", "qty": 1, "qty_total": 1, "price": "15 po" }
+            ],
+            "coins"        : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "coins_total"  : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "note"         : "",
+            "rolls"        : [],
+            "found"        : false
+        } ] );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__prix1']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _fleche = TEST_findStuff( "Flèche" );
+        TEST.ASSERT.notNull( _fleche, "Les flèches devraient être au sac" );
+        TEST.ASSERT.equal( _fleche ? _fleche.price : null, "2 pa", "Le prix du template est posé sur l'objet, obtenu : " + ( _fleche && _fleche.price ) );
+        TEST.ASSERT.equal( _fleche ? _fleche.getPricePc() : null, 20, "2 pa = 20 pc, obtenu : " + ( _fleche && _fleche.getPricePc() ) );
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__prix1']" );
+        TEST_lootLine( _card, 1 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _broche = TEST_findStuff( "Broche en argent" );
+        TEST.ASSERT.equal( _broche ? _broche.price : null, "15 po", "Prix posé sur la broche (nom libre), obtenu : " + ( _broche && _broche.price ) );
+        TEST.ASSERT.equal( _broche ? _broche.getPricePc() : null, 1500, "15 po = 1500 pc, obtenu : " + ( _broche && _broche.getPricePc() ) );
+        // save : le prix voyage dans le save des stuffs
+        let _saved = CONTROLLER.Character.current_character.getDataToSave();
+        let _saved_broche = null;
+        _saved.stuffs.forEach( function ( s ) { if ( s.value === "Broche en argent" ) { _saved_broche = s; } } );
+        TEST.ASSERT.equal( _saved_broche ? _saved_broche.price : null, "15 po", "Le save de l'objet porte le prix, obtenu : " + ( _saved_broche && _saved_broche.price ) );
+        // relecture en mémoire : le prix est restauré
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
+        let _r_broche = null;
+        let _r_stuffs = _reloaded.getStuffs();
+        for ( let i = 0; i < _r_stuffs.getSize(); i++ ) {
+            if ( _r_stuffs.getContent( i ).value === "Broche en argent" ) {
+                _r_broche = _r_stuffs.getContent( i );
+            }
+        }
+        TEST.ASSERT.equal( _r_broche ? _r_broche.price : null, "15 po", "La relecture restaure le prix, obtenu : " + ( _r_broche && _r_broche.price ) );
+        // empilement : une nouvelle prise du même objet empilable avec un autre
+        // prix remplace l'ancien (même règle que la provenance)
+        TEST_injectLoot( [ {
+            "uuid"         : "loot__prix2",
+            "name"         : "Autre coffre",
+            "lines"        : [ { "item": "Flèche", "qty": 2, "qty_total": 2, "price": "5 pa" } ],
+            "coins"        : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "coins_total"  : { "pp": 0, "po": 0, "pa": 0, "pc": 0 },
+            "note"         : "",
+            "rolls"        : [],
+            "found"        : false
+        } ] );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__prix2']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _fleche = TEST_findStuff( "Flèche" );
+        TEST.ASSERT.equal( _fleche ? _fleche.quantity : null, 6, "La pile empile toujours, quantité obtenue : " + ( _fleche && _fleche.quantity ) );
+        TEST.ASSERT.equal( _fleche ? _fleche.price : null, "5 pa", "La dernière prise remplace le prix de la pile, obtenu : " + ( _fleche && _fleche.price ) );
+        // le prix ne s'affiche NULLE PART sur la feuille joueur (décision utilisateur)
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
+        let _card_dom = _pane ? _pane.querySelector( ".stuffs-entry[data-value='Broche en argent']" ) : null;
+        TEST.ASSERT.notNull( _card_dom, "La carte de la broche est rendue dans l'onglet Équipement" );
+        TEST.ASSERT.ok( _card_dom && _card_dom.textContent.indexOf( "15 po" ) === -1, "Le prix ne doit PAS être affiché sur la feuille joueur, obtenu : " + ( _card_dom && _card_dom.textContent ) );
+        let _fleche_dom = _pane ? _pane.querySelector( ".stuffs-entry[data-value='Flèche']" ) : null;
+        TEST.ASSERT.ok( _fleche_dom && _fleche_dom.textContent.indexOf( "5 pa" ) === -1, "Idem pour la pile de flèches, obtenu : " + ( _fleche_dom && _fleche_dom.textContent ) );
+    } );
+    return TEST.withCleanup( _promise, function () { TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[LOOT] Fin du rêve : conversion au prix du template, qui prime sur le dataset", function () {
+    TEST.RESET.sheet();
+    let _character = CONTROLLER.Character.current_character;
+    // prix dataset de référence, calculés (jamais figés dans le test)
+    let _dataset_dague_pc  = STUFFS.priceToPc( STUFFS.getByName( "Dague" ) ) || 0;
+    let _dataset_fleche_pc = STUFFS.priceToPc( STUFFS.getByName( "Flèche" ) ) || 0;
+    TEST.ASSERT.notEqual( _dataset_dague_pc, 9900, "Pré-condition : le prix dataset de la Dague ne doit pas valoir le prix template du test" );
+    let _promise = Promise.resolve().then( function () {
+        // setup domaine : trois objets au Vestibule — broche sans prix dataset
+        // mais prix template, dague dont le prix template PRIME sur le dataset,
+        // flèche sans prix template (repli sur le dataset)
+        let _stuffs = _character.getStuffs();
+        _stuffs.addStuffQuantity( "other", "Broche en argent", 1, STUFF.DREAM_LOCATION, false, null, "15 po" );
+        _stuffs.addStuffQuantity( "weapon", "Dague", 1, STUFF.DREAM_LOCATION, false, null, "99 po" );
+        _stuffs.addStuffQuantity( "weapon", "Flèche", 1, STUFF.DREAM_LOCATION, false, null, null );
+        return TEST.wait();
+    } ).then( function () {
+        // geste réel : sortie du rêve (le contrôleur route au personnage, qui
+        // appelle endDream — conversion des non magiques du Vestibule)
+        CONTROLLER.Main.doActionAfter( "event__dream__toggle", { "param__dream__active": false } );
+        return TEST.wait();
+    } ).then( function () {
+        let _expected_pc = 1500 + 9900 + _dataset_fleche_pc;
+        let _coins       = _character.getCoins();
+        let _dream_pc    = STUFF.coinsToPc( _coins.getAmountsByLocation( STUFF.DREAM_LOCATION ) );
+        TEST.ASSERT.equal( _dream_pc, _expected_pc, "Conversion : broche 15 po (template) + dague 99 po (template prime sur les " + _dataset_dague_pc + " pc du dataset) + flèche au prix dataset (" + _dataset_fleche_pc + " pc), obtenu : " + _dream_pc );
+        TEST.ASSERT.isNull( TEST_findStuff( "Broche en argent" ), "La broche convertie est retirée" );
+        TEST.ASSERT.isNull( TEST_findStuff( "Dague" ), "La dague convertie est retirée" );
+        TEST.ASSERT.isNull( TEST_findStuff( "Flèche" ), "La flèche convertie est retirée" );
+        // le journal trace la conversion au prix du template
+        let _journal = _character.getStuffs().getJournalEntries();
+        let _labels  = _journal.map( function ( e ) { return e.label || ""; } ).join( " | " );
+        TEST.ASSERT.ok( _labels.indexOf( "converti en 1500 pc" ) !== -1, "Le journal cite les 1500 pc de la broche, obtenu : " + _labels );
+        TEST.ASSERT.ok( _labels.indexOf( "converti en 9900 pc" ) !== -1, "Le journal cite les 9900 pc de la dague (prix template), obtenu : " + _labels );
+        // save/relecture : la bourse convertie survit
+        let _saved = _character.getDataToSave();
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
+        TEST.ASSERT.equal( STUFF.coinsToPc( _reloaded.getCoins().getAmountsByLocation( STUFF.DREAM_LOCATION ) ), _expected_pc, "La bourse convertie survit à la relecture" );
+    } );
+    return TEST.withCleanup( _promise, function () { TEST.RESET.sheet(); } );
+} );
+
+// Trait de lot « onirique free » (LOOT.ONIRIQUE_FREE_KEY) : les objets pris
+// portent le flag dream_free et sont SUPPRIMÉS à la Fin du rêve — magique ou
+// non, SANS conversion en argent (décision utilisateur 2026-12-27). Le flag ne
+// change que l'action dans le balayage existant (Vestibule + dream_origin).
+TEST.RUNNER.register( "[LOOT] trait onirique free : supprimé à la Fin du rêve, magique ou non, sans conversion", function () {
+    TEST.RESET.sheet();
+    // prix dataset de référence (calculé, jamais figé)
+    let _fleche_pc = STUFFS.priceToPc( STUFFS.getByName( "Flèche" ) ) || 0;
+    let _empty_coins = { "pp": 0, "po": 0, "pa": 0, "pc": 0 };
+    let _promise = TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        // lot A : trait onirique_free — potion ×2 (empilable) + dague MAGIQUE
+        // lot B : trait onirique simple (témoin) — flèche + épée magique
+        // lot C : trait onirique simple — potion ×1 (témoin d'empilement)
+        TEST_injectLoot( [ {
+            "uuid" : "loot__free1", "name" : "Lot libre", "traits" : [ "onirique_free" ],
+            "lines" : [
+                { "item": "Potion de guérison mineure", "qty": 2, "qty_total": 2 },
+                { "item": "Dague (Puissance d'arme +1)", "qty": 1, "qty_total": 1 }
+            ],
+            "coins" : _empty_coins, "coins_total" : _empty_coins, "note" : "", "rolls" : [], "found" : false
+        }, {
+            "uuid" : "loot__free2", "name" : "Lot témoin", "traits" : [ "onirique" ],
+            "lines" : [
+                { "item": "Flèche", "qty": 1, "qty_total": 1 },
+                { "item": "Épée longue (Puissance d'arme +1)", "qty": 1, "qty_total": 1 }
+            ],
+            "coins" : _empty_coins, "coins_total" : _empty_coins, "note" : "", "rolls" : [], "found" : false
+        }, {
+            "uuid" : "loot__free3", "name" : "Lot témoin pile", "traits" : [ "onirique" ],
+            "lines" : [ { "item": "Potion de guérison mineure", "qty": 1, "qty_total": 1 } ],
+            "coins" : _empty_coins, "coins_total" : _empty_coins, "note" : "", "rolls" : [], "found" : false
+        } ] );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__free1']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__free1']" );
+        TEST_lootLine( _card, 1 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__free2']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__free2']" );
+        TEST_lootLine( _card, 1 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _card = TEST_lootPane().querySelector( ".notes-loot-card[data-uuid='loot__free3']" );
+        TEST_lootLine( _card, 0 ).querySelector( ".notes-loot-take-btn.all" ).click();
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _stuffs    = _character.getStuffs();
+        let _potion_free = null, _potion_temoin = null, _dague = null, _fleche = null, _epee = null;
+        for ( let i = 0; i < _stuffs.getSize(); i++ ) {
+            let _e = _stuffs.getContent( i );
+            if ( _e.value === "Potion de guérison mineure" ) {
+                if ( _e.isDreamFree() ) { _potion_free = _e; } else { _potion_temoin = _e; }
+            }
+            if ( _e.value === "Dague (Puissance d'arme +1)" ) { _dague = _e; }
+            if ( _e.value === "Flèche" ) { _fleche = _e; }
+            if ( _e.value === "Épée longue (Puissance d'arme +1)" ) { _epee = _e; }
+        }
+        // drapeaux posés à la prise + empilement free/non-free séparé
+        TEST.ASSERT.notNull( _potion_free, "La pile free de potions existe" );
+        TEST.ASSERT.notNull( _potion_temoin, "La pile témoin de potions existe SÉPARÉMENT (une pile free ne fusionne jamais avec une pile sans le flag)" );
+        TEST.ASSERT.equal( _potion_free ? _potion_free.quantity : null, 2, "Pile free : quantité 2, obtenue : " + ( _potion_free && _potion_free.quantity ) );
+        TEST.ASSERT.equal( _potion_temoin ? _potion_temoin.quantity : null, 1, "Pile témoin : quantité 1, obtenue : " + ( _potion_temoin && _potion_temoin.quantity ) );
+        TEST.ASSERT.ok( _potion_free && _potion_free.isDreamOrigin(), "La pile free est aussi onirique (dream_origin) — elle entre dans le balayage de la Fin du rêve" );
+        TEST.ASSERT.ok( _dague && _dague.isDreamFree(), "La dague MAGIQUE porte le flag dream_free" );
+        TEST.ASSERT.ok( _fleche && !_fleche.isDreamFree() && _fleche.isDreamOrigin(), "La flèche témoin : onirique SANS flag free" );
+        TEST.ASSERT.ok( _epee && !_epee.isDreamFree(), "L'épée magique témoin : pas de flag free" );
+        // save / relecture du flag
+        let _saved = _character.getDataToSave();
+        let _saved_free = null;
+        _saved.stuffs.forEach( function ( s ) { if ( s.value === "Potion de guérison mineure" && s.dream_free ) { _saved_free = s; } } );
+        TEST.ASSERT.notNull( _saved_free, "Le save porte dream_free sur la pile free" );
+        let _reloaded = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
+        let _r_free = null;
+        let _r_stuffs = _reloaded.getStuffs();
+        for ( let i = 0; i < _r_stuffs.getSize(); i++ ) {
+            let _e = _r_stuffs.getContent( i );
+            if ( _e.value === "Potion de guérison mineure" && _e.isDreamFree() ) { _r_free = _e; }
+        }
+        TEST.ASSERT.notNull( _r_free, "La relecture restaure le flag dream_free" );
+        // puce « onirique gratuit » sur la carte de l'objet (onglet Équipement)
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _pane  = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
+        let _cards = _pane ? _pane.querySelectorAll( ".stuffs-entry[data-value='Potion de guérison mineure']" ) : [];
+        let _chips = _pane ? _pane.querySelectorAll( ".stuffs-entry[data-value='Potion de guérison mineure'] .stuffs-entry-trait--dream-free" ) : [];
+        TEST.ASSERT.equal( _cards.length, 2, "Deux cartes potion rendues (piles distinctes), obtenu : " + _cards.length );
+        TEST.ASSERT.equal( _chips.length, 1, "Une seule carte porte la puce « onirique gratuit », obtenu : " + _chips.length );
+        TEST.ASSERT.equal( _chips.length ? _chips[ 0 ].textContent : null, STUFF.ONIRIQUE_FREE_TRAIT_LABEL, "Libellé de la puce, obtenu : " + ( _chips.length ? _chips[ 0 ].textContent : null ) );
+        // Fin du rêve : geste réel (le contrôleur route au personnage)
+        CONTROLLER.Main.doActionAfter( "event__dream__toggle", { "param__dream__active": false } );
+        return TEST.wait();
+    } ).then( function () {
+        let _character = CONTROLLER.Character.current_character;
+        let _stuffs    = _character.getStuffs();
+        let _reste_free = 0, _dague_reste = false, _fleche_reste = false, _epee_reste = false, _potion_reste = 0;
+        for ( let i = 0; i < _stuffs.getSize(); i++ ) {
+            let _e = _stuffs.getContent( i );
+            if ( _e.isDreamFree() ) { _reste_free++; }
+            if ( _e.value === "Dague (Puissance d'arme +1)" ) { _dague_reste = true; }
+            if ( _e.value === "Flèche" ) { _fleche_reste = true; }
+            if ( _e.value === "Épée longue (Puissance d'arme +1)" ) { _epee_reste = true; }
+            if ( _e.value === "Potion de guérison mineure" ) { _potion_reste++; }
+        }
+        // les objets free sont SUPPRIMÉS — y compris la dague MAGIQUE
+        TEST.ASSERT.equal( _reste_free, 0, "Aucun objet free ne survit à la Fin du rêve, obtenu : " + _reste_free );
+        TEST.ASSERT.notOk( _dague_reste, "La dague MAGIQUE free est supprimée elle aussi (le flag prime sur le droit de passage)" );
+        // témoins : flèche (non magique) convertie, épée magique conservée,
+        // potion témoin CONSERVÉE — les potions portent le trait « Magique »
+        // du dataset : sans le flag free, le droit de passage les garde
+        TEST.ASSERT.notOk( _fleche_reste, "La flèche témoin (non magique) est convertie" );
+        TEST.ASSERT.equal( _potion_reste, 1, "La potion témoin (magique au dataset, SANS flag free) est conservée par le droit de passage, restant : " + _potion_reste );
+        TEST.ASSERT.ok( _epee_reste, "L'épée MAGIQUE témoin (sans flag free) est conservée — droit de passage inchangé" );
+        let _potion_reste_free = false;
+        for ( let i = 0; i < _stuffs.getSize(); i++ ) {
+            let _e = _stuffs.getContent( i );
+            if ( _e.value === "Potion de guérison mineure" && _e.isDreamFree() ) { _potion_reste_free = true; }
+        }
+        TEST.ASSERT.notOk( _potion_reste_free, "La potion conservée est bien celle SANS le flag free" );
+        // argent : AUCUNE monnaie venant des objets free — seule la flèche
+        // témoin (non magique) est convertie
+        let _expected_pc = _fleche_pc;
+        let _dream_pc    = STUFF.coinsToPc( _character.getCoins().getAmountsByLocation( STUFF.DREAM_LOCATION ) );
+        TEST.ASSERT.equal( _dream_pc, _expected_pc, "Bourse du Vestibule = flèche témoin convertie seulement (" + _expected_pc + " pc), aucun apport des objets free ni des magiques conservés, obtenu : " + _dream_pc );
+        // journal + note système
+        let _labels = _character.getStuffs().getJournalEntries().map( function ( e ) { return e.label || ""; } ).join( " | " );
+        TEST.ASSERT.ok( _labels.indexOf( "supprimé (onirique gratuit)" ) !== -1, "Le journal trace la suppression, obtenu : " + _labels );
+        let _notes = _character.getNotes();
+        let _note_text = "";
+        for ( let i = 0; i < _notes.getSize(); i++ ) {
+            _note_text += _notes.getContent( i ).getText() + "\n";
+        }
+        TEST.ASSERT.ok( _note_text.indexOf( "supprimé" ) !== -1, "La note système « Fin du rêve » cite les suppressions, obtenu : " + _note_text.slice( 0, 200 ) );
+    } );
+    return TEST.withCleanup( _promise, function () { TEST.RESET.sheet(); } );
+} );
+
+TEST.RUNNER.register( "[LOOT] ligne objet : « ? » fiche objet si identifiée et dans le dataset, absent si « à identifier » ou hors dataset", function () {
+
+    TEST.RESET.sheet();
+
+    let _promise = Promise.resolve().then( function () {
+        // 3 lignes : commune du dataset, magique « ! » non identifiée, nom
+        // libre hors dataset — plus la ligne argent (jamais de « ? »)
+        TEST_injectLoot( [ {
+            "uuid"        : "loot__info1",
+            "name"        : "Coffre info",
+            "lines"       : [
+                { "item": "Dague", "qty": 1, "qty_total": 1, "kind": "weapon" },
+                { "item": "Dague (Puissance d'arme +1)", "qty": 1, "qty_total": 1, "kind": "weapon", "unidentified": true },
+                { "item": "Parchemin de boule de feu", "qty": 1, "qty_total": 1, "kind": "other" }
+            ],
+            "coins"       : { "pp": 0, "po": 2, "pa": 0, "pc": 0 },
+            "coins_total" : { "pp": 0, "po": 2, "pa": 0, "pc": 0 },
+            "note"        : "",
+            "rolls"       : [],
+            "found"       : false
+        } ] );
+        return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotificationsWindow.NAME );
+    } ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        let _card = document.querySelector( ".notes-loot-card[data-uuid='loot__info1']" );
+        TEST.ASSERT.notNull( _card, "La carte de loot est rendue" );
+        let _lines = _card ? _card.querySelectorAll( ".notes-loot-line" ) : [];
+        // ligne 0 : dague commune du dataset → « ? » présent, data-value = nom
+        let _info0 = _lines[ 0 ] ? _lines[ 0 ].querySelector( ".notes-loot-info" ) : null;
+        TEST.ASSERT.notNull( _info0, "La ligne de la dague commune porte le « ? »" );
+        TEST.ASSERT.equal( _info0 ? _info0.getAttribute( "data-value" ) : null, "Dague", "Le data-value porte le nom de l'objet, obtenu : " + ( _info0 && _info0.getAttribute( "data-value" ) ) );
+        // ligne 1 : magique « ! » NON identifiée → PAS de « ? » (la fiche révélerait le vrai nom)
+        TEST.ASSERT.isNull( _lines[ 1 ] ? _lines[ 1 ].querySelector( ".notes-loot-info" ) : null, "La ligne « à identifier » n'a PAS de « ? » (fuite du vrai nom interdite)" );
+        // ligne 2 : nom libre hors dataset → PAS de « ? » (aucune fiche derrière)
+        TEST.ASSERT.isNull( _lines[ 2 ] ? _lines[ 2 ].querySelector( ".notes-loot-info" ) : null, "La ligne hors dataset n'a PAS de « ? »" );
+        // ligne argent → jamais de « ? »
+        let _coins_line = _card.querySelector( ".notes-loot-coins" );
+        TEST.ASSERT.isNull( _coins_line ? _coins_line.querySelector( ".notes-loot-info" ) : null, "La ligne argent n'a pas de « ? »" );
+        // clic sur le « ? » = popup fiche objet (listener délégué de la section)
+        if ( _info0 ) {
+            _info0.click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        let _popup = document.querySelector( ".popup-overlay[data-current-phase='RUNNING']" );
+        TEST.ASSERT.notNull( _popup, "Le clic sur « ? » ouvre la popup fiche objet" );
+        TEST.ASSERT.ok( _popup && _popup.textContent.indexOf( "Dague" ) !== -1, "La popup cite l'objet, obtenu : " + ( _popup && _popup.textContent.slice( 0, 80 ) ) );
+        if ( _popup ) {
+            CONTROLLER.Main.doActionAfter( "event__popup__close", { "param__popup__uuid": _popup.getAttribute( "data-popup-uuid" ) } );
+        }
+        return TEST.wait();
     } );
     return TEST.withCleanup( _promise, function () { TEST.RESET.sheet(); } );
 } );

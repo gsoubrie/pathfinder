@@ -1,14 +1,14 @@
 "use strict";
 /**
  * [LOOT ONIRIQUE] suite indépendante (RESET) : le trait de destination
- * « onirique » posé sur un template de loot admin dit dans quel espace part
- * le loot à la prise (Vestibule des songes : objets à la location, argent
- * dans sa bourse) :
+ * « onirique » posé sur un template de loot admin marque le loot à la prise
+ * (règle 2026-12-26 : les OBJETS partent au sac à dos marqués oniriques,
+ * l'ARGENT dans la bourse du Vestibule des songes) :
  *  1. Le trait traverse le moteur : rollTemplate / buildLootEntry portent
  *     destination="onirique", LOOT.destinationLocation le mappe au Vestibule.
- *  2. Prise d'une ligne onirique : l'objet atterrit au Vestibule des songes
- *     (pas au sac), le journal « Fouille » cite la destination, la carte loot
- *     porte le badge 🌙.
+ *  2. Prise d'une ligne onirique : l'objet atterrit au SAC À DOS avec le flag
+ *     dream_origin (pas au Vestibule), le journal « Fouille » cite le marqueur
+ *     onirique, la carte loot porte le badge 🌙.
  *  3. Prise des monnaies oniriques : l'argent va dans la bourse du Vestibule
  *     (pas la Bourse), journal argent côté Vestibule.
  *  4. Un loot SANS destination reste sur le comportement normal (sac / bourse).
@@ -53,7 +53,7 @@ TEST.RUNNER.register( "[LOOT ONIRIQUE] le trait est posé au TIRAGE : buildLootE
     TEST.ASSERT.equal( _plain.destination, "", "Tirage sans trait = destination vide" );
 } );
 
-TEST.RUNNER.register( "[LOOT ONIRIQUE] prise d'une ligne onirique = objet au Vestibule + badge 🌙 + journal de destination", function () {
+TEST.RUNNER.register( "[LOOT ONIRIQUE] prise d'une ligne onirique = objet au sac à dos marqué onirique + badge 🌙 + journal", function () {
 
     TEST.RESET.sheet();
 
@@ -76,10 +76,11 @@ TEST.RUNNER.register( "[LOOT ONIRIQUE] prise d'une ligne onirique = objet au Ves
         let _character = CONTROLLER.Character.current_character;
         let _st = _character.getStuffs().getStuffByAddress( "other", "Acte d'authenticité", null );
         TEST.ASSERT.notNull( _st, "L'objet pris existe" );
-        TEST.ASSERT.equal( _st ? _st.location : null, "dream_vestibule", "La ligne onirique atterrit au Vestibule des songes (pas au sac)" );
+        TEST.ASSERT.equal( _st ? _st.location : null, "backpack", "La ligne onirique atterrit au sac à dos (pas au Vestibule)" );
+        TEST.ASSERT.ok( _st && _st.isDreamOrigin(), "L'objet pris porte le flag dream_origin (trait onirique)" );
         let _journal = _character.getStuffs().getJournalEntries();
         let _line = _journal.filter( function ( e ) { return e.action === "loot"; } )[ 0 ];
-        TEST.ASSERT.ok( _line && _line.label.indexOf( "→ Vestibule des songes" ) !== -1, "Le journal Fouille cite la destination, obtenu : [" + ( _line && _line.label ) + "]" );
+        TEST.ASSERT.ok( _line && _line.label.indexOf( "(onirique)" ) !== -1, "Le journal Fouille cite le marqueur onirique, obtenu : [" + ( _line && _line.label ) + "]" );
     } );
 } );
 
@@ -127,6 +128,7 @@ TEST.RUNNER.register( "[LOOT ONIRIQUE] loot normal inchangé + save → load con
         let _character = CONTROLLER.Character.current_character;
         let _st = _character.getStuffs().getStuffByAddress( "other", "Acte d'authenticité", null );
         TEST.ASSERT.equal( _st ? _st.location : null, "backpack", "Sans trait, le loot va au sac à dos (comportement normal)" );
+        TEST.ASSERT.notOk( _st && _st.isDreamOrigin(), "Sans trait et hors rêve, l'objet ne porte PAS le flag onirique" );
         // save → load : la destination de l'entrée loot est relue
         TEST_oniricInject( TEST_oniricLootEntry() );
         return TEST.wait();
