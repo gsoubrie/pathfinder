@@ -18,6 +18,9 @@ ADMIN.Main = (function () {
     let search_text   = "";
     let preparations  = [];
     let checked_preps = {};
+    // filtre de la liste des notes (vue seule, même pattern que le filtre
+    // des templates de loot)
+    let prep_filter_text = "";
     let groups        = [];
     let editing_group = null;
     let sel_group     = null;
@@ -28,7 +31,7 @@ ADMIN.Main = (function () {
     let editing_loot     = null;
     // état de la liste des templates (filtre texte + tri), sur la vue seule
     let loot_tpl_filter  = "";
-    let loot_tpl_sort    = "name-asc";
+    let loot_tpl_sort    = "manual";
     // traits cochés pour le prochain lot (« Générer un lot »), ex. ["onirique"]
     let draft_traits     = [];
     let last_loot_rolls  = [];
@@ -88,6 +91,7 @@ ADMIN.Main = (function () {
         dom.preps_count         = document.getElementById( "preps-count" );
         dom.preps_list          = document.getElementById( "preps-list" );
         dom.preps_empty         = document.getElementById( "preps-empty" );
+        dom.prep_filter         = document.getElementById( "prep-filter" );
         dom.checked_preps_row   = document.getElementById( "checked-preps-row" );
         dom.checked_preps_count = document.getElementById( "checked-preps-count" );
         dom.checked_preps_list  = document.getElementById( "checked-preps-list" );
@@ -162,9 +166,11 @@ ADMIN.Main = (function () {
         dom.loot_tpl_popup      = document.getElementById( "loot-tpl-popup" );
         dom.loot_tpl_filter     = document.getElementById( "loot-tpl-filter" );
         dom.loot_tpl_sort       = document.getElementById( "loot-tpl-sort" );
-        // tri de la liste des templates : par nom croissant / décroissant
+        // tri de la liste des templates : ordre manuel (défaut, réordonnable
+        // par les flèches) ou par nom croissant / décroissant
         if ( dom.loot_tpl_sort ) {
             dom.loot_tpl_sort.innerHTML = [
+                "<option value=\"manual\">Ordre manuel</option>",
                 "<option value=\"name-asc\">Nom A → Z</option>",
                 "<option value=\"name-desc\">Nom Z → A</option>"
             ].join( "" );
@@ -199,6 +205,11 @@ ADMIN.Main = (function () {
         _fillDatalist( "loot-datalist-all", item_lists.all.concat( item_lists.treasure || [] ) );
         _fillDatalist( "loot-datalist-treasure", item_lists.treasure );
         _fillDatalist( "loot-datalist-runes", item_lists.runes );
+        // datalist des sorts (éditeur « parchemin-aleatoire ») : dataset chargé
+        // par admin.html, garde si absent (page de tests sans sorts)
+        if ( typeof SPELLS !== "undefined" && SPELLS.getAllSpellNames ) {
+            _fillDatalist( "loot-datalist-spells", SPELLS.getAllSpellNames() );
+        }
         _resetLootForm();
         _renderLootTemplates();
         _renderLootInherits();
@@ -629,6 +640,42 @@ ADMIN.Main = (function () {
         } );
     }
 
+    // Réordonne deux notes : échange de positions dans le tableau sauvegardé,
+    // écrit immédiatement comme la suppression. Appelé par les flèches de la
+    // liste — from/to sont les index ORIGINAUX dans preparations (voisins
+    // dans la liste AFFICHÉE, filtre compris) ; les cases cochées et l'édition
+    // en cours suivent le déplacement (flèches validées par l'utilisateur)
+    function movePreparation( from_index, to_index ) {
+        if ( from_index === to_index || !preparations[ from_index ] || !preparations[ to_index ] ) {
+            return;
+        }
+        let swapped = preparations[ from_index ];
+        preparations[ from_index ] = preparations[ to_index ];
+        preparations[ to_index ]   = swapped;
+        let checked_from = !!checked_preps[ from_index ];
+        let checked_to   = !!checked_preps[ to_index ];
+        if ( checked_to ) {
+            checked_preps[ from_index ] = true;
+        } else {
+            delete checked_preps[ from_index ];
+        }
+        if ( checked_from ) {
+            checked_preps[ to_index ] = true;
+        } else {
+            delete checked_preps[ to_index ];
+        }
+        if ( editing_index === from_index ) {
+            editing_index = to_index;
+        } else if ( editing_index === to_index ) {
+            editing_index = from_index;
+        }
+        _pushPreparations().then( function () {
+            _renderPreps();
+        } ).catch( function ( err ) {
+            _prepsError( err, "Écriture refusée" );
+        } );
+    }
+
     function onPrepCheck( el ) {
         let index = parseInt( el.getAttribute( "data-prep-index" ), 10 );
         if ( el.checked ) {
@@ -666,21 +713,56 @@ ADMIN.Main = (function () {
         }
     }
 
+    // La liste affichée = notes filtrées (nom / catégorie / titre / texte,
+    // insensible à la casse) dans l'ordre du tableau. Les actions gardent
+    // l'index ORIGINAL dans preparations (case, édition, duplication, flèches)
+    function _visiblePrepIndexes() {
+        let q = prep_filter_text.trim().toLowerCase();
+        let idxs = [];
+        preparations.forEach( function ( prep, i ) {
+            if ( q ) {
+                let hay = ( ( prep.name || "" ) + " " + prep.category + " " + prep.title + " " + prep.text ).toLowerCase();
+                if ( hay.indexOf( q ) === -1 ) {
+                    return;
+                }
+            }
+            idxs.push( i );
+        } );
+        return idxs;
+    }
+
+    function onPrepFilter( input ) {
+        prep_filter_text = input.value || "";
+        _renderPreps();
+    }
+
     function _renderPreps() {
         _renderPrepDatalists();
         dom.preps_count.textContent = preparations.length;
-        dom.preps_empty.hidden      = preparations.length > 0;
+        let idxs = _visiblePrepIndexes();
+        dom.preps_empty.hidden      = idxs.length > 0;
         let rows = "";
-        preparations.forEach( function ( prep, i ) {
+        idxs.forEach( function ( i, p ) {
+            let prep = preparations[ i ];
+            // flèches : bornes de la liste AFFICHÉE (filtre compris), la cible
+            // est l'index original du voisin affiché (échange de positions)
+            let up_target     = p > 0 ? idxs[ p - 1 ] : i;
+            let down_target   = p < idxs.length - 1 ? idxs[ p + 1 ] : i;
+            let up_disabled   = p === 0;
+            let down_disabled = p === idxs.length - 1;
             rows += "<div class=\"prep-row\">"
+                + "<div class=\"prep-head\">"
                 + "<input type=\"checkbox\" class=\"prep-check\" data-prep-index=\"" + i + "\" title=\"Envoyer avec le prochain event commun\"" + ( checked_preps[ i ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onPrepCheck(this)\">"
                 + "<span class=\"prep-name\" title=\"" + _esc( prep.name || "" ) + "\">" + _esc( prep.name || "" ) + ( prep.name ? " · " : "" ) + "</span>"
                 + "<span class=\"prep-category\">" + _esc( prep.category ) + "</span>"
                 + "<span class=\"prep-title\">" + _esc( prep.title ) + "</span>"
-                + "<span class=\"prep-preview\" title=\"" + _esc( prep.text ) + "\">" + _esc( prep.text ) + "</span>"
+                + "<button class=\"btn btn-ghost prep-move\" title=\"Monter la note\" onclick=\"ADMIN.Main.movePreparation(" + i + ", " + up_target + ")\"" + ( up_disabled ? " disabled" : "" ) + ">↑</button>"
+                + "<button class=\"btn btn-ghost prep-move\" title=\"Descendre la note\" onclick=\"ADMIN.Main.movePreparation(" + i + ", " + down_target + ")\"" + ( down_disabled ? " disabled" : "" ) + ">↓</button>"
                 + "<button class=\"btn btn-ghost prep-edit\" onclick=\"ADMIN.Main.editPreparation(" + i + ")\">Éditer</button>"
                 + "<button class=\"btn btn-ghost prep-duplicate\" title=\"Dupliquer la note (pré-remplit le formulaire, rien n'est écrit avant Enregistrer)\" onclick=\"ADMIN.Main.duplicatePreparation(" + i + ")\">⧉</button>"
                 + "<button class=\"btn btn-ghost prep-remove\" title=\"Supprimer la note\" onclick=\"ADMIN.Main.removePreparation(" + i + ")\">×</button>"
+                + "</div>"
+                + "<div class=\"prep-preview\" title=\"" + _esc( prep.text ) + "\">" + _esc( prep.text ) + "</div>"
                 + "</div>";
         } );
         dom.preps_list.innerHTML = rows;
@@ -983,7 +1065,7 @@ ADMIN.Main = (function () {
     // l'ordre si le % échoue). La syntaxe est GÉNÉRÉE (LOOT.buildLineText) et
     // affichée en lecture seule — jamais tapée à la main.
     function _newLootLine() {
-        return { "pct": 100, "qty_text": "", "item": "", "bonuses": [], "unidentified": false, "magic_touched": false, "price": "", "alternatives": [] };
+        return { "pct": 100, "qty_text": "", "item": "", "bonuses": [], "unidentified": false, "magic_touched": false, "price": "", "scroll_random": null, "alternatives": [] };
     }
     function _newLootCoin() {
         return { "key": "pa", "amount_text": "", "pct": 100 };
@@ -1303,6 +1385,82 @@ ADMIN.Main = (function () {
         return brow;
     }
 
+    // Cellule Objet d'une ligne « parchemin aléatoire » : le libellé remplace
+    // le champ objet, le 🎲 re-cliqué repasse la ligne en objet normal
+    function _lootScrollCell( row, line ) {
+        let cell = _lootEl( "span", "loot-item-cell", row );
+        _lootEl( "span", "loot-scroll-label", cell, "🎲 Parchemin aléatoire" );
+        let back = _lootEl( "button", "btn btn-ghost loot-scroll-dice", cell, "🎲" );
+        back.title = "Revenir à un objet normal (la liste de sorts est perdue)";
+        back.onclick = function () {
+            line.scroll_random = null;
+            _renderLootLines();
+        };
+        _lootScrollSubrow( row, line );
+    }
+
+    // Sous-ligne de la ligne « parchemin aléatoire » : rang (informatif +
+    // pré-remplissage), chips des sorts de la liste (retirables), champ +
+    // datalist des sorts du dataset pour ajouter à l'unité
+    function _lootScrollSubrow( row, line ) {
+        let scroll = line.scroll_random;
+        let srow   = _lootEl( "div", "loot-subrow loot-scroll-row", row );
+        _lootEl( "span", "loot-subrow-label", srow, "Sorts :" );
+        let rank_modes = [ { "key": "", "label": "rang…" } ];
+        for ( let r = 1; r <= 10; r++ ) {
+            rank_modes.push( { "key": String( r ), "label": String( r ) } );
+        }
+        let rank_sel = _lootSelect( srow, "loot-scroll-rank", rank_modes, scroll.rank ? String( scroll.rank ) : "", function ( v ) {
+            scroll.rank = v === "" ? null : parseInt( v, 10 );
+        } );
+        rank_sel.title = "Rang des sorts (informatif — pilote le bouton Pré-remplir)";
+        let prefill = _lootEl( "button", "btn btn-ghost loot-scroll-prefill", srow, "Pré-remplir" );
+        prefill.title = "Remplacer la liste par TOUS les sorts du rang choisi (dataset des sorts) — retirez ensuite ceux que vous ne voulez pas";
+        prefill.onclick = function () { _prefillScrollSpells( line ); };
+        ( scroll.spells || [] ).forEach( function ( s, j ) {
+            let chip = _lootEl( "span", "loot-bonus-chip", srow, s );
+            let x    = _lootEl( "span", "loot-bonus-remove", chip, " ×" );
+            x.title   = "Retirer ce sort de la liste de tirage";
+            x.onclick = function () {
+                scroll.spells.splice( j, 1 );
+                _renderLootLines();
+            };
+        } );
+        let sinput = _lootTextInput( srow, "loot-scroll-input", "sort…", "loot-datalist-spells", "", function () {} );
+        sinput.addEventListener( "keydown", function ( ev ) {
+            if ( ev.key === "Enter" ) {
+                ev.preventDefault();
+                _addScrollSpell( line, sinput );
+            }
+        } );
+        let sadd = _lootEl( "button", "btn btn-ghost loot-bonus-add", srow, "+" );
+        sadd.title = "Ajouter ce sort à la liste de tirage (suggestions : les sorts du dataset)";
+        sadd.onclick = function () { _addScrollSpell( line, sinput ); };
+    }
+
+    function _addScrollSpell( line, input ) {
+        let v = input.value.trim();
+        if ( v && line.scroll_random.spells.indexOf( v ) === -1 ) {
+            line.scroll_random.spells.push( v );
+            _renderLootLines();
+        }
+    }
+
+    function _prefillScrollSpells( line ) {
+        let rank = line.scroll_random.rank;
+        if ( !rank ) {
+            _lootFeedback( "Choisissez d'abord un rang pour pré-remplir la liste", "error" );
+            return;
+        }
+        let names = ( typeof SPELLS !== "undefined" && SPELLS.getSpellNamesByRank ) ? SPELLS.getSpellNamesByRank( rank ) : [];
+        if ( !names.length ) {
+            _lootFeedback( "Aucun sort de rang " + rank + " dans le dataset", "error" );
+            return;
+        }
+        line.scroll_random.spells = names;
+        _renderLootLines();
+    }
+
     // Form row -> line shape consumed by LOOT.buildLineText. La quantité est le
     // texte brut du champ Nombre (« 3 », « 2d6 », « 2-4 »), porté tel quel.
     function _lineToLegacy( line ) {
@@ -1328,6 +1486,7 @@ ADMIN.Main = (function () {
             "unidentified": !!line.unidentified, "pct": line.pct || 100,
             "qty_text": line.qty_text || "",
             "price": LOOT.parsePriceText( line.price ) || "",
+            "scroll_random": line.scroll_random || null,
             "fallback": alts.length ? alts[ 0 ].item : "__none",
             "fallback_bonus": alts.length ? ( alts[ 0 ].bonuses[ 0 ] || "" ) : "",
             "alternatives": alts
@@ -1346,7 +1505,22 @@ ADMIN.Main = (function () {
             // re-rend PAS les lignes à chaque frappe (perte de focus) : seulement
             // quand le seuil 100 est franchi (la section OU apparaît/disparaît),
             // avec restauration du focus sur le champ % de la même ligne
-            _lootItemInput( row, line, "Objet…", true ).title = "Nom de l'objet (suggestions : base commune + trésors), saisie libre possible";
+            // cellule Objet : éditeur de liste de sorts si la ligne est un
+            // « parchemin aléatoire », sinon le champ objet + son bouton 🎲
+            if ( line.scroll_random ) {
+                _lootScrollCell( row, line );
+            }
+            else {
+                let item_input = _lootItemInput( row, line, "Objet…", true );
+                item_input.title = "Nom de l'objet (suggestions : base commune + trésors), saisie libre possible";
+                let dice = _lootEl( "button", "btn btn-ghost loot-scroll-dice", item_input.parentNode, "🎲" );
+                dice.title = "Transformer la ligne en parchemin aléatoire : à l'envoi, un sort est tiré au hasard dans une liste que vous composez";
+                dice.onclick = function () {
+                    line.scroll_random = { "rank": null, "spells": [] };
+                    line.item          = "";
+                    _renderLootLines();
+                };
+            }
             _lootPctInput( row, line, function ( mode ) {
                 if ( mode === "empty" ) {
                     return;   // champ vidé : pas de re-render pendant la saisie
@@ -1479,6 +1653,11 @@ ADMIN.Main = (function () {
         "    les runes (monnaies pp/po/pa/pc, décimales acceptées). Chaque repli a le",
         "    sien. À mettre quand la description donne une valeur de revente.",
         "    Ex. « Broche en argent [15 po] ». Invisible sur la feuille du joueur.",
+        "  - Parchemin aléatoire : « parchemin-aleatoire rang N : Sort A ; Sort B » —",
+        "    à l'envoi, UN sort est tiré au hasard dans la liste (séparée par des",
+        "    « ; ») et la ligne devient « Parchemin de <sort> ». À utiliser quand la",
+        "    description mentions un parchemin de sort sans préciser lequel.",
+        "    Ex. « parchemin-aleatoire rang 1 : Boule de feu ; Détecter la magie ».",
         "  - INTERDIT : le caractère « / » dans un nom d'objet.",
         "",
         "LIGNES DE MONNAIE",
@@ -1676,6 +1855,18 @@ ADMIN.Main = (function () {
             _lootFeedback( "Prix invalide : « " + invalid_price + " » — attendu : « 15 po », « 1,5 pp »… (pp/po/pa/pc)", "error" );
             return null;
         }
+        // un parchemin aléatoire sans sort dans sa liste partirait avec un
+        // token vide au tirage (rien ne sortirait) : bloqué à l'enregistrement
+        let empty_scroll = false;
+        loot_form.lines.forEach( function ( l ) {
+            if ( l.scroll_random && !( l.scroll_random.spells || [] ).length ) {
+                empty_scroll = true;
+            }
+        } );
+        if ( empty_scroll ) {
+            _lootFeedback( "Parchemin aléatoire : la liste de sorts est vide — ajoutez au moins un sort (ou retirez le 🎲 de la ligne)", "error" );
+            return null;
+        }
         let lines = [];
         loot_form.lines.forEach( function ( l ) {
             let t = _lineText( l );
@@ -1809,7 +2000,7 @@ ADMIN.Main = (function () {
             loot_form.coins.push( { "key": cl.key, "amount_text": cl.amount_text || "", "pct": cl.pct } );
             return "coin";
         }
-        if ( !parsed.line || !parsed.line.item ) {
+        if ( !parsed.line || ( !parsed.line.item && !parsed.line.scroll_random ) ) {
             return null;
         }
         let pl = parsed.line;
@@ -1818,6 +2009,7 @@ ADMIN.Main = (function () {
         row.qty_text = pl.qty_text || "";
         row.item     = pl.item;
         row.price    = pl.price || "";
+        row.scroll_random = pl.scroll_random ? { "rank": pl.scroll_random.rank, "spells": ( pl.scroll_random.spells || [] ).slice() } : null;
         row.bonuses  = pl.bonuses && pl.bonuses.length ? pl.bonuses : ( pl.bonus ? [ pl.bonus ] : [] );
         row.unidentified = !!pl.unidentified;
         row.alternatives = ( pl.alternatives || [] ).map( function ( a ) {
@@ -2053,9 +2245,37 @@ ADMIN.Main = (function () {
             _lootError( err, "Écriture refusée" );
         } );
     }
+
+    // Réordonne deux templates : échange de positions dans le tableau
+    // sauvegardé, écrit immédiatement comme la suppression. Appelé par les
+    // flèches de la liste en ordre manuel — from/to sont les index ORIGINAUX
+    // dans loot_templates (voisins dans la liste AFFICHÉE, filtre compris) ;
+    // le template en cours d'édition suit son déplacement (flèches validées
+    // par l'utilisateur sur maquette)
+    function moveLootTemplate( from_index, to_index ) {
+        if ( from_index === to_index || !loot_templates[ from_index ] || !loot_templates[ to_index ] ) {
+            return;
+        }
+        let swapped = loot_templates[ from_index ];
+        loot_templates[ from_index ] = loot_templates[ to_index ];
+        loot_templates[ to_index ]   = swapped;
+        if ( editing_loot === from_index ) {
+            editing_loot = to_index;
+        } else if ( editing_loot === to_index ) {
+            editing_loot = from_index;
+        }
+        _pushLootTemplates().then( function () {
+            _renderLootTemplates();
+            _renderLootInherits();
+        } ).catch( function ( err ) {
+            _lootError( err, "Écriture refusée" );
+        } );
+    }
+
     // La liste affichée = templates filtrés (nom / contenu / note, insensible
-    // à la casse) puis triés (par nom). Les actions gardent l'index ORIGINAL
-    // dans loot_templates (édition, clone, suppression…)
+    // à la casse) dans l'ordre du tableau (ordre manuel, défaut) ou triés par
+    // nom. Les actions gardent l'index ORIGINAL dans loot_templates (édition,
+    // clone, suppression, déplacement…)
     function _visibleLootIndexes() {
         let q = loot_tpl_filter.trim().toLowerCase();
         let idxs = [];
@@ -2069,12 +2289,14 @@ ADMIN.Main = (function () {
             }
             idxs.push( i );
         } );
-        idxs.sort( function ( a, b ) {
-            let na = ( loot_templates[ a ].name || "" ).toLowerCase();
-            let nb = ( loot_templates[ b ].name || "" ).toLowerCase();
-            let cmp = na < nb ? -1 : ( na > nb ? 1 : 0 );
-            return loot_tpl_sort === "name-desc" ? -cmp : cmp;
-        } );
+        if ( loot_tpl_sort !== "manual" ) {
+            idxs.sort( function ( a, b ) {
+                let na = ( loot_templates[ a ].name || "" ).toLowerCase();
+                let nb = ( loot_templates[ b ].name || "" ).toLowerCase();
+                let cmp = na < nb ? -1 : ( na > nb ? 1 : 0 );
+                return loot_tpl_sort === "name-desc" ? -cmp : cmp;
+            } );
+        }
         return idxs;
     }
 
@@ -2083,7 +2305,7 @@ ADMIN.Main = (function () {
         _renderLootTemplates();
     }
     function onLootTplSort( sel ) {
-        loot_tpl_sort = sel.value || "name-asc";
+        loot_tpl_sort = sel.value || "manual";
         _renderLootTemplates();
     }
 
@@ -2091,19 +2313,33 @@ ADMIN.Main = (function () {
         dom.loot_count.textContent = loot_templates.length;
         let idxs = _visibleLootIndexes();
         dom.loot_empty.hidden      = idxs.length > 0;
+        let manual = loot_tpl_sort === "manual";
         let rows = "";
-        idxs.forEach( function ( i ) {
+        idxs.forEach( function ( i, p ) {
             let tpl = loot_templates[ i ];
             let syntax = ( tpl.lines || [] ).map( function ( l ) { return l !== null && typeof l === "object" ? l.text : l; } ).join( "  ·  " );
             let badges = ( tpl.lines || [] ).map( function ( l ) { return _esc( LOOT.lineBadge( l !== null && typeof l === "object" ? l.text : l ) ); } ).join( " · " ) || "rien";
             let coins  = LOOT.formatCoinsMap( tpl.coins );
             let inherits_badge = ( tpl.inherits && tpl.inherits.length ) ? " + hérite de " + _esc( tpl.inherits.join( ", " ) ) : "";
+            // Flèches : actives seulement en ordre manuel, grisées aux bornes
+            // de la liste AFFICHÉE (filtre compris) ; en tri par nom elles
+            // sont grisées avec une infobulle explicative. La cible est
+            // l'index original du voisin affiché (échange de positions)
+            let move_hint     = manual ? "" : " (disponible en ordre manuel)";
+            let up_target     = p > 0 ? idxs[ p - 1 ] : i;
+            let down_target   = p < idxs.length - 1 ? idxs[ p + 1 ] : i;
+            let up_disabled   = !manual || p === 0;
+            let down_disabled = !manual || p === idxs.length - 1;
             rows += "<div class=\"loot-tpl-row\">"
+                + "<div class=\"loot-tpl-head\">"
                 + "<b>" + _esc( tpl.name ) + "</b>"
-                + "<span class=\"loot-tpl-preview\" title=\"" + _esc( syntax ) + "\">" + badges + " — " + _esc( coins ) + inherits_badge + ( tpl.note ? " — " + _esc( tpl.note ) : "" ) + "</span>"
+                + "<button class=\"btn btn-ghost loot-tpl-move\" title=\"Monter le template" + move_hint + "\" onclick=\"ADMIN.Main.moveLootTemplate(" + i + ", " + up_target + ")\"" + ( up_disabled ? " disabled" : "" ) + ">↑</button>"
+                + "<button class=\"btn btn-ghost loot-tpl-move\" title=\"Descendre le template" + move_hint + "\" onclick=\"ADMIN.Main.moveLootTemplate(" + i + ", " + down_target + ")\"" + ( down_disabled ? " disabled" : "" ) + ">↓</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-clone\" title=\"Dupliquer ce template (ouvre le formulaire pré-rempli avec une copie)\" onclick=\"ADMIN.Main.cloneLootTemplate(" + i + ")\">Cloner</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-edit\" onclick=\"ADMIN.Main.editLootTemplate(" + i + ")\">Éditer</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-remove\" title=\"Supprimer le template\" onclick=\"ADMIN.Main.removeLootTemplate(" + i + ")\">×</button>"
+                + "</div>"
+                + "<div class=\"loot-tpl-preview\" title=\"" + _esc( syntax ) + "\">" + badges + " — " + _esc( coins ) + inherits_badge + ( tpl.note ? " — " + _esc( tpl.note ) : "" ) + "</div>"
                 + "</div>";
         } );
         dom.loot_list.innerHTML = rows;
@@ -3232,9 +3468,11 @@ ADMIN.Main = (function () {
         "savePreparation": savePreparation,
         "editPreparation": editPreparation,
         "duplicatePreparation": duplicatePreparation,
+        "movePreparation": movePreparation,
         "cancelEditPreparation": cancelEditPreparation,
         "removePreparation": removePreparation,
         "onPrepCheck": onPrepCheck,
+        "onPrepFilter": onPrepFilter,
         "loadLootTemplates": loadLootTemplates,
         "addLootLine": addLootLine,
         "importLootText": importLootText,
@@ -3258,6 +3496,7 @@ ADMIN.Main = (function () {
         "removeTplTrait": removeTplTrait,
         "cancelLootTemplateEdit": cancelLootTemplateEdit,
         "removeLootTemplate": removeLootTemplate,
+        "moveLootTemplate": moveLootTemplate,
         "buildAiPrompt": buildAiPrompt,
         "copyAiPrompt": copyAiPrompt,
         "refreshLootImportText": refreshLootImportText

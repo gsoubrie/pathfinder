@@ -13,7 +13,8 @@
  * (STUFF.getSlotCase), une arme à 2 mains (Mains = "2", ex. Arbalète) se
  * pose en Main avec le label « Deux mains » et fait repartir au sac tout
  * ce qui occupe les deux mains. Le SAC À DOS rend ses vignettes
- * CLIQUABLES avec le bandeau « Cliquer sur une vignette pour équiper » :
+ * CLIQUABLES avec le bandeau « Cliquer sur une vignette pour équiper — les
+ * consommables vont en ceinture » :
  * le clic équipe l'objet (event__stuff__equip), échange la case (l'objet
  * déjà équipé dessus retourne au sac) et applique la règle 2 mains.
  * 1. Schéma : seules les cases occupées rendent, la vignette de l'épée
@@ -112,7 +113,7 @@ TEST.RUNNER.register( "[VIGNETTES] sac à dos : bandeau + vignettes cliquables, 
     let _section   = _pane.querySelector( ".stuffs-section[data-location='backpack']" );
     let _hint      = _section ? _section.querySelector( ".stuffs-section-hint" ) : null;
     TEST.ASSERT.notNull( _hint, "Le sac à dos devrait porter son bandeau « cliquer pour équiper »" );
-    TEST.ASSERT.ok( _hint && _hint.textContent.indexOf( "Cliquer sur une vignette pour équiper (" + _backpack.length + " disponibles)" ) !== -1, "Le bandeau devrait porter le texte et le compte, obtenu : [" + ( _hint ? _hint.textContent : "null" ) + "]" );
+    TEST.ASSERT.ok( _hint && _hint.textContent.indexOf( "Cliquer sur une vignette pour équiper" ) !== -1 && _hint.textContent.indexOf( "ceinture" ) !== -1 && _hint.textContent.indexOf( _backpack.length + " disponible" ) !== -1, "Le bandeau devrait porter le texte, la mention ceinture et le compte, obtenu : [" + ( _hint ? _hint.textContent : "null" ) + "]" );
     let _cards = _section ? _section.querySelectorAll( ".stuffs-card--clickable" ) : [];
     TEST.ASSERT.equal( _cards.length, _backpack.length, "Chaque objet du sac devrait rendre une vignette cliquable (" + _backpack.length + "), obtenu : " + _cards.length );
     // Le bouclier du sac (posé par scenario_stuffs) porte le label « Bouclier »

@@ -451,30 +451,45 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 
 /* ── Liste des notes ── */
-.prep-row {
-    display               : grid;
-    grid-template-columns : auto minmax( 0, 220px ) 110px 220px 1fr auto auto auto;
-    gap                   : var(--s-md);
-    align-items           : center;
-    padding               : var(--s-sm) 0;
-}
+.prep-row { padding: var(--s-sm) 0; }
 
 .prep-row + .prep-row { border-top: 1px dotted var(--c-border-dark); }
+
+/* Première ligne : case, nom, catégorie, titre et boutons ; la description
+   vit sur SA propre ligne en dessous (décision utilisateur) */
+.prep-head {
+    align-items: center;
+    display    : flex;
+    gap        : var(--s-md);
+}
+
+.prep-head .prep-check { flex-shrink: 0; }
+
 .prep-name {
     color         : var(--c-text-muted);
+    flex          : 0 1 220px;
+    min-width     : 0;
     white-space   : nowrap;
     overflow      : hidden;
     text-overflow : ellipsis;
 }
-.prep-category { color: var(--c-text-gold); }
-.prep-title { color: var(--c-text); }
+.prep-category { color: var(--c-text-gold); flex: 0 0 110px; }
+.prep-title {
+    color         : var(--c-text);
+    flex          : 1 1 auto;
+    min-width     : 0;
+    white-space   : nowrap;
+    overflow      : hidden;
+    text-overflow : ellipsis;
+}
 .prep-preview {
-    color         : var(--c-text-muted);
-    white-space   : nowrap;
-    overflow      : hidden;
-    text-overflow : ellipsis;
+    color        : var(--c-text-muted);
+    margin-top   : var(--s-sm);
+    overflow-wrap: break-word;
+    white-space  : normal;
 }
-.prep-edit, .prep-duplicate, .prep-remove { flex-shrink: 0; }
+.prep-edit, .prep-duplicate, .prep-remove, .prep-move { flex-shrink: 0; }
+.prep-move { min-width: 30px; padding: 8px 6px; }
 
 /* Onglet Loot : formulaire guidé (la syntaxe est générée, jamais tapée) */
 .loot-section-title {
@@ -530,11 +545,23 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 .loot-coin-ic.pc { background: radial-gradient(circle at 35% 30%, #E8A87A, var(--coin-pc)); }
 
 .loot-tpl-row {
-    align-items: center;
     border-top : 1px dotted var(--c-border-dark);
+    padding    : var(--s-sm) 0;
+}
+
+/* Première ligne : titre + boutons (flèches de réordonnancement comprises) ;
+   la définition vit sur SA propre ligne en dessous (décision utilisateur) */
+.loot-tpl-head {
+    align-items: center;
     display    : flex;
     gap        : var(--s-md);
-    padding    : var(--s-sm) 0;
+}
+
+.loot-tpl-head b {
+    flex          : 1 1 auto;
+    overflow      : hidden;
+    text-overflow : ellipsis;
+    white-space   : nowrap;
 }
 
 .loot-tpl-count {
@@ -548,14 +575,14 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 
 .loot-tpl-preview {
-    color     : var(--c-text-muted);
-    flex      : 1 1 auto;
-    overflow  : hidden;
-    text-overflow: ellipsis;
-    white-space  : nowrap;
+    color        : var(--c-text-muted);
+    margin-top   : var(--s-sm);
+    overflow-wrap: break-word;
+    white-space  : normal;
 }
 
-.loot-tpl-edit, .loot-tpl-remove { flex-shrink: 0; }
+.loot-tpl-clone, .loot-tpl-edit, .loot-tpl-remove, .loot-tpl-move { flex-shrink: 0; }
+.loot-tpl-move { min-width: 30px; padding: 8px 6px; }
 
 /* Badge de destination « onirique » dans la liste des templates */
 .loot-tpl-dest {
@@ -759,6 +786,13 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 }
 .loot-bonus-remove:hover { color: var(--c-text); }
 .loot-bonus-input { width: 200px; }
+/* Éditeur « parchemin-aleatoire » : label dans la cellule Objet, sous-ligne
+   de liste de sorts (rang + pré-remplissage + chips + champ datalist) */
+.loot-scroll-label { color: var(--c-text-gold); font-size: 12px; }
+.loot-scroll-dice { min-width: 30px; padding: 8px 6px; }
+.loot-scroll-rank { width: 70px; }
+.loot-scroll-input { width: 220px; }
+.loot-scroll-row .loot-bonus-chip { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .loot-alts {
     display     : flex;
     gap         : var(--s-sm);

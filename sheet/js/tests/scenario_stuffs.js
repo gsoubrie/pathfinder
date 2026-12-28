@@ -1362,3 +1362,100 @@ TEST.RUNNER.register( "[STUFFS] ceinture à consommable : objet de base, 10 unit
         return TEST.wait();
     } );
 } );
+
+TEST.RUNNER.register( "[STUFFS] clic sur un consommable = ceinture directe si des unités sont libres, refus si pleine", function () {
+    // Noms INUTILISÉS par toutes les suites : mes entrées sont canoniques et
+    // je ne perturbe pas l'état hérité par [VIGNETTES] (épée longue équipée,
+    // potion au sac…)
+    let _potion    = "Potion anti-venin";
+    let _potion2   = "Potion d'invisibilité";
+    let _arme      = "Bâton animal";
+    let _character = null;
+    let _pane      = ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']";
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.StuffsWindow.NAME ).then( function () {
+        TEST_stuffsClickLocationFilter( STUFF.FILTER_ALL );
+        return TEST.wait();
+    } ).then( function () {
+        _character = CONTROLLER.Character.current_character;
+        // une pile de 2 potions et une arme au sac
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "potion", "param__stuff__value": _potion } );
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "potion", "param__stuff__value": _potion } );
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "weapon", "param__stuff__value": _arme } );
+        return TEST.wait();
+    } ).then( function () {
+        let _entry = _character.getStuffs().getContentByUUID( "potion__" + _potion );
+        TEST.ASSERT.notNull( _entry, "La pile de potions est posée" );
+        TEST.ASSERT.equal( _entry ? _entry.quantity : null, 2, "La pile empile à 2, obtenu : " + ( _entry && _entry.quantity ) );
+        TEST.ASSERT.equal( _entry ? _entry.location : null, "backpack", "La pile est au sac à dos, obtenu : " + ( _entry && _entry.location ) );
+        // le clic RÉEL sur la vignette de la potion → ceinture directe
+        let _card = document.querySelector( _pane + " .stuffs-section[data-location='backpack'] .stuffs-card--clickable[data-value=" + JSON.stringify( _potion ) + "]" );
+        TEST.ASSERT.notNull( _card, "La vignette cliquable de la potion est rendue au sac" );
+        TEST.ASSERT.ok( _card && ( _card.getAttribute( "title" ) || "" ).indexOf( "ceinture" ) !== -1, "L'infobulle annonce la ceinture, obtenu : " + ( _card && _card.getAttribute( "title" ) ) );
+        if ( _card ) {
+            _card.click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        let _entry = _character.getStuffs().getContentByUUID( "potion__" + _potion );
+        TEST.ASSERT.equal( _entry ? _entry.location : null, STUFF.BELT_LOCATION, "Le clic envoie la potion DIRECTEMENT en ceinture, obtenu : " + ( _entry && _entry.location ) );
+        TEST.ASSERT.equal( _entry ? _entry.quantity : null, 2, "La pile part entière (2 unités), obtenu : " + ( _entry && _entry.quantity ) );
+        let _case = document.querySelector( _pane + " .stuffs-slot[data-slot='belt']" );
+        TEST.ASSERT.equal( _case ? _case.querySelector( ".stuffs-belt-count" ).textContent : null, "2 / " + STUFF.BELT_CAPACITY + " unités", "Le compteur de ceinture suit, obtenu : " + ( _case && _case.querySelector( ".stuffs-belt-count" ).textContent ) );
+        let _journal = _character.getStuffs().getJournalEntries();
+        TEST.ASSERT.ok( _journal[ _journal.length - 1 ].label.indexOf( "Ceinture à consommable" ) !== -1, "Le journal trace le départ en ceinture, obtenu : " + _journal[ _journal.length - 1 ].label );
+        // une arme : le clic équipe sur le schéma (inchangé)
+        let _weapon_card = document.querySelector( _pane + " .stuffs-section[data-location='backpack'] .stuffs-card--clickable[data-value=" + JSON.stringify( _arme ) + "]" );
+        TEST.ASSERT.notNull( _weapon_card, "La vignette de l'arme est rendue au sac" );
+        if ( _weapon_card ) {
+            _weapon_card.click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        let _weapon_entry = _character.getStuffs().getContentByUUID( "weapon__" + _arme );
+        TEST.ASSERT.equal( _weapon_entry ? _weapon_entry.location : null, "equipped", "L'arme s'équipe sur le schéma (inchangé), obtenu : " + ( _weapon_entry && _weapon_entry.location ) );
+        // ceinture pleine : la pile en ceinture passe à 10 unités, une nouvelle
+        // potion au sac dont le clic doit être REFUSÉ
+        let _belt_entry = _character.getStuffs().getContentByUUID( "potion__" + _potion );
+        if ( _belt_entry ) {
+            _belt_entry.setData( "quantity", STUFF.BELT_CAPACITY );
+        }
+        CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "potion", "param__stuff__value": _potion2 } );
+        return TEST.wait();
+    } ).then( function () {
+        let _card = document.querySelector( _pane + " .stuffs-section[data-location='backpack'] .stuffs-card--clickable[data-value=" + JSON.stringify( _potion2 ) + "]" );
+        TEST.ASSERT.notNull( _card, "La seconde potion est au sac" );
+        if ( _card ) {
+            _card.click();
+        }
+        return TEST.wait();
+    } ).then( function () {
+        let _entry = _character.getStuffs().getContentByUUID( "potion__" + _potion2 );
+        TEST.ASSERT.equal( _entry ? _entry.location : null, "backpack", "Ceinture pleine : la potion RESTE au sac, obtenu : " + ( _entry && _entry.location ) );
+        let _error = document.querySelector( _pane + " .stuffs-add-error" );
+        TEST.ASSERT.ok( _error && _error.textContent.indexOf( "pleine" ) !== -1, "Le refus « ceinture pleine » s'affiche, obtenu : " + ( _error ? _error.textContent : "null" ) );
+        // nettoyage : retirer mes trois objets
+        CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "potion", "param__stuff__value": _potion, "param__stuff__serial": "" } );
+        CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "potion", "param__stuff__value": _potion2, "param__stuff__serial": "" } );
+        CONTROLLER.Character.doActionAfter( "event__stuff__remove", { "param__stuff__kind": "weapon", "param__stuff__value": _arme, "param__stuff__serial": "" } );
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.isNull( _character.getStuffs().getContentByUUID( "potion__" + _potion ), "Nettoyage : la pile de potions est retirée" );
+        TEST.ASSERT.isNull( _character.getStuffs().getContentByUUID( "potion__" + _potion2 ), "Nettoyage : la seconde potion est retirée" );
+        TEST.ASSERT.equal( _character.getStuffs().getBeltUnits(), 0, "Nettoyage : la ceinture est vide, obtenu : " + _character.getStuffs().getBeltUnits() );
+        // Restaurer l'état hérité : si mon arme a déplacé l'épée longue
+        // héritée des groupes précédents (échange de case Main), la rééquiper
+        // pour laisser [VIGNETTES] la feuille qu'elle attend
+        let _heritage = _character.getStuffs().getContentByUUID( "weapon__Épée longue" );
+        if ( _heritage && _heritage.location === "backpack" ) {
+            CONTROLLER.Character.doActionAfter( "event__stuff__equip", { "param__stuff__kind": "weapon", "param__stuff__value": "Épée longue", "param__stuff__serial": "" } );
+        }
+        return TEST.wait();
+    } ).then( function () {
+        let _heritage = _character.getStuffs().getContentByUUID( "weapon__Épée longue" );
+        if ( _heritage ) {
+            TEST.ASSERT.equal( _heritage.location, "equipped", "État hérité restauré : l'épée longue est équipée, obtenu : " + _heritage.location );
+        }
+        TEST_stuffsClickLocationFilter( STUFF.FILTER_ALL );
+        return TEST.wait();
+    } );
+} );

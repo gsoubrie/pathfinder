@@ -159,8 +159,51 @@ LOOT._extractPrice = function ( text ) {
     return { "text": String( text || "" ).trim(), "price": "" };
 };
 
+// Token « parchemin-aleatoire » : une ligne dont l'objet est TIRÉ uniformément
+// dans une liste de sorts composée par le MJ (chips du formulaire admin) —
+// « parchemin-aleatoire rang 1 : Boule de feu ; Détecter la magie ». Le tirage
+// a lieu dans rollTemplate (à l'envoi, le MJ voit le résultat dans les
+// Tirages) : la ligne devient « Parchemin de <sort> », objet normal côté
+// joueur. Le rang est informatif (il pilote le pré-remplissage du formulaire).
+// « ; » sépare les sorts (jamais présent dans un nom de sort, contrairement
+// à « / » qui est le repli OU). Le préfixe tolère l'accent (« aléatoire »).
+LOOT.SCROLL_RANDOM_PREFIX = "parchemin-aleatoire";
+
+LOOT._parseScrollRandom = function ( name ) {
+    let m = String( name || "" ).match( /^parchemin-al[eé]atoire\b([\s\S]*)$/i );
+    if ( !m ) {
+        return null;
+    }
+    let rest = m[ 1 ];
+    let rank = null;
+    let mr   = rest.match( /^\s*rang\s+(\d+)/i );
+    if ( mr ) {
+        rank = parseInt( mr[ 1 ], 10 );
+        rest = rest.slice( mr[ 0 ].length );
+    }
+    let spells = [];
+    let colon  = rest.indexOf( ":" );
+    if ( colon !== -1 ) {
+        spells = rest.slice( colon + 1 ).split( ";" ).map( function ( s ) { return s.trim(); } ).filter( function ( s ) { return !!s; } );
+    }
+    let label = "🎲 Parchemin aléatoire" + ( rank ? " (rang " + rank + ")" : "" ) + " — " + spells.length + " sort" + ( spells.length > 1 ? "s" : "" );
+    return { "rank": rank, "spells": spells, "label": label };
+};
+
+LOOT.scrollRandomText = function ( scroll ) {
+    let to_return = LOOT.SCROLL_RANDOM_PREFIX;
+    if ( scroll && scroll.rank ) {
+        to_return += " rang " + scroll.rank;
+    }
+    let spells = ( scroll && scroll.spells ) || [];
+    if ( spells.length ) {
+        to_return += " : " + spells.join( " ; " );
+    }
+    return to_return;
+};
+
 LOOT.parseLootLine = function ( text ) {
-    let to_return = { "pct": 0, "dice": null, "range": null, "expr": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "price": "", "alternatives": [] };
+    let to_return = { "pct": 0, "dice": null, "range": null, "expr": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "price": "", "scroll_random": null, "alternatives": [] };
     let rest      = String( text || "" ).trim();
     // "!" prefix: the item is sent UNIDENTIFIED (« À identifier » on the player
     // side — the magic stays hidden until the MJ reveals the real object)
@@ -222,6 +265,13 @@ LOOT.parseLootLine = function ( text ) {
     let main_segment       = LOOT._extractPrice( parts[ 0 ] );
     to_return.name         = main_segment.text;
     to_return.price        = main_segment.price;
+    // token « parchemin-aleatoire » : l'objet est tiré dans une liste de sorts
+    // (le nom porte alors le libellé d'affichage, le tirage vit dans rollTemplate)
+    let scroll = LOOT._parseScrollRandom( to_return.name );
+    if ( scroll ) {
+        to_return.scroll_random = scroll;
+        to_return.name          = scroll.label;
+    }
     for ( let s_i = 1; s_i < parts.length; s_i++ ) {
         let alt = LOOT._parseAltSegment( parts[ s_i ] );
         if ( alt.name ) {
@@ -486,7 +536,11 @@ LOOT.buildLineText = function ( line ) {
     // prix optionnel : suffixe « [15 po] » après le nom (runes comprises),
     // AVANT les replis « / » — chaque segment porte le sien
     let price_txt = line.price ? " [" + line.price + "]" : "";
-    let name    = ( line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" ) ) + price_txt;
+    // token « parchemin-aleatoire » : le nom est le token (liste de sorts),
+    // pas l'item du formulaire — runes sans objet ici
+    let name    = line.scroll_random
+        ? LOOT.scrollRandomText( line.scroll_random ) + price_txt
+        : ( line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" ) ) + price_txt;
     // préfixe de quantité : le texte brut « qty_text » du formulaire admin s'il
     // est posé (« 3 », « 2d6 », « 2-4 »), sinon dérivé du mode (ancien format)
     let qty_txt = "";
@@ -583,6 +637,7 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
         "mode": "always", "item": p.name, "bonus": "", "bonuses": [], "free": "", "unidentified": !!p.unidentified,
         "qty": p.qty || 1, "pct": p.pct || 50, "has_pct": !!p.pct, "qty_text": LOOT.qtyPrefixText( p ),
         "price": p.price || "",
+        "scroll_random": p.scroll_random ? { "rank": p.scroll_random.rank, "spells": p.scroll_random.spells.slice() } : null,
         "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6,
         "rangeMin": p.range ? p.range.min : 1, "rangeMax": p.range ? p.range.max : 1,
         "fallback": "__none", "fallback_bonus": "", "alternatives": []
@@ -601,10 +656,18 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
     else if ( p.qty ) {
         line.mode = "qty";
     }
-    let split = LOOT.splitBonusSuffix( p.name, known_runes );
-    line.item    = split.item;
-    line.bonus   = split.bonus;
-    line.bonuses = split.bonuses;
+    // le nom d'une ligne « parchemin-aleatoire » est le libellé du token :
+    // il ne devient PAS l'item du formulaire (la cellule Objet est remplacée
+    // par l'éditeur de liste de sorts côté admin)
+    if ( p.scroll_random ) {
+        line.item = "";
+    }
+    else {
+        let split = LOOT.splitBonusSuffix( p.name, known_runes );
+        line.item    = split.item;
+        line.bonus   = split.bonus;
+        line.bonuses = split.bonuses;
+    }
     ( p.alternatives || [] ).forEach( function ( a ) {
         let asplit = LOOT.splitBonusSuffix( a.name, known_runes );
         line.alternatives.push( { "pct": a.pct || 0, "qty": a.qty || 1, "qty_text": LOOT.qtyPrefixText( a ), "item": asplit.item, "bonus": asplit.bonus, "bonuses": asplit.bonuses, "unidentified": !!a.unidentified, "price": a.price || "" } );
@@ -823,6 +886,20 @@ LOOT.rollTemplate = function ( template ) {
                     continue;
                 }
             }
+        }
+        // token « parchemin-aleatoire » : tirage uniforme dans la liste de
+        // sorts curated par le MJ (à l'envoi — visible dans les Tirages) ;
+        // la ligne devient « Parchemin de <sort> », objet normal côté joueur.
+        // Liste vide : rien ne part (la validation du formulaire l'interdit).
+        if ( active.scroll_random ) {
+            let spells = active.scroll_random.spells || [];
+            if ( !spells.length ) {
+                result.rolls.push( "parchemin aléatoire → liste de sorts vide, rien" );
+                continue;
+            }
+            let picked = spells[ Math.floor( Math.random() * spells.length ) ];
+            result.rolls.push( "parchemin aléatoire (" + spells.length + " sorts) → Parchemin de " + picked );
+            active = Object.assign( {}, active, { "name": "Parchemin de " + picked, "scroll_random": null } );
         }
         let qty = 1;
         if ( active.dice ) {

@@ -331,3 +331,25 @@ SPELLS.getSpellInformation = function ( name ) {
         "duration"    : entry[ "duration" ] || null
     };
 };
+
+// The names of the ranked spells (« Sort N » nature only — no cantrips, no
+// focus/ritual) of one rank, sorted fr : feeds the pre-fill button of the
+// admin loot form « parchemin-aleatoire » line and its tests
+SPELLS.getSpellNamesByRank = function ( rank ) {
+    let to_return = [];
+    SPELLS.getSpellListData().forEach( function ( s ) {
+        if ( s.rank === rank && s.type_label === SPELL.LIST_TYPE_LABELS[ "spell" ] ) {
+            to_return.push( s.name );
+        }
+    } );
+    to_return.sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+    return to_return;
+};
+
+// Every scraped spell name, sorted fr : the datalist of the admin loot form
+// scroll editor (« parchemin-aleatoire » line)
+SPELLS.getAllSpellNames = function () {
+    let to_return = SPELLS.getSpellListData().map( function ( s ) { return s.name; } );
+    to_return.sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+    return to_return;
+};

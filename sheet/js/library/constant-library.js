@@ -8,12 +8,12 @@
 var LIBRARY = {};
 
 // The subjects of the tab : the array order drives the subject chips, the
-// default subject opens first (user decision : Dons)
+// default subject opens first (user decision : Équipement, 2026-12-28)
 LIBRARY.SUBJECTS = [
     {
-        "key"        : "feats",
-        "label"      : "Dons",
-        "placeholder": "Rechercher un don..."
+        "key"        : "stuffs",
+        "label"      : "Équipement",
+        "placeholder": "Rechercher un objet..."
     },
     {
         "key"        : "spells",
@@ -21,9 +21,9 @@ LIBRARY.SUBJECTS = [
         "placeholder": "Rechercher un sort..."
     },
     {
-        "key"        : "stuffs",
-        "label"      : "Équipement",
-        "placeholder": "Rechercher un objet..."
+        "key"        : "feats",
+        "label"      : "Dons",
+        "placeholder": "Rechercher un don..."
     },
     {
         "key"        : "archetypes",
@@ -52,7 +52,7 @@ LIBRARY.SUBJECTS = [
     }
 ];
 
-LIBRARY.DEFAULT_SUBJECT_KEY = "feats";
+LIBRARY.DEFAULT_SUBJECT_KEY = "stuffs";
 LIBRARY.FILTER_ALL_KEY      = "all";
 LIBRARY.FILTER_ALL_LABEL    = "Tous";
 

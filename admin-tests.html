@@ -225,6 +225,13 @@
             <pre id="preps-rule-hint" class="rule-hint" hidden></pre>
 
             <div class="journal">
+                <div class="event-row" style="grid-template-columns: 1fr">
+                    <div class="field">
+                        <input id="prep-filter" type="text" placeholder=" " oninput="ADMIN.Main.onPrepFilter(this)">
+                        <label for="prep-filter">Filtrer les notes (nom, catégorie, titre, texte…)</label>
+                        <span class="broom" data-clear="prep-filter" onclick="ADMIN.Main.clearField(this)" title="Effacer">&#129529;</span>
+                    </div>
+                </div>
                 <h2>Notes enregistrées (<span id="preps-count">0</span>) — cochez celles à envoyer aux personnages sélectionnés</h2>
                 <div class="event-actions preps-send-row">
                     <button id="preps-send-btn" class="btn" disabled onclick="ADMIN.Main.sendCheckedPreps()">Envoyer les notes cochées</button>
@@ -308,6 +315,7 @@
             <datalist id="loot-datalist-all"></datalist>
             <datalist id="loot-datalist-treasure"></datalist>
             <datalist id="loot-datalist-runes"></datalist>
+            <datalist id="loot-datalist-spells"></datalist>
             <div class="event-row event-row-single">
                 <div class="field">
                     <input id="loot-tpl-note" type="text" placeholder=" ">
@@ -445,6 +453,9 @@
 
 <script src="./sheet/js/remote/firebase-config.js"></script>
 <script src="./sheet/js/remote/firebase-remote.js"></script>
+<script>var SPELL = {}; var SPELLS = {};</script>
+<script src="./sheet/js/spell/spells_constant.js"></script>
+<script src="./sheet/js/spell/constant-spells.js"></script>
 <script src="./sheet/js/loot/constant-loot.js"></script>
 <script src="./sheet/js/stuffs/constant_stuffs.js"></script>
 <script src="./sheet/js/stuffs/constant-stuffs-custom.js"></script>
