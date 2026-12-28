@@ -1739,3 +1739,128 @@ TEST.RUNNER.register( "[LOOT] ligne objet : « ? » fiche objet si identifiée e
     } );
     return TEST.withCleanup( _promise, function () { TEST.RESET.sheet(); } );
 } );
+
+TEST.RUNNER.register( "[LOOT] parchemin aléatoire : token « parchemin-aleatoire », tirage uniforme dans la liste curated, round-trip", function () {
+    // parse : token avec rang et liste, avec % et quantité, variante accentuée
+    let _p = LOOT.parseLootLine( "parchemin-aleatoire rang 1 : Boule de feu ; Détecter la magie" );
+    TEST.ASSERT.ok( _p.scroll_random, "parse du token = scroll_random posé" );
+    TEST.ASSERT.equal( _p.scroll_random.rank, 1, "rang relu = 1, obtenu : " + _p.scroll_random.rank );
+    TEST.ASSERT.deepEqual( _p.scroll_random.spells, [ "Boule de feu", "Détecter la magie" ], "liste de sorts relue, obtenu : " + JSON.stringify( _p.scroll_random.spells ) );
+    TEST.ASSERT.ok( _p.name.indexOf( "Parchemin aléatoire" ) !== -1, "le nom porte le libellé d'affichage, obtenu : " + _p.name );
+    _p = LOOT.parseLootLine( "50% 2 parchemin-aleatoire : Alpha ; Beta" );
+    TEST.ASSERT.ok( _p.pct === 50 && _p.qty === 2 && _p.scroll_random && _p.scroll_random.rank === null, "token avec % et quantité, sans rang, obtenu : " + JSON.stringify( { "pct": _p.pct, "qty": _p.qty, "rank": _p.scroll_random && _p.scroll_random.rank } ) );
+    _p = LOOT.parseLootLine( "parchemin-aléatoire rang 2 : Sort accentué" );
+    TEST.ASSERT.ok( _p.scroll_random && _p.scroll_random.rank === 2, "variante accentuée « aléatoire » reconnue" );
+    _p = LOOT.parseLootLine( "Dague" );
+    TEST.ASSERT.ok( !_p.scroll_random, "une ligne normale n'a pas de scroll_random" );
+    // round-trip édition : parseLineForForm -> buildLineText redonne le token
+    let _rt = LOOT.parseLineForForm( "parchemin-aleatoire rang 1 : Boule de feu ; Détecter la magie", [] );
+    TEST.ASSERT.ok( _rt.line.scroll_random && _rt.line.item === "", "parseLineForForm : scroll_random posé, item vide (l'éditeur remplace la cellule Objet)" );
+    TEST.ASSERT.equal( LOOT.buildLineText( _rt.line ), "parchemin-aleatoire rang 1 : Boule de feu ; Détecter la magie", "round-trip du token stable, obtenu : " + LOOT.buildLineText( _rt.line ) );
+    _rt = LOOT.parseLineForForm( "50% 2 parchemin-aleatoire : Alpha ; Beta", [] );
+    TEST.ASSERT.equal( LOOT.buildLineText( _rt.line ), "50% 2 parchemin-aleatoire : Alpha ; Beta", "round-trip avec % et quantité, obtenu : " + LOOT.buildLineText( _rt.line ) );
+    // badge de la liste des templates : le libellé cite le compte de sorts
+    TEST.ASSERT.ok( LOOT.lineBadge( "parchemin-aleatoire rang 1 : A ; B ; C" ).indexOf( "3 sorts" ) !== -1, "lineBadge cite le compte de sorts, obtenu : " + LOOT.lineBadge( "parchemin-aleatoire rang 1 : A ; B ; C" ) );
+    // tirage déterministe (Math.random stubbé)
+    let _real_random = Math.random;
+    let _value       = 0;
+    Math.random      = function () { return _value; };
+    let _promise = Promise.resolve().then( function () {
+        // random 0.5 sur 3 sorts = index 1 = le 2e sort
+        _value = 0.5;
+        let _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "parchemin-aleatoire rang 1 : Alpha ; Beta ; Gamma" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res.lines.length, 1, "une ligne tirée, obtenu : " + _res.lines.length );
+        TEST.ASSERT.equal( _res.lines[ 0 ].item, "Parchemin de Beta", "tirage uniforme = 2e sort (random 0.5 × 3), obtenu : " + _res.lines[ 0 ].item );
+        TEST.ASSERT.ok( _res.rolls.join( " " ).indexOf( "parchemin aléatoire (3 sorts)" ) !== -1, "le journal cite le tirage, obtenu : " + _res.rolls.join( " | " ) );
+        // random 0 = premier sort ; la quantité s'applique au parchemin tiré
+        _value = 0;
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "2 parchemin-aleatoire : Alpha ; Beta" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res.lines[ 0 ].item, "Parchemin de Alpha", "random 0 = 1er sort, obtenu : " + _res.lines[ 0 ].item );
+        TEST.ASSERT.equal( _res.lines[ 0 ].qty, 2, "la quantité s'applique au parchemin tiré, obtenu : " + _res.lines[ 0 ].qty );
+        // liste vide : rien ne part, le journal le dit
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "parchemin-aleatoire rang 1" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res.lines.length, 0, "liste vide = aucune ligne, obtenu : " + _res.lines.length );
+        TEST.ASSERT.ok( _res.rolls.join( " " ).indexOf( "liste de sorts vide" ) !== -1, "le journal cite la liste vide, obtenu : " + _res.rolls.join( " | " ) );
+        // % raté sur un token sans repli : rien ne part
+        _value = 0.99;
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "50% parchemin-aleatoire : Alpha ; Beta" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res.lines.length, 0, "% raté (jet 100 > 50) = rien, obtenu : " + _res.lines.length );
+    } );
+    return TEST.withCleanup( _promise, function () { Math.random = _real_random; } );
+} );
+
+TEST.RUNNER.register( "[LOOT] tirage dans un template : token « template-aleatoire », UNE ligne du template cité tirée uniformément à l'envoi", function () {
+    // parse : token simple, avec % et quantité, variante accentuée
+    let _p = LOOT.parseLootLine( "template-aleatoire : Objets magiques niv 1" );
+    TEST.ASSERT.equal( _p.template_random, "Objets magiques niv 1", "parse du token = template cité, obtenu : " + _p.template_random );
+    TEST.ASSERT.ok( _p.name.indexOf( "Tirage" ) !== -1, "le nom porte le libellé d'affichage, obtenu : " + _p.name );
+    _p = LOOT.parseLootLine( "50% 2 template-aleatoire : Table A" );
+    TEST.ASSERT.ok( _p.pct === 50 && _p.qty === 2 && _p.template_random === "Table A", "token avec % et quantité, obtenu : " + JSON.stringify( { "pct": _p.pct, "qty": _p.qty, "tpl": _p.template_random } ) );
+    _p = LOOT.parseLootLine( "template-aléatoire : Table accentuée" );
+    TEST.ASSERT.equal( _p.template_random, "Table accentuée", "variante accentuée reconnue, obtenu : " + _p.template_random );
+    _p = LOOT.parseLootLine( "Dague" );
+    TEST.ASSERT.ok( _p.template_random === null, "une ligne normale n'a pas de template_random" );
+    // round-trip édition : parseLineForForm -> buildLineText redonne le token
+    let _rt = LOOT.parseLineForForm( "template-aleatoire : Table A", [] );
+    TEST.ASSERT.ok( _rt.line.template_random === "Table A" && _rt.line.item === "", "parseLineForForm : template_random posé, item vide (le sélecteur remplace la cellule Objet)" );
+    TEST.ASSERT.equal( LOOT.buildLineText( _rt.line ), "template-aleatoire : Table A", "round-trip du token stable, obtenu : " + LOOT.buildLineText( _rt.line ) );
+    _rt = LOOT.parseLineForForm( "50% 2 template-aleatoire : Table A", [] );
+    TEST.ASSERT.equal( LOOT.buildLineText( _rt.line ), "50% 2 template-aleatoire : Table A", "round-trip avec % et quantité, obtenu : " + LOOT.buildLineText( _rt.line ) );
+    // badge de la liste des templates : le libellé cite le template
+    TEST.ASSERT.ok( LOOT.lineBadge( "template-aleatoire : Table A" ).indexOf( "Table A" ) !== -1, "lineBadge cite le template, obtenu : " + LOOT.lineBadge( "template-aleatoire : Table A" ) );
+    // tables de test : A = 3 objets + 1 ligne de monnaie (exclue du tirage),
+    // H hérite de A, X/Y en cycle, C en cascade vers A
+    let _tables = [
+        { "name": "Table A", "lines": [ { "text": "Dague" }, { "text": "!Épée longue (Puissance d'arme +1) [15 po]" }, { "text": "Potion de soins" }, { "text": "10 po" } ], "coins": {} },
+        { "name": "Table H", "inherits": [ "Table A" ], "lines": [ { "text": "Targe" } ], "coins": {} },
+        { "name": "Table X", "lines": [ { "text": "template-aleatoire : Table Y" } ], "coins": {} },
+        { "name": "Table Y", "lines": [ { "text": "template-aleatoire : Table X" } ], "coins": {} },
+        { "name": "Table C", "lines": [ { "text": "template-aleatoire : Table A" }, { "text": "Targe" } ], "coins": {} }
+    ];
+    let _real_random = Math.random;
+    let _value       = 0;
+    Math.random      = function () { return _value; };
+    let _promise = Promise.resolve().then( function () {
+        // random 0 = 1re ligne de la table ; la Nombre de la ligne appelante s'applique
+        _value = 0;
+        let _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "2 template-aleatoire : Table A" } ], "coins": {} }, _tables );
+        TEST.ASSERT.equal( _res.lines.length, 1, "une ligne tirée, obtenu : " + _res.lines.length );
+        TEST.ASSERT.equal( _res.lines[ 0 ].item, "Dague", "random 0 = 1re ligne de la table, obtenu : " + _res.lines[ 0 ].item );
+        TEST.ASSERT.equal( _res.lines[ 0 ].qty, 2, "la Nombre de la ligne appelante s'applique, obtenu : " + _res.lines[ 0 ].qty );
+        TEST.ASSERT.ok( _res.rolls.join( " " ).indexOf( "tirage « Table A » (3 lignes)" ) !== -1, "le journal cite le tirage (ligne de monnaie exclue), obtenu : " + _res.rolls.join( " | " ) );
+        // random 0.5 × 3 candidats = index 1 : la ligne tirée donne nom + runes + « ! » + prix
+        _value = 0.5;
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "template-aleatoire : Table A" } ], "coins": {} }, _tables );
+        TEST.ASSERT.equal( _res.lines[ 0 ].item, "Épée longue (Puissance d'arme +1)", "random 0.5 = 2e ligne (nom + runes), obtenu : " + _res.lines[ 0 ].item );
+        TEST.ASSERT.ok( _res.lines[ 0 ].unidentified, "le « ! » de la ligne tirée est conservé" );
+        TEST.ASSERT.equal( _res.lines[ 0 ].price, "15 po", "le prix de la ligne tirée est conservé, obtenu : " + _res.lines[ 0 ].price );
+        // héritages résolus : Table H = 3 lignes de A + Targe = 4 candidats, random 0.99 = le dernier
+        _value = 0.99;
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "template-aleatoire : Table H" } ], "coins": {} }, _tables );
+        TEST.ASSERT.equal( _res.lines[ 0 ].item, "Targe", "héritages compris dans la table (4 lignes), obtenu : " + _res.lines[ 0 ].item );
+        TEST.ASSERT.ok( _res.rolls.join( " " ).indexOf( "(4 lignes)" ) !== -1, "le journal cite les 4 lignes héritages compris, obtenu : " + _res.rolls.join( " | " ) );
+        // cascade : la ligne tirée de C est elle-même un token → tirage dans A
+        _value = 0;
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "template-aleatoire : Table C" } ], "coins": {} }, _tables );
+        TEST.ASSERT.equal( _res.lines[ 0 ].item, "Dague", "cascade résolue récursivement, obtenu : " + _res.lines[ 0 ].item );
+        // cycle X → Y → X : rien ne part, le journal le dit
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "template-aleatoire : Table X" } ], "coins": {} }, _tables );
+        TEST.ASSERT.equal( _res.lines.length, 0, "cycle de références = rien, obtenu : " + _res.lines.length );
+        TEST.ASSERT.ok( _res.rolls.join( " " ).indexOf( "cycle" ) !== -1, "le journal cite le cycle, obtenu : " + _res.rolls.join( " | " ) );
+        // template introuvable (ou liste non fournie) : rien ne part
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "template-aleatoire : Nope" } ], "coins": {} }, _tables );
+        TEST.ASSERT.equal( _res.lines.length, 0, "template introuvable = rien, obtenu : " + _res.lines.length );
+        TEST.ASSERT.ok( _res.rolls.join( " " ).indexOf( "introuvable" ) !== -1, "le journal cite l'introuvable, obtenu : " + _res.rolls.join( " | " ) );
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "template-aleatoire : Table A" } ], "coins": {} } );
+        TEST.ASSERT.equal( _res.lines.length, 0, "sans liste de templates = rien, obtenu : " + _res.lines.length );
+        // % raté sur la ligne appelante : repli OU normal (objet) appliqué
+        _value = 0.99;
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "50% template-aleatoire : Table A / Dague" } ], "coins": {} }, _tables );
+        TEST.ASSERT.equal( _res.lines.length, 1, "% raté avec repli OU = le repli part, obtenu : " + _res.lines.length );
+        TEST.ASSERT.equal( _res.lines[ 0 ].item, "Dague", "le repli OU reste un objet normal, obtenu : " + _res.lines[ 0 ].item );
+        // % raté sans repli : rien
+        _res = LOOT.rollTemplate( { "name": "t", "lines": [ { "text": "50% template-aleatoire : Table A" } ], "coins": {} }, _tables );
+        TEST.ASSERT.equal( _res.lines.length, 0, "% raté sans repli = rien, obtenu : " + _res.lines.length );
+    } );
+    return TEST.withCleanup( _promise, function () { Math.random = _real_random; } );
+} );

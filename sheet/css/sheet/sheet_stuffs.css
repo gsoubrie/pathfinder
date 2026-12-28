@@ -252,7 +252,7 @@
 /* ── Popup d'édition (la roue crantée d'une ligne) : elle partage le
       stylage de la popup d'ajout (.stuffs-form-popup), le nom reste en
       lecture (valeur clé de la ligne, la valeur clé porte le gras), et
-      son bouton Retirer se voit destructeur ── */
+      son bouton Jeter se voit destructeur ── */
 .stuffs-edit-popup .stuffs-edit-popup-name {
     color      : var(--c-text);
     font-size  : 14px;
@@ -352,6 +352,46 @@
     gap                   : var(--s-md);
     grid-template-columns : repeat(auto-fill, minmax(300px, 1fr));
     padding               : var(--s-sm) 2px 2px;
+}
+
+/* Le sac à dos en LISTE : une ligne par objet, pleine largeur (plus la
+   grille de vignettes) — le clic sur une ligne équipe toujours.
+   Toutes les cellules tiennent sur UNE seule rangée, alignées EN HAUT
+   (retour utilisateur : la grille à trois rangées étirée centrait la
+   roue au milieu et dispersait quantité/encombrement) */
+.stuffs-entries--list {
+    grid-template-columns: 1fr;
+}
+
+.stuffs-entries--list .stuffs-entry {
+    align-items           : start;
+    grid-template-areas   : "head body cmt qty bulk edit";
+    grid-template-columns : minmax(0, 1fr) auto minmax(0, 1fr) auto auto 22px;
+}
+
+.stuffs-entries--list .stuffs-col-actions {
+    align-self: start;
+}
+
+/* Sous 720px, la ligne du sac passe sur DEUX rangées (la rangée unique
+   déborderait avec les chips de caractéristiques) — tout reste aligné
+   en haut, la roue reste à droite sur les deux rangées */
+@media (max-width: 720px) {
+    .stuffs-entries--list .stuffs-entry {
+        grid-template-areas   :
+            "head head qty  edit"
+            "body cmt  bulk edit";
+        grid-template-columns : minmax(0, 1fr) minmax(0, 1fr) auto 22px;
+    }
+}
+
+.stuffs-row--clickable {
+    cursor: pointer;
+}
+
+.stuffs-row--clickable:hover {
+    background  : var(--g-card-hover);
+    border-color: var(--c-border-gold);
 }
 
 .stuffs-entry {
@@ -460,8 +500,11 @@
     text-align: center;
 }
 
+/* Le nom prend sa largeur de CONTENU (0 1 auto : pas de grow) pour que le
+   « ? » se colle À SA SUITE — un grow repousserait le « ? » au bout de la
+   cellule ; le shrink + ellipsis gardent les noms longs dans la cellule */
 .stuffs-entry-value {
-    flex          : 1 1 auto;
+    flex          : 0 1 auto;
     min-width     : 0;
     overflow      : hidden;
     text-overflow : ellipsis;
@@ -1108,15 +1151,6 @@
     display       : flex;
     flex-direction: column;
     gap           : var(--s-sm);
-}
-
-.stuffs-card--clickable {
-    cursor: pointer;
-}
-
-.stuffs-card--clickable:hover {
-    background  : var(--g-card-hover);
-    border-color: var(--c-border-gold);
 }
 
 .stuffs-card-top {

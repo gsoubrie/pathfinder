@@ -685,19 +685,42 @@ CHARACTER.StuffsWindow.prototype = {
         }
     },
 
-    // The backpack renders as CLICKABLE CARDS : the hint carries the
-    // gesture, a click on a card equips the piece (event__stuff__equip)
+    // The backpack renders as a LIST of clickable rows : a click on a row
+    // equips the piece (event__stuff__equip — consumables go straight to the
+    // belt), same gesture as the old cards, presentation only changes
     _buildBackpackSection: function ( section, stuffs ) {
         let entries = stuffs.getStuffsByLocation( "backpack" );
         if ( !entries.length ) {
             this._buildEmptySection( section, STUFF.getLocationData( "backpack" ) );
             return;
         }
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-section-hint" }, "Cliquer sur une vignette pour équiper — les consommables vont en ceinture (" + stuffs.getBeltUnits() + " / " + STUFF.BELT_CAPACITY + " unités) — " + entries.length + " disponible" + ( entries.length > 1 ? "s" : "" ) ), section );
-        let entries_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-entries" } ), section );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-section-hint" }, "Cliquer sur une ligne pour équiper — les consommables vont en ceinture (" + stuffs.getBeltUnits() + " / " + STUFF.BELT_CAPACITY + " unités) — " + entries.length + " disponible" + ( entries.length > 1 ? "s" : "" ) ), section );
+        let entries_box = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-entries stuffs-entries--list" } ), section );
         for ( let e = 0, _size_e = entries.length; e < _size_e; e++ ) {
-            this._buildCard( entries_box, entries[ e ], "backpack" );
+            this._buildBackpackRow( entries_box, entries[ e ] );
         }
+    },
+
+    // A backpack list row : the same cells as a list entry, plus the click
+    // that equips the piece (the chips inside stop the propagation themselves)
+    _buildBackpackRow: function ( parent, stuff ) {
+        let row = SERVICE.DOM.addElementTo(
+            SERVICE.DOM.createElement( "div", {
+                class        : "stuffs-entry stuffs-row--clickable",
+                "data-kind"  : stuff.kind,
+                "data-value" : stuff.value,
+                "data-serial": stuff.serial === null || stuff.serial === undefined ? "" : String( stuff.serial ),
+                "title"      : this._computeEquipTitle( stuff )
+            } ),
+            parent
+        );
+        row.setAttribute( "onclick", "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__equip',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__stuff__serial':this.getAttribute('data-serial')})" );
+        this._addObjectCell( row, stuff );
+        this._addCharsCell( row, stuff );
+        this._addCommentCell( row, stuff );
+        this._addQuantityCell( row, stuff );
+        this._addBulkCell( row, stuff );
+        this._addEditCell( row, stuff );
     },
 
     // The consumable belt card carries its BELT_CAPACITY cases under it : one
@@ -728,21 +751,18 @@ CHARACTER.StuffsWindow.prototype = {
         }
     },
 
-    // A card (vignette) : the top row carries the slot label (or the hand
-    // picker of a one-handed weapon) on the left and the actions on the
-    // right (gear + unequip cross on an equipped piece), then the same
-    // cells as a list entry
+    // A card (vignette) of the ÉQUIPÉ schema : the top row carries the slot
+    // label (or the hand picker of a one-handed weapon) on the left and the
+    // actions on the right (gear + unequip cross), then the same cells as a
+    // list entry
     _buildCard: function ( parent, stuff, mode ) {
         let card = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", {
-            class        : "stuffs-entry stuffs-card" + ( mode === "backpack" ? " stuffs-card--clickable" : "" ),
+            class        : "stuffs-entry stuffs-card",
             "data-kind"  : stuff.kind,
             "data-value" : stuff.value,
             "data-serial": stuff.serial === null || stuff.serial === undefined ? "" : String( stuff.serial ),
-            "title"      : mode === "backpack" ? this._computeEquipTitle( stuff ) : this._computeEntryTitle( stuff )
+            "title"      : this._computeEntryTitle( stuff )
         } ), parent );
-        if ( mode === "backpack" ) {
-            card.setAttribute( "onclick", "MANAGER.EventManagerV2.doActionAfter(event,'event__stuff__equip',{'param__stuff__kind':this.getAttribute('data-kind'),'param__stuff__value':this.getAttribute('data-value'),'param__stuff__serial':this.getAttribute('data-serial')})" );
-        }
         let top      = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "stuffs-card-top" } ), card );
         let slot_key = stuff.getSlot();
         let case_key = STUFF.getSlotCase( slot_key );
@@ -985,7 +1005,7 @@ CHARACTER.StuffsWindow.prototype = {
         let shown = stuff.getCardName();
         // Consommable : le clic l'envoie en ceinture, pas sur le schéma
         if ( STUFFS.isConsumable( stuff.value ) ) {
-            return "Placer « " + shown + " » dans la ceinture à consommable (clic sur la vignette)";
+            return "Placer « " + shown + " » dans la ceinture à consommable (clic sur la ligne)";
         }
         if ( STUFFS.isTwoHanded( stuff.value ) ) {
             return "Équiper « " + shown + " » à deux mains (occupe Main + Main secondaire, le bouclier repart au sac)";

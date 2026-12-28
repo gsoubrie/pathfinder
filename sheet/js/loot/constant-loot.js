@@ -202,8 +202,31 @@ LOOT.scrollRandomText = function ( scroll ) {
     return to_return;
 };
 
+// Token « template-aleatoire : Nom du template » : le template cité sert de
+// TABLE d'objets composée à l'avance — à l'envoi (rollTemplate), UNE de ses
+// lignes (héritages résolus) est tirée uniformément et devient l'objet de la
+// ligne. La ligne tirée donne le nom (runes comprises), le « ! » et le prix ;
+// le % et la quantité viennent de la ligne appelante. Les cascades sont
+// possibles (une ligne tirée peut être elle-même un token) — garde anti-cycle.
+// Comme pour les noms d'objets, « / » est interdit dans un nom de template
+// (c'est le séparateur des replis OU). Le préfixe tolère l'accent.
+LOOT.TEMPLATE_RANDOM_PREFIX = "template-aleatoire";
+
+LOOT._parseTemplateRandom = function ( name ) {
+    let m = String( name || "" ).match( /^template-al[eé]atoire\s*:\s*([\s\S]*)$/i );
+    if ( !m ) {
+        return null;
+    }
+    let tpl_name = m[ 1 ].trim();
+    return { "template_name": tpl_name, "label": "🎲 Tirage : " + ( tpl_name || "…" ) };
+};
+
+LOOT.templateRandomText = function ( template_name ) {
+    return LOOT.TEMPLATE_RANDOM_PREFIX + " : " + ( template_name || "" );
+};
+
 LOOT.parseLootLine = function ( text ) {
-    let to_return = { "pct": 0, "dice": null, "range": null, "expr": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "price": "", "scroll_random": null, "alternatives": [] };
+    let to_return = { "pct": 0, "dice": null, "range": null, "expr": null, "qty": 0, "name": "", "coin": null, "fallback": null, "unidentified": false, "price": "", "scroll_random": null, "template_random": null, "alternatives": [] };
     let rest      = String( text || "" ).trim();
     // "!" prefix: the item is sent UNIDENTIFIED (« À identifier » on the player
     // side — the magic stays hidden until the MJ reveals the real object)
@@ -271,6 +294,15 @@ LOOT.parseLootLine = function ( text ) {
     if ( scroll ) {
         to_return.scroll_random = scroll;
         to_return.name          = scroll.label;
+    }
+    // token « template-aleatoire » : le template cité sert de table de tirage
+    // (UNE de ses lignes tirée à l'envoi) — le « ! » de la ligne appelante est
+    // sans objet, c'est celui de la ligne tirée qui compte
+    let tpl_random = LOOT._parseTemplateRandom( to_return.name );
+    if ( tpl_random ) {
+        to_return.template_random = tpl_random.template_name;
+        to_return.name            = tpl_random.label;
+        to_return.unidentified    = false;
     }
     for ( let s_i = 1; s_i < parts.length; s_i++ ) {
         let alt = LOOT._parseAltSegment( parts[ s_i ] );
@@ -538,9 +570,15 @@ LOOT.buildLineText = function ( line ) {
     let price_txt = line.price ? " [" + line.price + "]" : "";
     // token « parchemin-aleatoire » : le nom est le token (liste de sorts),
     // pas l'item du formulaire — runes sans objet ici
+    // token « template-aleatoire » : le nom est le token (template cité) —
+    // runes, « ! » et prix de la ligne appelante sont sans objet (ils viennent
+    // de la ligne tirée au moment du tirage)
+    let is_tpl_random = typeof line.template_random === "string";
     let name    = line.scroll_random
         ? LOOT.scrollRandomText( line.scroll_random ) + price_txt
-        : ( line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" ) ) + price_txt;
+        : is_tpl_random
+            ? LOOT.templateRandomText( line.template_random )
+            : ( line.mode === "free" ? ( line.free || "" ) : line.item + ( suffix ? " " + suffix : "" ) ) + price_txt;
     // préfixe de quantité : le texte brut « qty_text » du formulaire admin s'il
     // est posé (« 3 », « 2d6 », « 2-4 »), sinon dérivé du mode (ancien format)
     let qty_txt = "";
@@ -572,8 +610,10 @@ LOOT.buildLineText = function ( line ) {
         case "free": text = name; break;
         default:     text = qty_txt + name;
     }
-    // "!" = objet envoyé non identifié (« À identifier » côté joueur)
-    return ( line.unidentified ? "! " : "" ) + text;
+    // "!" = objet envoyé non identifié (« À identifier » côté joueur) —
+    // sans objet sur une ligne « template-aleatoire » (le « ! » vient de la
+    // ligne tirée)
+    return ( line.unidentified && !is_tpl_random ? "! " : "" ) + text;
 };
 
 // Un repli « OU » en texte : [!] [pct%] [quantité] objet (+runes, une parenthèse) [prix]
@@ -638,6 +678,7 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
         "qty": p.qty || 1, "pct": p.pct || 50, "has_pct": !!p.pct, "qty_text": LOOT.qtyPrefixText( p ),
         "price": p.price || "",
         "scroll_random": p.scroll_random ? { "rank": p.scroll_random.rank, "spells": p.scroll_random.spells.slice() } : null,
+        "template_random": p.template_random,
         "diceN": p.dice ? p.dice.n : 1, "diceF": p.dice ? p.dice.faces : 6,
         "rangeMin": p.range ? p.range.min : 1, "rangeMax": p.range ? p.range.max : 1,
         "fallback": "__none", "fallback_bonus": "", "alternatives": []
@@ -656,10 +697,10 @@ LOOT.parseLineForForm = function ( text, known_runes ) {
     else if ( p.qty ) {
         line.mode = "qty";
     }
-    // le nom d'une ligne « parchemin-aleatoire » est le libellé du token :
-    // il ne devient PAS l'item du formulaire (la cellule Objet est remplacée
-    // par l'éditeur de liste de sorts côté admin)
-    if ( p.scroll_random ) {
+    // le nom d'une ligne « parchemin-aleatoire » ou « template-aleatoire » est
+    // le libellé du token : il ne devient PAS l'item du formulaire (la cellule
+    // Objet est remplacée par l'éditeur dédié côté admin)
+    if ( p.scroll_random || p.template_random !== null ) {
         line.item = "";
     }
     else {
@@ -820,12 +861,64 @@ LOOT.resolveTemplate = function ( template, all_templates ) {
     };
 };
 
+// Tirage « template-aleatoire » : le template cité sert de TABLE — UNE de ses
+// lignes (héritages résolus, hors lignes de monnaie) est tirée uniformément et
+// devient l'objet de la ligne appelante. La ligne tirée donne le nom (runes
+// comprises), le « ! » et le prix ; le % et la quantité restent ceux de la
+// ligne appelante. Une ligne tirée porteuse d'un token (parchemin ou template
+// aléatoire) est résolue récursivement — visited garde contre les cycles.
+// Retourne la ligne active résolue, ou null (rien ne part, journal posé).
+LOOT._drawFromTemplate = function ( active, all_templates, rolls, visited ) {
+    let tpl_name = active.template_random;
+    if ( visited[ tpl_name ] ) {
+        rolls.push( "tirage « " + tpl_name + " » → cycle de références, rien" );
+        return null;
+    }
+    visited[ tpl_name ] = true;
+    let tpl = null;
+    ( all_templates || [] ).forEach( function ( t ) {
+        if ( t.name === tpl_name ) {
+            tpl = t;
+        }
+    } );
+    if ( !tpl ) {
+        rolls.push( "tirage « " + tpl_name + " » → template introuvable, rien" );
+        return null;
+    }
+    let candidates = [];
+    ( LOOT.resolveTemplate( tpl, all_templates ).lines || [] ).forEach( function ( raw ) {
+        let text = raw !== null && typeof raw === "object" ? raw.text : raw;
+        let p    = LOOT.parseLootLine( text );
+        if ( p.name && !p.coin ) {
+            candidates.push( p );
+        }
+    } );
+    if ( !candidates.length ) {
+        rolls.push( "tirage « " + tpl_name + " » → template sans ligne d'objet, rien" );
+        return null;
+    }
+    let picked = candidates[ Math.floor( Math.random() * candidates.length ) ];
+    rolls.push( "tirage « " + tpl_name + " » (" + candidates.length + " lignes) → " + picked.name );
+    let drawn = Object.assign( {}, active, {
+        "name": picked.name,
+        "unidentified": !!picked.unidentified,
+        "price": picked.price || "",
+        "scroll_random": picked.scroll_random || null,
+        "template_random": picked.template_random || null
+    } );
+    if ( drawn.template_random ) {
+        return LOOT._drawFromTemplate( drawn, all_templates, rolls, visited );
+    }
+    return drawn;
+};
+
 // Rolls ONE template, ONCE, at send time (never at template creation):
 // every USE of a template is rolled independently, and the result of a roll
 // is shared as-is by every checked character.
 // template = { name, lines: [{ text }], coins: { pp, po, pa, pc }, note }
+// all_templates = la liste des templates (résolution des « template-aleatoire »)
 // result   = { name, lines: [{ item, qty }], coins, note, rolls: [detail strings] }
-LOOT.rollTemplate = function ( template ) {
+LOOT.rollTemplate = function ( template, all_templates ) {
     let result = {
         "name"       : template.name,
         "lines"      : [],
@@ -887,6 +980,19 @@ LOOT.rollTemplate = function ( template ) {
                 }
             }
         }
+        // token « template-aleatoire » : UNE ligne du template cité est tirée
+        // uniformément et devient l'objet (nom + runes + « ! » + prix de la
+        // ligne tirée ; % et quantité de la ligne appelante). Le « ! » de la
+        // ligne appelante est ignoré (c'est celui de la ligne tirée qui compte).
+        let ignore_outer_unidentified = false;
+        if ( active.template_random ) {
+            let drawn = LOOT._drawFromTemplate( active, all_templates, result.rolls, {} );
+            if ( !drawn ) {
+                continue;
+            }
+            ignore_outer_unidentified = true;
+            active                    = drawn;
+        }
         // token « parchemin-aleatoire » : tirage uniforme dans la liste de
         // sorts curated par le MJ (à l'envoi — visible dans les Tirages) ;
         // la ligne devient « Parchemin de <sort> », objet normal côté joueur.
@@ -927,7 +1033,7 @@ LOOT.rollTemplate = function ( template ) {
             result.coins[ active.coin ] += qty;
         }
         else if ( qty > 0 ) {
-            result.lines.push( { "item": active.name, "qty": qty, "unidentified": !!( p.unidentified || active.unidentified ), "price": active.price || "" } );
+            result.lines.push( { "item": active.name, "qty": qty, "unidentified": !!( ( ignore_outer_unidentified ? false : p.unidentified ) || active.unidentified ), "price": active.price || "" } );
         }
     }
     return result;

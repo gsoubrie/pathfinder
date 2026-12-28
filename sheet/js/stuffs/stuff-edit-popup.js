@@ -18,7 +18,7 @@
 // SURCHARGE par entrée : la valeur saisie prévaut sur le scrapé, un
 // input vidé RETOMBE sur la valeur scrapée ; un objet hors dataset
 // gagne ainsi SES propres stats), le COMMENTAIRE libre. Valider
-// applique et referme, Retirer supprime l'entrée (l'événement
+// applique et referme, Jeter supprime l'entrée (l'événement
 // existant event__stuff__remove part au personnage, la fenêtre se
 // rafraîchit) puis referme, Quitter referme sans rien changer. Le
 // commit pose les événements DOMAINE D'ABORD (quantité, puis
@@ -271,7 +271,7 @@ CHARACTER.StuffEditPopup.prototype = {
         // Les actions vivent EN BAS de la popup, sous le corps
         let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "popup-up-actions" } ), container );
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "button popup-up-valid", onclick: "CONTROLLER.Character.doActionAfter('event__stuff__commit_edit')" }, "Valider" ), actions );
-        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "button stuffs-edit-popup-remove-button", onclick: "CONTROLLER.Character.doActionAfter('event__stuff__commit_remove')" }, "Retirer" ), actions );
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "button stuffs-edit-popup-remove-button", onclick: "CONTROLLER.Character.doActionAfter('event__stuff__commit_remove')" }, "Jeter" ), actions );
         // « Donner à… » : le bouton n'existe que quand Firestore est
         // configuré (le transfert écrit directement dans la feuille du
         // destinataire) et qu'aucune identification n'est en cours sur

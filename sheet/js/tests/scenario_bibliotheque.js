@@ -10,7 +10,7 @@
  * retire SON tag seul. Le commit se fait par ENTREE ou par le BOUTON « + »
  * (les claviers virtuels des mobiles/tablettes n'emettent pas toujours
  * l'Entree — retour utilisateur).
- * 1. Clic onglet Bibliothèque : 3 sujets rendus, Dons actif par defaut,
+ * 1. Clic onglet Bibliothèque : sujets rendus, Équipement actif par defaut,
  *    une zone de filtre + son bouton « + », cartes SANS case a cocher ni
  *    « ? » ni bouton d'ajout (consultation pure, la possession d'un don
  *    reste a trancher), aucune rangee de filtres poses.
@@ -323,7 +323,7 @@ function TEST_libraryFirstUnownedAddButton ( owned_check ) {
     return null;
 }
 
-TEST.RUNNER.register( "[BIBLIOTHÈQUE] onglet = Bibliothèque, sujets = Dons, Sorts, Équipement, Archétypes, Historiques", function () {
+TEST.RUNNER.register( "[BIBLIOTHÈQUE] onglet = Bibliothèque, sujets = Équipement, Sorts, Dons, Archétypes, Historiques", function () {
     return TEST.clickTab( ".character-sheet-windows", CHARACTER.LibraryWindow.NAME ).then( function () {
         let _character                      = CONTROLLER.Character.current_character;
         TEST.ASSERT.equal( _character.windows.getActiveWindow().getName(), CHARACTER.LibraryWindow.NAME, "Fenetre active apres le clic" );
@@ -342,25 +342,46 @@ TEST.RUNNER.register( "[BIBLIOTHÈQUE] onglet = Bibliothèque, sujets = Dons, So
         for ( let i = 0, _size_i = LIBRARY.SUBJECTS.length; i < _size_i; i++ ) {
             TEST.ASSERT.equal( _subject_chips[ i ].textContent, LIBRARY.SUBJECTS[ i ][ "label" ], "Le sujet en position " + ( i + 1 ) + " devrait porter son libelle" );
         }
+        // Sujet par defaut = Équipement (décision utilisateur) : puce active,
+        // chips de type = Tous + les kinds du classifieur, rangées Prix et
+        // Tri, pas de case « Mes dons » (elle ne vit que sur le sujet Dons)
         let _active_subject                 = _window_dom.querySelector( ".library-subject-btn.active" );
-        TEST.ASSERT.notNull( _active_subject, "Le sujet Dons devrait etre actif par defaut" );
+        TEST.ASSERT.notNull( _active_subject, "Le sujet Équipement devrait etre actif par defaut" );
         if ( _active_subject ) {
-            TEST.ASSERT.equal( _active_subject.textContent, "Dons", "Le sujet actif par defaut devrait etre Dons, obtenu : " + _active_subject.textContent );
+            TEST.ASSERT.equal( _active_subject.textContent, "Équipement", "Le sujet actif par defaut devrait etre Équipement, obtenu : " + _active_subject.textContent );
         }
-        let _filter_chips                   = _window_dom.querySelectorAll( ".library-filter-btn" );
-        TEST.ASSERT.equal( _filter_chips.length, LIBRARY.FEAT_TYPES.length, "Le sujet Dons devrait porter ses " + LIBRARY.FEAT_TYPES.length + " chips de type, obtenu : " + _filter_chips.length );
+        let _type_chips                     = _window_dom.querySelectorAll( ".library-subject-types .library-filter-btn" );
+        TEST.ASSERT.equal( _type_chips.length, 1 + STUFF.KINDS.length, "Le sujet Équipement devrait porter Tous + ses " + STUFF.KINDS.length + " chips de type, obtenu : " + _type_chips.length );
+        TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-stuff-filters .library-filter-row" ).length, 2, "Le sujet Équipement devrait porter les rangées Prix et Tri, obtenu : " + _window_dom.querySelectorAll( ".library-stuff-filters .library-filter-row" ).length );
+        TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-owned-checkbox" ).length, 0, "La case « Mes dons » ne devrait pas exister sur le sujet Équipement" );
         // Une seule zone de filtre, son bouton « + » pose le filtre (le
         // clavier virtuel des tablettes n'emt pas l'Entree)
         let _search_input                   = _window_dom.querySelector( ".library-search" );
         TEST.ASSERT.notNull( _search_input, "La zone de filtre devrait etre rendue" );
         if ( _search_input ) {
-            TEST.ASSERT.equal( _search_input.getAttribute( "placeholder" ), LIBRARY.SUBJECTS[ 0 ][ "placeholder" ], "La zone devrait porter le placeholder du sujet Dons, obtenu : " + _search_input.getAttribute( "placeholder" ) );
+            let _stuffs_subject              = LIBRARY.SUBJECTS.filter( function ( subject ) { return subject[ "key" ] === "stuffs"; } )[ 0 ];
+            TEST.ASSERT.equal( _search_input.getAttribute( "placeholder" ), _stuffs_subject[ "placeholder" ], "La zone devrait porter le placeholder du sujet Équipement, obtenu : " + _search_input.getAttribute( "placeholder" ) );
         }
         let _commit_button                  = _window_dom.querySelector( ".library-search-commit" );
         TEST.ASSERT.notNull( _commit_button, "Le bouton « + » de commit devrait etre rendu (clavier virtuel sans Entree)" );
         TEST.ASSERT.equal( _window_dom.querySelectorAll( ".library-search" ).length, 1, "Une seule zone de filtre devrait exister (nom, trait et contenu fusionnes), obtenu : " + _window_dom.querySelectorAll( ".library-search" ).length );
         TEST.ASSERT.notNull( _window_dom.querySelector( ".library-list" ), "La zone de liste devrait etre rendue" );
-        TEST.ASSERT.ok( TEST_libraryCards().length > 0, "Des cartes de dons devraient etre rendues" );
+        TEST.ASSERT.ok( TEST_libraryCards().length > 0, "Des cartes d'objets devraient etre rendues" );
+        // Bascule sur le sujet Dons : les asserts de dons qui suivent (et le
+        // groupe suivant) partent de ce sujet actif
+        let _dons_chip                      = TEST_librarySubjectChip( "Dons" );
+        TEST.ASSERT.notNull( _dons_chip, "La puce sujet Dons devrait etre rendue" );
+        if ( _dons_chip ) {
+            _dons_chip.click();
+        }
+        _window_dom                         = TEST_libraryWindowDom();
+        let _filter_chips                   = _window_dom.querySelectorAll( ".library-subject-types .library-filter-btn" );
+        TEST.ASSERT.equal( _filter_chips.length, LIBRARY.FEAT_TYPES.length, "Le sujet Dons devrait porter ses " + LIBRARY.FEAT_TYPES.length + " chips de type, obtenu : " + _filter_chips.length );
+        let _search_input_dons              = _window_dom.querySelector( ".library-search" );
+        if ( _search_input_dons ) {
+            let _feats_subject               = LIBRARY.SUBJECTS.filter( function ( subject ) { return subject[ "key" ] === "feats"; } )[ 0 ];
+            TEST.ASSERT.equal( _search_input_dons.getAttribute( "placeholder" ), _feats_subject[ "placeholder" ], "La zone devrait porter le placeholder du sujet Dons, obtenu : " + _search_input_dons.getAttribute( "placeholder" ) );
+        }
         // La Bibliothèque montre TOUS les dons, SANS filtrage par le
         // personnage (décision utilisateur) : généraux + classe +
         // ascendance + compétence + dons d'archétype de tous les archétypes

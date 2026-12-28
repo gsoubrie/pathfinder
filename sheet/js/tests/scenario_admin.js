@@ -650,19 +650,26 @@ TEST.RUNNER.register( "[ADMIN] loot : liste filtrable/triable + formulaire en po
         ADMIN.Main.loadLootTemplates();
         return TEST.wait( 200 );
     } ).then( function () {
-        // la popup est fermée au départ, la liste affiche les 2 templates triés A→Z
+        // la popup est fermée au départ, la liste affiche les 2 templates dans
+        // l'ordre du tableau (ordre manuel par défaut, réordonnable par flèches)
         let _popup = document.getElementById( "loot-tpl-popup" );
         TEST.ASSERT.equal( _popup.style.display, "none", "La popup du formulaire est fermée au départ" );
         let _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
         TEST.ASSERT.equal( _rows.length, 2, "2 templates listés, obtenu : " + _rows.length );
-        TEST.ASSERT.ok( _rows[ 0 ].querySelector( "b" ).textContent === "Ange" && _rows[ 1 ].querySelector( "b" ).textContent === "Zombie", "Tri A→Z par défaut, obtenu : " + _rows[ 0 ].querySelector( "b" ).textContent + " / " + _rows[ 1 ].querySelector( "b" ).textContent );
-        // tri Z→A
+        TEST.ASSERT.ok( _rows[ 0 ].querySelector( "b" ).textContent === "Zombie" && _rows[ 1 ].querySelector( "b" ).textContent === "Ange", "Ordre manuel par défaut (ordre du tableau), obtenu : " + _rows[ 0 ].querySelector( "b" ).textContent + " / " + _rows[ 1 ].querySelector( "b" ).textContent );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-sort" ).value, "manual", "Le select de tri est sur « Ordre manuel » par défaut, obtenu : " + document.getElementById( "loot-tpl-sort" ).value );
+        // tri Z→A puis A→Z : les flèches se grisent hors ordre manuel
         let _sort = document.getElementById( "loot-tpl-sort" );
         _sort.value = "name-desc";
         _sort.dispatchEvent( new Event( "change", { "bubbles": true } ) );
         _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
         TEST.ASSERT.equal( _rows[ 0 ].querySelector( "b" ).textContent, "Zombie", "Tri Z→A, obtenu : " + _rows[ 0 ].querySelector( "b" ).textContent );
+        TEST.ASSERT.ok( _rows[ 0 ].querySelectorAll( ".loot-tpl-move" )[ 0 ].disabled, "Flèches grisées en tri par nom" );
         _sort.value = "name-asc";
+        _sort.dispatchEvent( new Event( "change", { "bubbles": true } ) );
+        _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelector( "b" ).textContent, "Ange", "Tri A→Z, obtenu : " + _rows[ 0 ].querySelector( "b" ).textContent );
+        _sort.value = "manual";
         _sort.dispatchEvent( new Event( "change", { "bubbles": true } ) );
         // filtre texte (matche aussi la note)
         TEST_setInputValue( document.getElementById( "loot-tpl-filter" ), "coffre" );
@@ -715,6 +722,111 @@ TEST.RUNNER.register( "[ADMIN] loot : liste filtrable/triable + formulaire en po
         TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-list .loot-tpl-row .loot-tpl-clone" ).length, 3, "Chaque ligne a son bouton Cloner" );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); LOOTPICKER.resetState(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : réordonner un template par les flèches ↑/↓, définition sur sa propre ligne", function () {
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Alpha", "lines": [ { "text": "Dague" } ], "coins": { "po": 3 }, "note": "note alpha" },
+            { "name": "Beta", "lines": [ { "text": "Épée longue" } ], "coins": {}, "note": "" },
+            { "name": "Alphard", "lines": [ { "text": "2d6 potions" } ], "coins": {}, "note": "" }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _names = function () {
+        let _out = [];
+        document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" ).forEach( function ( row ) {
+            _out.push( row.querySelector( ".loot-tpl-head b" ).textContent );
+        } );
+        return _out;
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // structure : titre + boutons sur la 1re ligne, définition sur la 2e
+        let _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
+        TEST.ASSERT.equal( _rows.length, 3, "3 templates listés, obtenu : " + _rows.length );
+        let _head = _rows[ 0 ].querySelector( ".loot-tpl-head" );
+        TEST.ASSERT.notNull( _head, "La ligne de titre + boutons existe" );
+        TEST.ASSERT.notNull( _head.querySelector( "b" ), "Le titre vit dans la ligne de tête" );
+        TEST.ASSERT.equal( _head.querySelectorAll( ".loot-tpl-move" ).length, 2, "Deux flèches dans la ligne de tête, obtenu : " + _head.querySelectorAll( ".loot-tpl-move" ).length );
+        let _preview = _rows[ 0 ].querySelector( ".loot-tpl-preview" );
+        TEST.ASSERT.notNull( _preview, "La définition est rendue" );
+        TEST.ASSERT.ok( _preview.compareDocumentPosition( _head ) & Node.DOCUMENT_POSITION_PRECEDING, "La définition est APRES la ligne de tête (ligne supplémentaire)" );
+        TEST.ASSERT.ok( _preview.textContent.indexOf( "note alpha" ) !== -1, "La définition porte la note, obtenu : " + _preview.textContent );
+        // bornes : ↑ grisée en tête, ↓ grisée en queue
+        TEST.ASSERT.ok( _rows[ 0 ].querySelectorAll( ".loot-tpl-move" )[ 0 ].disabled, "↑ grisée sur le premier template" );
+        TEST.ASSERT.ok( !_rows[ 0 ].querySelectorAll( ".loot-tpl-move" )[ 1 ].disabled, "↓ active sur le premier template" );
+        TEST.ASSERT.ok( _rows[ 2 ].querySelectorAll( ".loot-tpl-move" )[ 1 ].disabled, "↓ grisée sur le dernier template" );
+        // descendre Alpha d'un cran : Beta, Alpha, Alphard — persisté
+        _rows[ 0 ].querySelectorAll( ".loot-tpl-move" )[ 1 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 0 ].name, "Beta", "Base réordonnée : Beta en tête, obtenu : " + _items[ 0 ].name );
+        TEST.ASSERT.equal( _items[ 1 ].name, "Alpha", "Alpha descendu d'un cran, obtenu : " + _items[ 1 ].name );
+        TEST.ASSERT.deepEqual( _names(), [ "Beta", "Alpha", "Alphard" ], "Liste réordonnée à l'écran, obtenu : " + _names() );
+        // monter Alphard d'un cran : Beta, Alphard, Alpha
+        let _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
+        _rows[ 2 ].querySelectorAll( ".loot-tpl-move" )[ 0 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _names(), [ "Beta", "Alphard", "Alpha" ], "Alphard monté d'un cran, obtenu : " + _names() );
+        // filtre « alph » = Alpha et Alphard (Beta caché) : les flèches
+        // échangent les VOISINS AFFICHÉS, le template caché ne bouge pas
+        TEST_setInputValue( document.getElementById( "loot-tpl-filter" ), "alph" );
+        return TEST.wait( 50 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _names(), [ "Alphard", "Alpha" ], "Filtre « alph » = 2 templates affichés, obtenu : " + _names() );
+        let _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
+        TEST.ASSERT.ok( _rows[ 0 ].querySelectorAll( ".loot-tpl-move" )[ 0 ].disabled, "↑ grisée sur le 1er template AFFICHE (pas de voisin affiché au-dessus)" );
+        TEST.ASSERT.ok( !_rows[ 0 ].querySelectorAll( ".loot-tpl-move" )[ 1 ].disabled, "↓ active sur le 1er template AFFICHE (voisin affiché en dessous)" );
+        TEST.ASSERT.ok( !_rows[ 1 ].querySelectorAll( ".loot-tpl-move" )[ 0 ].disabled, "↑ active sur le 2e template AFFICHE" );
+        _rows[ 0 ].querySelectorAll( ".loot-tpl-move" )[ 1 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 0 ].name, "Beta", "Le template caché Beta n'a pas bougé, obtenu : " + _items[ 0 ].name );
+        TEST.ASSERT.equal( _items[ 1 ].name, "Alpha", "Échange des voisins affichés : Alpha remonte, obtenu : " + _items[ 1 ].name );
+        TEST.ASSERT.equal( _items[ 2 ].name, "Alphard", "Alphard descend, obtenu : " + _items[ 2 ].name );
+        TEST.ASSERT.deepEqual( _names(), [ "Alpha", "Alphard" ], "Liste filtrée réordonnée, obtenu : " + _names() );
+        // édition en cours : elle suit le déplacement du template édité
+        TEST_setInputValue( document.getElementById( "loot-tpl-filter" ), "" );
+        return TEST.wait( 50 );
+    } ).then( function () {
+        let _rows = document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" );
+        _rows[ 0 ].querySelector( ".loot-tpl-edit" ).click();
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-name" ).value, "Beta", "Édition de Beta ouverte, obtenu : " + document.getElementById( "loot-tpl-name" ).value );
+        _rows[ 0 ].querySelectorAll( ".loot-tpl-move" )[ 1 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _names(), [ "Alpha", "Beta", "Alphard" ], "Beta descendu d'un cran, obtenu : " + _names() );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-popup" ).style.display, "flex", "La popup d'édition reste ouverte après le déplacement" );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-name" ).value, "Beta", "Le formulaire édite toujours Beta après son déplacement, obtenu : " + document.getElementById( "loot-tpl-name" ).value );
+        TEST_setInputValue( document.getElementById( "loot-tpl-name" ), "Beta bis" );
+        ADMIN.Main.saveLootTemplate( true );
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 1 ].name, "Beta bis", "L'enregistrement modifie Beta à sa NOUVELLE position, obtenu : " + _items[ 1 ].name );
+        TEST.ASSERT.equal( _items[ 0 ].name, "Alpha", "Alpha intact en tête, obtenu : " + _items[ 0 ].name );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-popup" ).style.display, "none", "La popup se ferme après l'enregistrement" );
+    } );
+    return TEST.withCleanup( _promise, function () {
+        _restore();
+        LOOTPICKER.resetState();
+        // l'état de vue (filtre, popup) ne doit pas fuiter vers les groupes
+        // suivants, même si une assertion a interrompu la chaîne
+        let _filter = document.getElementById( "loot-tpl-filter" );
+        if ( _filter ) {
+            _filter.value = "";
+            ADMIN.Main.onLootTplFilter( _filter );
+        }
+        ADMIN.Main.cancelLootTemplateEdit();
+    } );
 } );
 
 TEST.RUNNER.register( "[ADMIN] loot : picker qui conserve ses filtres à la réouverture", function () {
@@ -2032,6 +2144,159 @@ TEST.RUNNER.register( "[ADMIN] notes : dupliquer une note pré-remplit le formul
     return TEST.withCleanup( _promise, function () { _restore(); } );
 } );
 
+TEST.RUNNER.register( "[ADMIN] notes : réordonner une note par les flèches ↑/↓ (échange persisté, cases cochées et édition suivies)", function () {
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "Texte A." },
+            { "name": "Note B", "category": "Lieux", "title": "Rencontre 2", "text": "Texte B." },
+            { "name": "Note C", "category": "Info", "title": "Rencontre 3", "text": "Texte C." }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _titles = function () {
+        let _out = [];
+        document.querySelectorAll( "#preps-list .prep-row" ).forEach( function ( row ) {
+            _out.push( row.querySelector( ".prep-title" ).textContent );
+        } );
+        return _out;
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadPreparations();
+        return TEST.wait( 250 );
+    } ).then( function () {
+        // deux flèches par ligne, grisées aux bornes
+        let _rows = document.querySelectorAll( "#preps-list .prep-row" );
+        TEST.ASSERT.equal( _rows.length, 3, "3 lignes de notes, obtenu : " + _rows.length );
+        // structure : case/nom/catégorie/titre/boutons sur la 1re ligne,
+        // description sur SA propre ligne en dessous (décision utilisateur)
+        let _head = _rows[ 0 ].querySelector( ".prep-head" );
+        TEST.ASSERT.notNull( _head, "La ligne de tête (case, nom, catégorie, titre, boutons) existe" );
+        TEST.ASSERT.notNull( _head.querySelector( ".prep-title" ), "Le titre vit dans la ligne de tête" );
+        TEST.ASSERT.notNull( _head.querySelector( ".prep-check" ), "La case à cocher vit dans la ligne de tête" );
+        let _preview = _rows[ 0 ].querySelector( ".prep-preview" );
+        TEST.ASSERT.notNull( _preview, "La description est rendue" );
+        TEST.ASSERT.ok( _preview.compareDocumentPosition( _head ) & Node.DOCUMENT_POSITION_PRECEDING, "La description est APRES la ligne de tête (ligne supplémentaire)" );
+        TEST.ASSERT.equal( _preview.textContent, "Texte A.", "La description porte le texte de la note, obtenu : " + _preview.textContent );
+        TEST.ASSERT.equal( _rows[ 0 ].querySelectorAll( ".prep-move" ).length, 2, "Deux flèches sur la première ligne, obtenu : " + _rows[ 0 ].querySelectorAll( ".prep-move" ).length );
+        TEST.ASSERT.ok( _rows[ 0 ].querySelectorAll( ".prep-move" )[ 0 ].disabled, "Flèche ↑ grisée sur la première ligne" );
+        TEST.ASSERT.ok( !_rows[ 0 ].querySelectorAll( ".prep-move" )[ 1 ].disabled, "Flèche ↓ active sur la première ligne" );
+        TEST.ASSERT.ok( _rows[ 2 ].querySelectorAll( ".prep-move" )[ 1 ].disabled, "Flèche ↓ grisée sur la dernière ligne" );
+        // la note B est cochée, elle doit suivre son déplacement ;
+        // descendre A d'un cran = B, A, C, écrit immédiatement
+        _rows[ 1 ].querySelector( ".prep-check" ).click();
+        _rows[ 0 ].querySelectorAll( ".prep-move" )[ 1 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 0 ].title, "Rencontre 2", "Base réordonnée : B en tête, obtenu : " + _items[ 0 ].title );
+        TEST.ASSERT.equal( _items[ 1 ].title, "Rencontre 1", "A descendu d'un cran, obtenu : " + _items[ 1 ].title );
+        TEST.ASSERT.deepEqual( _titles(), [ "Rencontre 2", "Rencontre 1", "Rencontre 3" ], "Liste réordonnée à l'écran, obtenu : " + _titles() );
+        let _rows = document.querySelectorAll( "#preps-list .prep-row" );
+        TEST.ASSERT.ok( _rows[ 0 ].querySelector( ".prep-check" ).checked, "La case cochée a suivi la note B en tête de liste" );
+        TEST.ASSERT.ok( !_rows[ 1 ].querySelector( ".prep-check" ).checked, "La note A n'est pas cochée" );
+        // remonter A : retour à A, B, C
+        _rows[ 1 ].querySelectorAll( ".prep-move" )[ 0 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _titles(), [ "Rencontre 1", "Rencontre 2", "Rencontre 3" ], "Retour à l'ordre initial, obtenu : " + _titles() );
+        let _rows = document.querySelectorAll( "#preps-list .prep-row" );
+        TEST.ASSERT.ok( _rows[ 1 ].querySelector( ".prep-check" ).checked, "La case cochée est revenue avec B" );
+        // éditer C puis le monter : l'édition en cours suit le déplacement
+        _rows[ 2 ].querySelector( ".prep-edit" ).click();
+        _rows[ 2 ].querySelectorAll( ".prep-move" )[ 0 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _titles(), [ "Rencontre 1", "Rencontre 3", "Rencontre 2" ], "C est monté d'un cran, obtenu : " + _titles() );
+        TEST.ASSERT.equal( document.getElementById( "prep-title" ).value, "Rencontre 3", "Le formulaire édite toujours la note C après son déplacement, obtenu : " + document.getElementById( "prep-title" ).value );
+        TEST.ASSERT.equal( document.getElementById( "prep-save-btn" ).textContent, "Enregistrer les modifications", "Toujours en mode édition, obtenu : " + document.getElementById( "prep-save-btn" ).textContent );
+        TEST_setInputValue( document.getElementById( "prep-title" ), "Rencontre 3 bis" );
+        document.getElementById( "prep-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 1 ].title, "Rencontre 3 bis", "L'enregistrement modifie la note C à sa NOUVELLE position, obtenu : " + _items[ 1 ].title );
+        TEST.ASSERT.equal( _items[ 2 ].title, "Rencontre 2", "La note B est intacte en dernière position, obtenu : " + _items[ 2 ].title );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] notes : filtre de la liste (nom, catégorie, titre, texte) et flèches par voisins affichés", function () {
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "alpha porte nord" },
+            { "name": "Note B", "category": "Lieux", "title": "Rencontre 2", "text": "beta taverne" },
+            { "name": "Note C", "category": "Info", "title": "Code secret", "text": "alpha code" },
+            { "name": "Note D", "category": "PNJ", "title": "Rencontre 3", "text": "delta pont" }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _titles = function () {
+        let _out = [];
+        document.querySelectorAll( "#preps-list .prep-row" ).forEach( function ( row ) {
+            _out.push( row.querySelector( ".prep-title" ).textContent );
+        } );
+        return _out;
+    };
+    let _setFilter = function ( value ) {
+        let _input = document.getElementById( "prep-filter" );
+        TEST_setInputValue( _input, value );
+        _input.dispatchEvent( new Event( "input", { "bubbles": true } ) );
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadPreparations();
+        return TEST.wait( 250 );
+    } ).then( function () {
+        TEST.ASSERT.notNull( document.getElementById( "prep-filter" ), "Le champ filtre est rendu au-dessus de la liste" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#preps-list .prep-row" ).length, 4, "4 notes listées sans filtre" );
+        // filtre par TITRE, insensible à la casse
+        _setFilter( "rencontre" );
+        TEST.ASSERT.deepEqual( _titles(), [ "Rencontre 1", "Rencontre 2", "Rencontre 3" ], "Filtre « rencontre » (minuscules) = 3 notes, obtenu : " + _titles() );
+        TEST.ASSERT.equal( document.getElementById( "preps-count" ).textContent, "4", "Le compteur garde le TOTAL des notes sous filtre, obtenu : " + document.getElementById( "preps-count" ).textContent );
+        // filtre par CATÉGORIE (majuscules)
+        _setFilter( "LIEUX" );
+        TEST.ASSERT.deepEqual( _titles(), [ "Rencontre 2" ], "Filtre « LIEUX » = 1 note, obtenu : " + _titles() );
+        // filtre par TEXTE et par NOM interne
+        _setFilter( "alpha" );
+        TEST.ASSERT.deepEqual( _titles(), [ "Rencontre 1", "Code secret" ], "Filtre « alpha » (texte) = 2 notes, obtenu : " + _titles() );
+        _setFilter( "note c" );
+        TEST.ASSERT.deepEqual( _titles(), [ "Code secret" ], "Filtre « note c » (nom interne) = 1 note, obtenu : " + _titles() );
+        // filtre sans résultat : liste vide + message vide affiché
+        _setFilter( "zzz" );
+        TEST.ASSERT.equal( document.querySelectorAll( "#preps-list .prep-row" ).length, 0, "Filtre sans résultat = 0 ligne" );
+        TEST.ASSERT.ok( !document.getElementById( "preps-empty" ).hidden, "Le message « aucune note » est affiché" );
+        // le balai efface le filtre et réaffiche tout
+        document.querySelector( ".broom[data-clear='prep-filter']" ).click();
+        TEST.ASSERT.equal( document.querySelectorAll( "#preps-list .prep-row" ).length, 4, "Balai = filtre effacé, 4 notes réaffichées" );
+        // sous filtre, les flèches échangent les VOISINS AFFICHÉS : « alpha »
+        // montre A (index 0) et C (index 2), B et D restent cachés et immobiles
+        _setFilter( "alpha" );
+        let _rows = document.querySelectorAll( "#preps-list .prep-row" );
+        TEST.ASSERT.ok( _rows[ 0 ].querySelectorAll( ".prep-move" )[ 0 ].disabled, "↑ grisée sur le 1er template AFFICHE" );
+        _rows[ 0 ].querySelectorAll( ".prep-move" )[ 1 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 0 ].title, "Code secret", "Échange des voisins affichés : C remonte en index 0, obtenu : " + _items[ 0 ].title );
+        TEST.ASSERT.equal( _items[ 1 ].title, "Rencontre 2", "La note cachée B n'a pas bougé, obtenu : " + _items[ 1 ].title );
+        TEST.ASSERT.equal( _items[ 2 ].title, "Rencontre 1", "A descend en index 2, obtenu : " + _items[ 2 ].title );
+        TEST.ASSERT.equal( _items[ 3 ].title, "Rencontre 3", "La note cachée D n'a pas bougé, obtenu : " + _items[ 3 ].title );
+        TEST.ASSERT.deepEqual( _titles(), [ "Code secret", "Rencontre 1" ], "Liste filtrée réordonnée, obtenu : " + _titles() );
+    } );
+    return TEST.withCleanup( _promise, function () {
+        _restore();
+        // le filtre ne doit pas fuiter vers les groupes suivants
+        let _input = document.getElementById( "prep-filter" );
+        if ( _input ) {
+            _input.value = "";
+            ADMIN.Main.onPrepFilter( _input );
+        }
+    } );
+} );
+
 TEST.RUNNER.register( "[ADMIN] loot : prix « [15 po] » dans le formulaire (champ Prix, validation, import, badge)", function () {
     let _store = {
         "characters": {},
@@ -2192,4 +2457,102 @@ TEST.RUNNER.register( "[ADMIN] loot : traits dans le template (chips, config tex
         TEST.ASSERT.deepEqual( _drafts[ 1 ].entries[ 0 ].entry.traits, [ "onirique_free", "onirique" ], "Sans trait au tirage, les traits du template suffisent, obtenu : " + JSON.stringify( _drafts[ 1 ].entries[ 0 ].entry.traits ) );
     } );
     return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] loot : tirage dans un template (bouton 🎲 → sélecteur de template, validation, round-trip) + compat parchemin-aleatoire", function () {
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Table objets", "lines": [ { "text": "Dague" }, { "text": "Targe" } ], "coins": {} }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _select_options = function () {
+        let _out = [];
+        document.querySelectorAll( "#loot-tpl-lines .loot-tpl-random-select option" ).forEach( function ( o ) {
+            _out.push( o.textContent );
+        } );
+        return _out;
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadLootTemplates();
+        ADMIN.Main.cancelLootTemplateEdit();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // nouvelle template : la 1re ligne porte son bouton 🎲
+        document.getElementById( "loot-tpl-new-btn" ).click();
+        let _row = document.querySelector( "#loot-tpl-lines .loot-form-line" );
+        let _dice = _row.querySelector( ".loot-scroll-dice" );
+        TEST.ASSERT.notNull( _dice, "Le bouton 🎲 est rendu sur la ligne" );
+        _dice.click();
+        // la cellule Objet devient le sélecteur de template
+        _row = document.querySelector( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-scroll-label" ), "Le libellé « 🎲 Tirage » remplace le champ objet" );
+        TEST.ASSERT.isNull( _row.querySelector( ".loot-line-item" ), "Le champ objet n'est plus rendu" );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-tpl-random-select" ), "Le sélecteur de template est rendu" );
+        TEST.ASSERT.isNull( _row.querySelector( ".loot-line-magic" ), "Pas de case Magique sur une ligne de tirage (le « ! » vient de la ligne tirée)" );
+        TEST.ASSERT.isNull( _row.querySelector( ".loot-line-price" ), "Pas de champ Prix sur une ligne de tirage (le prix vient de la ligne tirée)" );
+        TEST.ASSERT.deepEqual( _select_options(), [ "template…", "Table objets" ], "Le sélecteur liste les templates existants, obtenu : " + JSON.stringify( _select_options() ) );
+        // validation : aucun template choisi = enregistrement bloqué
+        TEST_setInputValue( document.getElementById( "loot-tpl-name" ), "Coffre tirage" );
+        ADMIN.Main.saveLootTemplate();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        TEST.ASSERT.ok( document.getElementById( "loot-tpl-feedback" ).textContent.indexOf( "choisissez un template" ) !== -1, "Sans template choisi = save bloqué avec message, obtenu : " + document.getElementById( "loot-tpl-feedback" ).textContent );
+        TEST.ASSERT.equal( _store[ "admin_loot_templates" ][ "mj-uid" ].items.length, 1, "Rien écrit en base (la table semée seule), obtenu : " + _store[ "admin_loot_templates" ][ "mj-uid" ].items.length );
+        // choix du template dans le sélecteur
+        let _sel = document.querySelector( "#loot-tpl-lines .loot-tpl-random-select" );
+        _sel.value = "Table objets";
+        _sel.dispatchEvent( new Event( "change", { "bubbles": true } ) );
+        let _row = document.querySelector( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.ok( _row.querySelector( ".loot-scroll-row" ).textContent.indexOf( "2 lignes" ) !== -1, "Le rappel cite le compte de lignes du template, obtenu : " + _row.querySelector( ".loot-scroll-row" ).textContent );
+        // la syntaxe générée porte le token
+        let _texts = TEST_lootLineTexts();
+        TEST.ASSERT.ok( _texts.indexOf( "template-aleatoire : Table objets" ) !== -1, "La syntaxe porte le token, obtenu : " + _texts );
+        ADMIN.Main.saveLootTemplate( true );
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store[ "admin_loot_templates" ][ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 2, "Template enregistré, obtenu : " + _items.length );
+        TEST.ASSERT.equal( _items[ 1 ].lines[ 0 ].text, "template-aleatoire : Table objets", "La ligne persistée porte le token, obtenu : " + _items[ 1 ].lines[ 0 ].text );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-popup" ).style.display, "none", "La popup se ferme après Enregistrer et quitter" );
+        // ré-édition : le sélecteur est restauré avec sa valeur
+        document.querySelectorAll( "#loot-tpl-list .loot-tpl-row .loot-tpl-edit" )[ 1 ].click();
+        let _row = document.querySelector( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-tpl-random-select" ), "Ré-édition : le sélecteur de template est restauré" );
+        TEST.ASSERT.equal( document.querySelector( "#loot-tpl-lines .loot-tpl-random-select" ).value, "Table objets", "Ré-édition : le template choisi est restauré, obtenu : " + document.querySelector( "#loot-tpl-lines .loot-tpl-random-select" ).value );
+        // le template en édition est exclu de son propre sélecteur
+        TEST.ASSERT.deepEqual( _select_options(), [ "template…", "Table objets" ], "Le template en édition (« Coffre tirage ») est exclu de la liste, obtenu : " + JSON.stringify( _select_options() ) );
+        ADMIN.Main.cancelLootTemplateEdit();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // import texte : le token rouvre la ligne en mode tirage
+        let _ta = document.getElementById( "loot-import-text" );
+        _ta.value = [ "nom: Import tirage", "template-aleatoire : Table objets" ].join( "\n" );
+        ADMIN.Main.importLootText();
+        let _row = document.querySelector( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-tpl-random-select" ), "Import : la ligne token rouvre le sélecteur de template" );
+        TEST.ASSERT.equal( document.querySelector( "#loot-tpl-lines .loot-tpl-random-select" ).value, "Table objets", "Import : le template cité est restauré, obtenu : " + document.querySelector( "#loot-tpl-lines .loot-tpl-random-select" ).value );
+        ADMIN.Main.cancelLootTemplateEdit();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        // compat : l'ancien token « parchemin-aleatoire » rouvre SON éditeur de liste
+        let _ta = document.getElementById( "loot-import-text" );
+        _ta.value = [ "nom: Vieux parchemins", "parchemin-aleatoire rang 2 : Sort A ; Sort B" ].join( "\n" );
+        ADMIN.Main.importLootText();
+        let _row = document.querySelector( "#loot-tpl-lines .loot-form-line" );
+        TEST.ASSERT.notNull( _row.querySelector( ".loot-scroll-row" ), "Compat : l'ancien token rouvre l'éditeur de liste de sorts" );
+        TEST.ASSERT.isNull( _row.querySelector( ".loot-tpl-random-select" ), "Compat : pas de sélecteur de template sur une ligne parchemin-aleatoire" );
+        TEST.ASSERT.equal( document.querySelector( "#loot-tpl-lines .loot-scroll-rank" ).value, "2", "Compat : le rang est restauré, obtenu : " + document.querySelector( "#loot-tpl-lines .loot-scroll-rank" ).value );
+        let _texts = TEST_lootLineTexts();
+        TEST.ASSERT.ok( _texts.indexOf( "parchemin-aleatoire rang 2 : Sort A ; Sort B" ) !== -1, "Compat : la syntaxe round-trippe, obtenu : " + _texts );
+        ADMIN.Main.cancelLootTemplateEdit();
+        return TEST.wait( 200 );
+    } );
+    return TEST.withCleanup( _promise, function () {
+        _restore();
+        LOOTPICKER.resetState();
+        ADMIN.Main.cancelLootTemplateEdit();
+    } );
 } );

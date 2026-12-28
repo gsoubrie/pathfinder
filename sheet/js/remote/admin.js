@@ -1065,7 +1065,7 @@ ADMIN.Main = (function () {
     // l'ordre si le % échoue). La syntaxe est GÉNÉRÉE (LOOT.buildLineText) et
     // affichée en lecture seule — jamais tapée à la main.
     function _newLootLine() {
-        return { "pct": 100, "qty_text": "", "item": "", "bonuses": [], "unidentified": false, "magic_touched": false, "price": "", "scroll_random": null, "alternatives": [] };
+        return { "pct": 100, "qty_text": "", "item": "", "bonuses": [], "unidentified": false, "magic_touched": false, "price": "", "scroll_random": null, "template_random": null, "alternatives": [] };
     }
     function _newLootCoin() {
         return { "key": "pa", "amount_text": "", "pct": 100 };
@@ -1399,6 +1399,52 @@ ADMIN.Main = (function () {
         _lootScrollSubrow( row, line );
     }
 
+    // Cellule Objet d'une ligne « tirage dans un template » : le sélecteur de
+    // template remplace le champ objet, le 🎲 re-cliqué repasse la ligne en
+    // objet normal. Le template cité sert de TABLE : à l'envoi, UNE de ses
+    // lignes est tirée uniformément (ses propres %/quantités sont ignorés) —
+    // nom, runes, « à identifier » et prix de la ligne tirée ; % et Nombre de
+    // cette ligne. Compat : l'ancien éditeur « parchemin aléatoire » (liste de
+    // sorts à la main) reste rendu pour les lignes existantes.
+    function _lootTemplateRandomCell( row, line ) {
+        let cell = _lootEl( "span", "loot-item-cell", row );
+        _lootEl( "span", "loot-scroll-label", cell, "🎲 Tirage" );
+        let modes = [ { "key": "", "label": "template…" } ];
+        loot_templates.forEach( function ( t, ti ) {
+            if ( ti === editing_loot ) {
+                return;   // le template en édition ne se référence pas lui-même
+            }
+            modes.push( { "key": t.name, "label": t.name } );
+        } );
+        let sel = _lootSelect( cell, "loot-tpl-random-select", modes, line.template_random, function ( v ) {
+            line.template_random = v;
+            _renderLootLines();
+        } );
+        sel.title = "Template servant de table de tirage : à l'envoi, UNE de ses lignes est tirée au hasard et devient l'objet de la ligne";
+        let back = _lootEl( "button", "btn btn-ghost loot-scroll-dice", cell, "🎲" );
+        back.title = "Revenir à un objet normal";
+        back.onclick = function () {
+            line.template_random = null;
+            _renderLootLines();
+        };
+        if ( line.template_random ) {
+            let hint = _lootEl( "div", "loot-subrow loot-scroll-row", row );
+            let tpl  = null;
+            loot_templates.forEach( function ( t ) {
+                if ( t.name === line.template_random ) {
+                    tpl = t;
+                }
+            } );
+            if ( tpl ) {
+                let count = LOOT.resolveTemplate( tpl, loot_templates ).lines.length;
+                _lootEl( "span", "loot-subrow-label", hint, count + " ligne" + ( count > 1 ? "s" : "" ) + " dans ce template (héritages compris) — nom, runes, « à identifier » et prix de la ligne tirée ; % et Nombre de cette ligne" );
+            }
+            else {
+                _lootEl( "span", "loot-subrow-label", hint, "template introuvable — cette ligne ne donnera rien à l'envoi" );
+            }
+        }
+    }
+
     // Sous-ligne de la ligne « parchemin aléatoire » : rang (informatif +
     // pré-remplissage), chips des sorts de la liste (retirables), champ +
     // datalist des sorts du dataset pour ajouter à l'unité
@@ -1487,6 +1533,7 @@ ADMIN.Main = (function () {
             "qty_text": line.qty_text || "",
             "price": LOOT.parsePriceText( line.price ) || "",
             "scroll_random": line.scroll_random || null,
+            "template_random": line.template_random === undefined ? null : line.template_random,
             "fallback": alts.length ? alts[ 0 ].item : "__none",
             "fallback_bonus": alts.length ? ( alts[ 0 ].bonuses[ 0 ] || "" ) : "",
             "alternatives": alts
@@ -1506,18 +1553,24 @@ ADMIN.Main = (function () {
             // quand le seuil 100 est franchi (la section OU apparaît/disparaît),
             // avec restauration du focus sur le champ % de la même ligne
             // cellule Objet : éditeur de liste de sorts si la ligne est un
-            // « parchemin aléatoire », sinon le champ objet + son bouton 🎲
+            // « parchemin aléatoire » (compat ancien token), sélecteur de
+            // template si c'est un « tirage dans un template », sinon le
+            // champ objet + son bouton 🎲
+            let is_draw_line = !line.scroll_random && line.template_random !== null && line.template_random !== undefined;
             if ( line.scroll_random ) {
                 _lootScrollCell( row, line );
+            }
+            else if ( is_draw_line ) {
+                _lootTemplateRandomCell( row, line );
             }
             else {
                 let item_input = _lootItemInput( row, line, "Objet…", true );
                 item_input.title = "Nom de l'objet (suggestions : base commune + trésors), saisie libre possible";
                 let dice = _lootEl( "button", "btn btn-ghost loot-scroll-dice", item_input.parentNode, "🎲" );
-                dice.title = "Transformer la ligne en parchemin aléatoire : à l'envoi, un sort est tiré au hasard dans une liste que vous composez";
+                dice.title = "Transformer la ligne en tirage dans un template : à l'envoi, UNE ligne du template choisi est tirée au hasard et devient l'objet";
                 dice.onclick = function () {
-                    line.scroll_random = { "rank": null, "spells": [] };
-                    line.item          = "";
+                    line.template_random = "";
+                    line.item            = "";
                     _renderLootLines();
                 };
             }
@@ -1541,14 +1594,18 @@ ADMIN.Main = (function () {
                 }
             } );
             _lootQtyInput( row, line );
-            _lootMagicCheck( row, line );
-            _lootPriceInput( row, line );
+            // sur une ligne « tirage dans un template », le « ! » et le prix
+            // viennent de la ligne tirée : pas de case Magique ni de champ Prix
+            if ( !is_draw_line ) {
+                _lootMagicCheck( row, line );
+                _lootPriceInput( row, line );
+            }
             _lootRemoveBtn( row, "Retirer la ligne", function () {
                 loot_form.lines.splice( i, 1 );
                 _renderLootLines();
             } );
             // runes de l'objet magique (sous la ligne, plusieurs possibles)
-            if ( line.unidentified ) {
+            if ( line.unidentified && !is_draw_line ) {
                 _lootBonusSubrow( row, line );
             }
             // replis « OU » (sous la ligne, seulement si % < 100, plusieurs possibles)
@@ -1658,6 +1715,11 @@ ADMIN.Main = (function () {
         "    « ; ») et la ligne devient « Parchemin de <sort> ». À utiliser quand la",
         "    description mentions un parchemin de sort sans préciser lequel.",
         "    Ex. « parchemin-aleatoire rang 1 : Boule de feu ; Détecter la magie ».",
+        "  - Tirage dans un template : « template-aleatoire : Nom du template » —",
+        "    à l'envoi, UNE ligne du template cité est tirée au hasard et devient",
+        "    l'objet de la ligne (le template cité sert de table composée à",
+        "    l'avance ; ses propres % et quantités sont ignorés, le % et la",
+        "    quantité de la ligne appelante s'appliquent).",
         "  - INTERDIT : le caractère « / » dans un nom d'objet.",
         "",
         "LIGNES DE MONNAIE",
@@ -1867,6 +1929,18 @@ ADMIN.Main = (function () {
             _lootFeedback( "Parchemin aléatoire : la liste de sorts est vide — ajoutez au moins un sort (ou retirez le 🎲 de la ligne)", "error" );
             return null;
         }
+        // une ligne « tirage dans un template » sans template choisi partirait
+        // avec un token vide au tirage (rien ne sortirait) : bloquée aussi
+        let empty_draw = false;
+        loot_form.lines.forEach( function ( l ) {
+            if ( l.template_random !== null && l.template_random !== undefined && !l.template_random ) {
+                empty_draw = true;
+            }
+        } );
+        if ( empty_draw ) {
+            _lootFeedback( "Tirage dans un template : choisissez un template pour la ligne 🎲 (ou re-cliquez le 🎲 pour revenir à un objet normal)", "error" );
+            return null;
+        }
         let lines = [];
         loot_form.lines.forEach( function ( l ) {
             let t = _lineText( l );
@@ -2000,7 +2074,7 @@ ADMIN.Main = (function () {
             loot_form.coins.push( { "key": cl.key, "amount_text": cl.amount_text || "", "pct": cl.pct } );
             return "coin";
         }
-        if ( !parsed.line || ( !parsed.line.item && !parsed.line.scroll_random ) ) {
+        if ( !parsed.line || ( !parsed.line.item && !parsed.line.scroll_random && parsed.line.template_random === null ) ) {
             return null;
         }
         let pl = parsed.line;
@@ -2010,6 +2084,7 @@ ADMIN.Main = (function () {
         row.item     = pl.item;
         row.price    = pl.price || "";
         row.scroll_random = pl.scroll_random ? { "rank": pl.scroll_random.rank, "spells": ( pl.scroll_random.spells || [] ).slice() } : null;
+        row.template_random = pl.template_random;
         row.bonuses  = pl.bonuses && pl.bonuses.length ? pl.bonuses : ( pl.bonus ? [ pl.bonus ] : [] );
         row.unidentified = !!pl.unidentified;
         row.alternatives = ( pl.alternatives || [] ).map( function ( a ) {
@@ -2906,7 +2981,7 @@ ADMIN.Main = (function () {
         // Le tirage est fait ICI, à la génération : chaque tirage est figé (buildLootEntry)
         let entries = [];
         for ( let u = 0; u < n; u++ ) {
-            let result = LOOT.rollTemplate( resolved );
+            let result = LOOT.rollTemplate( resolved, loot_templates );
             result.name = name;
             entries.push( { "entry": LOOT.buildLootEntry( result, comment, traits ), "sent_to": [], "sent_at": null } );
         }
