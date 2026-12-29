@@ -9,14 +9,27 @@
  *     groupe ni autre owner), colonne « Auteur » toujours visible, ajout /
  *     édition (dernier gagne) / suppression passent par le remote.
  *  3. Personnage hors de tout groupe : liste vide + état vide.
+ *  4. Non connecté : l'ouverture de l'onglet explique pourquoi il est vide,
+ *     Valider ouvre l'overlay de connexion et la note est créée après login.
+ *  5. Non connecté, connexion abandonnée : message affiché, aucune écriture.
+ *  6. Connecté mais hors de tout groupe : refus explicite AVANT l'écriture
+ *     (plus de note créée puis invisible).
+ *  7. Écriture refusée par Firestore : le code d'erreur (permission-denied =
+ *     règles de la console à mettre à jour) est cité dans le message.
  */
 
 function TEST_stubSharedRemote( options ) {
     let _user  = { "uid": "uid-joueur", "email": "joueur@test.local" };
-    let _calls = { "add": [], "save": [], "remove": [] };
+    // Session simulée : options.user === null = non connecté ; options.login_user
+    // = true simule une connexion réussie via l'overlay (askLogin)
+    let _session_user = options.user === null ? null : _user;
+    // Mini-Firestore en mémoire : les écritures modifient la liste relue
+    let _notes = ( options.notes || [] ).slice();
+    let _calls = { "add": [], "save": [], "remove": [], "ask_login": [] };
     let _orig  = {
         "isConfigured"    : REMOTE.Save.isConfigured,
         "whenAuth"        : REMOTE.Save.whenAuth,
+        "askLogin"        : REMOTE.Save.askLogin,
         "fetchDoc"        : REMOTE.Save.fetchDoc,
         "fetchAdminGroups": REMOTE.Save.fetchAdminGroups,
         "listSharedNotes" : REMOTE.Save.listSharedNotes,
@@ -25,18 +38,53 @@ function TEST_stubSharedRemote( options ) {
         "removeSharedNote": REMOTE.Save.removeSharedNote
     };
     REMOTE.Save.isConfigured     = function () { return options.configured !== false; };
-    REMOTE.Save.whenAuth         = function () { return Promise.resolve( _user ); };
+    REMOTE.Save.whenAuth         = function () { return Promise.resolve( _session_user ); };
+    REMOTE.Save.askLogin         = function ( on_done ) {
+        _calls.ask_login.push( true );
+        if ( options.login_user ) {
+            _session_user = _user;
+        }
+        if ( on_done ) {
+            on_done( _session_user );
+        }
+    };
     REMOTE.Save.fetchDoc         = function ( uuid ) { return Promise.resolve( options.docs[ uuid ] || null ); };
     REMOTE.Save.fetchAdminGroups = function () { return Promise.resolve( options.groups || [] ); };
-    REMOTE.Save.listSharedNotes  = function () { return Promise.resolve( ( options.notes || [] ).slice() ); };
-    REMOTE.Save.addSharedNote    = function ( data ) { _calls.add.push( data ); return Promise.resolve( { "ok": true, "id": "new-note-id" } ); };
-    REMOTE.Save.saveSharedNote   = function ( id, data ) { _calls.save.push( { "id": id, "data": data } ); return Promise.resolve( { "ok": true } ); };
-    REMOTE.Save.removeSharedNote = function ( id ) { _calls.remove.push( id ); return Promise.resolve( { "ok": true } ); };
+    REMOTE.Save.listSharedNotes  = function () { return Promise.resolve( _notes.slice() ); };
+    REMOTE.Save.addSharedNote    = function ( data ) {
+        _calls.add.push( data );
+        if ( options.add_error ) {
+            return Promise.resolve( { "ok": false, "error": options.add_error } );
+        }
+        _notes.push( { "id": "new-note-id", "owner": data.owner, "groups": data.groups, "category": data.category, "title": data.title, "text": data.text, "author": _user.email, "updatedAt": null } );
+        return Promise.resolve( { "ok": true, "id": "new-note-id" } );
+    };
+    REMOTE.Save.saveSharedNote   = function ( id, data ) {
+        _calls.save.push( { "id": id, "data": data } );
+        for ( let i = 0, _size_i = _notes.length; i < _size_i; i++ ) {
+            if ( _notes[ i ].id === id ) {
+                _notes[ i ].category = data.category;
+                _notes[ i ].title    = data.title;
+                _notes[ i ].text     = data.text;
+            }
+        }
+        return Promise.resolve( { "ok": true } );
+    };
+    REMOTE.Save.removeSharedNote = function ( id ) {
+        _calls.remove.push( id );
+        for ( let i = _notes.length - 1; i >= 0; i-- ) {
+            if ( _notes[ i ].id === id ) {
+                _notes.splice( i, 1 );
+            }
+        }
+        return Promise.resolve( { "ok": true } );
+    };
     return {
         "calls"  : _calls,
         "restore": function () {
             REMOTE.Save.isConfigured     = _orig.isConfigured;
             REMOTE.Save.whenAuth         = _orig.whenAuth;
+            REMOTE.Save.askLogin         = _orig.askLogin;
             REMOTE.Save.fetchDoc         = _orig.fetchDoc;
             REMOTE.Save.fetchAdminGroups = _orig.fetchAdminGroups;
             REMOTE.Save.listSharedNotes  = _orig.listSharedNotes;
@@ -239,6 +287,223 @@ TEST.RUNNER.register( "[COMMUNES] personnage hors de tout groupe : liste vide + 
         TEST.ASSERT.notNull( _empty, "L'état vide existe" );
         TEST.ASSERT.ok( _empty && !_empty.classList.contains( "hidden" ), "L'état vide est visible, obtenu : " + ( _empty ? _empty.textContent : "rien" ) );
         return TEST.withCleanup( TEST.wait(), function () { _stub.restore(); } );
+
+    } );
+} );
+
+function TEST_sharedFillAddRow( category, title, text ) {
+    let _row = TEST_notesPane().querySelector( ".notes-add-row" );
+    _row.querySelector( '[data-name="shared-note-category"]' ).value = category;
+    _row.querySelector( '[data-name="shared-note-title"]' ).value = title;
+    _row.querySelector( '[data-name="shared-note-text"]' ).value = text;
+    _row.querySelector( ".notes-add-button" ).click();
+}
+
+function TEST_sharedFeedback() {
+    let _feedback = TEST_notesPane().querySelector( ".notes-shared-feedback" );
+    if ( !_feedback || _feedback.classList.contains( "hidden" ) ) {
+        return "";
+    }
+    return _feedback.textContent;
+}
+
+TEST.RUNNER.register( "[COMMUNES] non connecté : onglet explicatif, Valider ouvre la connexion, note créée après login", function () {
+
+    TEST.RESET.sheet();
+    let _uuid = CONTROLLER.Character.current_character.getUUID();
+    let _docs = {};
+    _docs[ _uuid ] = { "save": { "notes": [] }, "name": "Perso", "owner": "uid-mj", "members": [] };
+    let _stub = TEST_stubSharedRemote( {
+        "user": null,
+        "login_user": true,
+        "docs": _docs,
+        "groups": [ { "name": "Vendredi", "character_ids": [ _uuid ] } ],
+        "notes": []
+    } );
+
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        let _tab = TEST_notesPane().querySelector( ".notes-subtab[data-subtab='shared']" );
+        TEST.ASSERT.notNull( _tab, "Le sous-onglet Communes est rendu (Firestore configuré)" );
+        if ( _tab ) { _tab.click(); }
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        TEST.ASSERT.equal( TEST_sharedFeedback(), NOTES.SHARED_AUTH_REQUIRED, "Sans connexion, l'onglet explique pourquoi il est vide, obtenu : [" + TEST_sharedFeedback() + "]" );
+        TEST_sharedFillAddRow( "PNJ", "Note après login", "Créée une fois connecté." );
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        TEST.ASSERT.equal( _stub.calls.ask_login.length, 1, "Valider a ouvert l'overlay de connexion, appels : " + _stub.calls.ask_login.length );
+        TEST.ASSERT.equal( _stub.calls.add.length, 1, "La note est créée après login, appels : " + _stub.calls.add.length );
+        if ( _stub.calls.add.length ) {
+            TEST.ASSERT.equal( JSON.stringify( _stub.calls.add[ 0 ].groups ), JSON.stringify( [ "Vendredi" ] ), "La note porte le groupe du personnage" );
+        }
+        TEST.ASSERT.equal( TEST_sharedFeedback(), "", "Le feedback est effacé après le succès, obtenu : [" + TEST_sharedFeedback() + "]" );
+        TEST.ASSERT.notNull( TEST_notesPane().querySelector( ".notes-entry[data-uuid='new-note-id']" ), "La note créée est rendue dans la liste après rechargement" );
+        return TEST.withCleanup( TEST.wait(), function () { _stub.restore(); TEST.RESET.sheet(); } );
+
+    } );
+} );
+
+TEST.RUNNER.register( "[COMMUNES] non connecté, connexion abandonnée : message affiché, aucune écriture, saisie conservée", function () {
+
+    TEST.RESET.sheet();
+    let _uuid = CONTROLLER.Character.current_character.getUUID();
+    let _docs = {};
+    _docs[ _uuid ] = { "save": { "notes": [] }, "name": "Perso", "owner": "uid-mj", "members": [] };
+    let _stub = TEST_stubSharedRemote( {
+        "user": null,
+        "docs": _docs,
+        "groups": [ { "name": "Vendredi", "character_ids": [ _uuid ] } ],
+        "notes": []
+    } );
+
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        let _tab = TEST_notesPane().querySelector( ".notes-subtab[data-subtab='shared']" );
+        if ( _tab ) { _tab.click(); }
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        TEST_sharedFillAddRow( "PNJ", "Note abandonnée", "Ne doit pas partir." );
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        TEST.ASSERT.equal( _stub.calls.ask_login.length, 1, "L'overlay de connexion a été ouvert, appels : " + _stub.calls.ask_login.length );
+        TEST.ASSERT.equal( _stub.calls.add.length, 0, "Aucune écriture sans connexion, appels : " + _stub.calls.add.length );
+        TEST.ASSERT.equal( TEST_sharedFeedback(), NOTES.SHARED_AUTH_REQUIRED, "Le message « connexion requise » est affiché, obtenu : [" + TEST_sharedFeedback() + "]" );
+        TEST.ASSERT.equal( TEST_notesPane().querySelector( ".notes-add-row [data-name='shared-note-title']" ).value, "Note abandonnée", "La saisie en cours est conservée (feedback posé en place)" );
+        return TEST.withCleanup( TEST.wait(), function () { _stub.restore(); TEST.RESET.sheet(); } );
+
+    } );
+} );
+
+TEST.RUNNER.register( "[COMMUNES] connecté mais hors de tout groupe : refus explicite AVANT l'écriture", function () {
+
+    TEST.RESET.sheet();
+    let _uuid = CONTROLLER.Character.current_character.getUUID();
+    let _docs = {};
+    _docs[ _uuid ] = { "save": { "notes": [] }, "name": "Perso", "owner": "uid-mj", "members": [] };
+    let _stub = TEST_stubSharedRemote( {
+        "docs": _docs,
+        "groups": [ { "name": "Enfants", "character_ids": [ "perso-9" ] } ],
+        "notes": []
+    } );
+
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        let _tab = TEST_notesPane().querySelector( ".notes-subtab[data-subtab='shared']" );
+        if ( _tab ) { _tab.click(); }
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        TEST.ASSERT.equal( TEST_sharedFeedback(), "", "Connecté, l'ouverture de l'onglet n'affiche pas de feedback, obtenu : [" + TEST_sharedFeedback() + "]" );
+        TEST_sharedFillAddRow( "Lieux", "Note orpheline", "Ne doit pas partir en base." );
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        TEST.ASSERT.equal( _stub.calls.add.length, 0, "Aucune écriture pour un personnage hors groupe, appels : " + _stub.calls.add.length );
+        TEST.ASSERT.equal( TEST_sharedFeedback(), NOTES.SHARED_NO_GROUP, "Le refus explicite est affiché, obtenu : [" + TEST_sharedFeedback() + "]" );
+        return TEST.withCleanup( TEST.wait(), function () { _stub.restore(); TEST.RESET.sheet(); } );
+
+    } );
+} );
+
+TEST.RUNNER.register( "[COMMUNES] écriture refusée par Firestore : le code d'erreur est cité dans le message", function () {
+
+    TEST.RESET.sheet();
+    let _uuid = CONTROLLER.Character.current_character.getUUID();
+    let _docs = {};
+    _docs[ _uuid ] = { "save": { "notes": [] }, "name": "Perso", "owner": "uid-mj", "members": [] };
+    let _stub = TEST_stubSharedRemote( {
+        "docs": _docs,
+        "groups": [ { "name": "Vendredi", "character_ids": [ _uuid ] } ],
+        "notes": [],
+        "add_error": "permission-denied"
+    } );
+
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        let _tab = TEST_notesPane().querySelector( ".notes-subtab[data-subtab='shared']" );
+        if ( _tab ) { _tab.click(); }
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        TEST_sharedFillAddRow( "PNJ", "Note refusée", "Règles à jour ?" );
+        return TEST.wait();
+
+    } ).then( function () {
+
+        return TEST.wait();
+
+    } ).then( function () {
+
+        TEST.ASSERT.equal( _stub.calls.add.length, 1, "L'écriture a bien été tentée, appels : " + _stub.calls.add.length );
+        let _feedback = TEST_sharedFeedback();
+        TEST.ASSERT.ok( _feedback.indexOf( NOTES.SHARED_WRITE_REFUSED ) === 0, "Le message de refus est affiché, obtenu : [" + _feedback + "]" );
+        TEST.ASSERT.ok( _feedback.indexOf( "permission-denied" ) !== -1, "Le code d'erreur Firestore est cité, obtenu : [" + _feedback + "]" );
+        TEST.ASSERT.isNull( TEST_notesPane().querySelector( ".notes-entry[data-uuid='new-note-id']" ), "Aucune note rendue après un refus" );
+        return TEST.withCleanup( TEST.wait(), function () { _stub.restore(); TEST.RESET.sheet(); } );
 
     } );
 } );

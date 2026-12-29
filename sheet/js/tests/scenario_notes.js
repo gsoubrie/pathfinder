@@ -23,6 +23,14 @@
  *     pas de document distant ; save cohérent après.
  * 10. Catégories prédéfinies : datalist PNJ/Lieux/Info sur le champ
  *     catégorie (ligne d'ajout + popup d'édition), saisie libre acceptée.
+ * 11. Réordonnancement par les flèches ↑/↓ (personnelles seulement) :
+ *     échange persisté (domaine, DOM, save), voisins AFFICHÉS sous filtre,
+ *     flèches grisées en tri Catégorie/Titre et aux bornes, save → load.
+ * 12. Filtres par colonne (saisie à la frappe) : un champ discret par
+ *     colonne (catégorie, titre, texte) rendu dans la liste juste après
+ *     l'en-tête, aligné sur la grille, ET entre colonnes, avec les tags et
+ *     la puce, focus conservé ; sans résultat l'en-tête et les filtres
+ *     restent visibles, seules les lignes sont masquées.
  */
 
 function TEST_notesPane() {
@@ -223,7 +231,8 @@ TEST.RUNNER.register( "[NOTES] recherche full-text par tags = commit Entrée et 
     TEST.ASSERT.equal( TEST_notesSearchTagValues(), "collier|fondperche", "Deux tags posés, obtenu : " + TEST_notesSearchTagValues() );
     TEST.ASSERT.equal( TEST_notesRowUUIDs(), "", "collier ET fondperche ne matchent aucune note, obtenu : " + TEST_notesRowUUIDs() );
     TEST.ASSERT.ok( !TEST_notesPane().querySelector( ".notes-no-result" ).classList.contains( "hidden" ), "L'état « aucun résultat » devrait etre visible" );
-    TEST.ASSERT.ok( TEST_notesPane().querySelector( ".notes-list" ).classList.contains( "hidden" ), "La liste devrait etre masquee sans résultat" );
+    TEST.ASSERT.ok( !TEST_notesPane().querySelector( ".notes-list" ).classList.contains( "hidden" ), "La liste reste visible sans résultat (en-tête et filtres accessibles)" );
+    TEST.ASSERT.ok( TEST_notesPane().querySelector( ".notes-list-rows" ).classList.contains( "hidden" ), "Seules les lignes sont masquées sans résultat" );
     // La croix du premier tag le retire seul
     TEST_notesPane().querySelectorAll( ".notes-search-tag-remove" )[ 0 ].click();
     TEST.ASSERT.equal( TEST_notesSearchTagValues(), "fondperche", "Il devrait rester le tag fondperche, obtenu : " + TEST_notesSearchTagValues() );
@@ -462,5 +471,169 @@ TEST.RUNNER.register( "[NOTES] catégories prédéfinies = datalist PNJ/Lieux/In
         TEST.ASSERT.equal( _saved.notes.length, 2, "Le save devrait porter les 2 notes" );
         TEST.ASSERT.equal( _saved.notes[ 0 ][ "category" ], "PNJ", "Catégorie prédéfinie sauvegardée" );
         TEST.ASSERT.equal( _saved.notes[ 1 ][ "category" ], "Quête", "Catégorie libre sauvegardée" );
+    } );
+} );
+
+function TEST_notesDomainUUIDs() {
+    let _notes = CONTROLLER.Character.current_character.getNotes().getLocalNotes();
+    let _uuids = [];
+    for ( let i = 0, _size_i = _notes.length; i < _size_i; i++ ) {
+        _uuids.push( _notes[ i ].getUUID() );
+    }
+    return _uuids.join( "|" );
+}
+
+function TEST_notesEnabledMoves() {
+    return TEST_notesPane().querySelectorAll( ".notes-entry-move:not(.disabled)" ).length;
+}
+
+TEST.RUNNER.register( "[NOTES] flèches ↑/↓ = échange persisté (DOM, domaine, save), voisins affichés sous filtre, grisées en tri et aux bornes", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_notesFillAddRow( "PNJ", "Bartolemy le borgne", "Aubergiste, il me doit 50 po." );
+        TEST_notesFillAddRow( "Lieux", "Fondperche", "Village de pêcheurs, 50 âmes." );
+        TEST_notesFillAddRow( "Quêtes", "La fiole", "Volée à l'enterrement." );
+        return TEST.wait();
+    } ).then( function () {
+        let _rows = TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" );
+        TEST.ASSERT.equal( _rows.length, 3, "Trois lignes rendues, obtenu : " + _rows.length );
+        for ( let i = 0; i < _rows.length; i++ ) {
+            TEST.ASSERT.equal( _rows[ i ].querySelectorAll( ".notes-entry-move" ).length, 2, "Deux flèches par ligne (ligne " + i + ")" );
+        }
+        // Bornes : ↑ de la première et ↓ de la dernière grisées (sans handler)
+        let _first_moves = _rows[ 0 ].querySelectorAll( ".notes-entry-move" );
+        TEST.ASSERT.ok( _first_moves[ 0 ].classList.contains( "disabled" ), "↑ de la première ligne grisée" );
+        TEST.ASSERT.isNull( _first_moves[ 0 ].getAttribute( "onclick" ), "La flèche grisée ne porte pas de handler" );
+        TEST.ASSERT.ok( !_first_moves[ 1 ].classList.contains( "disabled" ), "↓ de la première ligne active" );
+        let _last_moves = _rows[ 2 ].querySelectorAll( ".notes-entry-move" );
+        TEST.ASSERT.ok( !_last_moves[ 0 ].classList.contains( "disabled" ), "↑ de la dernière ligne active" );
+        TEST.ASSERT.ok( _last_moves[ 1 ].classList.contains( "disabled" ), "↓ de la dernière ligne grisée" );
+        TEST.ASSERT.equal( TEST_notesEnabledMoves(), 4, "4 flèches actives au total (bornes exclues), obtenu : " + TEST_notesEnabledMoves() );
+        // Clic ↓ sur la première ligne = échange avec sa voisine
+        _first_moves[ 1 ].click();
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Lieux__Fondperche|PNJ__Bartolemy le borgne|Quêtes__La fiole", "Le DOM suit l'échange, obtenu : " + TEST_notesRowUUIDs() );
+        TEST.ASSERT.equal( TEST_notesDomainUUIDs(), "Lieux__Fondperche|PNJ__Bartolemy le borgne|Quêtes__La fiole", "Le domaine suit l'échange, obtenu : " + TEST_notesDomainUUIDs() );
+        let _saved = CONTROLLER.Character.current_character.getDataToSave().notes;
+        TEST.ASSERT.equal( _saved[ 0 ][ "title" ] + "|" + _saved[ 1 ][ "title" ] + "|" + _saved[ 2 ][ "title" ], "Fondperche|Bartolemy le borgne|La fiole", "Le save suit l'ordre échangé, obtenu : " + JSON.stringify( _saved ) );
+        // Clic ↑ sur la dernière ligne = échange avec sa voisine
+        let _rows = TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" );
+        _rows[ 2 ].querySelectorAll( ".notes-entry-move" )[ 0 ].click();
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Lieux__Fondperche|Quêtes__La fiole|PNJ__Bartolemy le borgne", "Second échange dans le DOM, obtenu : " + TEST_notesRowUUIDs() );
+        TEST.ASSERT.equal( TEST_notesDomainUUIDs(), "Lieux__Fondperche|Quêtes__La fiole|PNJ__Bartolemy le borgne", "Second échange dans le domaine, obtenu : " + TEST_notesDomainUUIDs() );
+        // Tri par titre = toutes les flèches grisées
+        TEST_notesPane().querySelector( '.notes-sortable[data-sort="title"]' ).click();
+        TEST.ASSERT.equal( TEST_notesEnabledMoves(), 0, "En tri par titre, aucune flèche active, obtenu : " + TEST_notesEnabledMoves() );
+        TEST.ASSERT.equal( TEST_notesPane().querySelectorAll( ".notes-entry-move.disabled" ).length, 6, "Les 6 flèches sont grisées, obtenu : " + TEST_notesPane().querySelectorAll( ".notes-entry-move.disabled" ).length );
+        TEST_notesPane().querySelector( ".notes-reset-sort" ).click();
+        TEST.ASSERT.equal( TEST_notesEnabledMoves(), 4, "Retour à l'ordre d'ajout = 4 flèches actives, obtenu : " + TEST_notesEnabledMoves() );
+        // Filtre puce = une seule ligne visible, ses deux flèches grisées (bornes)
+        TEST_notesPane().querySelector( '.notes-category-chip[data-category="Lieux"]' ).click();
+        TEST.ASSERT.equal( TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" ).length, 1, "La puce Lieux ne laisse que sa ligne" );
+        TEST.ASSERT.equal( TEST_notesEnabledMoves(), 0, "Ligne seule = aucune flèche active, obtenu : " + TEST_notesEnabledMoves() );
+        TEST_notesPane().querySelector( '.notes-category-chip[data-category="all"]' ).click();
+        // Tag « 50 » = notes 1 et 3 du conteneur, la note 2 (entre les deux)
+        // est filtrée : le ↓ de la première AFFICHÉE échange avec la seconde
+        // AFFICHÉE, la note filtrée reste à sa place dans le conteneur
+        TEST_notesSearchCommit( "50", false );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Lieux__Fondperche|PNJ__Bartolemy le borgne", "Le tag ne laisse que les deux notes au « 50 », obtenu : " + TEST_notesRowUUIDs() );
+        let _visible_rows = TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" );
+        _visible_rows[ 0 ].querySelectorAll( ".notes-entry-move" )[ 1 ].click();
+        return TEST.wait();
+    } ).then( function () {
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "PNJ__Bartolemy le borgne|Lieux__Fondperche", "Sous filtre, les voisines AFFICHÉES échangent, obtenu : " + TEST_notesRowUUIDs() );
+        TEST.ASSERT.equal( TEST_notesDomainUUIDs(), "PNJ__Bartolemy le borgne|Quêtes__La fiole|Lieux__Fondperche", "L'échange sous filtre porte sur le conteneur (la note filtrée reste à sa place), obtenu : " + TEST_notesDomainUUIDs() );
+        TEST_notesPane().querySelector( ".notes-search-tag-remove" ).click();
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "PNJ__Bartolemy le borgne|Quêtes__La fiole|Lieux__Fondperche", "Sans le tag, l'ordre du conteneur s'affiche, obtenu : " + TEST_notesRowUUIDs() );
+        // Save → load en mémoire : l'ordre est restauré
+        let _saved     = CONTROLLER.Character.current_character.getDataToSave();
+        let _reloaded  = new CHARACTER.Current();
+        _reloaded.updateData( _saved );
+        _reloaded.doActionAfter( "event__data_loaded__done", { "param__current_character__object": _reloaded } );
+        let _uuids     = [];
+        let _notes     = _reloaded.getNotes().getLocalNotes();
+        for ( let i = 0, _size_i = _notes.length; i < _size_i; i++ ) {
+            _uuids.push( _notes[ i ].getUUID() );
+        }
+        TEST.ASSERT.equal( _uuids.join( "|" ), "PNJ__Bartolemy le borgne|Quêtes__La fiole|Lieux__Fondperche", "La relecture restaure l'ordre réordonné, obtenu : " + _uuids.join( "|" ) );
+    } );
+} );
+
+function TEST_notesColumnFilter( column_key, value ) {
+    let _input = TEST_notesPane().querySelector( ".notes-column-filter-input[data-column='" + column_key + "']" );
+    _input.focus();
+    _input.value = value;
+    _input.dispatchEvent( new Event( "input" ) );
+    return _input;
+}
+
+TEST.RUNNER.register( "[NOTES] filtres par colonne = saisie à la frappe, ET entre colonnes/tags/puce, focus conservé, filtres visibles sans résultat", function () {
+    TEST.RESET.sheet();
+    return TEST.clickTab( ".character-sheet-windows", CHARACTER.NotesWindow.NAME ).then( function () {
+        return TEST.wait();
+    } ).then( function () {
+        TEST_notesFillAddRow( "PNJ", "Bartolemy le borgne", "Aubergiste, il me doit 50 po." );
+        TEST_notesFillAddRow( "Lieux", "Fondperche", "Village de pêcheurs." );
+        TEST_notesFillAddRow( "Quêtes", "La fiole", "Volée à l'enterrement." );
+        return TEST.wait();
+    } ).then( function () {
+        let _window = TEST_notesPane().querySelector( ".notes-window" );
+        let _row    = _window.querySelector( ".notes-column-filters" );
+        TEST.ASSERT.notNull( _row, "La ligne de filtres par colonne devrait etre rendue" );
+        if ( !_row ) {
+            return;
+        }
+        TEST.ASSERT.ok( _window.querySelector( ".notes-list-head" ).nextElementSibling === _row, "Les filtres sont rendus juste après l'en-tête, dans la liste" );
+        TEST.ASSERT.ok( _row.parentNode === _window.querySelector( ".notes-list" ), "La ligne de filtres vit dans la liste" );
+        let _inputs = _row.querySelectorAll( ".notes-column-filter-input" );
+        TEST.ASSERT.equal( _inputs.length, 3, "Trois champs de filtre (catégorie, titre, texte), obtenu : " + _inputs.length );
+        TEST.ASSERT.equal( _inputs[ 0 ].getAttribute( "data-column" ) + "|" + _inputs[ 1 ].getAttribute( "data-column" ) + "|" + _inputs[ 2 ].getAttribute( "data-column" ), "category|title|text", "Les champs portent leurs colonnes, obtenu : " + _inputs[ 0 ].getAttribute( "data-column" ) );
+        TEST.ASSERT.equal( _inputs[ 0 ].getAttribute( "placeholder" ), NOTES.COLUMN_FILTER_PLACEHOLDER, "Le placeholder des champs de colonne" );
+        // Alignement sur la grille de la liste : mêmes colonnes calculées
+        let _head_columns = getComputedStyle( _window.querySelector( ".notes-list-head" ) ).gridTemplateColumns;
+        TEST.ASSERT.equal( getComputedStyle( _row ).gridTemplateColumns, _head_columns, "La ligne de filtres partage la grille de l'en-tête, obtenu : " + getComputedStyle( _row ).gridTemplateColumns + " contre " + _head_columns );
+        // Filtre catégorie à la frappe (insensible à la casse)
+        let _category_input = TEST_notesColumnFilter( "category", "lieux" );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Lieux__Fondperche", "Le filtre catégorie ne laisse que sa ligne, obtenu : " + TEST_notesRowUUIDs() );
+        TEST.ASSERT.equal( CONTROLLER.Character.current_character.getNotes().getSize(), 3, "Le domaine n'est pas touché par le filtre de vue" );
+        TEST.ASSERT.ok( document.activeElement === _category_input, "Le focus reste dans le champ pendant la frappe" );
+        // ET avec le filtre titre
+        TEST_notesColumnFilter( "title", "fond" );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Lieux__Fondperche", "Catégorie ET titre, obtenu : " + TEST_notesRowUUIDs() );
+        TEST_notesColumnFilter( "title", "zzz" );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "", "Aucun résultat, obtenu : " + TEST_notesRowUUIDs() );
+        TEST.ASSERT.ok( !TEST_notesPane().querySelector( ".notes-no-result" ).classList.contains( "hidden" ), "L'état « aucun résultat » devrait etre visible" );
+        // Les filtres restent visibles et remplis quand la liste est masquée
+        let _row_no_result = TEST_notesPane().querySelector( ".notes-column-filters" );
+        TEST.ASSERT.notNull( _row_no_result, "La ligne de filtres devrait rester rendue sans résultat" );
+        TEST.ASSERT.ok( _row_no_result && _row_no_result.offsetParent !== null, "La ligne de filtres devrait etre VISIBLE sans résultat" );
+        TEST.ASSERT.equal( TEST_notesPane().querySelector( ".notes-column-filter-input[data-column='title']" ).value, "zzz", "Le champ garde sa valeur sans résultat" );
+        TEST_notesColumnFilter( "title", "" );
+        TEST_notesColumnFilter( "category", "" );
+        TEST.ASSERT.equal( TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" ).length, 3, "Champs vidés = les trois lignes reviennent" );
+        // Filtre texte : matche le texte complet
+        TEST_notesColumnFilter( "text", "enterrement" );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Quêtes__La fiole", "Le filtre texte matche le texte complet, obtenu : " + TEST_notesRowUUIDs() );
+        TEST_notesColumnFilter( "text", "" );
+        // ET avec un tag du filtre général
+        TEST_notesSearchCommit( "50", false );
+        TEST_notesColumnFilter( "category", "pnj" );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "PNJ__Bartolemy le borgne", "Tag ET filtre de colonne, obtenu : " + TEST_notesRowUUIDs() );
+        TEST_notesPane().querySelector( ".notes-search-tag-remove" ).click();
+        TEST_notesColumnFilter( "category", "" );
+        // ET avec la puce de catégorie
+        TEST_notesPane().querySelector( '.notes-category-chip[data-category="Lieux"]' ).click();
+        TEST_notesColumnFilter( "title", "barto" );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "", "Puce Lieux ET titre « barto » = aucun résultat, obtenu : " + TEST_notesRowUUIDs() );
+        TEST_notesColumnFilter( "title", "fond" );
+        TEST.ASSERT.equal( TEST_notesRowUUIDs(), "Lieux__Fondperche", "Puce Lieux ET titre « fond », obtenu : " + TEST_notesRowUUIDs() );
+        TEST_notesColumnFilter( "title", "" );
+        TEST_notesPane().querySelector( '.notes-category-chip[data-category="all"]' ).click();
+        TEST.ASSERT.equal( TEST_notesPane().querySelectorAll( ".notes-list-rows .notes-entry" ).length, 3, "Tout nettoyé = les trois lignes" );
     } );
 } );

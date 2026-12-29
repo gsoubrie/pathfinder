@@ -339,8 +339,12 @@ REMOTE.Save = (function ( self ) {
             return self.db.collection( self.SHARED_NOTES_COLLECTION ).add( _data ).then( function ( ref ) {
                 return { "ok": true, "id": ref.id };
             } );
-        } ).catch( function () {
-            return { "ok": false, "error": "error" };
+        } ).catch( function ( error ) {
+            // Le code d'erreur Firestore est conservé pour le feedback de la
+            // feuille : « permission-denied » = règles à mettre à jour dans la
+            // console, « unavailable » = réseau
+            console.warn( "[REMOTE] shared_notes refusé :", error && error.code ? error.code : error );
+            return { "ok": false, "error": ( error && error.code ) || "error" };
         } );
     };
 
@@ -361,8 +365,12 @@ REMOTE.Save = (function ( self ) {
             return self.db.collection( self.SHARED_NOTES_COLLECTION ).doc( note_id ).update( _data ).then( function () {
                 return { "ok": true };
             } );
-        } ).catch( function () {
-            return { "ok": false, "error": "error" };
+        } ).catch( function ( error ) {
+            // Le code d'erreur Firestore est conservé pour le feedback de la
+            // feuille : « permission-denied » = règles à mettre à jour dans la
+            // console, « unavailable » = réseau
+            console.warn( "[REMOTE] shared_notes refusé :", error && error.code ? error.code : error );
+            return { "ok": false, "error": ( error && error.code ) || "error" };
         } );
     };
 
@@ -375,8 +383,12 @@ REMOTE.Save = (function ( self ) {
             return self.db.collection( self.SHARED_NOTES_COLLECTION ).doc( note_id ).delete().then( function () {
                 return { "ok": true };
             } );
-        } ).catch( function () {
-            return { "ok": false, "error": "error" };
+        } ).catch( function ( error ) {
+            // Le code d'erreur Firestore est conservé pour le feedback de la
+            // feuille : « permission-denied » = règles à mettre à jour dans la
+            // console, « unavailable » = réseau
+            console.warn( "[REMOTE] shared_notes refusé :", error && error.code ? error.code : error );
+            return { "ok": false, "error": ( error && error.code ) || "error" };
         } );
     };
 
