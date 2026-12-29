@@ -12,8 +12,9 @@
  * [Main] / [Main secondaire]. Le bouclier occupe la case Main secondaire
  * (STUFF.getSlotCase), une arme à 2 mains (Mains = "2", ex. Arbalète) se
  * pose en Main avec le label « Deux mains » et fait repartir au sac tout
- * ce qui occupe les deux mains. Le SAC À DOS rend ses vignettes
- * CLIQUABLES avec le bandeau « Cliquer sur une vignette pour équiper — les
+ * ce qui occupe les deux mains. Le SAC À DOS rend ses objets en LIGNES
+ * CLIQUABLES (une ligne par objet, pleine largeur — plus de vignettes) avec
+ * le bandeau « Cliquer sur une ligne pour équiper — les
  * consommables vont en ceinture » :
  * le clic équipe l'objet (event__stuff__equip), échange la case (l'objet
  * déjà équipé dessus retourne au sac) et applique la règle 2 mains.
@@ -21,18 +22,18 @@
  *    vit dans la case main avec roue + croix en haut à droite et les
  *    puces de main (Main active).
  * 2. Sac à dos : bandeau « cliquer pour équiper (N disponibles) », les
- *    vignettes portent la classe cliquable, le bouclier porte le label
- *    « Bouclier ».
- * 3. Clic sur la vignette du bouclier au sac → équipé dans la case
+ *    lignes portent la classe cliquable, en liste pleine largeur (pas de
+ *    rangée du haut de vignette).
+ * 3. Clic sur la ligne du bouclier au sac → équipé dans la case
  *    Main secondaire (label « Bouclier » sur la vignette), domaine
  *    location = equipped.
  * 4. Clic sur la croix de la vignette équipée → retour au sac à dos, la
  *    case Main secondaire disparaît du schéma.
- * 5. Échange de case : une rapière ajoutée au sac, clic de sa vignette →
+ * 5. Échange de case : une rapière ajoutée au sac, clic de sa ligne →
  *    équipée en Main, l'épée longue retourne au sac.
  * 6. Puces de main : clic sur « Main secondaire » de la rapière équipée →
  *    slot off_hand, la vignette passe dans la case Main secondaire.
- * 7. Arme à 2 mains : une arbalète ajoutée au sac, clic de sa vignette →
+ * 7. Arme à 2 mains : une arbalète ajoutée au sac, clic de sa ligne →
  *    équipée en Main avec le label « Deux mains », la rapière (main
  *    secondaire) retourne au sac.
  * 8. Save → load : emplacements et slots survivent à la relecture.
@@ -46,12 +47,12 @@ function TEST_vignettesCard( location, value ) {
     return document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-section[data-location='" + location + "'] .stuffs-entry[data-value=" + JSON.stringify( value ) + "]" );
 }
 
-function TEST_vignettesClickBackpackCard( value ) {
-    let _card = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-section[data-location='backpack'] .stuffs-card--clickable[data-value=" + JSON.stringify( value ) + "]" );
-    if ( !_card ) {
+function TEST_vignettesClickBackpackRow( value ) {
+    let _row = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-section[data-location='backpack'] .stuffs-row--clickable[data-value=" + JSON.stringify( value ) + "]" );
+    if ( !_row ) {
         return;
     }
-    _card.click();
+    _row.click();
 }
 
 TEST.RUNNER.register( "[VIGNETTES] schéma Équipé : cases occupées seules, vignette avec roue + croix + puces main", function () {
@@ -102,7 +103,7 @@ TEST.RUNNER.register( "[VIGNETTES] schéma Équipé : cases occupées seules, vi
     TEST.ASSERT.isNull( _sword_card.querySelector( ".stuffs-entry-quantity" ), "La quantité ne devrait pas s'afficher sur une vignette équipée" );
 } );
 
-TEST.RUNNER.register( "[VIGNETTES] sac à dos : bandeau + vignettes cliquables, bouclier en label « Bouclier »", function () {
+TEST.RUNNER.register( "[VIGNETTES] sac à dos : bandeau + lignes cliquables en liste pleine largeur", function () {
     let _pane = TEST_vignettesPane();
     TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Équipement ouvert" );
     if ( !_pane ) {
@@ -113,24 +114,18 @@ TEST.RUNNER.register( "[VIGNETTES] sac à dos : bandeau + vignettes cliquables, 
     let _section   = _pane.querySelector( ".stuffs-section[data-location='backpack']" );
     let _hint      = _section ? _section.querySelector( ".stuffs-section-hint" ) : null;
     TEST.ASSERT.notNull( _hint, "Le sac à dos devrait porter son bandeau « cliquer pour équiper »" );
-    TEST.ASSERT.ok( _hint && _hint.textContent.indexOf( "Cliquer sur une vignette pour équiper" ) !== -1 && _hint.textContent.indexOf( "ceinture" ) !== -1 && _hint.textContent.indexOf( _backpack.length + " disponible" ) !== -1, "Le bandeau devrait porter le texte, la mention ceinture et le compte, obtenu : [" + ( _hint ? _hint.textContent : "null" ) + "]" );
-    let _cards = _section ? _section.querySelectorAll( ".stuffs-card--clickable" ) : [];
-    TEST.ASSERT.equal( _cards.length, _backpack.length, "Chaque objet du sac devrait rendre une vignette cliquable (" + _backpack.length + "), obtenu : " + _cards.length );
-    // Le bouclier du sac (posé par scenario_stuffs) porte le label « Bouclier »
-    let _shield_name = null;
-    for ( let i = 0, _size_i = _backpack.length; i < _size_i && !_shield_name; i++ ) {
-        if ( _backpack[ i ].getSlot() === "shield" ) {
-            _shield_name = _backpack[ i ].value;
-        }
-    }
-    TEST.ASSERT.notNull( _shield_name, "Pre-condition : un bouclier devrait être au sac à dos" );
-    if ( _shield_name ) {
-        let _shield_card = TEST_vignettesCard( "backpack", _shield_name );
-        TEST.ASSERT.ok( _shield_card && _shield_card.querySelector( ".stuffs-card-slot" ) && _shield_card.querySelector( ".stuffs-card-slot" ).textContent === "Bouclier", "La vignette du bouclier devrait porter le label « Bouclier », obtenu : [" + ( _shield_card && _shield_card.querySelector( ".stuffs-card-slot" ) ? _shield_card.querySelector( ".stuffs-card-slot" ).textContent : "null" ) + "]" );
-    }
+    TEST.ASSERT.ok( _hint && _hint.textContent.indexOf( "Cliquer sur une ligne pour équiper" ) !== -1 && _hint.textContent.indexOf( "ceinture" ) !== -1 && _hint.textContent.indexOf( _backpack.length + " disponible" ) !== -1, "Le bandeau devrait porter le texte, la mention ceinture et le compte, obtenu : [" + ( _hint ? _hint.textContent : "null" ) + "]" );
+    let _list = _section ? _section.querySelector( ".stuffs-entries--list" ) : null;
+    TEST.ASSERT.notNull( _list, "Le sac à dos devrait rendre sa LISTE (classe stuffs-entries--list)" );
+    let _rows = _section ? _section.querySelectorAll( ".stuffs-row--clickable" ) : [];
+    TEST.ASSERT.equal( _rows.length, _backpack.length, "Chaque objet du sac devrait rendre une ligne cliquable (" + _backpack.length + "), obtenu : " + _rows.length );
+    // Une ligne du sac n'est PAS une vignette : pas de rangée du haut ni de
+    // label d'emplacement (ceux-ci vivent sur les vignettes du schéma Équipé)
+    let _first_row = _rows.length ? _rows[ 0 ] : null;
+    TEST.ASSERT.ok( _first_row && !_first_row.querySelector( ".stuffs-card-top" ) && !_first_row.querySelector( ".stuffs-card-slot" ), "Une ligne du sac ne devrait porter ni rangée du haut ni label d'emplacement, obtenu : [" + ( _first_row ? _first_row.innerHTML.slice( 0, 120 ) : "null" ) + "…]" );
 } );
 
-TEST.RUNNER.register( "[VIGNETTES] clic vignette bouclier = équipé en Main secondaire, croix = retour au sac", function () {
+TEST.RUNNER.register( "[VIGNETTES] clic ligne bouclier = équipé en Main secondaire, croix = retour au sac", function () {
     let _pane = TEST_vignettesPane();
     TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Équipement ouvert" );
     if ( !_pane ) {
@@ -149,8 +144,8 @@ TEST.RUNNER.register( "[VIGNETTES] clic vignette bouclier = équipé en Main sec
     if ( !_shield_name ) {
         return;
     }
-    // Le geste réel : clic sur la vignette cliquable du sac
-    TEST_vignettesClickBackpackCard( _shield_name );
+    // Le geste réel : clic sur la ligne cliquable du sac
+    TEST_vignettesClickBackpackRow( _shield_name );
     return TEST.wait().then( function () {
         let _shield = _stuffs.getContentByUUID( "armor__" + _shield_name );
         TEST.ASSERT.equal( _shield ? _shield.location : null, "equipped", "Le bouclier devrait etre équipé après le clic, obtenu : [" + ( _shield ? _shield.location : "null" ) + "]" );
@@ -175,7 +170,9 @@ TEST.RUNNER.register( "[VIGNETTES] clic vignette bouclier = équipé en Main sec
             TEST.ASSERT.equal( _stuffs.getContentByUUID( "armor__" + _shield_name ).location, "backpack", "La croix devrait rendre le bouclier au sac à dos, obtenu : [" + _stuffs.getContentByUUID( "armor__" + _shield_name ).location + "]" );
             let _offhand_slot = _pane.querySelector( ".stuffs-section[data-location='equipped'] .stuffs-slot[data-slot='off_hand']" );
             TEST.ASSERT.isNull( _offhand_slot, "La case Main secondaire devrait disparaître du schéma (cases vides cachées), obtenu : [" + ( _offhand_slot ? "présente" : "absente" ) + "]" );
-            TEST.ASSERT.notNull( TEST_vignettesCard( "backpack", _shield_name ), "Le bouclier devrait réapparaître en vignette cliquable au sac" );
+            TEST.ASSERT.notNull( TEST_vignettesCard( "backpack", _shield_name ), "Le bouclier devrait réapparaître au sac" );
+            let _back_row = _pane.querySelector( ".stuffs-section[data-location='backpack'] .stuffs-row--clickable[data-value=" + JSON.stringify( _shield_name ) + "]" );
+            TEST.ASSERT.notNull( _back_row, "Le bouclier devrait réapparaître en ligne cliquable au sac" );
         } );
     } );
 } );
@@ -191,8 +188,8 @@ TEST.RUNNER.register( "[VIGNETTES] échange de case + puces de main + arme à 2 
     // Une rapière (1 main) au sac par la bibliothèque
     return TEST_stuffsAddViaLibrary( "Rapière" ).then( function () {
         TEST.ASSERT.equal( _stuffs.getContentByUUID( "weapon__Rapière" ).location, "backpack", "La rapière devrait arriver au sac à dos" );
-        // Clic vignette → équipée en Main, l'épée longue (déjà en main) retourne au sac
-        TEST_vignettesClickBackpackCard( "Rapière" );
+        // Clic ligne → équipée en Main, l'épée longue (déjà en main) retourne au sac
+        TEST_vignettesClickBackpackRow( "Rapière" );
         return TEST.wait();
     } ).then( function () {
         TEST.ASSERT.equal( _stuffs.getContentByUUID( "weapon__Rapière" ).location, "equipped", "La rapière devrait etre équipée après le clic" );
@@ -216,10 +213,10 @@ TEST.RUNNER.register( "[VIGNETTES] échange de case + puces de main + arme à 2 
             let _card2 = TEST_vignettesCard( "equipped", "Rapière" );
             let _slot2 = _card2 ? _card2.closest( ".stuffs-slot" ) : null;
             TEST.ASSERT.equal( _slot2 ? _slot2.getAttribute( "data-slot" ) : null, "off_hand", "La vignette devrait passer dans la case Main secondaire, obtenu : [" + ( _slot2 ? _slot2.getAttribute( "data-slot" ) : "null" ) + "]" );
-            // Une arbalète (2 mains) au sac, clic vignette → case Main, label « Deux
+            // Une arbalète (2 mains) au sac, clic ligne → case Main, label « Deux
             // mains », la rapière (main secondaire) retourne au sac
             return TEST_stuffsAddViaLibrary( "Arbalète" ).then( function () {
-                TEST_vignettesClickBackpackCard( "Arbalète" );
+                TEST_vignettesClickBackpackRow( "Arbalète" );
                 return TEST.wait();
             } ).then( function () {
                 TEST.ASSERT.equal( _stuffs.getContentByUUID( "weapon__Arbalète" ).location, "equipped", "L'arbalète devrait etre équipée" );

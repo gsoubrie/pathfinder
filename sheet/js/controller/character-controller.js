@@ -287,6 +287,8 @@ CONTROLLER.Character = (function ( self ) {
 
             case "event__note__transfer":
 
+            case "event__note__move":
+
             case "event__notification__accept":
 
             case "event__notes__reload_remote":

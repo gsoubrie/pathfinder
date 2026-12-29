@@ -363,6 +363,7 @@ CHARACTER.Current.prototype = {
             case "event__note__remove":
             case "event__note__edit":
             case "event__note__transfer":
+            case "event__note__move":
                 this.notes.doActionAfter( event_name, params );
                 this.windows.doActionAfterContentChildren( event_name, params );
                 break;
@@ -1393,60 +1394,135 @@ CHARACTER.Current.prototype = {
             self.windows.doActionAfterContentChildren( "event__shared_notes__reloaded", { "param__shared__status": "offline", "param__shared__notes": [] } );
             return;
         }
-        Promise.all( [ self._mySharedContext(), REMOTE.Save.listSharedNotes() ] ).then( function ( results ) {
-            let _ctx  = results[ 0 ];
-            let _all  = results[ 1 ] || [];
-            let _mine = [];
-            for ( let i = 0, _size_i = _all.length; i < _size_i; i++ ) {
-                let _note = _all[ i ];
-                if ( _ctx.owner && _note.owner && _note.owner !== _ctx.owner ) {
-                    continue;
-                }
-                let _note_groups = _note.groups || [];
-                let _hit         = false;
-                for ( let g = 0, _size_g = _note_groups.length; g < _size_g; g++ ) {
-                    if ( _ctx.groups.indexOf( _note_groups[ g ] ) !== -1 ) {
-                        _hit = true;
-                        break;
+        // Sans utilisateur connecté la liste serait vide SANS explication :
+        // le feedback le dit à la fenêtre (l'overlay s'ouvre à l'action)
+        REMOTE.Save.whenAuth().then( function ( user ) {
+            if ( !user ) {
+                self.shared_notes = [];
+                self.windows.doActionAfterContentChildren( "event__shared_notes__reloaded", { "param__shared__status": "offline", "param__shared__notes": [] } );
+                self._sharedFeedback( NOTES.SHARED_AUTH_REQUIRED );
+                return;
+            }
+            Promise.all( [ self._mySharedContext(), REMOTE.Save.listSharedNotes() ] ).then( function ( results ) {
+                let _ctx  = results[ 0 ];
+                let _all  = results[ 1 ] || [];
+                let _mine = [];
+                for ( let i = 0, _size_i = _all.length; i < _size_i; i++ ) {
+                    let _note = _all[ i ];
+                    if ( _ctx.owner && _note.owner && _note.owner !== _ctx.owner ) {
+                        continue;
+                    }
+                    let _note_groups = _note.groups || [];
+                    let _hit         = false;
+                    for ( let g = 0, _size_g = _note_groups.length; g < _size_g; g++ ) {
+                        if ( _ctx.groups.indexOf( _note_groups[ g ] ) !== -1 ) {
+                            _hit = true;
+                            break;
+                        }
+                    }
+                    if ( _hit ) {
+                        _mine.push( _note );
                     }
                 }
-                if ( _hit ) {
-                    _mine.push( _note );
-                }
-            }
-            self.shared_notes = _mine;
-            self.windows.doActionAfterContentChildren( "event__shared_notes__reloaded", { "param__shared__status": "ok", "param__shared__notes": _mine } );
+                self.shared_notes = _mine;
+                self.windows.doActionAfterContentChildren( "event__shared_notes__reloaded", { "param__shared__status": "ok", "param__shared__notes": _mine } );
+            } );
         } );
     },
+    // Garde de connexion des notes communes : sans utilisateur, ouvre l'overlay
+    // de connexion (même pattern que le 💾) et rejoue l'action après login ;
+    // overlay fermé sans connexion = feedback à la fenêtre. Jusqu'ici ces
+    // actions échouaient en silence (Valider ne faisait « rien »)
+    _withSharedLogin: function ( action ) {
+        let self = this;
+        REMOTE.Save.whenAuth().then( function ( user ) {
+            if ( user ) {
+                action();
+                return;
+            }
+            REMOTE.Save.askLogin( function ( logged_user ) {
+                if ( logged_user ) {
+                    action();
+                    return;
+                }
+                self._sharedFeedback( NOTES.SHARED_AUTH_REQUIRED );
+            } );
+        } );
+    },
+
+    _sharedFeedback: function ( message ) {
+        this.windows.doActionAfterContentChildren( "event__shared_notes__feedback", { "param__shared__message": message } );
+    },
+
+    // Refus d'écriture : le code d'erreur Firestore est cité dans le message
+    // (« permission-denied » = règles de la console à mettre à jour avec le
+    // firestore.rules du repo, « unavailable » = réseau)
+    _sharedWriteRefused: function ( result ) {
+        let _detail = result && result.error && result.error !== "error" ? " (" + result.error + ")" : "";
+        this._sharedFeedback( NOTES.SHARED_WRITE_REFUSED + _detail );
+    },
+
     _addSharedNote: function ( params ) {
         let self = this;
-        self._mySharedContext().then( function ( ctx ) {
-            return REMOTE.Save.addSharedNote( {
-                "owner"   : ctx.owner,
-                "groups"  : ctx.groups,
-                "category": params[ "param__note__category" ] || "",
-                "title"   : params[ "param__note__title" ] || "",
-                "text"    : params[ "param__note__text" ] || ""
+        this._withSharedLogin( function () {
+            self._mySharedContext().then( function ( ctx ) {
+                // Sans document distant ou sans groupe, la note partirait en
+                // base avec owner/groups vides puis serait filtrée à la
+                // relecture : invisible sans explication. On refuse AVANT.
+                if ( !ctx.owner ) {
+                    self._sharedFeedback( NOTES.SHARED_NO_DOC );
+                    return;
+                }
+                if ( !ctx.groups.length ) {
+                    self._sharedFeedback( NOTES.SHARED_NO_GROUP );
+                    return;
+                }
+                REMOTE.Save.addSharedNote( {
+                    "owner"   : ctx.owner,
+                    "groups"  : ctx.groups,
+                    "category": params[ "param__note__category" ] || "",
+                    "title"   : params[ "param__note__title" ] || "",
+                    "text"    : params[ "param__note__text" ] || ""
+                } ).then( function ( result ) {
+                    if ( !result || !result.ok ) {
+                        self._sharedWriteRefused( result );
+                        return;
+                    }
+                    self._sharedFeedback( "" );
+                    self._reloadSharedNotes();
+                } );
             } );
-        } ).then( function () {
-            self._reloadSharedNotes();
         } );
     },
     // Édition d'une note commune — DERNIER GAGNE : update() écrase category/title/text
     _editSharedNote: function ( params ) {
         let self = this;
-        REMOTE.Save.saveSharedNote( params[ "param__shared_note__id" ], {
-            "category": params[ "param__note__category" ] || "",
-            "title"   : params[ "param__note__title" ] || "",
-            "text"    : params[ "param__note__text" ] || ""
-        } ).then( function () {
-            self._reloadSharedNotes();
+        this._withSharedLogin( function () {
+            REMOTE.Save.saveSharedNote( params[ "param__shared_note__id" ], {
+                "category": params[ "param__note__category" ] || "",
+                "title"   : params[ "param__note__title" ] || "",
+                "text"    : params[ "param__note__text" ] || ""
+            } ).then( function ( result ) {
+                if ( !result || !result.ok ) {
+                    self._sharedWriteRefused( result );
+                    return;
+                }
+                self._sharedFeedback( "" );
+                self._reloadSharedNotes();
+            } );
         } );
     },
     _removeSharedNote: function ( params ) {
         let self = this;
-        REMOTE.Save.removeSharedNote( params[ "param__shared_note__id" ] ).then( function () {
-            self._reloadSharedNotes();
+        this._withSharedLogin( function () {
+            REMOTE.Save.removeSharedNote( params[ "param__shared_note__id" ] ).then( function ( result ) {
+                if ( !result || !result.ok ) {
+                    self._sharedWriteRefused( result );
+                    return;
+                }
+                self._sharedFeedback( "" );
+                self._reloadSharedNotes();
+            } );
         } );
     },
     // Appelé par le listener temps réel du doc Firestore (REMOTE.Save.listenDoc,

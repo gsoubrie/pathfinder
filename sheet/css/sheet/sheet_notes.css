@@ -158,6 +158,61 @@
     color: var(--c-bulk-error);
 }
 
+/* --- FILTRES PAR COLONNE : ligne d'inputs DISCRETS rendue dans la liste,
+   juste après l'en-tête (mêmes colonnes, gap et padding horizontal) — fond
+   transparent et simple filet bas, la liste reste le point de lecture --- */
+
+.notes-column-filters {
+    display              : grid;
+    gap                  : var(--s-md);
+    grid-template-columns: 150px 1.2fr 2fr 100px;
+    padding              : 0 var(--s-md) var(--s-xs);
+}
+
+.notes-column-filter-input {
+    background   : transparent;
+    border       : none;
+    border-bottom: var(--b-thin) solid var(--c-border-dark);
+    border-radius: 0;
+    box-sizing   : border-box;
+    color        : var(--c-text);
+    font-size    : 12px;
+    min-width    : 0;
+    padding      : 2px;
+    width        : 100%;
+}
+
+.notes-column-filter-input:hover {
+    border-bottom-color: var(--c-gold-dark);
+}
+
+.notes-column-filter-input:focus {
+    border-bottom-color: var(--c-gold);
+    outline            : none;
+}
+
+.notes-column-filter-input::placeholder {
+    color     : var(--c-text-muted);
+    font-style: italic;
+    opacity   : 0.7;
+}
+
+.notes-column-filter-cell--category {
+    grid-column: 1;
+}
+
+.notes-column-filter-cell--title {
+    grid-column: 2;
+}
+
+.notes-column-filter-cell--text {
+    grid-column: 3;
+}
+
+.notes-column-filter-cell--actions {
+    grid-column: 4;
+}
+
 /* --- BARRE D'OUTILS : puces de catégorie (avec compte) + remise en ordre --- */
 
 .notes-toolbar {
@@ -177,24 +232,32 @@
     flex: 1;
 }
 
+/* Puces de filtre de catégorie : même recette que les boutons de la barre
+   (.notes-reset-sort) — fond --c-bg-card bien visible sur le papier sombre,
+   bord fin, rayon --r-md, la puce active peinte et grasse (jamais de pilule
+   --r-full, qui rend des « ballons de rugby ») */
 .notes-category-chip {
-    background   : var(--c-bg-inset);
+    background   : var(--c-bg-card);
     border       : var(--b-thin) solid var(--c-border-dark);
-    border-radius: var(--r-full);
+    border-radius: var(--r-md);
     color        : var(--c-text-muted);
     cursor       : pointer;
-    font-size    : 12px;
-    padding      : 3px 10px;
+    font-size    : 13px;
+    padding      : 3px 12px;
+    transition   : all 0.15s ease;
+    white-space  : nowrap;
 }
 
 .notes-category-chip:hover {
-    color: var(--c-text);
+    border-color: var(--c-gold-dark);
+    color       : var(--c-gold-light);
 }
 
 .notes-category-chip.active {
-    background  : var(--g-gold);
+    background  : var(--c-bg-card-light);
     border-color: var(--c-gold-dark);
-    color       : var(--c-text-dark);
+    color       : var(--c-gold);
+    font-weight : bold;
 }
 
 .notes-reset-sort {
@@ -256,7 +319,7 @@
     border-radius        : var(--r-md);
     display              : grid;
     gap                  : var(--s-md);
-    grid-template-columns: 150px 1.2fr 2fr 56px;
+    grid-template-columns: 150px 1.2fr 2fr 100px;
     padding              : var(--s-sm) var(--s-md);
 }
 
@@ -348,7 +411,8 @@
 }
 
 .notes-entry-edit,
-.notes-entry-remove {
+.notes-entry-remove,
+.notes-entry-move {
     color      : var(--c-text-muted);
     cursor     : pointer;
     flex       : 0 0 auto;
@@ -359,9 +423,21 @@
 }
 
 .notes-entry-edit:hover,
-.notes-entry-remove:hover {
+.notes-entry-remove:hover,
+.notes-entry-move:hover {
     background: var(--c-bg-card);
     color     : var(--c-gold-light);
+}
+
+/* Flèche grisée : tri Catégorie/Titre actif ou borne de la liste filtrée */
+.notes-entry-move.disabled {
+    cursor : default;
+    opacity: 0.3;
+}
+
+.notes-entry-move.disabled:hover {
+    background: none;
+    color     : var(--c-text-muted);
 }
 
 /* Ligne dépliée : le texte complet se lit sous l'aperçu, sur toute la grille */
@@ -396,7 +472,7 @@
 @media (max-width: 720px) {
     .notes-list-head,
     .notes-entry {
-        grid-template-columns: 100px 1fr 44px;
+        grid-template-columns: 100px 1fr 92px;
     }
 
     .notes-head-preview,
@@ -406,6 +482,18 @@
 
     .notes-head-actions,
     .notes-entry-actions {
+        grid-column: 3;
+    }
+
+    .notes-column-filters {
+        grid-template-columns: 100px 1fr 92px;
+    }
+
+    .notes-column-filter-cell--text {
+        display: none;
+    }
+
+    .notes-column-filter-cell--actions {
         grid-column: 3;
     }
 }
@@ -480,7 +568,9 @@
     color       : var(--c-gold);
 }
 
-/* Sous-onglets de l'onglet Notes : Personnelles / Communes */
+/* Sous-onglets de l'onglet Notes : Personnelles / Communes — même recette
+   que les puces de catégorie (rectangulaire --r-md, fond --c-bg-card bien
+   visible, actif doré et gras, jamais de pilule --r-full) */
 .notes-subtabs {
     display      : flex;
     gap          : var(--s-sm);
@@ -488,23 +578,35 @@
 }
 
 .notes-subtab {
-    background   : var(--c-bg-inset);
+    background   : var(--c-bg-card);
     border       : var(--b-thin) solid var(--c-border-dark);
-    border-radius: var(--r-full);
+    border-radius: var(--r-md);
     color        : var(--c-text-muted);
     cursor       : pointer;
-    font-size    : 12px;
-    padding      : 3px 10px;
+    font-size    : 13px;
+    padding      : 3px 12px;
+    transition   : all 0.15s ease;
+    white-space  : nowrap;
 }
 
 .notes-subtab:hover {
-    color: var(--c-gold-light);
+    border-color: var(--c-gold-dark);
+    color       : var(--c-gold-light);
 }
 
 .notes-subtab.active {
-    background  : var(--c-gold);
-    border-color: var(--c-gold);
-    color       : var(--c-bg-dark);
+    background  : var(--c-bg-card-light);
+    border-color: var(--c-gold-dark);
+    color       : var(--c-gold);
+    font-weight : bold;
+}
+
+/* Feedback des notes communes (connexion requise, hors groupe, refus) :
+   ligne dédiée sous la ligne d'ajout, mise à jour en place */
+.notes-shared-feedback {
+    color      : var(--c-bulk-warning);
+    font-size  : 12px;
+    padding    : var(--s-xs) var(--s-sm);
 }
 
 /* Mode « Communes » : colonne Auteur toujours visible (5 colonnes) */
@@ -533,5 +635,24 @@
 }
 
 .notes-list.shared .notes-entry-actions {
+    grid-column: 5;
+}
+
+/* Filtres par colonne en mode « Communes » : même grille 5 colonnes que la
+   liste (la cellule Auteur reste vide), y compris sous 720px où la liste
+   partagée garde ses 5 colonnes */
+.notes-column-filters.shared {
+    grid-template-columns: 150px 1.2fr 2fr 110px 56px;
+}
+
+.notes-column-filters.shared .notes-column-filter-cell--text {
+    display: block;
+}
+
+.notes-column-filters.shared .notes-column-filter-cell--author {
+    grid-column: 4;
+}
+
+.notes-column-filters.shared .notes-column-filter-cell--actions {
     grid-column: 5;
 }

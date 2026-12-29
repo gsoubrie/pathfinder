@@ -20,6 +20,14 @@ CHARACTER.Notes.prototype = {
                 this.removeContent( params[ "param__note__uuid" ], null, true );
                 return;
             }
+            // Réordonnancement par les flèches ↑/↓ de la fenêtre : elle passe
+            // les uuid des deux voisines AFFICHÉES (sous filtre, le voisin
+            // visible n'est pas forcément le voisin du conteneur), le
+            // conteneur reste le seul propriétaire de l'ordre
+            case "event__note__move": {
+                this.moveNote( params[ "param__note__uuid" ], params[ "param__note__other_uuid" ] );
+                return;
+            }
             case "event__note__edit": {
                 let note_uuid = params[ "param__note__uuid" ];
                 let note      = this.getContentByUUID( note_uuid );
@@ -116,6 +124,16 @@ CHARACTER.Notes.prototype = {
         return to_return;
     },
     //********************************************  DATA   **************************************************//
+    // Échange deux notes dans l'ordre du conteneur (flèches ↑/↓) : les index
+    // viennent du mapping, computeMapping réaligne après l'échange
+    moveNote: function ( note_uuid, other_uuid ) {
+        let note_index  = this.mapping[ note_uuid ];
+        let other_index = this.mapping[ other_uuid ];
+        let swapped     = this.contents[ note_index ];
+        this.contents[ note_index ]  = this.contents[ other_index ];
+        this.contents[ other_index ] = swapped;
+        this.computeMapping();
+    },
     addNote: function ( category, title, text, from_server, system, action ) {
         category = ( category || "" ).trim();
         title    = ( title || "" ).trim();

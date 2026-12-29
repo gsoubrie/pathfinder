@@ -334,8 +334,8 @@ TEST.RUNNER.register( "[STUFFS] épée longue = sac à dos + roue crantée équi
         if ( !_entry_dom || !_stuff_object ) {
             return;
         }
-        // Refonte cartes : l'entrée est une CARTE dans la grille de la section
-        TEST.ASSERT.ok( _entry_dom.parentElement.classList.contains( "stuffs-entries" ), "La carte devrait vivre dans la grille .stuffs-entries de sa section, obtenu : [" + _entry_dom.parentElement.className + "]" );
+        // Le sac à dos en LISTE : l'entrée est une LIGNE dans la liste de la section
+        TEST.ASSERT.ok( _entry_dom.parentElement.classList.contains( "stuffs-entries" ) && _entry_dom.parentElement.classList.contains( "stuffs-entries--list" ), "La ligne devrait vivre dans la liste .stuffs-entries--list de sa section, obtenu : [" + _entry_dom.parentElement.className + "]" );
         TEST.ASSERT.equal( _entry_dom.parentElement.parentElement.querySelectorAll( ".stuffs-empty" ).length, 0, "La section pleine ne devrait plus porter l'état vide" );
         TEST.ASSERT.equal( _stuff_object.location, "backpack", "L'emplacement vide au Valider devrait retomber au Sac à dos (PF2 : ce qui n'est ni équipé ni entreposé se porte), obtenu : [" + _stuff_object.location + "]" );
         let _sword_chars = _entry_dom.querySelector( ".stuffs-entry-chars" );
@@ -357,13 +357,14 @@ TEST.ASSERT.ok( _sword_chars && _sword_chars.textContent.indexOf( "Mains" ) !== 
         TEST.ASSERT.ok( _entry_dom.querySelector( ".stuffs-entry-object" ) && _entry_dom.querySelector( ".stuffs-entry-object" ).firstElementChild === _kind_cell, "L'icône du type devrait être À CÔTÉ DU NOM (premier enfant de la cellule objet), obtenu : [" + ( _entry_dom.querySelector( ".stuffs-entry-object" ) && _entry_dom.querySelector( ".stuffs-entry-object" ).firstElementChild ? _entry_dom.querySelector( ".stuffs-entry-object" ).firstElementChild.className : "vide" ) + "]" );
         TEST.ASSERT.equal( _kind_cell ? _kind_cell.textContent : null, STUFF.ICONS.weapon, "L'icône de l'épée devrait etre le glyphe des armes, obtenu : [" + ( _kind_cell ? _kind_cell.textContent : "null" ) + "]" );
         TEST.ASSERT.equal( _kind_cell ? _kind_cell.getAttribute( "title" ) : null, "Armes", "L'infobulle de l'icône devrait porter le nom du type, obtenu : [" + ( _kind_cell ? _kind_cell.getAttribute( "title" ) : "null" ) + "]" );
-        // La carte pose ses zones par grid-area, mais le DOM garde son
-        // ordre de construction (roue en dernier) — l'assertion ci-dessous
-        // le vérifie toujours
+        // La ligne pose ses zones par grid-area, mais le DOM garde son ordre de
+        // construction (cellule objet d'abord, roue en dernier)
         let _entry_cells = _entry_dom.children;
-        TEST.ASSERT.ok( _entry_cells.length >= 5 && _entry_cells[ 0 ].classList.contains( "stuffs-card-top" ), "La vignette devrait commencer par sa rangée du haut, obtenu : [" + _entry_dom.innerHTML.slice( 0, 120 ) + "…]" );
-        TEST.ASSERT.notNull( _entry_dom.querySelector( ".stuffs-card-top .stuffs-entry-edit" ), "La roue crantée devrait vivre dans la rangée du haut (haut à droite)" );
-        TEST.ASSERT.ok( _entry_dom.querySelector( ".stuffs-entry-bulk" ) && ! _entry_dom.querySelector( ".stuffs-entry-quantity" ), "La vignette devrait porter son encombrement en lecture, et PAS sa quantité à 1" );
+        TEST.ASSERT.ok( _entry_cells.length >= 5 && _entry_cells[ 0 ].classList.contains( "stuffs-col-object" ), "La ligne du sac devrait commencer par sa cellule objet, obtenu : [" + _entry_dom.innerHTML.slice( 0, 120 ) + "…]" );
+        TEST.ASSERT.ok( _entry_cells[ _entry_cells.length - 1 ].classList.contains( "stuffs-col-actions" ), "La roue crantée devrait etre la DERNIÈRE cellule de la ligne, obtenu : [" + _entry_cells[ _entry_cells.length - 1 ].className + "]" );
+        TEST.ASSERT.isNull( _entry_dom.querySelector( ".stuffs-card-top" ), "Une ligne du sac ne porte PAS de rangée du haut (plus de vignette)" );
+        TEST.ASSERT.ok( _entry_dom.classList.contains( "stuffs-row--clickable" ), "La ligne du sac devrait porter la classe cliquable (clic = équiper)" );
+        TEST.ASSERT.ok( _entry_dom.querySelector( ".stuffs-entry-bulk" ) && ! _entry_dom.querySelector( ".stuffs-entry-quantity" ), "La ligne devrait porter son encombrement en lecture, et PAS sa quantité à 1" );
         TEST.ASSERT.equal( _entry_dom.querySelector( ".stuffs-entry-bulk" ).textContent, STUFFS.getFieldValue( "Épée longue", "bulk" ), "L'entrée devrait porter son encombrement inline, obtenu : [" + _entry_dom.querySelector( ".stuffs-entry-bulk" ).textContent + "]" );
         TEST.ASSERT.notNull( _entry_dom.querySelector( ".stuffs-entry-edit" ), "L'entrée devrait porter sa roue crantée d'édition" );
         // L'encombrement porté suit l'ajout : croisé avec le domaine
@@ -1037,9 +1038,9 @@ TEST.RUNNER.register( "[STUFFS] affichage encombré (over) : jauge past mi-piste
 
 // Le défaut « investi » est parti : un modèle au NOM LIBRE (hors dataset,
 // donc sans usage scrapé) n'a aucun emplacement du corps (getSlot() = null),
-// affiché « -- » sur la vignette, dans la case « none » du schéma Équipé
-// et dans le sélecteur de la popup d'édition (l'option vide remet à zéro
-// un slot posé)
+// affiché « -- » dans la case « none » du schéma Équipé et dans le
+// sélecteur de la popup d'édition (l'option vide remet à zéro
+// un slot posé) — une ligne du sac ne porte plus de label d'emplacement
 TEST.RUNNER.register( "[STUFFS] slot par défaut « -- » : nom libre hors dataset = aucun slot", function () {
     // Un modèle AU NOM LIBRE (hors dataset) n'a aucun usage scrapé
     let _name = "Gros caillou porte-bonheur";
@@ -1056,7 +1057,7 @@ TEST.RUNNER.register( "[STUFFS] slot par défaut « -- » : nom libre hors datas
         TEST.ASSERT.equal( _entry.getSlot(), null, "Aucun slot par défaut « invested » : getSlot() devrait valoir null, obtenu : " + _entry.getSlot() );
         let _card = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "'] .stuffs-entry[data-kind='other'][data-value=" + JSON.stringify( _name ) + "]" );
         let _slot_text = _card && _card.querySelector( ".stuffs-card-slot" ) ? _card.querySelector( ".stuffs-card-slot" ).textContent : null;
-        TEST.ASSERT.equal( _slot_text, "--", "La vignette devrait afficher « -- », obtenu : [" + _slot_text + "]" );
+        TEST.ASSERT.isNull( _slot_text, "Une ligne du sac ne porte plus de label d'emplacement (plus de vignette), obtenu : [" + _slot_text + "]" );
         CONTROLLER.Character.doActionAfter( "event__stuff__equip", { "param__stuff__kind": "other", "param__stuff__value": _name } );
         return TEST.wait();
     } ).then( function () {
@@ -1387,9 +1388,9 @@ TEST.RUNNER.register( "[STUFFS] clic sur un consommable = ceinture directe si de
         TEST.ASSERT.notNull( _entry, "La pile de potions est posée" );
         TEST.ASSERT.equal( _entry ? _entry.quantity : null, 2, "La pile empile à 2, obtenu : " + ( _entry && _entry.quantity ) );
         TEST.ASSERT.equal( _entry ? _entry.location : null, "backpack", "La pile est au sac à dos, obtenu : " + ( _entry && _entry.location ) );
-        // le clic RÉEL sur la vignette de la potion → ceinture directe
-        let _card = document.querySelector( _pane + " .stuffs-section[data-location='backpack'] .stuffs-card--clickable[data-value=" + JSON.stringify( _potion ) + "]" );
-        TEST.ASSERT.notNull( _card, "La vignette cliquable de la potion est rendue au sac" );
+        // le clic RÉEL sur la ligne de la potion → ceinture directe
+        let _card = document.querySelector( _pane + " .stuffs-section[data-location='backpack'] .stuffs-row--clickable[data-value=" + JSON.stringify( _potion ) + "]" );
+        TEST.ASSERT.notNull( _card, "La ligne cliquable de la potion est rendue au sac" );
         TEST.ASSERT.ok( _card && ( _card.getAttribute( "title" ) || "" ).indexOf( "ceinture" ) !== -1, "L'infobulle annonce la ceinture, obtenu : " + ( _card && _card.getAttribute( "title" ) ) );
         if ( _card ) {
             _card.click();
@@ -1404,8 +1405,8 @@ TEST.RUNNER.register( "[STUFFS] clic sur un consommable = ceinture directe si de
         let _journal = _character.getStuffs().getJournalEntries();
         TEST.ASSERT.ok( _journal[ _journal.length - 1 ].label.indexOf( "Ceinture à consommable" ) !== -1, "Le journal trace le départ en ceinture, obtenu : " + _journal[ _journal.length - 1 ].label );
         // une arme : le clic équipe sur le schéma (inchangé)
-        let _weapon_card = document.querySelector( _pane + " .stuffs-section[data-location='backpack'] .stuffs-card--clickable[data-value=" + JSON.stringify( _arme ) + "]" );
-        TEST.ASSERT.notNull( _weapon_card, "La vignette de l'arme est rendue au sac" );
+        let _weapon_card = document.querySelector( _pane + " .stuffs-section[data-location='backpack'] .stuffs-row--clickable[data-value=" + JSON.stringify( _arme ) + "]" );
+        TEST.ASSERT.notNull( _weapon_card, "La ligne de l'arme est rendue au sac" );
         if ( _weapon_card ) {
             _weapon_card.click();
         }
@@ -1422,7 +1423,7 @@ TEST.RUNNER.register( "[STUFFS] clic sur un consommable = ceinture directe si de
         CONTROLLER.Character.doActionAfter( "event__stuff__add", { "param__stuff__kind": "potion", "param__stuff__value": _potion2 } );
         return TEST.wait();
     } ).then( function () {
-        let _card = document.querySelector( _pane + " .stuffs-section[data-location='backpack'] .stuffs-card--clickable[data-value=" + JSON.stringify( _potion2 ) + "]" );
+        let _card = document.querySelector( _pane + " .stuffs-section[data-location='backpack'] .stuffs-row--clickable[data-value=" + JSON.stringify( _potion2 ) + "]" );
         TEST.ASSERT.notNull( _card, "La seconde potion est au sac" );
         if ( _card ) {
             _card.click();

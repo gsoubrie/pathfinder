@@ -28,10 +28,13 @@ CHARACTER.NotesWindow = function ( parent_name ) {
     this.sort_dir        = 1;
     this.filter_category = NOTES.FILTER_ALL;
     this.search_filters  = [];
+    this.column_filters  = { "category": "", "title": "", "text": "" };
     this.open_uuid       = null;
     this.reload_status   = null;
     this.sub_tab           = "personal";
     this.shared_loaded_once = false;
+    this.shared_feedback   = null;
+    this.shared_feedback_dom_element = null;
     this.initSpecific( CHARACTER.NotesWindow.NAME, parent_name, "Notes" );
 };
 CHARACTER.NotesWindow.prototype = {
@@ -44,6 +47,7 @@ CHARACTER.NotesWindow.prototype = {
             case "event__note__remove":
             case "event__note__edit":
             case "event__note__transfer":
+            case "event__note__move":
                 this._refreshContent();
                 break;
             // Notes communes relues (Firestore) ou modifiées : la liste est
@@ -54,6 +58,14 @@ CHARACTER.NotesWindow.prototype = {
             case "event__shared_note__remove":
                 this._refreshContent();
                 break;
+            // Feedback des notes communes (connexion requise, personnage hors
+            // groupe, écriture refusée) : mis à jour EN PLACE pour ne pas
+            // vider la ligne d'ajout en cours de saisie
+            case "event__shared_notes__feedback": {
+                this.shared_feedback = params[ "param__shared__message" ] || null;
+                this._renderSharedFeedback();
+                return;
+            }
             // Résultat du rechargement Firestore (bouton 🔄) : le statut est
             // gardé sur la fenêtre (il survit aux re-rendus), puis refresh
             case "event__notes__reloaded":
@@ -94,6 +106,10 @@ CHARACTER.NotesWindow.prototype = {
         this._buildSubTabs( this.content_dom_element_target );
         let _shared = this.sub_tab === "shared";
         this._buildAddRow( this.content_dom_element_target, _shared );
+        this.shared_feedback_dom_element = null;
+        if ( _shared ) {
+            this.shared_feedback_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-shared-feedback" + ( this.shared_feedback ? "" : " hidden" ) }, this.shared_feedback || "" ), this.content_dom_element_target );
+        }
         this._buildSearchRow( this.content_dom_element_target );
         this._buildToolbar( this.content_dom_element_target );
         this._buildList( this.content_dom_element_target, _shared );
@@ -248,6 +264,16 @@ CHARACTER.NotesWindow.prototype = {
         }
     },
 
+    // Feedback des notes communes : mise à jour en place de la ligne dédiée
+    // (état gardé sur la fenêtre, re-rendu au changement de sous-onglet)
+    _renderSharedFeedback: function () {
+        if ( this.sub_tab !== "shared" || !this.shared_feedback_dom_element ) {
+            return;
+        }
+        this.shared_feedback_dom_element.textContent = this.shared_feedback || "";
+        this.shared_feedback_dom_element.classList.toggle( "hidden", !this.shared_feedback );
+    },
+
     _reloadFeedbackText: function () {
         if ( !this.reload_status ) {
             return "";
@@ -312,6 +338,36 @@ CHARACTER.NotesWindow.prototype = {
         } );
     },
 
+    // Filtres par colonne : une ligne d'inputs alignée sur la grille de la
+    // liste (mêmes colonnes, gap et padding horizontal), rendue dans la
+    // liste juste après l'en-tête. La frappe met à jour l'état de vue puis
+    // ne re-rend que les lignes (le focus reste dans le champ)
+    _buildColumnFilters: function ( parent, is_shared ) {
+        let row = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-column-filters" + ( is_shared ? " shared" : "" ) } ), parent );
+        this._buildColumnFilterInput( row, "category", "notes-column-filter-cell--category" );
+        this._buildColumnFilterInput( row, "title", "notes-column-filter-cell--title" );
+        this._buildColumnFilterInput( row, "text", "notes-column-filter-cell--text" );
+        if ( is_shared ) {
+            SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-column-filter-cell--author" } ), row );
+        }
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-column-filter-cell--actions" } ), row );
+    },
+
+    _buildColumnFilterInput: function ( row, column_key, cell_class ) {
+        let self  = this;
+        let input = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "input", {
+            class       : "notes-column-filter-input " + cell_class,
+            type        : "text",
+            placeholder : NOTES.COLUMN_FILTER_PLACEHOLDER,
+            "data-column": column_key
+        } ), row );
+        input.value = this.column_filters[ column_key ];
+        input.addEventListener( "input", function () {
+            self.column_filters[ column_key ] = input.value;
+            self._renderList();
+        } );
+    },
+
     // The list : a clickable head (sort) over the rows, sharing the same grid
     _buildList: function ( parent, is_shared ) {
         let self                        = this;
@@ -325,6 +381,8 @@ CHARACTER.NotesWindow.prototype = {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-head-author" }, NOTES.SHARED_AUTHOR_LABEL ), head );
         }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-head-actions" } ), head );
+        // Filtres par colonne : rendus DANS la liste, juste après l'en-tête
+        this._buildColumnFilters( this.notes_list_dom_element, is_shared );
         this.notes_rows_dom_element     = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-list-rows" } ), this.notes_list_dom_element );
         this.notes_empty_dom_element    = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-empty hidden" }, is_shared ? NOTES.SHARED_EMPTY_LABEL : NOTES.EMPTY_LABEL ), parent );
         this.notes_no_result_dom_element = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "div", { class: "notes-no-result hidden" }, NOTES.NO_RESULT_LABEL ), parent );
@@ -394,6 +452,9 @@ CHARACTER.NotesWindow.prototype = {
             if ( !this._matchesSearchFilters( note ) ) {
                 continue;
             }
+            if ( !this._matchesColumnFilters( note ) ) {
+                continue;
+            }
             visible_notes.push( note );
         }
         if ( this.sort_key === NOTES.SORT_KEY.CATEGORY ) {
@@ -408,10 +469,14 @@ CHARACTER.NotesWindow.prototype = {
         }
         SERVICE.DOM.empty( this.notes_rows_dom_element );
         for ( let i = 0, _size_i = visible_notes.length; i < _size_i; i++ ) {
-            this._buildEntry( this.notes_rows_dom_element, visible_notes[ i ], _shared );
+            this._buildEntry( this.notes_rows_dom_element, visible_notes[ i ], _shared, visible_notes, i );
         }
         let has_notes = notes.length > 0;
-        this.notes_list_dom_element.classList.toggle( "hidden", !has_notes || visible_notes.length === 0 );
+        // La liste ne se masque que sur page vide : sans résultat, l'en-tête
+        // et les filtres restent visibles (pour corriger le filtre), seules
+        // les lignes sont masquées et le message « aucun résultat » s'affiche
+        this.notes_list_dom_element.classList.toggle( "hidden", !has_notes );
+        this.notes_rows_dom_element.classList.toggle( "hidden", visible_notes.length === 0 );
         this.notes_empty_dom_element.classList.toggle( "hidden", has_notes );
         this.notes_no_result_dom_element.classList.toggle( "hidden", !has_notes || visible_notes.length > 0 );
     },
@@ -434,7 +499,26 @@ CHARACTER.NotesWindow.prototype = {
         return true;
     },
 
-    _buildEntry: function ( parent, note, is_shared ) {
+    // Filtres par colonne (saisie à la frappe) : chaque champ ne matche QUE
+    // sa colonne, les trois se combinent en ET entre eux, avec les tags de
+    // recherche et avec la puce de catégorie
+    _matchesColumnFilters: function ( note ) {
+        let category_filter = this.column_filters[ "category" ].toLowerCase();
+        let title_filter    = this.column_filters[ "title" ].toLowerCase();
+        let text_filter     = this.column_filters[ "text" ].toLowerCase();
+        if ( category_filter && note.getCategory().toLowerCase().indexOf( category_filter ) === -1 ) {
+            return false;
+        }
+        if ( title_filter && note.getTitle().toLowerCase().indexOf( title_filter ) === -1 ) {
+            return false;
+        }
+        if ( text_filter && note.getText().toLowerCase().indexOf( text_filter ) === -1 ) {
+            return false;
+        }
+        return true;
+    },
+
+    _buildEntry: function ( parent, note, is_shared, visible_notes, visible_index ) {
         // The entry identity rides its data-uuid, read at the click by the
         // gear and the cross handlers, never inline (apostrophes)
         let is_open = this.open_uuid === note.getUUID();
@@ -461,6 +545,14 @@ CHARACTER.NotesWindow.prototype = {
             SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-entry-author", title: _author }, _author ), entry );
         }
         let actions = SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", { class: "notes-entry-actions" } ), entry );
+        // Flèches ↑/↓ de réordonnancement (notes personnelles seulement) :
+        // actives en « Ordre d'ajout » uniquement, grisées en tri par
+        // Catégorie/Titre et aux bornes ; sous filtre, la cible est la
+        // voisine AFFICHÉE (data-target lu au clic, jamais inline)
+        if ( !is_shared ) {
+            this._buildMoveArrow( actions, visible_notes, visible_index, -1 );
+            this._buildMoveArrow( actions, visible_notes, visible_index, 1 );
+        }
         SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", {
             class  : "notes-entry-edit",
             title  : is_shared ? NOTES.SHARED_EDIT_TITLE : NOTES.EDIT_TITLE,
@@ -471,6 +563,23 @@ CHARACTER.NotesWindow.prototype = {
             title  : is_shared ? NOTES.SHARED_REMOVE_TITLE : NOTES.REMOVE_TITLE,
             onclick: "MANAGER.EventManagerV2.doActionAfter(event,'" + ( is_shared ? "event__shared_note__remove" : "event__note__remove" ) + "',{ '" + ( is_shared ? "param__shared_note__id" : "param__note__uuid" ) + "':this.closest('.notes-entry').getAttribute('data-uuid') })"
         }, "×" ), actions );
+    },
+
+    // Une flèche de réordonnancement : direction -1 = monter (↑), +1 =
+    // descendre (↓). Grisée (sans handler) en tri Catégorie/Titre ou quand
+    // la voisine affichée n'existe pas (borne de la liste filtrée)
+    _buildMoveArrow: function ( actions, visible_notes, visible_index, direction ) {
+        let neighbor_index = visible_index + direction;
+        let enabled        = this.sort_key === NOTES.SORT_KEY.ADDED && neighbor_index >= 0 && neighbor_index < visible_notes.length;
+        let attributes     = {
+            class: "notes-entry-move" + ( enabled ? "" : " disabled" ),
+            title: direction < 0 ? NOTES.MOVE_UP_TITLE : NOTES.MOVE_DOWN_TITLE
+        };
+        if ( enabled ) {
+            attributes[ "data-target" ] = visible_notes[ neighbor_index ].getUUID();
+            attributes[ "onclick" ]     = "MANAGER.EventManagerV2.doActionAfter(event,'event__note__move',{ 'param__note__uuid':this.closest('.notes-entry').getAttribute('data-uuid'), 'param__note__other_uuid':this.getAttribute('data-target') })";
+        }
+        SERVICE.DOM.addElementTo( SERVICE.DOM.createElement( "span", attributes, direction < 0 ? "↑" : "↓" ), actions );
     },
 
     _commitAddRow: function () {

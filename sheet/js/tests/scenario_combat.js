@@ -890,13 +890,13 @@ TEST.RUNNER.register( "[COMBAT] chip de trait sur une vignette Stuffs cliquable 
         let _pane = document.querySelector( ".gs-tab-pane[data-name='" + CHARACTER.StuffsWindow.NAME + "']" );
         TEST.ASSERT.notNull( _pane, "Pre-condition : panneau Equipement ouvert" );
         if ( !_pane ) { return; }
-        let _card = _pane.querySelector( ".stuffs-card--clickable" );
-        TEST.ASSERT.notNull( _card, "Pre-condition : une vignette cliquable dans le sac a dos" );
+        let _card = _pane.querySelector( ".stuffs-row--clickable" );
+        TEST.ASSERT.notNull( _card, "Pre-condition : une ligne cliquable dans le sac a dos" );
         let _chip = _card ? _card.querySelector( ".stuffs-entry-trait" ) : null;
-        TEST.ASSERT.notNull( _chip, "La vignette devrait porter des chips de traits (classe stuffs-entry-trait)" );
+        TEST.ASSERT.notNull( _chip, "La ligne devrait porter des chips de traits (classe stuffs-entry-trait)" );
         if ( !_chip ) { return; }
         TEST.ASSERT.ok( _chip.getAttribute( "data-value" ) && _chip.getAttribute( "data-value" ).length > 0, "La chip devrait porter data-value (nom du trait)" );
-        TEST.ASSERT.ok( ( _chip.getAttribute( "onclick" ) || "" ).indexOf( "event.stopPropagation();" ) !== -1, "La chip devrait stopper la propagation (sinon le clic equiperait la carte), obtenu : " + _chip.getAttribute( "onclick" ) );
+        TEST.ASSERT.ok( ( _chip.getAttribute( "onclick" ) || "" ).indexOf( "event.stopPropagation();" ) !== -1, "La chip devrait stopper la propagation (sinon le clic equiperait la ligne), obtenu : " + _chip.getAttribute( "onclick" ) );
         TEST.ASSERT.ok( ( _chip.getAttribute( "onclick" ) || "" ).indexOf( "event__show_information__trait" ) !== -1, "La chip devrait dispatcher event__show_information__trait, obtenu : " + _chip.getAttribute( "onclick" ) );
         let _trait = _chip.getAttribute( "data-value" );
         _chip.click();

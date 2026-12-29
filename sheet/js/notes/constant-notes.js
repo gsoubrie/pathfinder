@@ -17,6 +17,7 @@ NOTES.TEXT_PLACEHOLDER        = "Texte de la note…";
 NOTES.EMPTY_LABEL             = "Rien ici pour le moment.";
 NOTES.NO_RESULT_LABEL         = "Aucune note ne correspond aux filtres posés.";
 NOTES.SEARCH_PLACEHOLDER      = "Rechercher dans toutes les notes…";
+NOTES.COLUMN_FILTER_PLACEHOLDER = "filtrer…";
 NOTES.SEARCH_COMMIT_TITLE     = "Poser le filtre";
 NOTES.SEARCH_TAG_REMOVE_TITLE = "Retirer le filtre";
 NOTES.ALL_CATEGORIES_LABEL    = "Toutes";
@@ -27,6 +28,8 @@ NOTES.PREVIEW_LABEL           = "Aperçu";
 NOTES.ADD_BUTTON_TITLE        = "Ajouter la note";
 NOTES.EDIT_TITLE              = "Modifier la note";
 NOTES.REMOVE_TITLE            = "Retirer";
+NOTES.MOVE_UP_TITLE           = "Monter la note";
+NOTES.MOVE_DOWN_TITLE         = "Descendre la note";
 NOTES.FILTER_ALL              = "all";
 NOTES.SORT_KEY                = { ADDED: "added", CATEGORY: "category", TITLE: "title" };
 NOTES.RELOAD_REMOTE_LABEL      = "🔄";
@@ -78,3 +81,9 @@ NOTES.SHARED_ADD_TITLE          = "Ajouter la note commune (visible par tout le 
 NOTES.SHARED_EDIT_TITLE         = "Modifier la note commune (dernier gagne)";
 NOTES.SHARED_REMOVE_TITLE       = "Supprimer la note commune pour tout le groupe";
 NOTES.SHARED_RELOAD_TITLE       = "Recharger les notes communes du groupe depuis Firestore";
+// Feedback des notes communes (affiché dans le sous-onglet « Communes ») :
+// jusqu'ici tous les échecs étaient silencieux (Valider ne faisait « rien »)
+NOTES.SHARED_AUTH_REQUIRED      = "Connecte-toi à Firebase pour voir et créer des notes communes (bouton 💾, ou Valider qui ouvre la connexion).";
+NOTES.SHARED_NO_DOC             = "Ce personnage n'a pas de document Firestore : sauvegarde-le (💾) avant de partager des notes communes.";
+NOTES.SHARED_NO_GROUP           = "Ce personnage n'appartient à aucun groupe admin : une note commune ne serait visible par personne. Ajoute-le à un groupe dans l'admin.";
+NOTES.SHARED_WRITE_REFUSED      = "Écriture refusée par Firestore : mets à jour les règles dans la console Firebase (fichier firestore.rules du repo) ou vérifie le réseau.";
