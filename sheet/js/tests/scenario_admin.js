@@ -2042,7 +2042,7 @@ TEST.RUNNER.register( "[ADMIN] notes : formulaire pleine largeur, datalists dyna
 
         // formulaire : un champ par ligne, chaque ligne en pleine largeur
         let _rows = document.querySelectorAll( "#pane-preparations .prep-form .event-row" );
-        TEST.ASSERT.equal( _rows.length, 4, "4 lignes de formulaire (nom/catégorie/titre/texte), obtenu : " + _rows.length );
+        TEST.ASSERT.equal( _rows.length, 6, "6 lignes de formulaire (nom/catégorie/répertoire/commune/titre/texte), obtenu : " + _rows.length );
         TEST.ASSERT.equal( getComputedStyle( _rows[ 0 ] ).gridTemplateColumns.split( " " ).length, 1, "Chaque ligne = 1 seule colonne (pleine largeur), obtenu : " + getComputedStyle( _rows[ 0 ] ).gridTemplateColumns );
         TEST.ASSERT.equal( document.getElementById( "prep-text" ).tagName, "TEXTAREA", "Le champ texte est un textarea" );
         TEST.ASSERT.ok( parseInt( document.getElementById( "prep-text" ).getAttribute( "rows" ), 10 ) >= 4, "Le textarea fait plusieurs lignes (rows >= 4), obtenu : " + document.getElementById( "prep-text" ).getAttribute( "rows" ) );
@@ -2555,4 +2555,681 @@ TEST.RUNNER.register( "[ADMIN] loot : tirage dans un template (bouton 🎲 → s
         LOOTPICKER.resetState();
         ADMIN.Main.cancelLootTemplateEdit();
     } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] répertoires : arbre déduit, filtre dossier + descendants, déplacement 📂 et création", function () {
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "Texte A.", "folder": "PNJ" },
+            { "name": "Note B", "category": "PNJ", "title": "Rencontre 2", "text": "Texte B.", "folder": "PNJ/Alliés" },
+            { "name": "Note C", "category": "Lieux", "title": "Rencontre 3", "text": "Texte C." }
+        ] } },
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Voleur", "lines": [ { "text": "Dague" } ], "coins": {}, "folder": "PNJ" },
+            { "name": "Coffre", "lines": [ { "text": "10 po" } ], "coins": {}, "folder": "PNJ/Alliés" }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _prepTitles = function () {
+        let _out = [];
+        document.querySelectorAll( "#preps-list .prep-row .prep-title" ).forEach( function ( el ) { _out.push( el.textContent ); } );
+        return _out;
+    };
+    let _treePaths = function ( container_id ) {
+        let _out = [];
+        document.querySelectorAll( "#" + container_id + " .folder-row" ).forEach( function ( row ) {
+            _out.push( row.getAttribute( "data-folder-path" ) );
+        } );
+        return _out;
+    };
+    let _treeCount = function ( container_id, path ) {
+        let _row = document.querySelector( "#" + container_id + " .folder-row[data-folder-path=\"" + path + "\"] .folder-count" );
+        return _row ? _row.textContent : null;
+    };
+    let _clickTreeFolder = function ( container_id, path ) {
+        document.querySelector( "#" + container_id + " .folder-row[data-folder-path=\"" + path + "\"] .folder-name" ).click();
+    };
+    let _prepRowByTitle = function ( title ) {
+        let _found = null;
+        document.querySelectorAll( "#preps-list .prep-row" ).forEach( function ( row ) {
+            if ( row.querySelector( ".prep-title" ).textContent === title ) {
+                _found = row;
+            }
+        } );
+        return _found;
+    };
+    let _lootRowByName = function ( name ) {
+        let _found = null;
+        document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" ).forEach( function ( row ) {
+            if ( row.querySelector( ".loot-tpl-head b" ).textContent === name ) {
+                _found = row;
+            }
+        } );
+        return _found;
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadPreparations();
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        // arbre DÉDUIT des chemins portés par les items : racine + PNJ + PNJ/Alliés
+        TEST.ASSERT.deepEqual( _treePaths( "prep-folders" ), [ "", "/", "PNJ", "PNJ/Alliés" ], "Arbre des notes déduit des folders (+ ligne « Sans répertoire »), obtenu : " + _treePaths( "prep-folders" ) );
+        TEST.ASSERT.equal( _treeCount( "prep-folders", "" ), "3", "Racine = total des notes, obtenu : " + _treeCount( "prep-folders", "" ) );
+        TEST.ASSERT.equal( _treeCount( "prep-folders", "PNJ" ), "2", "PNJ compte son sous-arbre (1 direct + 1 Alliés), obtenu : " + _treeCount( "prep-folders", "PNJ" ) );
+        TEST.ASSERT.equal( _treeCount( "prep-folders", "PNJ/Alliés" ), "1", "Alliés compte ses items directs, obtenu : " + _treeCount( "prep-folders", "PNJ/Alliés" ) );
+        // système INDÉPENDANT côté templates de loot
+        TEST.ASSERT.deepEqual( _treePaths( "loot-folders" ), [ "", "/", "PNJ", "PNJ/Alliés" ], "Arbre des templates indépendant (+ ligne « Sans répertoire »), obtenu : " + _treePaths( "loot-folders" ) );
+        TEST.ASSERT.equal( _treeCount( "loot-folders", "" ), "2", "Racine loot = total des templates, obtenu : " + _treeCount( "loot-folders", "" ) );
+        // clic sur « PNJ » = dossier + descendants
+        _clickTreeFolder( "prep-folders", "PNJ" );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _prepTitles(), [ "Rencontre 1", "Rencontre 2" ], "Clic PNJ = note directe + note du sous-dossier, obtenu : " + _prepTitles() );
+        TEST.ASSERT.equal( document.getElementById( "preps-title" ).textContent, "Notes dans « PNJ »", "Titre de liste suivi du répertoire, obtenu : " + document.getElementById( "preps-title" ).textContent );
+        TEST.ASSERT.equal( document.getElementById( "preps-count" ).textContent, "3", "Le compteur garde le TOTAL des notes, obtenu : " + document.getElementById( "preps-count" ).textContent );
+        // la sélection notes n'affecte PAS la liste des templates
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" ).length, 2, "Liste loot inchangée par la sélection notes" );
+        _clickTreeFolder( "prep-folders", "PNJ/Alliés" );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _prepTitles(), [ "Rencontre 2" ], "Clic Alliés = seule la note du sous-dossier, obtenu : " + _prepTitles() );
+        _clickTreeFolder( "prep-folders", "" );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _prepTitles().length, 3, "Retour à la racine = toutes les notes, obtenu : " + _prepTitles().length );
+        // déplacement par le 📂 de la ligne : Rencontre 3 (sans dossier) → PNJ/Alliés
+        let _row = _prepRowByTitle( "Rencontre 3" );
+        TEST.ASSERT.notNull( _row.querySelector( ".prep-folder" ), "Bouton 📂 rendu sur la ligne de note" );
+        _row.querySelector( ".prep-folder" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        let _popup = document.getElementById( "folder-picker-popup" );
+        TEST.ASSERT.equal( _popup.style.display, "flex", "Le picker « Déplacer vers… » s'ouvre" );
+        TEST.ASSERT.ok( document.getElementById( "folder-picker-title" ).textContent.indexOf( "Rencontre 3" ) !== -1, "Le picker nomme l'objet déplacé, obtenu : " + document.getElementById( "folder-picker-title" ).textContent );
+        TEST.ASSERT.ok( document.querySelector( "#folder-picker-tree .folder-row[data-folder-path=\"\"]" ).className.indexOf( "folder-row--current" ) !== -1, "Le dossier courant de l'objet (racine) est surligné dans le picker" );
+        // layout demandé par l'utilisateur : champ PLEINE largeur, les DEUX
+        // boutons sur la même ligne
+        let _input_rect = document.getElementById( "folder-picker-input" ).getBoundingClientRect();
+        let _panel_rect = document.querySelector( "#folder-picker-popup .folder-picker-panel" ).getBoundingClientRect();
+        TEST.ASSERT.ok( _input_rect.width > _panel_rect.width * 0.8, "Le champ « Nouveau répertoire » prend toute la largeur de la popup, obtenu : " + _input_rect.width + " / " + _panel_rect.width );
+        let _create_rect = document.getElementById( "folder-picker-create-btn" ).getBoundingClientRect();
+        let _cancel_rect = document.getElementById( "folder-picker-cancel-btn" ).getBoundingClientRect();
+        TEST.ASSERT.ok( _create_rect.top < _cancel_rect.bottom && _cancel_rect.top < _create_rect.bottom && _cancel_rect.left > _create_rect.left, "Les deux boutons sont sur la MÊME ligne (côte à côte), obtenu : create(" + _create_rect.left + "," + _create_rect.top + ") cancel(" + _cancel_rect.left + "," + _cancel_rect.top + ")" );
+        document.querySelector( "#folder-picker-tree .folder-row[data-folder-path=\"PNJ/Alliés\"]" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 2 ].folder, "PNJ/Alliés", "Déplacement persisté dans le doc Firestore, obtenu : " + _items[ 2 ].folder );
+        TEST.ASSERT.equal( document.getElementById( "folder-picker-popup" ).style.display, "none", "Le picker se referme après le déplacement" );
+        TEST.ASSERT.ok( document.getElementById( "preps-feedback" ).textContent.indexOf( "déplacée vers" ) !== -1, "Feedback de déplacement, obtenu : " + document.getElementById( "preps-feedback" ).textContent );
+        TEST.ASSERT.equal( _treeCount( "prep-folders", "PNJ" ), "3", "L'arbre suit le déplacement (PNJ = 3), obtenu : " + _treeCount( "prep-folders", "PNJ" ) );
+        TEST.ASSERT.equal( _treeCount( "prep-folders", "PNJ/Alliés" ), "2", "Alliés = 2 après le déplacement, obtenu : " + _treeCount( "prep-folders", "PNJ/Alliés" ) );
+        // création d'un nouveau répertoire à la volée : Rencontre 1 → PNJ/Ennemis
+        _prepRowByTitle( "Rencontre 1" ).querySelector( ".prep-folder" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        document.getElementById( "folder-picker-input" ).value = "PNJ/Ennemis";
+        document.getElementById( "folder-picker-create-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 0 ].folder, "PNJ/Ennemis", "Création + déplacement persistés, obtenu : " + _items[ 0 ].folder );
+        TEST.ASSERT.deepEqual( _treePaths( "prep-folders" ), [ "", "/", "PNJ", "PNJ/Alliés", "PNJ/Ennemis" ], "Le nouveau répertoire apparaît dans l'arbre, obtenu : " + _treePaths( "prep-folders" ) );
+        // chemin invalide = refus, rien n'est écrit, le picker reste ouvert
+        _prepRowByTitle( "Rencontre 2" ).querySelector( ".prep-folder" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        document.getElementById( "folder-picker-input" ).value = "A//B";
+        document.getElementById( "folder-picker-create-btn" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.ok( document.getElementById( "folder-picker-feedback" ).textContent.indexOf( "Chemin invalide" ) !== -1, "Chemin invalide refusé avec feedback, obtenu : " + document.getElementById( "folder-picker-feedback" ).textContent );
+        TEST.ASSERT.equal( _store.admin_preparations[ "mj-uid" ].items[ 1 ].folder, "PNJ/Alliés", "Aucun écriture sur chemin invalide" );
+        TEST.ASSERT.equal( document.getElementById( "folder-picker-popup" ).style.display, "flex", "Le picker reste ouvert sur saisie invalide" );
+        document.getElementById( "folder-picker-cancel-btn" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.equal( document.getElementById( "folder-picker-popup" ).style.display, "none", "Annuler referme le picker" );
+        // une note créée depuis le formulaire atterrit dans le répertoire AFFICHÉ
+        _clickTreeFolder( "prep-folders", "PNJ" );
+        TEST_setInputValue( document.getElementById( "prep-category" ), "Info" );
+        TEST_setInputValue( document.getElementById( "prep-title" ), "Rencontre 4" );
+        TEST_setInputValue( document.getElementById( "prep-text" ), "Texte D." );
+        document.getElementById( "prep-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 4, "4 notes après création, obtenu : " + _items.length );
+        TEST.ASSERT.equal( _items[ 3 ].folder, "PNJ", "La note créée atterrit dans le répertoire affiché, obtenu : " + _items[ 3 ].folder );
+        TEST.ASSERT.ok( _prepTitles().indexOf( "Rencontre 4" ) !== -1, "La note créée est visible dans le répertoire affiché, obtenu : " + _prepTitles() );
+        // côté loot : déplacement 📂 puis édition = dossier conservé
+        _clickTreeFolder( "loot-folders", "" );
+        _lootRowByName( "Voleur" ).querySelector( ".loot-tpl-folder" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        document.querySelector( "#folder-picker-tree .folder-row[data-folder-path=\"PNJ/Alliés\"]" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store.admin_loot_templates[ "mj-uid" ].items[ 0 ].folder, "PNJ/Alliés", "Déplacement du template persisté, obtenu : " + _store.admin_loot_templates[ "mj-uid" ].items[ 0 ].folder );
+        TEST.ASSERT.ok( document.getElementById( "loot-list-feedback" ).textContent.indexOf( "déplacé vers" ) !== -1, "Feedback loot de déplacement, obtenu : " + document.getElementById( "loot-list-feedback" ).textContent );
+        _lootRowByName( "Voleur" ).querySelector( ".loot-tpl-edit" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        document.getElementById( "loot-tpl-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store.admin_loot_templates[ "mj-uid" ].items[ 0 ].folder, "PNJ/Alliés", "L'édition conserve le répertoire du template, obtenu : " + _store.admin_loot_templates[ "mj-uid" ].items[ 0 ].folder );
+        ADMIN.Main.cancelLootTemplateEdit();
+        // relecture : les dossiers survivent au rechargement depuis la base
+        ADMIN.Main.loadPreparations();
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _treePaths( "prep-folders" ), [ "", "/", "PNJ", "PNJ/Alliés", "PNJ/Ennemis" ], "Arbre notes intact après relecture, obtenu : " + _treePaths( "prep-folders" ) );
+        TEST.ASSERT.equal( _store.admin_loot_templates[ "mj-uid" ].items[ 1 ].folder, "PNJ/Alliés", "Template non touché intact après relecture" );
+        // nettoyage : retour à la racine dans les deux arbres pour les suites suivantes
+        _clickTreeFolder( "prep-folders", "" );
+        _clickTreeFolder( "loot-folders", "" );
+        return TEST.wait( 100 );
+    } );
+    return TEST.withCleanup( _promise, function () {
+        _restore();
+        ADMIN.Main.closeFolderPicker();
+        ADMIN.Main.cancelLootTemplateEdit();
+    } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] répertoires : déplacement groupé de la sélection cochée (notes et templates)", function () {
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "Texte A." },
+            { "name": "Note B", "category": "PNJ", "title": "Rencontre 2", "text": "Texte B.", "folder": "PNJ" },
+            { "name": "Note C", "category": "Lieux", "title": "Rencontre 3", "text": "Texte C.", "folder": "Lieux" },
+            { "name": "Note D", "category": "Info", "title": "Rencontre 4", "text": "Texte D.", "folder": "PNJ/Alliés" }
+        ] } },
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Alpha", "lines": [ { "text": "Dague" } ], "coins": {}, "folder": "PNJ" },
+            { "name": "Beta", "lines": [ { "text": "10 po" } ], "coins": {} },
+            { "name": "Gamma", "lines": [ { "text": " Épée longue" } ], "coins": {}, "folder": "PNJ" }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _prepRowByTitle = function ( title ) {
+        let _found = null;
+        document.querySelectorAll( "#preps-list .prep-row" ).forEach( function ( row ) {
+            if ( row.querySelector( ".prep-title" ).textContent === title ) {
+                _found = row;
+            }
+        } );
+        return _found;
+    };
+    let _lootRowByName = function ( name ) {
+        let _found = null;
+        document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" ).forEach( function ( row ) {
+            if ( row.querySelector( ".loot-tpl-head b" ).textContent === name ) {
+                _found = row;
+            }
+        } );
+        return _found;
+    };
+    let _treePaths = function ( container_id ) {
+        let _out = [];
+        document.querySelectorAll( "#" + container_id + " .folder-row" ).forEach( function ( row ) {
+            _out.push( row.getAttribute( "data-folder-path" ) );
+        } );
+        return _out;
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadPreparations();
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        // boutons groupés désactivés sans sélection
+        TEST.ASSERT.ok( document.getElementById( "preps-move-btn" ).disabled, "Bouton groupé notes désactivé sans case cochée" );
+        TEST.ASSERT.ok( document.getElementById( "loot-move-btn" ).disabled, "Bouton groupé templates désactivé sans case cochée" );
+        // cocher 2 notes = bouton groupé actif avec le compte
+        _prepRowByTitle( "Rencontre 1" ).querySelector( ".prep-check" ).click();
+        _prepRowByTitle( "Rencontre 2" ).querySelector( ".prep-check" ).click();
+        let _btn = document.getElementById( "preps-move-btn" );
+        TEST.ASSERT.ok( !_btn.disabled, "Bouton groupé notes actif avec 2 cochées" );
+        TEST.ASSERT.ok( _btn.textContent.indexOf( "(2)" ) !== -1, "Le bouton affiche le compte, obtenu : " + _btn.textContent );
+        _btn.click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.equal( document.getElementById( "folder-picker-popup" ).style.display, "flex", "Le picker groupé s'ouvre" );
+        TEST.ASSERT.ok( document.getElementById( "folder-picker-title" ).textContent.indexOf( "2 notes cochées" ) !== -1, "Titre du picker groupé, obtenu : " + document.getElementById( "folder-picker-title" ).textContent );
+        document.querySelector( "#folder-picker-tree .folder-row[data-folder-path=\"PNJ/Alliés\"]" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 0 ].folder, "PNJ/Alliés", "Note 1 déplacée en groupe, obtenu : " + _items[ 0 ].folder );
+        TEST.ASSERT.equal( _items[ 1 ].folder, "PNJ/Alliés", "Note 2 déplacée en groupe, obtenu : " + _items[ 1 ].folder );
+        TEST.ASSERT.equal( _items[ 2 ].folder, "Lieux", "Note non cochée intacte, obtenu : " + _items[ 2 ].folder );
+        TEST.ASSERT.ok( document.getElementById( "preps-feedback" ).textContent.indexOf( "2 notes déplacées" ) !== -1, "Feedback groupé, obtenu : " + document.getElementById( "preps-feedback" ).textContent );
+        TEST.ASSERT.equal( document.getElementById( "folder-picker-popup" ).style.display, "none", "Picker refermé après le déplacement groupé" );
+        // les cases RESTENT cochées après le déplacement groupé
+        TEST.ASSERT.ok( _prepRowByTitle( "Rencontre 1" ).querySelector( ".prep-check" ).checked, "Case de la note 1 toujours cochée" );
+        TEST.ASSERT.ok( _prepRowByTitle( "Rencontre 2" ).querySelector( ".prep-check" ).checked, "Case de la note 2 toujours cochée" );
+        // côté templates : cases à cocher rendues + déplacement groupé avec création de dossier
+        TEST.ASSERT.notNull( _lootRowByName( "Alpha" ).querySelector( ".loot-tpl-check" ), "Case à cocher rendue sur la ligne de template" );
+        _lootRowByName( "Alpha" ).querySelector( ".loot-tpl-check" ).click();
+        _lootRowByName( "Beta" ).querySelector( ".loot-tpl-check" ).click();
+        let _lbtn = document.getElementById( "loot-move-btn" );
+        TEST.ASSERT.ok( !_lbtn.disabled && _lbtn.textContent.indexOf( "(2)" ) !== -1, "Bouton groupé templates actif (2), obtenu : " + _lbtn.textContent );
+        _lbtn.click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.ok( document.getElementById( "folder-picker-title" ).textContent.indexOf( "2 templates cochés" ) !== -1, "Titre du picker templates, obtenu : " + document.getElementById( "folder-picker-title" ).textContent );
+        document.getElementById( "folder-picker-input" ).value = "Archives/2026";
+        document.getElementById( "folder-picker-create-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_loot_templates[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 0 ].folder, "Archives/2026", "Template Alpha déplacé en groupe, obtenu : " + _items[ 0 ].folder );
+        TEST.ASSERT.equal( _items[ 1 ].folder, "Archives/2026", "Template Beta déplacé en groupe, obtenu : " + _items[ 1 ].folder );
+        TEST.ASSERT.equal( _items[ 2 ].folder, "PNJ", "Template Gamma non coché intact, obtenu : " + _items[ 2 ].folder );
+        TEST.ASSERT.ok( _treePaths( "loot-folders" ).indexOf( "Archives/2026" ) !== -1, "Le dossier créé apparaît dans l'arbre loot, obtenu : " + _treePaths( "loot-folders" ) );
+        TEST.ASSERT.ok( document.getElementById( "loot-list-feedback" ).textContent.indexOf( "2 templates déplacés" ) !== -1, "Feedback groupé loot, obtenu : " + document.getElementById( "loot-list-feedback" ).textContent );
+        // intégrité des index cochés : décocher tout, cocher Gamma, retirer Alpha
+        _lootRowByName( "Alpha" ).querySelector( ".loot-tpl-check" ).click();
+        _lootRowByName( "Beta" ).querySelector( ".loot-tpl-check" ).click();
+        _lootRowByName( "Gamma" ).querySelector( ".loot-tpl-check" ).click();
+        _lootRowByName( "Alpha" ).querySelector( ".loot-tpl-remove" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        // après le retrait d'Alpha (index 0), Gamma passe à l'index 1 et sa case doit SUIVRE
+        TEST.ASSERT.equal( _store.admin_loot_templates[ "mj-uid" ].items.length, 2, "2 templates après retrait, obtenu : " + _store.admin_loot_templates[ "mj-uid" ].items.length );
+        TEST.ASSERT.ok( _lootRowByName( "Gamma" ).querySelector( ".loot-tpl-check" ).checked, "La case cochée a suivi Gamma après le retrait d'Alpha" );
+        TEST.ASSERT.ok( document.getElementById( "loot-move-btn" ).textContent.indexOf( "(1)" ) !== -1, "Bouton groupé = 1 après le retrait, obtenu : " + document.getElementById( "loot-move-btn" ).textContent );
+        // déplacement groupé de Gamma vers la racine = folder supprimé
+        document.getElementById( "loot-move-btn" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        document.querySelector( "#folder-picker-tree .folder-row[data-folder-path=\"\"]" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_loot_templates[ "mj-uid" ].items;
+        TEST.ASSERT.ok( _items[ 1 ].folder === undefined, "Gamma retourné à la racine (folder supprimé), obtenu : " + _items[ 1 ].folder );
+        TEST.ASSERT.equal( _items[ 0 ].folder, "Archives/2026", "Beta non coché intact, obtenu : " + _items[ 0 ].folder );
+        // intégrité à l'échange ↑/↓ : cocher Beta, le descendre, sa case doit suivre
+        _lootRowByName( "Gamma" ).querySelector( ".loot-tpl-check" ).click();
+        _lootRowByName( "Beta" ).querySelector( ".loot-tpl-check" ).click();
+        _lootRowByName( "Beta" ).querySelectorAll( ".loot-tpl-move" )[ 1 ].click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_loot_templates[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 0 ].name, "Gamma", "Échange effectué : Gamma en tête, obtenu : " + _items[ 0 ].name );
+        TEST.ASSERT.equal( _items[ 1 ].name, "Beta", "Beta descendu, obtenu : " + _items[ 1 ].name );
+        TEST.ASSERT.ok( _lootRowByName( "Beta" ).querySelector( ".loot-tpl-check" ).checked, "La case cochée a suivi Beta lors de l'échange" );
+        TEST.ASSERT.ok( !_lootRowByName( "Gamma" ).querySelector( ".loot-tpl-check" ).checked, "Gamma décoché (sa case a échangé avec celle de Beta)" );
+    } );
+    return TEST.withCleanup( _promise, function () {
+        _restore();
+        ADMIN.Main.closeFolderPicker();
+        ADMIN.Main.cancelLootTemplateEdit();
+    } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] Notes et templates : bouton « Tout décocher » vide la sélection", function () {
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "Texte A." },
+            { "name": "Note B", "category": "PNJ", "title": "Rencontre 2", "text": "Texte B." }
+        ] } },
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Alpha", "lines": [ { "text": "Dague" } ], "coins": {} },
+            { "name": "Beta", "lines": [ { "text": "10 po" } ], "coins": {} }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _checkedCount = function ( selector ) {
+        let _nb = 0;
+        document.querySelectorAll( selector ).forEach( function ( el ) { if ( el.checked ) { _nb++; } } );
+        return _nb;
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadPreparations();
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        // boutons désactivés sans sélection
+        TEST.ASSERT.ok( document.getElementById( "preps-uncheck-btn" ).disabled, "« Tout décocher » notes désactivé sans case cochée" );
+        TEST.ASSERT.ok( document.getElementById( "loot-uncheck-btn" ).disabled, "« Tout décocher » templates désactivé sans case cochée" );
+        // cocher partout = boutons actifs avec le compte
+        document.querySelectorAll( "#preps-list .prep-check" ).forEach( function ( el ) { el.click(); } );
+        document.querySelectorAll( "#loot-tpl-list .loot-tpl-check" ).forEach( function ( el ) { el.click(); } );
+        TEST.ASSERT.equal( _checkedCount( "#preps-list .prep-check" ), 2, "2 notes cochées, obtenu : " + _checkedCount( "#preps-list .prep-check" ) );
+        TEST.ASSERT.equal( _checkedCount( "#loot-tpl-list .loot-tpl-check" ), 2, "2 templates cochés, obtenu : " + _checkedCount( "#loot-tpl-list .loot-tpl-check" ) );
+        TEST.ASSERT.ok( !document.getElementById( "preps-uncheck-btn" ).disabled && document.getElementById( "preps-uncheck-btn" ).textContent.indexOf( "(2)" ) !== -1, "Bouton notes actif (2), obtenu : " + document.getElementById( "preps-uncheck-btn" ).textContent );
+        TEST.ASSERT.ok( !document.getElementById( "loot-uncheck-btn" ).disabled && document.getElementById( "loot-uncheck-btn" ).textContent.indexOf( "(2)" ) !== -1, "Bouton templates actif (2), obtenu : " + document.getElementById( "loot-uncheck-btn" ).textContent );
+        // clic = tout se décoche, les boutons retombent à 0 / désactivés
+        document.getElementById( "preps-uncheck-btn" ).click();
+        document.getElementById( "loot-uncheck-btn" ).click();
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _checkedCount( "#preps-list .prep-check" ), 0, "Toutes les notes décochées, obtenu : " + _checkedCount( "#preps-list .prep-check" ) );
+        TEST.ASSERT.equal( _checkedCount( "#loot-tpl-list .loot-tpl-check" ), 0, "Tous les templates décochés, obtenu : " + _checkedCount( "#loot-tpl-list .loot-tpl-check" ) );
+        TEST.ASSERT.ok( document.getElementById( "preps-uncheck-btn" ).disabled, "Bouton notes re-désactivé" );
+        TEST.ASSERT.ok( document.getElementById( "loot-uncheck-btn" ).disabled, "Bouton templates re-désactivé" );
+        TEST.ASSERT.ok( document.getElementById( "preps-move-btn" ).disabled, "Bouton « Déplacer les cochées » re-désactivé" );
+        TEST.ASSERT.ok( document.getElementById( "loot-move-btn" ).disabled, "Bouton « Déplacer les cochés » re-désactivé" );
+        // la sélection est un état de VUE : rien n'est écrit en base
+        TEST.ASSERT.equal( _store.admin_preparations[ "mj-uid" ].items.length, 2, "Aucune écriture Firestore (sélection = vue), obtenu : " + _store.admin_preparations[ "mj-uid" ].items.length );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] répertoires : vue « sans répertoire » (items sans dossier uniquement)", function () {
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "Texte A." },
+            { "name": "Note B", "category": "PNJ", "title": "Rencontre 2", "text": "Texte B.", "folder": "PNJ" },
+            { "name": "Note C", "category": "Lieux", "title": "Rencontre 3", "text": "Texte C." }
+        ] } },
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Alpha", "lines": [ { "text": "Dague" } ], "coins": {} },
+            { "name": "Beta", "lines": [ { "text": "10 po" } ], "coins": {}, "folder": "PNJ" }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _prepTitles = function () {
+        let _out = [];
+        document.querySelectorAll( "#preps-list .prep-row .prep-title" ).forEach( function ( el ) { _out.push( el.textContent ); } );
+        return _out;
+    };
+    let _treePaths = function ( container_id ) {
+        let _out = [];
+        document.querySelectorAll( "#" + container_id + " .folder-row" ).forEach( function ( row ) {
+            _out.push( row.getAttribute( "data-folder-path" ) );
+        } );
+        return _out;
+    };
+    let _treeCount = function ( container_id, path ) {
+        let _row = document.querySelector( "#" + container_id + " .folder-row[data-folder-path=\"" + path + "\"] .folder-count" );
+        return _row ? _row.textContent : null;
+    };
+    let _clickTreeFolder = function ( container_id, path ) {
+        document.querySelector( "#" + container_id + " .folder-row[data-folder-path=\"" + path + "\"] .folder-name" ).click();
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadPreparations();
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        // la ligne « 📄 Sans répertoire » est rendue entre « Toutes » et les dossiers
+        TEST.ASSERT.deepEqual( _treePaths( "prep-folders" ), [ "", "/", "PNJ" ], "Arbre notes avec la ligne « Sans répertoire », obtenu : " + _treePaths( "prep-folders" ) );
+        TEST.ASSERT.equal( _treeCount( "prep-folders", "/" ), "2", "Sans répertoire = 2 notes sans dossier, obtenu : " + _treeCount( "prep-folders", "/" ) );
+        TEST.ASSERT.equal( _treeCount( "prep-folders", "" ), "3", "Toutes = total, obtenu : " + _treeCount( "prep-folders", "" ) );
+        // clic = UNIQUEMENT les items sans dossier
+        _clickTreeFolder( "prep-folders", "/" );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _prepTitles(), [ "Rencontre 1", "Rencontre 3" ], "Vue « sans répertoire » = seules les notes sans dossier, obtenu : " + _prepTitles() );
+        TEST.ASSERT.equal( document.getElementById( "preps-title" ).textContent, "Notes sans répertoire", "Titre de la vue, obtenu : " + document.getElementById( "preps-title" ).textContent );
+        TEST.ASSERT.equal( document.getElementById( "preps-count" ).textContent, "3", "Le compteur garde le TOTAL, obtenu : " + document.getElementById( "preps-count" ).textContent );
+        // les autres vues marchent toujours
+        _clickTreeFolder( "prep-folders", "PNJ" );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _prepTitles(), [ "Rencontre 2" ], "Vue dossier inchangée, obtenu : " + _prepTitles() );
+        _clickTreeFolder( "prep-folders", "" );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _prepTitles().length, 3, "Vue « Toutes » inchangée, obtenu : " + _prepTitles().length );
+        // côté templates : même vue
+        _clickTreeFolder( "loot-folders", "/" );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        TEST.ASSERT.equal( document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" ).length, 1, "Vue « sans répertoire » loot = 1 template, obtenu : " + document.querySelectorAll( "#loot-tpl-list .loot-tpl-row" ).length );
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-title" ).textContent, "Templates sans répertoire", "Titre loot de la vue, obtenu : " + document.getElementById( "loot-tpl-title" ).textContent );
+        // une note créée EN vue « sans répertoire » reste sans dossier
+        _clickTreeFolder( "prep-folders", "/" );
+        TEST_setInputValue( document.getElementById( "prep-category" ), "Info" );
+        TEST_setInputValue( document.getElementById( "prep-title" ), "Rencontre 4" );
+        TEST_setInputValue( document.getElementById( "prep-text" ), "Texte D." );
+        document.getElementById( "prep-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 4, "4 notes après création, obtenu : " + _items.length );
+        TEST.ASSERT.ok( _items[ 3 ].folder === undefined, "La note créée en vue « sans répertoire » n'a PAS de dossier, obtenu : " + _items[ 3 ].folder );
+        TEST.ASSERT.deepEqual( _prepTitles(), [ "Rencontre 1", "Rencontre 3", "Rencontre 4" ], "La note créée est visible dans la vue « sans répertoire », obtenu : " + _prepTitles() );
+        TEST.ASSERT.equal( _treeCount( "prep-folders", "/" ), "3", "Le compte « Sans répertoire » suit, obtenu : " + _treeCount( "prep-folders", "/" ) );
+        // nettoyage : retour à la racine dans les deux arbres
+        _clickTreeFolder( "prep-folders", "" );
+        _clickTreeFolder( "loot-folders", "" );
+        return TEST.wait( 100 );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] formulaires : choisir le répertoire à la création/édition (notes et templates)", function () {
+    let _store = {
+        "characters": {},
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "Texte A.", "folder": "PNJ" },
+            { "name": "Note B", "category": "PNJ", "title": "Rencontre 2", "text": "Texte B.", "folder": "PNJ/Alliés" }
+        ] } },
+        "admin_loot_templates": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Alpha", "lines": [ { "text": "Dague" } ], "coins": {}, "folder": "PNJ" }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _datalistValues = function ( id ) {
+        return Array.prototype.map.call( document.querySelectorAll( "#" + id + " option" ), function ( o ) { return o.value; } );
+    };
+    let _treePaths = function ( container_id ) {
+        let _out = [];
+        document.querySelectorAll( "#" + container_id + " .folder-row" ).forEach( function ( row ) {
+            _out.push( row.getAttribute( "data-folder-path" ) );
+        } );
+        return _out;
+    };
+    let _clickTreeFolder = function ( container_id, path ) {
+        document.querySelector( "#" + container_id + " .folder-row[data-folder-path=\"" + path + "\"] .folder-name" ).click();
+    };
+    let _prepRowByTitle = function ( title ) {
+        let _found = null;
+        document.querySelectorAll( "#preps-list .prep-row" ).forEach( function ( row ) {
+            if ( row.querySelector( ".prep-title" ).textContent === title ) {
+                _found = row;
+            }
+        } );
+        return _found;
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadPreparations();
+        ADMIN.Main.loadLootTemplates();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        // datalist du formulaire remplie avec les dossiers existants
+        TEST.ASSERT.deepEqual( _datalistValues( "prep-folder-datalist" ), [ "PNJ", "PNJ/Alliés" ], "Datalist répertoires notes, obtenu : " + JSON.stringify( _datalistValues( "prep-folder-datalist" ) ) );
+        TEST.ASSERT.deepEqual( _datalistValues( "loot-tpl-folder-datalist" ), [ "PNJ" ], "Datalist répertoires templates, obtenu : " + JSON.stringify( _datalistValues( "loot-tpl-folder-datalist" ) ) );
+        // le champ SUIT le dossier affiché tant qu'on n'y a pas tapé
+        _clickTreeFolder( "prep-folders", "PNJ" );
+        TEST.ASSERT.equal( document.getElementById( "prep-folder" ).value, "PNJ", "Le champ suit le dossier affiché, obtenu : " + document.getElementById( "prep-folder" ).value );
+        // …mais une frappe explicite ne sera PLUS écrasée par la navigation
+        TEST_setInputValue( document.getElementById( "prep-folder" ), "Archives/2026" );
+        _clickTreeFolder( "prep-folders", "PNJ/Alliés" );
+        TEST.ASSERT.equal( document.getElementById( "prep-folder" ).value, "Archives/2026", "La frappe explicite n'est pas écrasée par la navigation, obtenu : " + document.getElementById( "prep-folder" ).value );
+        // création dans le dossier CHOISI dans le formulaire (nouveau dossier)
+        TEST_setInputValue( document.getElementById( "prep-category" ), "Info" );
+        TEST_setInputValue( document.getElementById( "prep-title" ), "Rencontre 3" );
+        TEST_setInputValue( document.getElementById( "prep-text" ), "Texte C." );
+        document.getElementById( "prep-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 3, "3 notes après création, obtenu : " + _items.length );
+        TEST.ASSERT.equal( _items[ 2 ].folder, "Archives/2026", "Note créée dans le dossier choisi au formulaire, obtenu : " + _items[ 2 ].folder );
+        TEST.ASSERT.ok( document.getElementById( "preps-feedback" ).textContent.indexOf( "dans « Archives/2026 »" ) !== -1, "Feedback avec le dossier, obtenu : " + document.getElementById( "preps-feedback" ).textContent );
+        TEST.ASSERT.ok( _treePaths( "prep-folders" ).indexOf( "Archives/2026" ) !== -1, "Le nouveau dossier apparaît dans l'arbre, obtenu : " + _treePaths( "prep-folders" ) );
+        TEST.ASSERT.ok( _datalistValues( "prep-folder-datalist" ).indexOf( "Archives/2026" ) !== -1, "La datalist suit, obtenu : " + JSON.stringify( _datalistValues( "prep-folder-datalist" ) ) );
+        // chemin invalide = save bloqué, rien écrit
+        TEST_setInputValue( document.getElementById( "prep-folder" ), "A//B" );
+        TEST_setInputValue( document.getElementById( "prep-category" ), "Info" );
+        TEST_setInputValue( document.getElementById( "prep-title" ), "Rencontre 4" );
+        TEST_setInputValue( document.getElementById( "prep-text" ), "Texte D." );
+        document.getElementById( "prep-save-btn" ).click();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store.admin_preparations[ "mj-uid" ].items.length, 3, "Save bloqué sur chemin invalide, obtenu : " + _store.admin_preparations[ "mj-uid" ].items.length );
+        TEST.ASSERT.ok( document.getElementById( "preps-feedback" ).textContent.indexOf( "Chemin invalide" ) !== -1, "Feedback chemin invalide, obtenu : " + document.getElementById( "preps-feedback" ).textContent );
+        // édition : le champ est pré-rempli avec le dossier de la note et le change
+        _clickTreeFolder( "prep-folders", "PNJ" );
+        _prepRowByTitle( "Rencontre 1" ).querySelector( ".prep-edit" ).click();
+        TEST.ASSERT.equal( document.getElementById( "prep-folder" ).value, "PNJ", "Édition : champ pré-rempli avec le dossier de la note, obtenu : " + document.getElementById( "prep-folder" ).value );
+        TEST_setInputValue( document.getElementById( "prep-folder" ), "PNJ/Alliés" );
+        document.getElementById( "prep-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        TEST.ASSERT.equal( _store.admin_preparations[ "mj-uid" ].items[ 0 ].folder, "PNJ/Alliés", "Édition : dossier changé via le formulaire, obtenu : " + _store.admin_preparations[ "mj-uid" ].items[ 0 ].folder );
+        TEST.ASSERT.ok( document.getElementById( "preps-feedback" ).textContent.indexOf( "Note modifiée dans « PNJ/Alliés »" ) !== -1, "Feedback édition avec dossier, obtenu : " + document.getElementById( "preps-feedback" ).textContent );
+        // côté templates : popup pré-remplie avec le dossier affiché, choix libre
+        _clickTreeFolder( "loot-folders", "" );
+        ADMIN.Main.openLootTemplatePopup();
+        TEST.ASSERT.equal( document.getElementById( "loot-tpl-folder" ).value, "", "Popup nouvelle template : champ vide à la racine, obtenu : " + document.getElementById( "loot-tpl-folder" ).value );
+        document.getElementById( "loot-import-text" ).value = [ "nom: Coffre test", "Dague" ].join( "\n" );
+        ADMIN.Main.importLootText();
+        TEST_setInputValue( document.getElementById( "loot-tpl-folder" ), "Coffres" );
+        document.getElementById( "loot-tpl-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_loot_templates[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 2, "2 templates après création, obtenu : " + _items.length );
+        TEST.ASSERT.equal( _items[ 1 ].folder, "Coffres", "Template créé dans le dossier choisi au formulaire, obtenu : " + _items[ 1 ].folder );
+        TEST.ASSERT.ok( document.getElementById( "loot-tpl-feedback" ).textContent.indexOf( "Répertoire : « Coffres »" ) !== -1, "Feedback template avec dossier, obtenu : " + document.getElementById( "loot-tpl-feedback" ).textContent );
+        TEST.ASSERT.ok( _datalistValues( "loot-tpl-folder-datalist" ).indexOf( "Coffres" ) !== -1, "Datalist templates suit, obtenu : " + JSON.stringify( _datalistValues( "loot-tpl-folder-datalist" ) ) );
+        // le template sauvegardé est en édition : vider le champ = retour sans dossier, sans doublon
+        TEST_setInputValue( document.getElementById( "loot-tpl-folder" ), "" );
+        document.getElementById( "loot-tpl-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_loot_templates[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items.length, 2, "Pas de doublon au second save, obtenu : " + _items.length );
+        TEST.ASSERT.ok( _items[ 1 ].folder === undefined, "Champ vidé = template sans dossier, obtenu : " + _items[ 1 ].folder );
+        ADMIN.Main.cancelLootTemplateEdit();
+        // nettoyage : retour à la racine dans les deux arbres
+        _clickTreeFolder( "prep-folders", "" );
+        _clickTreeFolder( "loot-folders", "" );
+        return TEST.wait( 100 );
+    } );
+    return TEST.withCleanup( _promise, function () {
+        _restore();
+        ADMIN.Main.closeFolderPicker();
+        ADMIN.Main.cancelLootTemplateEdit();
+    } );
+} );
+
+TEST.RUNNER.register( "[ADMIN] notes : note commune/personnelle (case du formulaire, chips, routage chip active vs cochés, destination Notifications vs Notes perso)", function () {
+    let _store = {
+        "characters": {
+            "p1": { "name": "Perso Un", "owner": "mj-uid", "save": { "uuid": "p1", "notes": [] } },
+            "p2": { "name": "Perso Deux", "owner": "mj-uid", "save": { "uuid": "p2", "notes": [] } },
+            "p3": { "name": "Perso Trois", "owner": "mj-uid", "save": { "uuid": "p3", "notes": [] } }
+        },
+        "users": { "mj-uid": { "email": "mj@test.local" } },
+        "admin_groups": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Vendredi", "character_ids": [ "p1", "p2" ] }
+        ] } },
+        "admin_preparations": { "mj-uid": { "owner": "mj-uid", "items": [
+            { "name": "Note A", "category": "PNJ", "title": "Rencontre 1", "text": "Texte A." },
+            { "name": "Note B", "category": "PNJ", "title": "Rencontre 2", "text": "Texte B.", "common": false }
+        ] } }
+    };
+    let _restore = TEST_stubAdminRemote( _store );
+    let _prepRowByTitle = function ( title ) {
+        let _found = null;
+        document.querySelectorAll( "#preps-list .prep-row" ).forEach( function ( row ) {
+            if ( row.querySelector( ".prep-title" ).textContent === title ) {
+                _found = row;
+            }
+        } );
+        return _found;
+    };
+    let _noteTitles = function ( char_id ) {
+        return ( _store.characters[ char_id ].save.notes || [] ).map( function ( n ) { return n.title; } );
+    };
+    let _promise = Promise.resolve().then( function () {
+        ADMIN.Main.loadBase();
+        ADMIN.Main.loadGroups();
+        ADMIN.Main.loadPreparations();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        // le select de groupe est REMPLACÉ par la case à cocher
+        TEST.ASSERT.isNull( document.getElementById( "prep-group" ), "Le select de groupe a disparu" );
+        TEST.ASSERT.notNull( document.getElementById( "prep-common" ), "La case « Note commune » existe" );
+        TEST.ASSERT.ok( document.getElementById( "prep-common" ).checked, "Case cochée par défaut (commune = comportement historique)" );
+        // chips : note legacy (sans champ) = commune, note common:false = perso
+        TEST.ASSERT.equal( _prepRowByTitle( "Rencontre 1" ).querySelector( ".prep-common-chip" ).textContent, "👥 commune", "Chip commune sur la note legacy" );
+        TEST.ASSERT.equal( _prepRowByTitle( "Rencontre 2" ).querySelector( ".prep-personal-chip" ).textContent, "👤 perso", "Chip perso sur la note personnelle" );
+        // --- note PERSONNELLE : joueurs cochés uniquement + from_server false
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ] );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        // chip « Tous » = 3 cochés ; on ne garde que p3
+        TEST_setChecked( document.querySelector( "#characters-body .row-check[data-char-id=\"p1\"]" ), false );
+        TEST_setChecked( document.querySelector( "#characters-body .row-check[data-char-id=\"p2\"]" ), false );
+        TEST_setChecked( _prepRowByTitle( "Rencontre 2" ).querySelector( ".prep-check" ), true );
+        document.getElementById( "preps-send-btn" ).click();
+        return TEST.wait( 400 );
+    } ).then( function () {
+        TEST.ASSERT.deepEqual( _noteTitles( "p3" ), [ "Rencontre 2" ], "Note perso arrivée chez le coché seul, obtenu : " + JSON.stringify( _noteTitles( "p3" ) ) );
+        TEST.ASSERT.deepEqual( _noteTitles( "p1" ), [], "Note perso PAS chez p1 (non coché), obtenu : " + JSON.stringify( _noteTitles( "p1" ) ) );
+        TEST.ASSERT.equal( _store.characters.p3.save.notes[ 0 ].from_server, false, "Note perso : from_server false = onglet Notes perso du joueur" );
+        TEST.ASSERT.ok( document.getElementById( "preps-send-feedback" ).textContent.indexOf( "1 note envoyée à 1 personnage" ) !== -1, "Feedback envoi perso, obtenu : " + document.getElementById( "preps-send-feedback" ).textContent );
+        // --- note COMMUNE sans chip active = ERREUR BLOQUANTE
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 0 ] );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        // re-clic sur la chip « Tous » active = masque la liste, sel_group = null
+        TEST_setChecked( _prepRowByTitle( "Rencontre 1" ).querySelector( ".prep-check" ), true );
+        document.getElementById( "preps-send-btn" ).click();
+        return TEST.wait( 200 );
+    } ).then( function () {
+        TEST.ASSERT.ok( document.getElementById( "preps-send-feedback" ).textContent.indexOf( "sans chip de groupe active" ) !== -1, "Erreur bloquante sans chip active, obtenu : " + document.getElementById( "preps-send-feedback" ).textContent );
+        TEST.ASSERT.deepEqual( _noteTitles( "p1" ), [], "Rien n'a été envoyé (blocage), obtenu : " + JSON.stringify( _noteTitles( "p1" ) ) );
+        // --- note COMMUNE avec chip « Vendredi » active, UN SEUL joueur coché
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 1 ] );
+        return TEST.wait( 100 );
+    } ).then( function () {
+        // chip Vendredi = p1 + p2 cochés ; on décoche p2 → un seul joueur coché
+        TEST_setChecked( document.querySelector( "#characters-body .row-check[data-char-id=\"p2\"]" ), false );
+        TEST.ASSERT.equal( document.getElementById( "selection-count" ).textContent, "1 / 3 cochés", "Un seul joueur coché, obtenu : " + document.getElementById( "selection-count" ).textContent );
+        // la note commune (Rencontre 1) est encore cochée depuis le blocage
+        document.getElementById( "preps-send-btn" ).click();
+        return TEST.wait( 400 );
+    } ).then( function () {
+        // la note commune part à TOUT le groupe de la chip active malgré 1 seul coché
+        TEST.ASSERT.deepEqual( _noteTitles( "p1" ), [ "Rencontre 1" ], "p1 reçoit la note commune, obtenu : " + JSON.stringify( _noteTitles( "p1" ) ) );
+        TEST.ASSERT.deepEqual( _noteTitles( "p2" ), [ "Rencontre 1" ], "p2 reçoit la note commune malgré décoché, obtenu : " + JSON.stringify( _noteTitles( "p2" ) ) );
+        TEST.ASSERT.deepEqual( _noteTitles( "p3" ), [ "Rencontre 2" ], "p3 (hors groupe) ne reçoit rien de plus, obtenu : " + JSON.stringify( _noteTitles( "p3" ) ) );
+        TEST.ASSERT.equal( _store.characters.p1.save.notes[ 0 ].from_server, true, "Note commune : from_server true = Notifications" );
+        TEST.ASSERT.ok( document.getElementById( "preps-send-feedback" ).textContent.indexOf( "1 note envoyée à 2 personnages" ) !== -1, "Feedback envoi commune, obtenu : " + document.getElementById( "preps-send-feedback" ).textContent );
+        // --- création via le formulaire : case décochée = note personnelle
+        document.getElementById( "prep-common" ).checked = false;
+        TEST_setInputValue( document.getElementById( "prep-category" ), "Info" );
+        TEST_setInputValue( document.getElementById( "prep-title" ), "Rencontre 3" );
+        TEST_setInputValue( document.getElementById( "prep-text" ), "Texte C." );
+        document.getElementById( "prep-save-btn" ).click();
+        return TEST.wait( 300 );
+    } ).then( function () {
+        let _items = _store.admin_preparations[ "mj-uid" ].items;
+        TEST.ASSERT.equal( _items[ 2 ].common, false, "Note créée avec common false (case décochée), obtenu : " + _items[ 2 ].common );
+        TEST.ASSERT.ok( document.getElementById( "preps-feedback" ).textContent.indexOf( "note personnelle" ) !== -1, "Feedback note personnelle, obtenu : " + document.getElementById( "preps-feedback" ).textContent );
+        TEST.ASSERT.notNull( _prepRowByTitle( "Rencontre 3" ).querySelector( ".prep-personal-chip" ), "Chip perso sur la note créée" );
+        // nettoyage : décocher la chip Vendredi active
+        TEST_clickGroupChip( document.querySelectorAll( "#groups-chips .group-chip" )[ 1 ] );
+        return TEST.wait( 100 );
+    } );
+    return TEST.withCleanup( _promise, function () { _restore(); } );
 } );

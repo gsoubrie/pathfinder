@@ -18,9 +18,31 @@ ADMIN.Main = (function () {
     let search_text   = "";
     let preparations  = [];
     let checked_preps = {};
+    // cases à cocher des templates de loot (déplacement groupé) — même
+    // pattern index-based que checked_preps : décalage au retrait, échange
+    // au réordonnancement
+    let checked_loot  = {};
     // filtre de la liste des notes (vue seule, même pattern que le filtre
     // des templates de loot)
     let prep_filter_text = "";
+    // Répertoires (classement façon explorateur) : arbre DÉDUIT des chemins
+    // portés par les items (champ optionnel folder, « A/B »), système
+    // INDÉPENDANT par onglet — "" = racine « Toutes ». Le clic sur un
+    // répertoire filtre la liste sur lui + ses descendants ; collapsed porte
+    // les nœuds repliés (tout est déplié par défaut)
+    let prep_current_folder = "";
+    let prep_collapsed      = {};
+    // le champ « Répertoire » du formulaire de note suit le dossier affiché
+    // tant que l'utilisateur n'y a pas tapé lui-même (flag posé à la frappe)
+    let prep_folder_touched = false;
+    let loot_current_folder = "";
+    let loot_collapsed      = {};
+    // vue « sans répertoire » : sentinelle de sélection qui ne peut JAMAIS
+    // être un vrai chemin (la normalisation ramène « / » à « » = racine) —
+    // sert de data-folder-path à la ligne 📄 de l'arbre
+    const UNFILED_FOLDER_KEY = "/";
+    // popup « Déplacer vers… » : { system: "preps"|"loot", index } de l'item visé
+    let folder_picker       = null;
     let groups        = [];
     let editing_group = null;
     let sel_group     = null;
@@ -78,6 +100,9 @@ ADMIN.Main = (function () {
         dom.search              = document.getElementById( "search-input" );
         dom.sel_list            = document.getElementById( "sel-list" );
         dom.prep_name           = document.getElementById( "prep-name" );
+        dom.prep_folder         = document.getElementById( "prep-folder" );
+        dom.prep_folder_datalist = document.getElementById( "prep-folder-datalist" );
+        dom.prep_common         = document.getElementById( "prep-common" );
         dom.prep_name_datalist  = document.getElementById( "prep-name-datalist" );
         dom.prep_category       = document.getElementById( "prep-category" );
         dom.prep_category_datalist = document.getElementById( "prep-category-datalist" );
@@ -87,8 +112,12 @@ ADMIN.Main = (function () {
         dom.prep_cancel_btn     = document.getElementById( "prep-cancel-btn" );
         dom.preps_feedback      = document.getElementById( "preps-feedback" );
         dom.preps_send_btn      = document.getElementById( "preps-send-btn" );
+        dom.preps_move_btn      = document.getElementById( "preps-move-btn" );
+        dom.preps_uncheck_btn   = document.getElementById( "preps-uncheck-btn" );
         dom.preps_send_feedback = document.getElementById( "preps-send-feedback" );
         dom.preps_count         = document.getElementById( "preps-count" );
+        dom.preps_title         = document.getElementById( "preps-title" );
+        dom.prep_folders        = document.getElementById( "prep-folders" );
         dom.preps_list          = document.getElementById( "preps-list" );
         dom.preps_empty         = document.getElementById( "preps-empty" );
         dom.prep_filter         = document.getElementById( "prep-filter" );
@@ -114,6 +143,8 @@ ADMIN.Main = (function () {
         dom.drafts_list       = document.getElementById( "drafts-list" );
         dom.drafts_empty      = document.getElementById( "drafts-empty" );
         dom.loot_name           = document.getElementById( "loot-tpl-name" );
+        dom.loot_folder         = document.getElementById( "loot-tpl-folder" );
+        dom.loot_folder_datalist = document.getElementById( "loot-tpl-folder-datalist" );
         dom.loot_inherit_select = document.getElementById( "loot-tpl-inherit" );
         dom.loot_inherits       = document.getElementById( "loot-tpl-inherits" );
         dom.loot_lines          = document.getElementById( "loot-tpl-lines" );
@@ -126,6 +157,11 @@ ADMIN.Main = (function () {
         dom.loot_tpl_traits     = document.getElementById( "loot-tpl-traits" );
         dom.loot_tpl_trait_popup = document.getElementById( "loot-tpl-trait-popup" );
         dom.loot_tpl_trait_input = document.getElementById( "loot-tpl-trait-input" );
+        dom.folder_picker_popup   = document.getElementById( "folder-picker-popup" );
+        dom.folder_picker_title   = document.getElementById( "folder-picker-title" );
+        dom.folder_picker_tree    = document.getElementById( "folder-picker-tree" );
+        dom.folder_picker_input   = document.getElementById( "folder-picker-input" );
+        dom.folder_picker_feedback = document.getElementById( "folder-picker-feedback" );
         // suggestions de traits connus dans les popups d'ajout (saisie libre)
         let _dl = document.getElementById( "draft-traits-datalist" );
         if ( _dl ) {
@@ -159,9 +195,26 @@ ADMIN.Main = (function () {
                 }
             } );
         }
+        if ( dom.folder_picker_popup ) {
+            dom.folder_picker_popup.addEventListener( "click", function ( ev ) {
+                if ( ev.target === dom.folder_picker_popup ) {
+                    closeFolderPicker();
+                }
+            } );
+            document.addEventListener( "keydown", function ( ev ) {
+                if ( ev.key === "Escape" && dom.folder_picker_popup.style.display !== "none" ) {
+                    closeFolderPicker();
+                }
+            } );
+        }
         dom.loot_save_btn       = document.getElementById( "loot-tpl-save-btn" );
         dom.loot_feedback       = document.getElementById( "loot-tpl-feedback" );
         dom.loot_count          = document.getElementById( "loot-tpl-count" );
+        dom.loot_tpl_title      = document.getElementById( "loot-tpl-title" );
+        dom.loot_list_feedback  = document.getElementById( "loot-list-feedback" );
+        dom.loot_move_btn       = document.getElementById( "loot-move-btn" );
+        dom.loot_uncheck_btn    = document.getElementById( "loot-uncheck-btn" );
+        dom.loot_folders        = document.getElementById( "loot-folders" );
         dom.loot_list           = document.getElementById( "loot-tpl-list" );
         dom.loot_tpl_popup      = document.getElementById( "loot-tpl-popup" );
         dom.loot_tpl_filter     = document.getElementById( "loot-tpl-filter" );
@@ -237,6 +290,12 @@ ADMIN.Main = (function () {
     //********************************************  HELPERS  **************************************************//
     function _esc( to_escape ) {
         return String( to_escape ).replace( /&/g, "&amp;" ).replace( /</g, "&lt;" ).replace( />/g, "&gt;" );
+    }
+
+    // échappement pour une valeur posée dans un attribut HTML délimité par
+    // des guillemets (chemins de répertoires saisis librement)
+    function _escAttr( to_escape ) {
+        return _esc( to_escape ).replace( /"/g, "&quot;" ).replace( /'/g, "&#39;" );
     }
 
     function _pad( nb ) {
@@ -452,10 +511,487 @@ ADMIN.Main = (function () {
         _renderSelList();
         // les libellés « drop N » des tirages suivent la sélection
         _renderDrafts();
-        dom.send_btn.disabled = nb === 0;
-        dom.send_btn.textContent = "Envoyer la note à " + nb + " personnage" + ( nb > 1 ? "s" : "" ) + " sélectionné" + ( nb > 1 ? "s" : "" );
         _renderPrepsSendBtn();
         _renderGroupChips();
+    }
+
+    // une note cochée COMMUNE avec une chip de groupe active = des
+    // destinataires même sans personnage coché
+    function _hasSendableCommonNote() {
+        if ( sel_group === null ) {
+            return false;
+        }
+        for ( let k in checked_preps ) {
+            let i = parseInt( k, 10 );
+            if ( checked_preps[ k ] && preparations[ i ] && preparations[ i ].common !== false ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // bouton d'envoi de l'onglet Administration : actif dès qu'il y a des
+    // cochés (personnages OU notes) — les erreurs (aucun destinataire,
+    // note commune sans chip active) s'affichent au clic, pas par un
+    // bouton grisé muet
+    function _renderSendBtn() {
+        if ( !dom.send_btn ) {
+            return;
+        }
+        let nb         = Object.keys( selected ).length;
+        let common_ok  = _hasSendableCommonNote();
+        let nb_notes   = 0;
+        for ( let k in checked_preps ) {
+            if ( checked_preps[ k ] && preparations[ parseInt( k, 10 ) ] ) {
+                nb_notes++;
+            }
+        }
+        dom.send_btn.disabled    = nb === 0 && nb_notes === 0;
+        dom.send_btn.textContent = "Envoyer la note à " + nb + " personnage" + ( nb > 1 ? "s" : "" ) + " sélectionné" + ( nb > 1 ? "s" : "" ) + ( common_ok ? " + commune(s)" : "" );
+    }
+
+    //********************************************  RÉPERTOIRES (arbre déduit)  **************************************************//
+    // Classement façon explorateur : chaque item porte un champ optionnel
+    // folder (« PNJ/Alliés »), l'arbre est reconstruit depuis ces chemins —
+    // pas de dossier vide ni de renommage, la création se fait par le
+    // sélecteur « Déplacer vers… » (décisions utilisateur). Système
+    // INDÉPENDANT par onglet (notes / templates de loot).
+    function _normFolderPath( path ) {
+        let parts = String( path || "" ).split( "/" ).map( function ( p ) { return p.trim(); } ).filter( function ( p ) { return p.length > 0; } );
+        return parts.join( "/" );
+    }
+
+    // lit et valide un chemin de répertoire saisi dans un formulaire ou le
+    // picker : { path, error } — path "" = sans répertoire, path null + error
+    // = saisie invalide (segments vides)
+    function _parseFolderInput( raw ) {
+        let text = String( raw || "" ).trim();
+        if ( !text ) {
+            return { "path": "", "error": null };
+        }
+        let invalid = text.split( "/" ).some( function ( s ) { return s.trim() === ""; } );
+        let path    = _normFolderPath( text );
+        if ( invalid || !path ) {
+            return { "path": null, "error": "Chemin invalide — segments séparés par « / », sans segment vide (ex. « PNJ/Alliés »)." };
+        }
+        return { "path": path, "error": null };
+    }
+
+    // tous les chemins de dossiers existants (préfixes intermédiaires compris),
+    // triés fr — alimente les datalists des formulaires
+    function _collectFolderPaths( node, out ) {
+        Object.keys( node.children ).forEach( function ( name ) {
+            let child = node.children[ name ];
+            out.push( child.path );
+            _collectFolderPaths( child, out );
+        } );
+    }
+
+    function _folderPathsOf( items ) {
+        let out = [];
+        _collectFolderPaths( _buildFolderTree( items ), out );
+        out.sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+        return out;
+    }
+
+    // un item est dans le répertoire courant s'il y est posé directement ou
+    // dans un descendant (clic = dossier + sous-dossiers, décision utilisateur) ;
+    // la sentinelle UNFILED_FOLDER_KEY = vue « sans répertoire » (items sans
+    // dossier uniquement)
+    function _folderMatches( item_folder, current ) {
+        let path = _normFolderPath( item_folder );
+        if ( current === UNFILED_FOLDER_KEY ) {
+            return path === "";
+        }
+        if ( !current ) {
+            return true;
+        }
+        return path === current || path.indexOf( current + "/" ) === 0;
+    }
+
+    function _buildFolderTree( items ) {
+        let root = { "name": "", "path": "", "children": {}, "direct": 0, "total": 0 };
+        items.forEach( function ( item ) {
+            let parts = _normFolderPath( item.folder ).split( "/" ).filter( function ( p ) { return p.length > 0; } );
+            root.total++;
+            if ( !parts.length ) {
+                root.direct++;
+            }
+            let node = root;
+            parts.forEach( function ( part, depth ) {
+                if ( !node.children[ part ] ) {
+                    node.children[ part ] = { "name": part, "path": parts.slice( 0, depth + 1 ).join( "/" ), "children": {}, "direct": 0, "total": 0 };
+                }
+                node = node.children[ part ];
+                node.total++;
+                if ( depth === parts.length - 1 ) {
+                    node.direct++;
+                }
+            } );
+        } );
+        return root;
+    }
+
+    function _folderPathExists( root, path ) {
+        let node  = root;
+        let parts = path.split( "/" );
+        for ( let i = 0; i < parts.length; i++ ) {
+            if ( !node.children[ parts[ i ] ] ) {
+                return false;
+            }
+            node = node.children[ parts[ i ] ];
+        }
+        return true;
+    }
+
+    function _folderRowHtml( system, node, depth, current, collapsed ) {
+        let is_root      = node.path === "";
+        let has_children = Object.keys( node.children ).length > 0;
+        let toggle       = "<span class=\"folder-toggle folder-toggle--leaf\"></span>";
+        if ( !is_root && has_children ) {
+            toggle = "<span class=\"folder-toggle\" onclick=\"ADMIN.Main.toggleFolderByEl(this)\">" + ( collapsed[ node.path ] ? "▸" : "▾" ) + "</span>";
+        }
+        let label = is_root ? "🏠 Toutes" : "📁 " + node.name;
+        return "<div class=\"folder-row" + ( node.path === current ? " folder-row--current" : "" ) + "\" data-system=\"" + system + "\" data-folder-path=\"" + _escAttr( node.path ) + "\" style=\"padding-left:" + ( 8 + depth * 14 ) + "px\">"
+            + toggle
+            + "<span class=\"folder-name\" onclick=\"ADMIN.Main.selectFolderByEl(this)\">" + _esc( label ) + "</span>"
+            + "<span class=\"folder-count\">" + node.total + "</span>"
+            + "</div>";
+    }
+
+    function _folderTreeHtml( system, node, depth, current, collapsed ) {
+        let html  = "";
+        let names = Object.keys( node.children ).sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+        names.forEach( function ( name ) {
+            let child = node.children[ name ];
+            html += _folderRowHtml( system, child, depth, current, collapsed );
+            if ( !collapsed[ child.path ] ) {
+                html += _folderTreeHtml( system, child, depth + 1, current, collapsed );
+            }
+        } );
+        return html;
+    }
+
+    // ligne « 📄 Sans répertoire » : items sans dossier uniquement, posée
+    // entre « 🏠 Toutes » et les dossiers de l'arbre
+    function _unfiledRowHtml( system, count, current ) {
+        return "<div class=\"folder-row" + ( current === UNFILED_FOLDER_KEY ? " folder-row--current" : "" ) + "\" data-system=\"" + system + "\" data-folder-path=\"" + UNFILED_FOLDER_KEY + "\">"
+            + "<span class=\"folder-toggle folder-toggle--leaf\"></span>"
+            + "<span class=\"folder-name\" onclick=\"ADMIN.Main.selectFolderByEl(this)\">📄 Sans répertoire</span>"
+            + "<span class=\"folder-count\">" + count + "</span>"
+            + "</div>";
+    }
+
+    function _renderFolderTree( system ) {
+        let is_preps  = system === "preps";
+        let container = is_preps ? dom.prep_folders : dom.loot_folders;
+        if ( !container ) {
+            return;
+        }
+        let items     = is_preps ? preparations : loot_templates;
+        let collapsed = is_preps ? prep_collapsed : loot_collapsed;
+        let current   = is_preps ? prep_current_folder : loot_current_folder;
+        let root      = _buildFolderTree( items );
+        // le répertoire courant a pu disparaître (dernier item déplacé ou
+        // supprimé) : retour à la racine — la vue « sans répertoire » est
+        // toujours valide
+        if ( current && current !== UNFILED_FOLDER_KEY && !_folderPathExists( root, current ) ) {
+            current = "";
+            if ( is_preps ) {
+                prep_current_folder = "";
+            } else {
+                loot_current_folder = "";
+            }
+        }
+        container.innerHTML = _folderRowHtml( system, root, 0, current, collapsed )
+            + _unfiledRowHtml( system, root.direct, current )
+            + _folderTreeHtml( system, root, 1, current, collapsed );
+    }
+
+    function _folderRowInfoFromEl( el ) {
+        let row = el.closest ? el.closest( ".folder-row" ) : null;
+        if ( !row ) {
+            return null;
+        }
+        return { "system": row.getAttribute( "data-system" ), "path": row.getAttribute( "data-folder-path" ) || "" };
+    }
+
+    // déplie les ancêtres d'un chemin (et le nœud lui-même) pour que le
+    // répertoire sélectionné reste visible dans l'arbre
+    function _expandAncestors( system, path ) {
+        if ( path === UNFILED_FOLDER_KEY ) {
+            return;
+        }
+        let collapsed = system === "preps" ? prep_collapsed : loot_collapsed;
+        let parts     = path ? path.split( "/" ) : [];
+        for ( let i = 1; i <= parts.length; i++ ) {
+            delete collapsed[ parts.slice( 0, i ).join( "/" ) ];
+        }
+    }
+
+    function selectFolderByEl( el ) {
+        let info = _folderRowInfoFromEl( el );
+        if ( !info ) {
+            return;
+        }
+        if ( info.system === "preps" ) {
+            prep_current_folder = info.path;
+            _expandAncestors( "preps", info.path );
+            // le champ Répertoire du formulaire SUIT le dossier affiché tant
+            // que l'utilisateur ne l'a pas modifié lui-même (et hors édition)
+            if ( editing_index === null && !prep_folder_touched && dom.prep_folder ) {
+                dom.prep_folder.value = info.path === UNFILED_FOLDER_KEY ? "" : info.path;
+            }
+            _renderPreps();
+        } else {
+            loot_current_folder = info.path;
+            _expandAncestors( "loot", info.path );
+            _renderLootTemplates();
+        }
+    }
+
+    function toggleFolderByEl( el ) {
+        let info = _folderRowInfoFromEl( el );
+        if ( !info || !info.path ) {
+            return;
+        }
+        let collapsed = info.system === "preps" ? prep_collapsed : loot_collapsed;
+        if ( collapsed[ info.path ] ) {
+            delete collapsed[ info.path ];
+        } else {
+            collapsed[ info.path ] = true;
+        }
+        _renderFolderTree( info.system );
+    }
+
+    //********************************************  POPUP « DÉPLACER VERS… »  **************************************************//
+    function openFolderPicker( system, index ) {
+        let items = system === "preps" ? preparations : loot_templates;
+        let item  = items[ index ];
+        if ( !item || !dom.folder_picker_popup ) {
+            return;
+        }
+        folder_picker = { "system": system, "index": index };
+        let label = system === "preps" ? ( item.title || item.name || "note" ) : ( item.name || "template" );
+        dom.folder_picker_title.textContent    = "Déplacer « " + label + " » vers…";
+        dom.folder_picker_input.value          = "";
+        dom.folder_picker_feedback.textContent = "";
+        _renderFolderPickerTree();
+        dom.folder_picker_popup.style.display = "flex";
+    }
+
+    function closeFolderPicker() {
+        folder_picker = null;
+        if ( dom.folder_picker_popup ) {
+            dom.folder_picker_popup.style.display = "none";
+        }
+    }
+
+    function _selectionCount( system ) {
+        let is_preps = system === "preps";
+        let items    = is_preps ? preparations : loot_templates;
+        let checked  = is_preps ? checked_preps : checked_loot;
+        let nb = 0;
+        for ( let k in checked ) {
+            if ( checked[ k ] && items[ parseInt( k, 10 ) ] ) {
+                nb++;
+            }
+        }
+        return nb;
+    }
+
+    // dossier commun de la sélection (surligné dans le picker groupé) ;
+    // null = dossiers mixtes ou sélection vide = aucun surlignage
+    function _selectionCommonFolder( system ) {
+        let is_preps = system === "preps";
+        let items    = is_preps ? preparations : loot_templates;
+        let checked  = is_preps ? checked_preps : checked_loot;
+        let common   = null;
+        for ( let k in checked ) {
+            let i = parseInt( k, 10 );
+            if ( !checked[ k ] || !items[ i ] ) {
+                continue;
+            }
+            let folder = _normFolderPath( items[ i ].folder );
+            if ( common === null ) {
+                common = folder;
+            } else if ( common !== folder ) {
+                return null;
+            }
+        }
+        return common;
+    }
+
+    // déplacement GROUPÉ : le picker vise toute la sélection cochée du
+    // système (cases des notes / des templates) au lieu d'une seule ligne
+    function openFolderPickerBulk( system ) {
+        let count = _selectionCount( system );
+        if ( !count || !dom.folder_picker_popup ) {
+            return;
+        }
+        folder_picker = { "system": system, "index": null, "bulk": true };
+        let noun = system === "preps" ? "note" : "template";
+        let adj  = system === "preps" ? "cochée" : "coché";
+        dom.folder_picker_title.textContent = "Déplacer " + count + " " + noun + ( count > 1 ? "s" : "" ) + " " + adj + ( count > 1 ? "s" : "" ) + " vers…";
+        dom.folder_picker_input.value          = "";
+        dom.folder_picker_feedback.textContent = "";
+        _renderFolderPickerTree();
+        dom.folder_picker_popup.style.display = "flex";
+    }
+
+    function _pickerRowHtml( node, depth, current ) {
+        let is_root = node.path === "";
+        let label   = is_root ? "🏠 Racine (hors répertoire)" : "📁 " + node.name;
+        return "<div class=\"folder-row folder-picker-row" + ( current !== null && node.path === current ? " folder-row--current" : "" ) + "\" data-folder-path=\"" + _escAttr( node.path ) + "\" style=\"padding-left:" + ( 8 + depth * 14 ) + "px\" onclick=\"ADMIN.Main.commitFolderPickerByEl(this)\">"
+            + "<span class=\"folder-name\">" + _esc( label ) + "</span>"
+            + "<span class=\"folder-count\">" + node.total + "</span>"
+            + "</div>";
+    }
+
+    function _pickerTreeHtml( node, depth, current ) {
+        let html  = "";
+        let names = Object.keys( node.children ).sort( function ( a, b ) { return a.localeCompare( b, "fr" ); } );
+        names.forEach( function ( name ) {
+            let child = node.children[ name ];
+            html += _pickerRowHtml( child, depth, current );
+            html += _pickerTreeHtml( child, depth + 1, current );
+        } );
+        return html;
+    }
+
+    function _renderFolderPickerTree() {
+        if ( !folder_picker || !dom.folder_picker_tree ) {
+            return;
+        }
+        let is_preps = folder_picker.system === "preps";
+        let items    = is_preps ? preparations : loot_templates;
+        let current  = null;
+        if ( folder_picker.bulk ) {
+            current = _selectionCommonFolder( folder_picker.system );
+        } else {
+            let item = items[ folder_picker.index ];
+            current = item ? _normFolderPath( item.folder ) : "";
+        }
+        let root = _buildFolderTree( items );
+        dom.folder_picker_tree.innerHTML = _pickerRowHtml( root, 0, current ) + _pickerTreeHtml( root, 1, current );
+    }
+
+    function commitFolderPickerByEl( el ) {
+        if ( !folder_picker ) {
+            return;
+        }
+        let path = el.getAttribute( "data-folder-path" ) || "";
+        if ( folder_picker.bulk ) {
+            _moveSelectionToFolder( folder_picker.system, path );
+        } else {
+            _moveItemToFolder( folder_picker.system, folder_picker.index, path );
+        }
+    }
+
+    function commitFolderPickerNew() {
+        if ( !folder_picker ) {
+            return;
+        }
+        let read = _parseFolderInput( dom.folder_picker_input.value );
+        if ( read.error ) {
+            dom.folder_picker_feedback.textContent = read.error;
+            return;
+        }
+        if ( folder_picker.bulk ) {
+            _moveSelectionToFolder( folder_picker.system, read.path );
+        } else {
+            _moveItemToFolder( folder_picker.system, folder_picker.index, read.path );
+        }
+    }
+
+    // déplace TOUTE la sélection cochée vers un répertoire, en UN push ;
+    // les cases restent cochées (les index ne bougent pas)
+    function _moveSelectionToFolder( system, path ) {
+        let is_preps = system === "preps";
+        let items    = is_preps ? preparations : loot_templates;
+        let checked  = is_preps ? checked_preps : checked_loot;
+        let norm     = _normFolderPath( path );
+        let indexes  = [];
+        for ( let k in checked ) {
+            let i = parseInt( k, 10 );
+            if ( checked[ k ] && items[ i ] ) {
+                indexes.push( i );
+            }
+        }
+        if ( !indexes.length ) {
+            return;
+        }
+        indexes.forEach( function ( i ) {
+            if ( norm ) {
+                items[ i ].folder = norm;
+            } else {
+                delete items[ i ].folder;
+            }
+        } );
+        let push = is_preps ? _pushPreparations() : _pushLootTemplates();
+        push.then( function () {
+            _expandAncestors( system, norm );
+            let dest  = norm ? "« " + norm + " »" : "la racine";
+            let noun  = is_preps ? "note" : "template";
+            let verb  = is_preps ? "déplacée" : "déplacé";
+            let label = indexes.length + " " + noun + ( indexes.length > 1 ? "s" : "" ) + " " + verb + ( indexes.length > 1 ? "s" : "" ) + " vers " + dest + ".";
+            if ( is_preps ) {
+                _renderPreps();
+                _prepsFeedback( label, "ok" );
+            } else {
+                _renderLootTemplates();
+                _renderLootInherits();
+                if ( dom.loot_list_feedback ) {
+                    dom.loot_list_feedback.textContent = label;
+                }
+            }
+            closeFolderPicker();
+        } ).catch( function ( err ) {
+            if ( is_preps ) {
+                _prepsError( err, "Écriture refusée" );
+            } else {
+                _lootError( err, "Écriture refusée" );
+            }
+        } );
+    }
+
+    function _moveItemToFolder( system, index, path ) {
+        let is_preps = system === "preps";
+        let items    = is_preps ? preparations : loot_templates;
+        let item     = items[ index ];
+        if ( !item ) {
+            return;
+        }
+        let norm = _normFolderPath( path );
+        if ( norm ) {
+            item.folder = norm;
+        } else {
+            delete item.folder;
+        }
+        let push = is_preps ? _pushPreparations() : _pushLootTemplates();
+        push.then( function () {
+            _expandAncestors( system, norm );
+            let label = is_preps ? ( item.title || item.name || "" ) : ( item.name || "" );
+            let dest  = norm ? "« " + norm + " »" : "la racine";
+            let verb  = is_preps ? "déplacée" : "déplacé";
+            if ( is_preps ) {
+                _renderPreps();
+                _prepsFeedback( "« " + label + " » " + verb + " vers " + dest + ".", "ok" );
+            } else {
+                _renderLootTemplates();
+                _renderLootInherits();
+                if ( dom.loot_list_feedback ) {
+                    dom.loot_list_feedback.textContent = "« " + label + " » " + verb + " vers " + dest + ".";
+                }
+            }
+            closeFolderPicker();
+        } ).catch( function ( err ) {
+            if ( is_preps ) {
+                _prepsError( err, "Écriture refusée" );
+            } else {
+                _lootError( err, "Écriture refusée" );
+            }
+        } );
     }
 
     //********************************************  PREPARATIONS  **************************************************//
@@ -538,12 +1074,24 @@ ADMIN.Main = (function () {
 
     function _resetPrepForm() {
         editing_index                 = null;
+        prep_folder_touched           = false;
         dom.prep_name.value           = "";
         dom.prep_category.value       = "";
+        // le champ Répertoire est pré-rempli avec le dossier AFFICHÉ
+        dom.prep_folder.value         = prep_current_folder === UNFILED_FOLDER_KEY ? "" : prep_current_folder;
+        // case « Note commune » cochée par défaut (comportement historique :
+        // les notes admin arrivent dans les Notifications des joueurs)
+        dom.prep_common.checked       = true;
         dom.prep_title.value          = "";
         dom.prep_text.value           = "";
         dom.prep_save_btn.textContent = "Enregistrer la note";
         dom.prep_cancel_btn.hidden    = true;
+    }
+
+    // frappe dans le champ Répertoire = choix explicite de l'utilisateur :
+    // le champ ne suit PLUS le dossier affiché dans l'arbre
+    function onPrepFolderInput( el ) {
+        prep_folder_touched = true;
     }
 
     function savePreparation() {
@@ -562,13 +1110,34 @@ ADMIN.Main = (function () {
             _prepsFeedback( "Catégorie, titre et texte sont requis.", "error" );
             return;
         }
-        if ( editing_index !== null && preparations[ editing_index ] ) {
-            preparations[ editing_index ] = { "name": name, "category": category, "title": title, "text": text };
-        } else {
-            preparations.push( { "name": name, "category": category, "title": title, "text": text } );
+        // le répertoire se CHOISIT dans le formulaire (champ pré-rempli avec
+        // le dossier affiché, modifiable) — un chemin invalide bloque le save
+        let folder_read = _parseFolderInput( dom.prep_folder ? dom.prep_folder.value : "" );
+        if ( folder_read.error ) {
+            _prepsFeedback( folder_read.error, "error" );
+            return;
         }
+        // case « Note commune » : commune = tout le groupe de la chip active +
+        // Notifications des joueurs ; personnelle = joueurs cochés + onglet
+        // Notes perso. Booléen explicite au save (absent = commune, compat
+        // avec les notes existantes)
+        let is_common = dom.prep_common ? dom.prep_common.checked : true;
+        if ( editing_index !== null && preparations[ editing_index ] ) {
+            let updated = { "name": name, "category": category, "title": title, "text": text, "common": is_common };
+            if ( folder_read.path ) {
+                updated.folder = folder_read.path;
+            }
+            preparations[ editing_index ] = updated;
+        } else {
+            let created = { "name": name, "category": category, "title": title, "text": text, "common": is_common };
+            if ( folder_read.path ) {
+                created.folder = folder_read.path;
+            }
+            preparations.push( created );
+        }
+        let saved_folder = folder_read.path;
         _pushPreparations().then( function () {
-            _prepsFeedback( editing_index !== null ? "Note modifiée." : "Note enregistrée.", "ok" );
+            _prepsFeedback( ( editing_index !== null ? "Note modifiée" : "Note enregistrée" ) + ( saved_folder ? " dans « " + saved_folder + " »" : "" ) + ( is_common ? " — note commune" : " — note personnelle" ) + ".", "ok" );
             _resetPrepForm();
             _renderPreps();
         } ).catch( function ( err ) {
@@ -584,6 +1153,8 @@ ADMIN.Main = (function () {
         editing_index                 = index;
         dom.prep_name.value           = prep.name || "";
         dom.prep_category.value       = prep.category;
+        dom.prep_folder.value         = prep.folder || "";
+        dom.prep_common.checked       = prep.common !== false;
         dom.prep_title.value          = prep.title;
         dom.prep_text.value           = prep.text;
         dom.prep_save_btn.textContent = "Enregistrer les modifications";
@@ -608,6 +1179,8 @@ ADMIN.Main = (function () {
         editing_index                 = null;
         dom.prep_name.value           = prep.name || "";
         dom.prep_category.value       = prep.category;
+        dom.prep_folder.value         = prep.folder || "";
+        dom.prep_common.checked       = prep.common !== false;
         dom.prep_title.value          = prep.title;
         dom.prep_text.value           = prep.text;
         dom.prep_save_btn.textContent = "Enregistrer la note";
@@ -711,15 +1284,24 @@ ADMIN.Main = (function () {
                 return "<option value=\"" + _esc( c ) + "\"></option>";
             } ).join( "" );
         }
+        if ( dom.prep_folder_datalist ) {
+            dom.prep_folder_datalist.innerHTML = _folderPathsOf( preparations ).map( function ( p ) {
+                return "<option value=\"" + _escAttr( p ) + "\"></option>";
+            } ).join( "" );
+        }
     }
 
-    // La liste affichée = notes filtrées (nom / catégorie / titre / texte,
-    // insensible à la casse) dans l'ordre du tableau. Les actions gardent
-    // l'index ORIGINAL dans preparations (case, édition, duplication, flèches)
+    // La liste affichée = notes du répertoire courant (lui + descendants)
+    // filtrées (nom / catégorie / titre / texte, insensible à la casse) dans
+    // l'ordre du tableau. Les actions gardent l'index ORIGINAL dans
+    // preparations (case, édition, duplication, flèches)
     function _visiblePrepIndexes() {
         let q = prep_filter_text.trim().toLowerCase();
         let idxs = [];
         preparations.forEach( function ( prep, i ) {
+            if ( !_folderMatches( prep.folder, prep_current_folder ) ) {
+                return;
+            }
             if ( q ) {
                 let hay = ( ( prep.name || "" ) + " " + prep.category + " " + prep.title + " " + prep.text ).toLowerCase();
                 if ( hay.indexOf( q ) === -1 ) {
@@ -738,7 +1320,11 @@ ADMIN.Main = (function () {
 
     function _renderPreps() {
         _renderPrepDatalists();
+        _renderFolderTree( "preps" );
         dom.preps_count.textContent = preparations.length;
+        if ( dom.preps_title ) {
+            dom.preps_title.textContent = prep_current_folder === UNFILED_FOLDER_KEY ? "Notes sans répertoire" : ( prep_current_folder ? "Notes dans « " + prep_current_folder + " »" : "Notes enregistrées" );
+        }
         let idxs = _visiblePrepIndexes();
         dom.preps_empty.hidden      = idxs.length > 0;
         let rows = "";
@@ -753,16 +1339,21 @@ ADMIN.Main = (function () {
             rows += "<div class=\"prep-row\">"
                 + "<div class=\"prep-head\">"
                 + "<input type=\"checkbox\" class=\"prep-check\" data-prep-index=\"" + i + "\" title=\"Envoyer avec le prochain event commun\"" + ( checked_preps[ i ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onPrepCheck(this)\">"
-                + "<span class=\"prep-name\" title=\"" + _esc( prep.name || "" ) + "\">" + _esc( prep.name || "" ) + ( prep.name ? " · " : "" ) + "</span>"
+                + "<span class=\"prep-name\" title=\"" + _escAttr( prep.name || "" ) + "\">" + _esc( prep.name || "" ) + ( prep.name ? " · " : "" ) + "</span>"
                 + "<span class=\"prep-category\">" + _esc( prep.category ) + "</span>"
                 + "<span class=\"prep-title\">" + _esc( prep.title ) + "</span>"
+                + ( prep.folder ? "<span class=\"prep-folder-chip\" title=\"Répertoire : " + _escAttr( prep.folder ) + "\">📁 " + _esc( prep.folder ) + "</span>" : "" )
+                + ( prep.common !== false
+                    ? "<span class=\"prep-common-chip\" title=\"Note commune : envoyée à tout le groupe de la chip active, arrive dans les Notifications\">👥 commune</span>"
+                    : "<span class=\"prep-personal-chip\" title=\"Note personnelle : envoyée aux joueurs cochés uniquement, arrive dans leur onglet Notes perso\">👤 perso</span>" )
                 + "<button class=\"btn btn-ghost prep-move\" title=\"Monter la note\" onclick=\"ADMIN.Main.movePreparation(" + i + ", " + up_target + ")\"" + ( up_disabled ? " disabled" : "" ) + ">↑</button>"
                 + "<button class=\"btn btn-ghost prep-move\" title=\"Descendre la note\" onclick=\"ADMIN.Main.movePreparation(" + i + ", " + down_target + ")\"" + ( down_disabled ? " disabled" : "" ) + ">↓</button>"
                 + "<button class=\"btn btn-ghost prep-edit\" onclick=\"ADMIN.Main.editPreparation(" + i + ")\">Éditer</button>"
                 + "<button class=\"btn btn-ghost prep-duplicate\" title=\"Dupliquer la note (pré-remplit le formulaire, rien n'est écrit avant Enregistrer)\" onclick=\"ADMIN.Main.duplicatePreparation(" + i + ")\">⧉</button>"
+                + "<button class=\"btn btn-ghost prep-folder\" title=\"Déplacer vers un répertoire\" onclick=\"ADMIN.Main.openFolderPicker('preps', " + i + ")\">📂</button>"
                 + "<button class=\"btn btn-ghost prep-remove\" title=\"Supprimer la note\" onclick=\"ADMIN.Main.removePreparation(" + i + ")\">×</button>"
                 + "</div>"
-                + "<div class=\"prep-preview\" title=\"" + _esc( prep.text ) + "\">" + _esc( prep.text ) + "</div>"
+                + "<div class=\"prep-preview\" title=\"" + _escAttr( prep.text ) + "\">" + _esc( prep.text ) + "</div>"
                 + "</div>";
         } );
         dom.preps_list.innerHTML = rows;
@@ -786,19 +1377,34 @@ ADMIN.Main = (function () {
 
     function _renderPrepsSendBtn() {
 
-        if ( !dom.preps_send_btn ) {
-            return;
-        }
-        let nb_notes = 0;
+        let nb_notes  = 0;
+        let nb_common = 0;
         for ( let k in checked_preps ) {
             let i = parseInt( k, 10 );
             if ( checked_preps[ k ] && preparations[ i ] ) {
                 nb_notes++;
+                if ( preparations[ i ].common !== false ) {
+                    nb_common++;
+                }
             }
         }
+        if ( dom.preps_move_btn ) {
+            dom.preps_move_btn.disabled    = nb_notes === 0;
+            dom.preps_move_btn.textContent = "📂 Déplacer les cochées (" + nb_notes + ") vers…";
+        }
+        if ( dom.preps_uncheck_btn ) {
+            dom.preps_uncheck_btn.disabled    = nb_notes === 0;
+            dom.preps_uncheck_btn.textContent = "Tout décocher (" + nb_notes + ")";
+        }
+        _renderSendBtn();
+        if ( !dom.preps_send_btn ) {
+            return;
+        }
         let nb_sel = _selectedIds().length;
-        dom.preps_send_btn.disabled    = !( nb_notes > 0 && nb_sel > 0 );
-        dom.preps_send_btn.textContent = "Envoyer " + nb_notes + " note" + ( nb_notes > 1 ? "s" : "" ) + " à " + nb_sel + " personnage" + ( nb_sel > 1 ? "s" : "" ) + " sélectionné" + ( nb_sel > 1 ? "s" : "" );
+        // actif dès qu'une note est cochée : les erreurs (aucun destinataire,
+        // note commune sans chip active) s'affichent au clic
+        dom.preps_send_btn.disabled    = !( nb_notes > 0 );
+        dom.preps_send_btn.textContent = "Envoyer " + nb_notes + " note" + ( nb_notes > 1 ? "s" : "" ) + " à " + nb_sel + " personnage" + ( nb_sel > 1 ? "s" : "" ) + " sélectionné" + ( nb_sel > 1 ? "s" : "" ) + ( nb_common ? " + " + nb_common + " commune" + ( nb_common > 1 ? "s" : "" ) : "" );
     }
 
     //********************************************  GROUPES DE PERSONNAGES  **************************************************//
@@ -1033,6 +1639,7 @@ ADMIN.Main = (function () {
     function loadLootTemplates() {
         if ( !REMOTE.Save.ready || !REMOTE.Save.user ) {
             loot_templates = [];
+            checked_loot   = {};
             _renderLootTemplates();
             _renderLootInherits();
             return;
@@ -1040,6 +1647,7 @@ ADMIN.Main = (function () {
         _lootTplRef().get().then( function ( snap ) {
             let data      = snap.exists ? snap.data() : null;
             loot_templates = data && data.items ? data.items : [];
+            checked_loot   = {};
             if ( dom.loot_rule_hint ) {
                 dom.loot_rule_hint.hidden = true;
             }
@@ -1878,6 +2486,13 @@ ADMIN.Main = (function () {
             _lootFeedback( LOOT.ERROR_NAME_REQUIRED, "error" );
             return null;
         }
+        // le répertoire se CHOISIT dans le formulaire (champ pré-rempli avec
+        // le dossier affiché ou celui du template édité) — invalide = blocage
+        let folder_read = _parseFolderInput( dom.loot_folder ? dom.loot_folder.value : "" );
+        if ( folder_read.error ) {
+            _lootFeedback( folder_read.error, "error" );
+            return null;
+        }
         // une quantité invalide (« abc ») bloque l'enregistrement : la ligne
         // partirait sinon avec un nom d'objet décalé au tirage
         let invalid_qty = null;
@@ -1986,6 +2601,10 @@ ADMIN.Main = (function () {
         if ( loot_form.traits.length ) {
             tpl.traits = loot_form.traits.slice();
         }
+        // répertoire choisi dans le formulaire (vide = sans répertoire)
+        if ( folder_read.path ) {
+            tpl.folder = folder_read.path;
+        }
         return tpl;
     }
 
@@ -2006,7 +2625,7 @@ ADMIN.Main = (function () {
             loot_templates[ editing_loot ] = tpl;
         }
         _pushLootTemplates().then( function () {
-            _lootFeedback( is_new ? LOOT.FEEDBACK_SAVED : LOOT.FEEDBACK_EDITED, "ok" );
+            _lootFeedback( ( is_new ? LOOT.FEEDBACK_SAVED : LOOT.FEEDBACK_EDITED ) + ( tpl.folder ? " Répertoire : « " + tpl.folder + " »." : "" ), "ok" );
             if ( and_quit ) {
                 _resetLootForm();
                 _showLootPopup( false );
@@ -2033,6 +2652,10 @@ ADMIN.Main = (function () {
         dom.loot_note.value           = "";
         dom.loot_import_text.value    = "";
         loot_form                     = { "lines": [ _newLootLine() ], "coins": [], "inherits": [], "traits": [] };
+        // le champ Répertoire est pré-rempli avec le dossier AFFICHÉ
+        if ( dom.loot_folder ) {
+            dom.loot_folder.value = loot_current_folder === UNFILED_FOLDER_KEY ? "" : loot_current_folder;
+        }
         dom.loot_save_btn.textContent   = LOOT.SAVE_TEMPLATE_LABEL;
         _renderLootInherits();
         _renderTplTraits();
@@ -2046,6 +2669,9 @@ ADMIN.Main = (function () {
         dom.loot_name.value       = tpl.name;
         dom.loot_note.value       = tpl.note || "";
         loot_form                 = { "lines": [], "coins": [], "inherits": ( tpl.inherits || [] ).slice(), "traits": ( tpl.traits || [] ).slice() };
+        if ( dom.loot_folder ) {
+            dom.loot_folder.value = tpl.folder || "";
+        }
         // les monnaies fixes redeviennent des lignes « montant fixe »
         LOOT.COIN_KEYS.forEach( function ( ck ) {
             let v = parseInt( tpl.coins && tpl.coins[ ck ], 10 ) || 0;
@@ -2307,6 +2933,13 @@ ADMIN.Main = (function () {
             return;
         }
         loot_templates.splice( index, 1 );
+        // les cases cochées suivent le décalage des index après le retrait
+        let shifted = {};
+        for ( let k in checked_loot ) {
+            let i = parseInt( k, 10 );
+            shifted[ i > index ? i - 1 : i ] = checked_loot[ k ];
+        }
+        checked_loot = shifted;
         if ( editing_loot === index ) {
             _resetLootForm();
         }
@@ -2334,6 +2967,18 @@ ADMIN.Main = (function () {
         let swapped = loot_templates[ from_index ];
         loot_templates[ from_index ] = loot_templates[ to_index ];
         loot_templates[ to_index ]   = swapped;
+        let checked_from = !!checked_loot[ from_index ];
+        let checked_to   = !!checked_loot[ to_index ];
+        if ( checked_to ) {
+            checked_loot[ from_index ] = true;
+        } else {
+            delete checked_loot[ from_index ];
+        }
+        if ( checked_from ) {
+            checked_loot[ to_index ] = true;
+        } else {
+            delete checked_loot[ to_index ];
+        }
         if ( editing_loot === from_index ) {
             editing_loot = to_index;
         } else if ( editing_loot === to_index ) {
@@ -2347,14 +2992,18 @@ ADMIN.Main = (function () {
         } );
     }
 
-    // La liste affichée = templates filtrés (nom / contenu / note, insensible
-    // à la casse) dans l'ordre du tableau (ordre manuel, défaut) ou triés par
-    // nom. Les actions gardent l'index ORIGINAL dans loot_templates (édition,
-    // clone, suppression, déplacement…)
+    // La liste affichée = templates du répertoire courant (lui + descendants)
+    // filtrés (nom / contenu / note, insensible à la casse) dans l'ordre du
+    // tableau (ordre manuel, défaut) ou triés par nom. Les actions gardent
+    // l'index ORIGINAL dans loot_templates (édition, clone, suppression,
+    // déplacement…)
     function _visibleLootIndexes() {
         let q = loot_tpl_filter.trim().toLowerCase();
         let idxs = [];
         loot_templates.forEach( function ( tpl, i ) {
+            if ( !_folderMatches( tpl.folder, loot_current_folder ) ) {
+                return;
+            }
             if ( q ) {
                 let syntax = ( tpl.lines || [] ).map( function ( l ) { return ( l !== null && typeof l === "object" ? l.text : l ) || ""; } ).join( " " );
                 let hay    = ( tpl.name + " " + syntax + " " + ( tpl.note || "" ) + " " + ( tpl.inherits || [] ).join( " " ) ).toLowerCase();
@@ -2385,7 +3034,11 @@ ADMIN.Main = (function () {
     }
 
     function _renderLootTemplates() {
+        _renderFolderTree( "loot" );
         dom.loot_count.textContent = loot_templates.length;
+        if ( dom.loot_tpl_title ) {
+            dom.loot_tpl_title.textContent = loot_current_folder === UNFILED_FOLDER_KEY ? "Templates sans répertoire" : ( loot_current_folder ? "Templates dans « " + loot_current_folder + " »" : "Templates enregistrés" );
+        }
         let idxs = _visibleLootIndexes();
         dom.loot_empty.hidden      = idxs.length > 0;
         let manual = loot_tpl_sort === "manual";
@@ -2407,18 +3060,73 @@ ADMIN.Main = (function () {
             let down_disabled = !manual || p === idxs.length - 1;
             rows += "<div class=\"loot-tpl-row\">"
                 + "<div class=\"loot-tpl-head\">"
+                + "<input type=\"checkbox\" class=\"loot-tpl-check\" data-loot-index=\"" + i + "\" title=\"Sélectionner pour un déplacement groupé\"" + ( checked_loot[ i ] ? " checked" : "" ) + " onchange=\"ADMIN.Main.onLootTplCheck(this)\">"
                 + "<b>" + _esc( tpl.name ) + "</b>"
+                + ( tpl.folder ? "<span class=\"loot-tpl-folder-chip\" title=\"Répertoire : " + _escAttr( tpl.folder ) + "\">📁 " + _esc( tpl.folder ) + "</span>" : "" )
                 + "<button class=\"btn btn-ghost loot-tpl-move\" title=\"Monter le template" + move_hint + "\" onclick=\"ADMIN.Main.moveLootTemplate(" + i + ", " + up_target + ")\"" + ( up_disabled ? " disabled" : "" ) + ">↑</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-move\" title=\"Descendre le template" + move_hint + "\" onclick=\"ADMIN.Main.moveLootTemplate(" + i + ", " + down_target + ")\"" + ( down_disabled ? " disabled" : "" ) + ">↓</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-clone\" title=\"Dupliquer ce template (ouvre le formulaire pré-rempli avec une copie)\" onclick=\"ADMIN.Main.cloneLootTemplate(" + i + ")\">Cloner</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-edit\" onclick=\"ADMIN.Main.editLootTemplate(" + i + ")\">Éditer</button>"
+                + "<button class=\"btn btn-ghost loot-tpl-folder\" title=\"Déplacer vers un répertoire\" onclick=\"ADMIN.Main.openFolderPicker('loot', " + i + ")\">📂</button>"
                 + "<button class=\"btn btn-ghost loot-tpl-remove\" title=\"Supprimer le template\" onclick=\"ADMIN.Main.removeLootTemplate(" + i + ")\">×</button>"
                 + "</div>"
-                + "<div class=\"loot-tpl-preview\" title=\"" + _esc( syntax ) + "\">" + badges + " — " + _esc( coins ) + inherits_badge + ( tpl.note ? " — " + _esc( tpl.note ) : "" ) + "</div>"
+                + "<div class=\"loot-tpl-preview\" title=\"" + _escAttr( syntax ) + "\">" + badges + " — " + _esc( coins ) + inherits_badge + ( tpl.note ? " — " + _esc( tpl.note ) : "" ) + "</div>"
                 + "</div>";
         } );
         dom.loot_list.innerHTML = rows;
+        _renderLootMoveBtn();
+        _renderLootFolderDatalist();
         _fillDraftTplSelect();
+    }
+
+    function _renderLootFolderDatalist() {
+        if ( !dom.loot_folder_datalist ) {
+            return;
+        }
+        dom.loot_folder_datalist.innerHTML = _folderPathsOf( loot_templates ).map( function ( p ) {
+            return "<option value=\"" + _escAttr( p ) + "\"></option>";
+        } ).join( "" );
+    }
+
+    function onLootTplCheck( el ) {
+        let index = parseInt( el.getAttribute( "data-loot-index" ), 10 );
+        if ( el.checked ) {
+            checked_loot[ index ] = true;
+        } else {
+            delete checked_loot[ index ];
+        }
+        _renderLootMoveBtn();
+    }
+
+    function _renderLootMoveBtn() {
+        if ( !dom.loot_move_btn ) {
+            return;
+        }
+        let nb = 0;
+        for ( let k in checked_loot ) {
+            if ( checked_loot[ k ] && loot_templates[ parseInt( k, 10 ) ] ) {
+                nb++;
+            }
+        }
+        dom.loot_move_btn.disabled    = nb === 0;
+        dom.loot_move_btn.textContent = "📂 Déplacer les cochés (" + nb + ") vers…";
+        if ( dom.loot_uncheck_btn ) {
+            dom.loot_uncheck_btn.disabled    = nb === 0;
+            dom.loot_uncheck_btn.textContent = "Tout décocher (" + nb + ")";
+        }
+    }
+
+    // « Tout décocher » : vide la sélection des notes (cases + boutons suivis
+    // par le re-rendu)
+    function uncheckAllPreps() {
+        checked_preps = {};
+        _renderPreps();
+    }
+
+    // « Tout décocher » côté templates de loot
+    function uncheckAllLoot() {
+        checked_loot = {};
+        _renderLootTemplates();
     }
 
     //********************************************  ENVOI DU LOOT  **************************************************//
@@ -3199,18 +3907,24 @@ ADMIN.Main = (function () {
 
     function _checkedPrepsNotes() {
 
-        let notes = [];
+        let entries = [];
         for ( let k in checked_preps ) {
             let i = parseInt( k, 10 );
             if ( checked_preps[ k ] && preparations[ i ] ) {
-                let prep = preparations[ i ];
-                // Objet frais : le nom interne (name) ne part JAMAIS dans save.notes.
-                // from_server marque la note poussée par le MJ : elle s'affiche dans
-                // l'onglet Notifications du joueur, pas dans sa liste Notes perso
-                notes.push( { "category": prep.category, "title": prep.title, "text": prep.text, "from_server": true } );
+                let prep      = preparations[ i ];
+                let is_common = prep.common !== false;
+                // Objet frais : le nom interne (name) et le booléen common ne
+                // partent JAMAIS dans save.notes. from_server pilote la
+                // DESTINATION chez le joueur : true = Notifications (note du
+                // MJ), false = onglet Notes perso. common pilote le ROUTAGE :
+                // true = tout le groupe de la chip active, false = cochés.
+                entries.push( {
+                    "note":   { "category": prep.category, "title": prep.title, "text": prep.text, "from_server": is_common },
+                    "common": is_common
+                } );
             }
         }
-        return notes;
+        return entries;
     }
 
     function _selectedIds() {
@@ -3224,19 +3938,61 @@ ADMIN.Main = (function () {
         return ids;
     }
 
-    function _sendNotes( notes_to_send, feedback_el, btn_el, clear_event_form ) {
+    // entries = [{ note, common }] — common true = tout le groupe de la CHIP
+    // ACTIVE (membres présents dans la base ; chip « Tous » = toute la base),
+    // même si un seul joueur est coché ; common false = joueurs cochés.
+    // Sans chip active, une note commune = ERREUR BLOQUANTE (décision
+    // utilisateur). Envoi mixte possible en un clic.
+    function _sendNotes( entries, feedback_el, btn_el, clear_event_form ) {
 
-        let ids = _selectedIds();
-        if ( !ids.length ) {
-            return;
-        }
         if ( !REMOTE.Save.ready ) {
             feedback_el.className   = "feedback error";
             feedback_el.textContent = "Firebase non initialisé — connectez-vous et chargez la base d'abord.";
             return;
         }
+        // erreur bloquante : note commune sans chip de groupe active
+        let has_common = entries.some( function ( entry ) { return entry.common; } );
+        if ( has_common && sel_group === null ) {
+            feedback_el.className   = "feedback error";
+            feedback_el.textContent = "Note(s) commune(s) sans chip de groupe active — activez une chip (ex. « Vendredi » ou « Tous ») dans le panneau latéral puis réessayez.";
+            return;
+        }
+        // destinataires par entrée + map id -> notes à pousser
+        let selected_ids  = _selectedIds();
+        let recipients    = {};
+        let entry_targets = [];
+        let empty_groups  = [];
+        entries.forEach( function ( entry, e ) {
+            let ids = selected_ids;
+            if ( entry.common ) {
+                if ( sel_group === SEL_ALL ) {
+                    ids = characters.map( function ( c ) { return c.id; } );
+                } else if ( groups[ sel_group ] ) {
+                    ids = _groupMembersPresent( groups[ sel_group ] );
+                } else {
+                    ids = [];
+                }
+                let chip_name = sel_group === SEL_ALL ? "Tous" : ( groups[ sel_group ] ? groups[ sel_group ].name : "?" );
+                if ( !ids.length && empty_groups.indexOf( chip_name ) === -1 ) {
+                    empty_groups.push( chip_name );
+                }
+            }
+            entry_targets[ e ] = ids;
+            ids.forEach( function ( id ) {
+                if ( !recipients[ id ] ) {
+                    recipients[ id ] = [];
+                }
+                recipients[ id ].push( entry.note );
+            } );
+        } );
+        let ids = Object.keys( recipients );
+        if ( !ids.length ) {
+            feedback_el.className   = "feedback error";
+            feedback_el.textContent = "Aucun destinataire — cochez des personnages ou vérifiez le groupe des notes (membres présents dans la base).";
+            return;
+        }
         btn_el.disabled = true;
-        let done = 0, ok = 0, failed = [];
+        let done = 0, ok = 0, failed = [], failed_ids = {}, ok_ids = {};
         ids.forEach( function ( id ) {
             let ref = REMOTE.Save.db.collection( REMOTE.Save.COLLECTION ).doc( id );
             ref.get().then( function ( snap ) {
@@ -3247,7 +4003,7 @@ ADMIN.Main = (function () {
                 let save   = data.save || {};
                 save.notes = save.notes || [];
                 // dédup par category__title : la note envoyée remplace l'existante
-                notes_to_send.forEach( function ( note ) {
+                recipients[ id ].forEach( function ( note ) {
                     let uuid     = note.category + "__" + note.title;
                     let existing = -1;
                     for ( let k = 0, _size_k = save.notes.length; k < _size_k; k++ ) {
@@ -3265,20 +4021,32 @@ ADMIN.Main = (function () {
                 return ref.update( { "save": save, "updatedAt": firebase.firestore.FieldValue.serverTimestamp() } );
             } ).then( function () {
                 ok++;
+                ok_ids[ id ] = true;
                 let c = characters.filter( function ( x ) { return x.id === id; } )[ 0 ];
                 if ( c ) {
                     c.note = true;
                 }
             } ).catch( function ( err ) {
-                failed.push( id + ( err && err.code ? " (" + err.code + ")" : "" ) );
+                failed_ids[ id ] = id + ( err && err.code ? " (" + err.code + ")" : "" );
+                failed.push( failed_ids[ id ] );
             } ).then( function () {
                 done++;
                 if ( done === ids.length ) {
-                    notes_to_send.forEach( function ( note ) {
-                        _journal( note.category, note.title, ok, failed );
+                    // journal par note : les destinataires OK de CETTE note
+                    entries.forEach( function ( entry, e ) {
+                        let note_ok     = 0;
+                        let note_failed = [];
+                        entry_targets[ e ].forEach( function ( id ) {
+                            if ( ok_ids[ id ] ) {
+                                note_ok++;
+                            } else if ( failed_ids[ id ] ) {
+                                note_failed.push( failed_ids[ id ] );
+                            }
+                        } );
+                        _journal( entry.note.category, entry.note.title, note_ok, note_failed );
                     } );
                     feedback_el.className   = ok ? "feedback ok" : "feedback error";
-                    feedback_el.textContent = notes_to_send.length + " note" + ( notes_to_send.length > 1 ? "s" : "" ) + " envoyée" + ( notes_to_send.length > 1 ? "s" : "" ) + " à " + ok + " personnage" + ( ok > 1 ? "s" : "" ) + ( failed.length ? ", " + failed.length + " refusé" + ( failed.length > 1 ? "s" : "" ) : "" ) + ".";
+                    feedback_el.textContent = entries.length + " note" + ( entries.length > 1 ? "s" : "" ) + " envoyée" + ( entries.length > 1 ? "s" : "" ) + " à " + ok + " personnage" + ( ok > 1 ? "s" : "" ) + ( failed.length ? ", " + failed.length + " refusé" + ( failed.length > 1 ? "s" : "" ) : "" ) + ( empty_groups.length ? " — groupe(s) sans membre dans la base : " + empty_groups.join( ", " ) : "" ) + ".";
                     if ( clear_event_form ) {
                         dom.event_category.value = "";
                         dom.event_title.value    = "";
@@ -3296,31 +4064,33 @@ ADMIN.Main = (function () {
 
     function sendEvent() {
         // Les notes cochées d'abord, puis la note ponctuelle si remplie
-        let notes_to_send = _checkedPrepsNotes();
+        let entries = _checkedPrepsNotes();
         let category = dom.event_category.value.trim();
         let title    = dom.event_title.value.trim();
         let text     = dom.event_text.value.trim();
         if ( category && title && text ) {
-            notes_to_send.push( { "category": category, "title": title, "text": text, "from_server": true } );
+            // note ponctuelle de l'event commun : comportement historique
+            // inchangé (joueurs cochés, Notifications)
+            entries.push( { "note": { "category": category, "title": title, "text": text, "from_server": true }, "common": false } );
         }
-        if ( !notes_to_send.length ) {
+        if ( !entries.length ) {
             dom.feedback.className    = "feedback error";
             dom.feedback.textContent  = "Cochez au moins une note ou remplissez catégorie, titre et texte.";
             return;
         }
-        _sendNotes( notes_to_send, dom.feedback, dom.send_btn, true );
+        _sendNotes( entries, dom.feedback, dom.send_btn, true );
     }
 
     // Envoi depuis l'onglet Notes : uniquement les préparations cochées
     function sendCheckedPreps() {
 
-        let notes_to_send = _checkedPrepsNotes();
-        if ( !notes_to_send.length ) {
+        let entries = _checkedPrepsNotes();
+        if ( !entries.length ) {
             dom.preps_send_feedback.className   = "feedback error";
             dom.preps_send_feedback.textContent = "Cochez au moins une note à envoyer.";
             return;
         }
-        _sendNotes( notes_to_send, dom.preps_send_feedback, dom.preps_send_btn, false );
+        _sendNotes( entries, dom.preps_send_feedback, dom.preps_send_btn, false );
     }
 
     //********************************************  FIRESTORE  **************************************************//
@@ -3548,6 +4318,16 @@ ADMIN.Main = (function () {
         "removePreparation": removePreparation,
         "onPrepCheck": onPrepCheck,
         "onPrepFilter": onPrepFilter,
+        "onPrepFolderInput": onPrepFolderInput,
+        "uncheckAllPreps": uncheckAllPreps,
+        "uncheckAllLoot": uncheckAllLoot,
+        "selectFolderByEl": selectFolderByEl,
+        "toggleFolderByEl": toggleFolderByEl,
+        "openFolderPicker": openFolderPicker,
+        "openFolderPickerBulk": openFolderPickerBulk,
+        "closeFolderPicker": closeFolderPicker,
+        "commitFolderPickerByEl": commitFolderPickerByEl,
+        "commitFolderPickerNew": commitFolderPickerNew,
         "loadLootTemplates": loadLootTemplates,
         "addLootLine": addLootLine,
         "importLootText": importLootText,
@@ -3561,6 +4341,7 @@ ADMIN.Main = (function () {
         "closeLootTemplatePopup": closeLootTemplatePopup,
         "onLootTplFilter": onLootTplFilter,
         "onLootTplSort": onLootTplSort,
+        "onLootTplCheck": onLootTplCheck,
         "openDraftTraitPopup": openDraftTraitPopup,
         "closeDraftTraitPopup": closeDraftTraitPopup,
         "commitDraftTrait": commitDraftTrait,

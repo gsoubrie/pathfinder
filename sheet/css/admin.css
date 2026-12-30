@@ -1047,3 +1047,78 @@ input[type="checkbox"] { accent-color: var(--c-gold); cursor: pointer; }
 .loot-item-cell { display: flex; align-items: center; gap: var(--s-sm); flex: 1 1 200px; min-width: 160px; }
 .loot-item-pick { flex: 0 0 auto; white-space: nowrap; }
 .loot-bonus-pick { white-space: nowrap; }
+
+/* Répertoires (arbre déduit des items) — colonne à gauche de la liste,
+   système indépendant par onglet (notes / templates de loot) */
+.explorer-layout { display: flex; gap: var(--s-md); align-items: flex-start; }
+.folder-tree {
+    flex          : 0 0 230px;
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-md);
+    padding       : var(--s-sm);
+    background    : var(--g-card);
+    max-height    : 60vh;
+    overflow-y    : auto;
+}
+.explorer-main { flex: 1 1 auto; min-width: 0; }
+.folder-row {
+    display       : flex;
+    align-items   : center;
+    gap           : var(--s-xs);
+    padding       : 2px 4px;
+    border-radius : var(--r-sm);
+    font-size     : 12px;
+}
+.folder-row--current { background: var(--g-card-hover); outline: 1px solid var(--c-gold-dark); }
+.folder-toggle { flex: 0 0 14px; cursor: pointer; color: var(--c-text-muted); text-align: center; }
+.folder-toggle:hover { color: var(--c-gold-light); }
+.folder-toggle--leaf { visibility: hidden; cursor: default; }
+.folder-name {
+    flex          : 1 1 auto;
+    min-width     : 0;
+    overflow      : hidden;
+    text-overflow : ellipsis;
+    white-space   : nowrap;
+    cursor        : pointer;
+}
+.folder-name:hover { color: var(--c-gold-light); }
+.folder-count { flex: 0 0 auto; color: var(--c-text-muted); font-size: 11px; }
+.folder-picker-panel { width: min(520px, 94vw); }
+/* la rangée « Nouveau répertoire » : le champ SEUL sur sa ligne = pleine
+   largeur de la popup (la grille par défaut de .event-row = 180px 1fr 2fr
+   l'écraserait) ; les deux boutons sont sur la ligne .folder-picker-actions */
+.folder-picker-new-row { grid-template-columns: 1fr; }
+.folder-picker-tree {
+    max-height    : 40vh;
+    overflow-y    : auto;
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-md);
+    padding       : var(--s-sm);
+    margin-bottom : var(--s-md);
+}
+.folder-picker-row { cursor: pointer; }
+.folder-picker-row:hover { background: var(--g-card-hover); }
+.prep-folder-chip, .loot-tpl-folder-chip, .prep-common-chip, .prep-personal-chip {
+    flex          : 0 0 auto;
+    font-size     : 11px;
+    color         : var(--c-text-muted);
+    border        : 1px solid var(--c-border-dark);
+    border-radius : var(--r-sm);
+    padding       : 0 6px;
+    white-space   : nowrap;
+}
+@media (max-width: 900px) {
+    .explorer-layout { flex-wrap: wrap; }
+    .folder-tree { flex: 1 1 100%; max-height: 200px; }
+}
+
+/* case « Note commune » du formulaire de note */
+.prep-common-row {
+    display     : flex;
+    align-items : center;
+    gap         : var(--s-sm);
+    cursor      : pointer;
+    font-size   : 12px;
+    color       : var(--c-text-muted);
+}
+.prep-common-row input { flex: 0 0 auto; }
